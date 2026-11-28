@@ -13,7 +13,7 @@ Not a numbered session: the M14 close-out, after the user's device check.
 - Open fan-out work: none
 
 ## Waiting on the user
-- Merge, then the device verdict on the patterns: size, the zoomed-out octaves, the look in the legend, and whether the frame rate holds.
+- Device verdict in: pattern size and octaves approved; the legend swatches enlarged (CB follow-up). Merging the follow-up PR, then a freeze PR sets `m14` to that merge.
 
 ## Things the next session must know
 - **CA's shader is 15–25 % slower in the container with no pattern drawn** (link 2, side by side against BZ; table in the CB notes). Moving `fwidth` into the branch didn't help (reverted). If the devices show a drop, the follow-up is a cheaper variant (one projected plane rather than triplanar, or dropping a varying); if not, record it as a SwiftShader-only cost.

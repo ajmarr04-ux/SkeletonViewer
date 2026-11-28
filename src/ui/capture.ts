@@ -113,11 +113,13 @@ function drawLegend(ctx: CanvasRenderingContext2D, scale: number, imageH: number
     const ry = y + pad + i * row + row / 2;
     const z = r.pattern === "none" ? 14 : PATTERN_SWATCH_SIZE_CSS;
     ctx.fillStyle = r.colour;
-    ctx.fillRect(x + pad, ry - z / 2, z, z);
+    // Centred in the swatch column (the widest swatch's), so the names line up.
+    const sx = x + pad + (text - 8 - z) / 2;
+    ctx.fillRect(sx, ry - z / 2, z, z);
     const marks = r.pattern === "none" ? null : marksPattern(ctx, r.pattern, r.colour, scale);
     if (marks) {
       ctx.fillStyle = marks;
-      ctx.fillRect(x + pad, ry - z / 2, z, z);
+      ctx.fillRect(sx, ry - z / 2, z, z);
     }
     ctx.fillStyle = "#e8eaed";
     ctx.fillText(r.name, x + pad + text, ry);
