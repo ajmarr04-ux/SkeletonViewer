@@ -1,0 +1,178 @@
+# Milestone 15 Plan: Pipeline and curve spike (Platform spec, M15)
+
+Source of truth: `SPEC-platform.md` §2 (hard rules), §9 (asset pipeline: §9.1 config per layer, §9.2 curve spike), §10 (registry isolation, fixture), §11 (M15) and §13 (working rules). The earlier specs and `CLAUDE.md`'s ground rules still apply. Workflow: `docs/WORKFLOW_NEW.md`. **This phase adds no anatomy and ships no new geometry:** `git diff 85c43d3 -- public/ content/ assets/build/manifest*.json assets/mapping/ content/ids.json content/soft-ids.json` stays empty in every session. QUESTIONS start at **140**.
+
+## Goal
+
+The last platform milestone makes the **asset pipeline** as registry-driven as the app. Each layer gets one `build.json` beside its descriptor (source, budgets, `MIN_TRIS`, AO, chunking, overlay files); one generic Blender build reads it, and `build-models.sh` loops over the registry. Rebuilding the four layers from config must give the same files as today's (names, bounds within 0.01 mm, triangle counts), and `check-models` must report no change. The system-specific mapping scripts move into the system's own folder, so the registry allowlist ends the phase with **no file entries**. A **curve spike** measures, without shipping anything, what re-tessellating the vessels and nerves (collections 5 and 7, about 4.8 M curve triangles) would cost, so the next spec can set real budgets. Finally `STATUS.md` is rewritten for the platform, and a short `docs/ADDING-A-SYSTEM.md` gives the next spec its step-by-step.
+
+The app looks and behaves **exactly as at M14**. All six goldens (`tiers`, `panels`, `urls`, `search`, `tree`, `regions`) stay unchanged; no golden is rewritten in M15.
+
+Out of scope: new anatomy or content; shipping any curve geometry or a new layer; changing the committed model files (a rebuild goes to `.cache/`, decision 1); a second asset source; device benches (nothing drawn changes, decision 9).
+
+## What exists already (M1 to M14)
+
+- **Two Blender builds.** `scripts/blender/build_skeleton.py` (bones and teeth: `LOD_TARGETS` 500k/150k, `LOD_ALPHA` 0.85/0.6, `LOD_WEIGHTS` as lambdas over kind, group and ID prefix; reads `source-to-id.json`, `z-anatomy.json`, `ids.json`) and `scripts/blender/build_soft_tissue.py` (`LAYERS`, `LOD_TARGETS`, `MIN_TRIS`, `AO_MIN_SPREAD` per layer, `AO_FLIP_BELOW` 0.3, the attachments overlay from `soft-to-id.json`'s `attachments`). Shared steps in `scripts/blender/pipeline_lib.py` (`MERGE_DIST`, `BBOX_TOL`, `HOLE_MAX_EDGES`, `MIN_TRIS`, `AO_SAMPLES` 32, `AO_DISTANCE` 0.02, the material name `"bone"`). AO is a Cycles CPU bake per structure (`assets/build/REPORT.md`).
+- **Shell.** `build-models.sh` (bones) and `build-soft-tissue.sh` (its own layer list), both → `compress-models.sh` (gltfpack `-cc -kn -kv -vp 14`, region split first for a `chunking: "region"` layer, M13 BO) → `check-models`.
+- **Budgets live twice.** The Python `LOD_TARGETS` and each descriptor's `models.budgets` (`targetTris`, `maxMiB`), which only `check-models` reads (`scripts/lib/model-checks.ts`, `scripts/check-models.ts`). `models.file` and `models.chunking` are read at run time by the loader.
+- **Mapping.** `scripts/mapping/generate_ids.py` (bones/teeth → `ids.json`, `source-to-id.json`), `classify_soft_tissue.py` (M6 audit classes, its own `BUDGET_HIGH` table, `REPORT-soft-tissue.md`), `generate_soft_ids.py` (→ `soft-ids.json`, `soft-to-id.json`). They are judgement tables for one system: regexes and lists that send each source object to a layer and kind.
+- **Allowlist.** Six M15 entries, all Python: the three build files and the three mapping files (`tests/registry-allowlist.json`).
+- **Fixture.** `tests/fixtures/systems/demo/widgets/generate.ts` writes the widgets' `.glb` in TypeScript (no Blender), region-chunked, checked by `SKV_REGISTRY=fixture npm run check-models`.
+- **Curves.** Collections `5: Cardiovascular system` (654 curves, 3.65 M tris) and `7: Nervous system & sense organs` (249 curves, 1.15 M tris) in the same pinned `Startup.blend`; audit rows in `assets/audit/body-systems.json`, summary in `STATUS-M10.md` §9. The central retinal arteries are 207k triangles each.
+- **Docs.** `STATUS.md` describes M1–M10 with M11–M14 additions bolted on; `STATUS-M10.md` is the frozen starting point for the phase. There is no `docs/ADDING-A-SYSTEM.md`.
+- **Main chunk at M14:** 494,550 B (budget 500.1 kB). M15 should only shrink it (decision 2 removes `budgets` from the runtime descriptors).
+
+## Progress
+
+Session kinds: **design** = strong model; **routine** = Sonnet is fine. No subagents (spec §2.5). Session IDs continue from M14 (CC onwards). Each Blender session runs `bash scripts/setup-blender.sh` first.
+
+| Session | Kind | Serial task (one sentence) | Fan-out | Inputs | Done when | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| (planning) | design | M14 → M15 handover and this plan (step 0) | none | `SPEC-platform.md` | `current` 15, plan written | **Done** (2026-11-28). See step 0 |
+| CC | design | The parity tool and the baseline: rebuild all five files with today's unchanged scripts into `.cache/`, and compare them with the committed ones (step 1) | none | decision 1 | `npm run models:parity` with unit tests; baseline result in CC's notes; **gate only if today's build doesn't reproduce the committed files** | Not started |
+| CD | design | `build.json` per layer (schema, four files plus the fixture's), `check-models` reading budgets from it, `budgets` off the runtime descriptors (step 2) | none | decision 2, CC | `check-models` output identical to CC's; descriptor/`build.json` agreement test; main chunk measured | Not started |
+| CE | design | One generic Blender build reading `build.json`, and `build-models.sh` looping over the registry (step 3) | none | decision 3, CD | parity with CC's baseline for all five files; the three build entries gone from the allowlist | Not started |
+| CF | routine | The mapping scripts move into the musculoskeletal system's folder, outputs byte-identical (step 4) | none | decision 4 | `npm run ids`, `audit-soft`, `soft-ids` give byte-identical files; the allowlist has no file entries | Not started |
+| CG | design | `rebuild_curves.py` and the measurements: triangles for collections 5 and 7 at three settings, the left upper limb's files packed (step 5) | none | decision 5 | numbers table in CG's notes; region files in `.cache/curve-spike/`; nothing in `public/` | Not started |
+| CH | routine | The curve spike's screenshot pairs and `assets/audit/REPORT-curve-spike.md` (step 6) | none | decision 5, CG | report with triangles, sizes, screenshot pairs and projected totals; **checkpoint: the user looks at the pairs** | Not started |
+| CI | design | `STATUS.md` rewritten for the platform: the new-system checklist, the descriptor reference, the generated edge-type table (step 7) | none | decision 6 | `STATUS.md` rewritten; `npm run docs:tables -- --check` in `npm run check` | Not started |
+| CJ | routine | `docs/ADDING-A-SYSTEM.md`, each step pointing at the fixture file that does it (step 8) | none | decision 7, CI | the doc written; its path test passes; **checkpoint: the user reads it** | Not started |
+| CK | routine | Wrap-up: goldens, parity, full e2e in the background, docs, `/m15/` (step 9) | none | everything above | exit criteria ticked; `/m15/` live | Not started |
+
+Triggers: "begin session CC" to "begin session CK". Every session follows `docs/WORKFLOW_NEW.md` §7: read `docs/HANDOFF.md` and this file, do the one serial task, end with `npm run check` (and any e2e spec it touched), commit, push to the session branch, tick the row, write `docs/HANDOFF.md`, and stop.
+
+**Order:**
+- CC → CD → CE: each one's acceptance is a comparison with CC's baseline.
+- CF needs nothing from CC–CE and can run any time (not in parallel with CE: both edit the allowlist).
+- CG → CH. CG needs only the setup script, so it can run before CC if the user prefers.
+- CI after CE and CF (it documents the finished pipeline), then CJ, then CK.
+
+**User checkpoints**
+- **Decisions 1 to 9 below.** Sessions build them as written unless the user says otherwise. Decisions 1 (what parity means), 4 (where the mapping scripts go) and 5 (the spike's settings) are the ones most worth a look.
+- **CC, only if needed:** if today's unchanged scripts don't reproduce the committed files within decision 1's rule, CC stops and reports what differs (most likely AO noise or a tool version); the user chooses whether the acceptance compares against the committed files or against CC's rebuild.
+- **CH: the screenshot pairs.** Not a gate on M15 (nothing ships), but the user's verdict on which setting looks acceptable goes into the report for the next spec.
+- **CJ: `ADDING-A-SYSTEM.md`.** The user reads it; it's what the next spec will point at.
+- **Any golden difference** stops the session that caused it.
+
+## Exit criteria (from `SPEC-platform.md` §11, M15)
+
+- [ ] `build.json` per layer; the build loops over the registry; rebuild parity with M10's files (CC, CD, CE).
+- [ ] `rebuild_curves.py` and the curve spike report (CG, CH).
+- [ ] `STATUS.md` rewritten for the platform: what a new system needs (a checklist), the descriptor reference, and the edge type table (CI).
+- [ ] A short `docs/ADDING-A-SYSTEM.md`: the step-by-step for the next spec to point at (CJ).
+- [ ] All six goldens unchanged; old URLs open the same view; `git diff 85c43d3` empty for the paths in the header.
+- [ ] No regression: every unit and e2e test passes unchanged, except where a step lists why (spec §2.1). Performance parity (bench, perf-load, main chunk ≤ 500.1 kB).
+- [ ] The registry allowlist has **no file entries** (only `otherVocabulary`), so `src/` and `scripts/` outside `src/systems/**` name no layer or kind.
+- [ ] **Hosted copy is live and linked below** (an extra requirement for every milestone). `/m15/`: https://ajmarr04-ux.github.io/SkeletonViewer/m15/
+
+---
+
+## Step 0: M14 close-out and handover (done in the planning session)
+
+- `/m14/`: confirmed live by the user and frozen at `85c43d3` in the M14 wrap-up (`docs/PLAN-milestone-14.md` exit criteria). This session sets `deploy/pages.json` `current` from `null` to **15**, adds an M15 row to `README.md` marked "In progress", and updates `CLAUDE.md`'s status paragraph.
+- **Still open, carried over:** QUESTIONS 1–139 (content review, any time); the per-browser `?bench` table (M5 step 12). From the M14 handoff: the surface-locked pattern shader is 15–25 % slower in the container with no pattern drawn, and no device frame rates were taken on it. M15 draws nothing new, so it doesn't bench on devices (decision 9); the item stays open for the next spec's first device run (include M14 BZ's link 3, with the iPhone's Low Power Mode off).
+
+## Decisions made in this plan (say if any should change)
+
+1. **Parity is measured against a baseline taken first, and the committed files never change** (spec §9.1 acceptance, §13 "goldens before refactors").
+   - CC writes `scripts/models/parity.ts` (`npm run models:parity -- <dir A> <dir B>`), pure comparison logic in `scripts/lib/parity.ts` with Vitest coverage. For each file stem and LOD it compares: **node names** (same set, same order), **triangle count per node** (exact), **world bounds per node** (≤ 0.01 mm, spec §9.1), and the **manifests** (`manifest*.json`: same IDs, triangle counts exact, bounds and centroids ≤ 0.01 mm). It reports, without gating: file sizes, and the AO (`COLOR_0`) difference per node (mean and max).
+   - It also diffs `check-models`' output for the two directories (spec: "a diff in `check-models` shows no change"); `check-models` gets a `--models <dir> --manifests <dir>` option for that, default unchanged.
+   - **Baseline:** CC rebuilds all five files (bones, muscles, ligaments, cartilage, attachments) with **today's unchanged scripts** into `.cache/parity/m14/`, then compares them with `public/models/` and `assets/build/`. The decimation is deterministic, so names, triangles and bounds should match exactly; the Cycles AO might not. If the gated items match, CD and CE are compared with the committed files. If they don't, CC stops (gate) and reports why.
+   - **The committed models and manifests are not replaced in M15**, even by an identical rebuild. Rebuilds go to `.cache/`. (Only if a rebuild came out byte-identical would committing it be a no-op anyway.)
+
+2. **`build.json` per layer** (spec §9.1), at `src/systems/<system>/<layer>/build.json`. One file per layer, listing every model file the layer builds, so the muscles' file also holds the attachments overlay. Shape (CD fixes the details; names here are the plan's):
+
+   ```jsonc
+   {
+     "source": {
+       "blend": "z-anatomy",                       // which pinned source (setup-blender.sh); the only one today
+       "collections": ["1: Skeletal system"],      // what the audit read; the build reads the mapping below
+       "mapping": "assets/mapping/source-to-id.json", "mapKey": "map",
+       "ids": "content/ids.json", "audit": "assets/audit/z-anatomy.json",
+       "filter": { "layer": "bones" }              // soft layers share one ids file
+     },
+     "files": [{
+       "stem": "skeleton", "overlay": null,        // the muscles' build.json adds { "stem": "attachments", "overlay": "attachments", "mapKey": "attachments", … }
+       "lods": { "high": { "targetTris": 500000, "maxMiB": 15, "alpha": 0.85 },
+                 "low":  { "targetTris": 150000, "maxMiB": 6,  "alpha": 0.6 } },
+       "minTris": 300,
+       "weights": [{ "kind": "tooth", "weight": 2.5 }, { "groupHas": "ossicles", "weight": 2.5 },
+                   { "idPrefix": "scapula", "weight": 0.6 }]   // first match wins, as LOD_WEIGHTS today
+     }],
+     "cleanup": { "mergeDist": 1e-6, "holeMaxEdges": 100, "orient": "volume" },   // soft layers: "volume+ao" (AO_FLIP_BELOW)
+     "ao": { "method": "cycles", "scope": "object", "samples": 32, "distance": 0.02, "minSpread": 0.05, "flipBelow": null },
+     "material": "bone",
+     "chunking": "single",
+     "compress": { "vp": 14 }
+   }
+   ```
+
+   - The weight rules become data with three generic matchers over the ids file's fields (`kind`, `groupHas`, `idPrefix`). The values are registry IDs, which is fine inside `src/systems/**`.
+   - **Validation:** a zod schema in the authoring half (`src/systems/buildSchema.ts`, never in the main chunk), checked by `check-models` and a Vitest test over every registered layer (and the fixture's under its registry). Python reads the same JSON with plain `json` and fails on a missing key; it doesn't re-validate the schema.
+   - **Budgets move.** `models.budgets` leaves `ModelSpec` and `OverlaySpec` (only `check-models` read it); `check-models` reads `build.json` through the content half (`LayerContent.build`, its path). `models.file` and `models.chunking` stay on the runtime descriptor, because the loader needs them from the first frame; a Vitest test fails if they disagree with `build.json`'s `stem` and `chunking`. `classify_soft_tissue.py`'s own `BUDGET_HIGH` is an M6 audit table, left for CF to read from `build.json` too.
+   - **The fixture** gets a `build.json` too (`"source": { "generator": "tests/fixtures/systems/demo/widgets/generate.ts" }`, its budgets, `"chunking": "region"`), so the loop and `check-models` treat it like any layer.
+
+3. **One generic Blender build** (spec §9.1: "`build-models.sh` loops over the registry").
+   - `scripts/blender/build_layer.py <Startup.blend> <out_dir> --config <build.json> [--config …] [--ao cycles|raycast]` replaces `build_skeleton.py` and `build_soft_tissue.py`, which are deleted. Every constant they and `pipeline_lib.py` hold becomes a `build.json` field (decision 2), so neither names a layer, kind or material. The differences between today's two builds become config switches (`orient`, `ao.scope`, `ao.flipBelow`), not code paths keyed by layer.
+   - `scripts/models/build-plan.ts` prints the registry's layers and their `build.json` paths (registry order, `SKV_REGISTRY` respected, `--layer` filter). `build-models.sh` runs it, builds every Blender layer in one Python run (the source opens once, about 5 s), packs each file with `compress-models.sh` (the `vp` from config), and runs `check-models`. A layer whose source is a `generator` runs that instead. `npm run build-models [-- --layer <id>]` replaces both `build-models` and `build-soft`; `build-soft` and `build-soft-tissue.sh` go.
+   - The build writes to `.cache/build/` and, for parity runs, a `--manifest-dir` under `.cache/`; it writes `assets/build/manifest*.json` only when asked to (`--write-manifests`), so a parity run can't overwrite them.
+   - **Acceptance:** `npm run models:parity` against CC's baseline passes for all five files, and `check-models`' output is unchanged.
+
+4. **The mapping scripts move into the system** (allowlist "M15's per-system mapping").
+   - `generate_ids.py`, `classify_soft_tissue.py` and `generate_soft_ids.py` are one system's judgement: which Z-Anatomy object is which bone, muscle or ligament. A new system will write its own mapping, beside its own descriptors. So they move, unchanged apart from paths, to `src/systems/musculoskeletal/mapping/`, and the npm scripts (`ids`, `audit-soft`, `soft-ids`) point there. `BUDGET_HIGH` reads the layers' `build.json`.
+   - **Acceptance:** each script's outputs (`content/ids.json`, `assets/mapping/*.json`, `content/soft-ids.json`, `assets/audit/REPORT-soft-tissue.md`) come out byte-identical, and the allowlist has no file entries.
+   - The Blender audit scripts (`audit_source.py`, `audit_soft_tissue.py`) name no layer, so they stay in `scripts/blender/`.
+   - Rejected: turning the regex tables into JSON. It would rewrite reviewed M6 judgement for no gain, and the next system's mapping won't look like this one's.
+
+5. **The curve spike** (spec §9.2). Measure only; nothing in `public/`, no descriptor, no layer.
+   - `scripts/blender/rebuild_curves.py <Startup.blend> <out_dir> --collection <name> … --sides 6 8 12 [--region upper_limb_left] [--cap <tris>]`. It names collections (source facts), not registry IDs.
+   - **Sides:** the round bevel's profile set to N sides around the tube. Blender gives a round bevel `2 × (bevel_resolution + 2)` sides, so 6, 8 and 12 are resolutions 1, 2 and 4; the report records what Blender actually produced.
+   - **Adaptive length:** Blender's length resolution (`resolution_u`) is per spline, so "adaptive" is per spline: each spline's resolution comes from its sharpest turn per control-point segment (aim: no more than about 10° per tessellated segment, at least 1), so straight runs get one segment. The per-spline limit goes in the report.
+   - **Cap:** no object above `--cap` triangles (default 10,000): an object over it gets a lower length resolution, then fewer sides. The report lists the objects that hit the cap (the central retinal arteries should).
+   - **End caps:** tubes are closed (`use_fill_caps`), since open ends are most of the 701 + 509 non-manifold objects (STATUS-M10 §9); the report gives what closing costs.
+   - **The region:** the left upper limb is M13's coarse region `upper_limb_left`, its volumes from `assets/build/region-volumes.json`. An object is in it if ≥ 15 % of its evaluated vertices are inside, the same rule as membership. Arteries, veins and nerves are reported separately (from the source names; CG writes the rule into the report).
+   - **Measured, not extrapolated, where it's cheap:** triangles are counted for **every** curve in collections 5 and 7 at each setting (counting needs no export), so the whole-body triangle totals are measured. Only the bytes are projected: the region's files are exported and packed with the same gltfpack flags (`.cache/curve-spike/`), and whole-body bytes are projected from the region's bytes per triangle. The non-curve meshes of 5 and 7 are counted at their source size and shown on their own line.
+   - **Screenshots:** source and each setting from the same camera, rendered by the same three.js lighting in Chromium through Playwright (`scripts/curve-spike/shots.ts`), not in Blender, so the quantisation shows too. Two views: the whole limb, and a close-up of the cubital fossa. PNGs at deviceScaleFactor 2 in `assets/audit/curve-spike/` (the user will look at them).
+   - Report: `assets/audit/REPORT-curve-spike.md` (spec §9.2 point 4).
+
+6. **`STATUS.md` is rewritten for the platform** (spec §11).
+   - One document for the build as it stands at M15, not M1–M10 with additions: what the app is; system, layer, kind; **"What a new system needs"** (the checklist); the **descriptor reference** (every field of the system, layer and kind descriptors and their content halves, and `build.json`, each with the code that reads it); the **edge type table**; then the still-true parts of today's STATUS (loading and rendering, content formats, selection and tiers, colour, regions, measured performance, differences from the specs, known bugs), shortened.
+   - The edge type table is **generated** from the registry (`EDGE_TYPES`: name, symmetric, from and to kinds, where the edges come from, derived or authored) by `scripts/docs/tables.ts` between marker comments in `STATUS.md`; `npm run docs:tables -- --check` joins `npm run check`, so the table can't drift.
+   - `STATUS-M10.md` stays as it is (the frozen starting point of the phase). `CLAUDE.md`'s key-files table is updated for the files M15 moves, not rewritten.
+
+7. **`docs/ADDING-A-SYSTEM.md`** (spec §11): short, a numbered list of what to write for a new system (audit, mapping, IDs, descriptors and content halves, `build.json`, edge types and tier rules, colours through the colour-vision test, regions membership, goldens, the isolation test). Each step names the **fixture** file that does the same for `demo`, because the fixture is the proof that the steps are enough. A Vitest test (`tests/docsPaths.test.ts`) fails if a repo path in backticks in the doc doesn't exist.
+
+8. **Registry isolation ends clean.** After CE and CF the allowlist's `files` is empty; `otherVocabulary` (the colour mode "bone", the material name, the migration record's `bones`, the `section-muscles` test ID) stays, since those aren't layer or kind names. Two of them may go: the material name if CE moves it into `build.json` and the viewer reads it from the descriptor; CE decides by the main-chunk cost.
+
+9. **No device runs in M15.** Nothing drawn changes, so performance parity is the container table (`npm run bench-container`, `perf-load`, main chunk) at the wrap-up, compared with M14 CB's.
+
+## Step 1 (CC): parity tool and baseline
+Run setup; write `scripts/lib/parity.ts` and `scripts/models/parity.ts`, the `check-models --models/--manifests` option and their tests; rebuild with `npm run build-models` and `npm run build-soft` redirected to `.cache/parity/m14/` (temporary environment variables or arguments on today's scripts; no change to what they write by default); compare; record the result and the timings in CC's notes.
+
+## Step 2 (CD): `build.json`
+The schema, five configs (bones, cartilage, ligaments, muscles with the attachments overlay; the fixture's widgets), `LayerContent.build`, `check-models` from `build.json`, `budgets` removed from `ModelSpec`/`OverlaySpec`, the agreement test. No Python change. `check-models` output before and after: identical.
+
+## Step 3 (CE): one build
+`build_layer.py`, `pipeline_lib.py` without constants, `build-plan.ts`, the new `build-models.sh`; delete the two old builds and `build-soft-tissue.sh`; full rebuild into `.cache/`; parity with CC; allowlist −3; `CLAUDE.md` rows updated.
+
+## Step 4 (CF): mapping into the system
+Move the three scripts, fix their paths and the npm scripts, `BUDGET_HIGH` from `build.json`; re-run all three; `git diff` empty for their outputs; allowlist −3.
+
+## Step 5 (CG): curve measurements
+The script, a dry run on a few curves, then all of 5 and 7 counted at 6, 8 and 12 sides, the region's files exported and packed. Numbers table in CG's notes.
+
+## Step 6 (CH): screenshots and report
+`shots.ts`, the pairs, `REPORT-curve-spike.md`. The user's look at the pairs is recorded in the report.
+
+## Step 7 (CI): `STATUS.md`
+The rewrite, `scripts/docs/tables.ts` and its check.
+
+## Step 8 (CJ): `ADDING-A-SYSTEM.md`
+The doc and `tests/docsPaths.test.ts`.
+
+## Step 9 (CK): wrap-up
+`npm run check`; all six goldens unchanged; `git diff 85c43d3` empty for the header's paths; parity against CC's baseline once more; the full Playwright run in the background with a log grep (both projects); the container parity table (bench, perf-load, main chunk) against M14 CB; `CLAUDE.md`, `README.md`, `STATUS.md`; merge to `main`; `/m15/` checked by the user. The `m15` freeze is the next milestone's handover (`CLAUDE.md` "Milestone handover"); since M15 ends the platform phase, `current` goes to `null` until a new spec exists.
+
+## Session notes
+
+(none yet)

@@ -1,16 +1,20 @@
-# Handoff — written 2026-11-28 at the close of M14
+# Handoff — written 2026-11-28 at the end of M15 planning
 
 ## Next session
-M15 planning (design): write `docs/PLAN-milestone-15.md` from `SPEC-platform.md` §11 (M15: `build.json`, the Python build reading per-layer config, the curve spike, the `STATUS.md` platform rewrite, `docs/ADDING-A-SYSTEM.md`), set `deploy/pages.json` `"current": 15`, and add an M15 row to `README.md`.
+CC (design): the parity tool (`npm run models:parity`, `scripts/lib/parity.ts`, `check-models --models/--manifests`) and the baseline: rebuild all five model files with today's unchanged scripts into `.cache/parity/m14/` and compare with the committed ones.
+Done when: parity unit tests pass; the baseline result and timings are in CC's notes in `docs/PLAN-milestone-15.md`; gate only if names, per-node triangles or bounds (≤ 0.01 mm) don't reproduce.
 
 ## State
-- M14 is done and frozen: `m14` at `85c43d3` (the merge of PR #32), `"current": null`
-- `npm run check`: pass (823 tests, 1 skipped)
+- Last commit: M15 planning (this session)
+- `npm run check`: pass (planning touched only docs, `README.md`, `CLAUDE.md`, `deploy/pages.json`)
 - Open fan-out work: none
 
+## Waiting on the user
+none (decisions 1–9 in the plan stand unless the user changes them; 1, 4 and 5 are the ones worth a look)
+
 ## Things the next session must know
-- **CA's shader is 15–25 % slower in the container with no pattern drawn** (SwiftShader; table in the M14 CB notes). The user's device check approved the look; no device frame rates were taken on the surface-locked version. If M15 benches on devices, include link 3 (M14 BZ notes) with the iPhone's Low Power Mode off.
-- The allowlist's six M15 entries (the Python build and mapping scripts) are M15's to remove.
+- Run `bash scripts/setup-blender.sh` first; the soft build takes about 8 min, the bones about 45 s. Run them in the background with a log.
+- Never overwrite `public/models/` or `assets/build/manifest*.json` in M15 (decision 1); redirect every rebuild to `.cache/`.
+- The allowlist's six M15 entries go in CE (builds) and CF (mapping).
+- Main chunk 494,550 B (budget 500.1 kB). QUESTIONS: the next is 140.
 - Kill stale `vite preview` servers before a Playwright run (`pkill -f "vite preview"`).
-- Main chunk 494,550 B (budget 500.1 kB, 5.5 kB left).
-- QUESTIONS: the next is 140.
