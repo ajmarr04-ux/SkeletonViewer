@@ -1,20 +1,20 @@
-# Handoff — written 2026-11-28 at the end of M15 planning
+# Handoff — written 2026-11-28 at the end of M15 CC
 
 ## Next session
-CC (design): the parity tool (`npm run models:parity`, `scripts/lib/parity.ts`, `check-models --models/--manifests`) and the baseline: rebuild all five model files with today's unchanged scripts into `.cache/parity/m14/` and compare with the committed ones.
-Done when: parity unit tests pass; the baseline result and timings are in CC's notes in `docs/PLAN-milestone-15.md`; gate only if names, per-node triangles or bounds (≤ 0.01 mm) don't reproduce.
+CD (design): `build.json` per layer (schema in `src/systems/buildSchema.ts`, the four layers' files plus the fixture's), `check-models` reading budgets from it through `LayerContent.build`, `budgets` off `ModelSpec`/`OverlaySpec`, the descriptor/`build.json` agreement test (plan step 2, decision 2). No Python change.
+Done when: `check-models` output is identical before and after (save it first: `npx tsx scripts/check-models.ts > before.txt`, and the fixture's with `SKV_REGISTRY=fixture`); agreement test passes; main chunk measured (≤ 494,550 B expected).
 
 ## State
-- Last commit: M15 planning (this session)
-- `npm run check`: pass (planning touched only docs, `README.md`, `CLAUDE.md`, `deploy/pages.json`)
+- Last commit: M15 CC (parity tool, baseline notes)
+- `npm run check`: pass
 - Open fan-out work: none
 
 ## Waiting on the user
-none (decisions 1–9 in the plan stand unless the user changes them; 1, 4 and 5 are the ones worth a look)
+none (CC reproduced the committed files, so no gate)
 
 ## Things the next session must know
-- Run `bash scripts/setup-blender.sh` first; the soft build takes about 8 min, the bones about 45 s. Run them in the background with a log.
-- Never overwrite `public/models/` or `assets/build/manifest*.json` in M15 (decision 1); redirect every rebuild to `.cache/`.
-- The allowlist's six M15 entries go in CE (builds) and CF (mapping).
-- Main chunk 494,550 B (budget 500.1 kB). QUESTIONS: the next is 140.
-- Kill stale `vite preview` servers before a Playwright run (`pkill -f "vite preview"`).
+- `npm run models:parity -- <dir>` compares a rebuild (`<dir>/models`, `<dir>/manifests`) with the committed files; CD/CE accept against the **committed** files. The CC baseline in `.cache/parity/m14/` is gone after this container.
+- A rebuild never writes to `public/models/` or `assets/build/`: use `--manifest`/`--manifest-dir` and `OUT=` (recipe in CC's notes). Bones 47 s, soft 426 s, run in the background.
+- AO noise is expected on `ethmoid_bone` and the two `extensor_digitorum_longus_tendon_*` (≤ 0.031); the manifests' cleanup hole lists come out in a different order. Neither is gated.
+- `manifestFile(layer)` (`scripts/lib/model-checks.ts`) names the manifests; use it rather than a path.
+- Main chunk 494,550 B (budget 500.1 kB). QUESTIONS: the next is 140. Kill stale `vite preview` servers before Playwright.
