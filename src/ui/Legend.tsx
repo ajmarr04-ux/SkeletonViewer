@@ -3,7 +3,7 @@ import { useGraphVersion } from "../content/appGraph";
 import { viewOf } from "../scene/isolation";
 import { usePatchBatch } from "../scene/layerRegistry";
 import { REGIONS, regionColour } from "../scene/regionColours";
-import { markColour, PATTERN_OF, PATTERN_SWATCH_CSS, patternPath, type Pattern } from "../scene/patterns";
+import { markColour, PATTERN_OF, PATTERN_SWATCH_CSS, PATTERN_SWATCH_SIZE_CSS, patternPath, type Pattern } from "../scene/patterns";
 import { TINT_COLOURS, TINT_NAMES, TINT_ROLES, type TintRole } from "../scene/tints";
 import { hasMesh, isMuscleKind, isolateGroup } from "../state/selection";
 import { useViewer, type ViewerState } from "../state/store";
@@ -54,14 +54,15 @@ function Swatch({ item }: { item: KeyItem }) {
   if (item.pattern === "none") return <span className="legend-swatch" style={{ background: item.colour }} aria-hidden="true" />;
   const id = `legend-pattern-${item.pattern}`;
   const s = PATTERN_SWATCH_CSS;
+  const z = PATTERN_SWATCH_SIZE_CSS;
   return (
-    <svg className="legend-swatch" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" data-pattern={item.pattern} style={{ background: item.colour }}>
+    <svg className="legend-swatch legend-swatch-pattern" width={z} height={z} viewBox={`0 0 ${z} ${z}`} aria-hidden="true" data-pattern={item.pattern} style={{ background: item.colour }}>
       <defs>
         <pattern id={id} width={s} height={s} patternUnits="userSpaceOnUse">
           <path d={patternPath(item.pattern, s)} fill={markColour(item.colour)} />
         </pattern>
       </defs>
-      <rect width="14" height="14" fill={`url(#${id})`} />
+      <rect width={z} height={z} fill={`url(#${id})`} />
     </svg>
   );
 }

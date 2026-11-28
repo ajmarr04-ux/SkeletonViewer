@@ -382,3 +382,8 @@ Triggers: "begin session BS" to "begin session CB". Every session follows `docs/
 - **Docs.** `STATUS.md`: "Sidebar and search" rewritten for M14 (rows per system, per-layer indexes, bands, chips), a new "How colour works (M14)" (hue, patterns, dimming, the future table), the M14 device figures in §6, the main-chunk row, the allowlist and frozen-milestone lines. `CLAUDE.md`'s key-file rows were kept current by each session (ranker BS, search chunks BT, tree chunks BV, colours BW, patterns BX/CA, dimming BY); its status paragraph updated.
 - **Checks.** `npm run check`: pass (823 tests, 1 skipped).
 
+#### CA's device check (2026-11-28, on `/m14/` at `6118b64`)
+
+- **The user's verdict:** "pattern size is perfect"; zoomed and panned "looks good", "the coarse transition is nice". The legend's patterns match, but were too small to read.
+- **Follow-up (built in CB):** the patterned legend swatches are now 20 px with a 10 px period (were 14 and 7; `PATTERN_SWATCH_SIZE_CSS`, `PATTERN_SWATCH_CSS`), and the plain layer swatches sit centred in the same 20 px column so the names line up. The screenshot's key follows the same sizes and alignment. `npm run check` passes; `tints`, `polish` and `a11y` e2e: 34 passed.
+
