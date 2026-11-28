@@ -7,13 +7,13 @@ Not a numbered session: the M14 close-out, after the user's device check.
 
 ## State
 - Last commit: M14 CB: wrap-up (plan, STATUS, handoff)
-- `main` = PR #31 (`6118b64`), all of M14; the freeze candidate for `m14` if the follow-up changes no code
+- `main` = PR #32 (`85c43d3`), all of M14 with the larger swatches: the freeze candidate for `m14`
 - `npm run check`: pass (823 tests, 1 skipped); goldens unchanged but the approved `search.json`
 - Full e2e: 200/205 with two workers; the 5 timing failures (`keyboard` ×3, `nested`, `polish` share link) pass alone
 - Open fan-out work: none
 
 ## Waiting on the user
-- Device verdict in: pattern size and octaves approved; the legend swatches enlarged (CB follow-up). Merging the follow-up PR, then a freeze PR sets `m14` to that merge.
+- Device verdict in: pattern size and octaves approved; the legend swatches enlarged (CB follow-up), merged as PR #32 at `85c43d3` (`85c43d3f1fb10822e4b748bd25ef350776445d5d`). **The user looks at the larger swatches on `/m14/` first**; on their word, a freeze PR sets `m14` to `85c43d3` (or to a later merge if the swatches change again), ticks "Hosted copy is live", marks M14 live in `README.md` and updates `CLAUDE.md`'s status.
 
 ## Things the next session must know
 - **CA's shader is 15–25 % slower in the container with no pattern drawn** (link 2, side by side against BZ; table in the CB notes). Moving `fwidth` into the branch didn't help (reverted). If the devices show a drop, the follow-up is a cheaper variant (one projected plane rather than triplanar, or dropping a varying); if not, record it as a SwiftShader-only cost.
