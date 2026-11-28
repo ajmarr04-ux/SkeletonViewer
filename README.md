@@ -22,7 +22,7 @@ muscles, ligaments and cartilage, per [`SPEC-musculoskeletal.md`](SPEC-musculosk
 | 11: Registry (layer and kind descriptors, one registry, grouped Layers panel; platform phase, [`SPEC-platform.md`](SPEC-platform.md)) | https://ajmarr04-ux.github.io/SkeletonViewer/m11/ | Live (frozen at `a2709f6`; [plan](docs/PLAN-milestone-11.md)) |
 | 12: Relationship graph and descriptor-driven UI (typed edges, tier rules as data, panels, trees and announcements from descriptors) | https://ajmarr04-ux.github.io/SkeletonViewer/m12/ | Live (frozen at `3d8adef`; [plan](docs/PLAN-milestone-12.md)) |
 | 13: Regions (body regions, `located_in` edges, region focus, region chunking, budget governor) | https://ajmarr04-ux.github.io/SkeletonViewer/m13/ | Live (frozen at `dc55686`; [plan](docs/PLAN-milestone-13.md)) |
-| 14: Search, colour and scale UX (per-layer search, filter chips, ranking, sidebar per system, colour model, real-device checks) | https://ajmarr04-ux.github.io/SkeletonViewer/m14/ | In progress ([plan](docs/PLAN-milestone-14.md)) |
+| 14: Search, colour and scale UX (per-layer search, filter chips, ranking, sidebar per system, colour model, real-device checks) | https://ajmarr04-ux.github.io/SkeletonViewer/m14/ | Live (frozen at `85c43d3`; [plan](docs/PLAN-milestone-14.md)) |
 
 Known issues and requested changes for later milestones: [`docs/BACKLOG.md`](docs/BACKLOG.md).
 

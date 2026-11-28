@@ -64,7 +64,7 @@ Triggers: "begin session BS" to "begin session CB". Every session follows `docs/
 - [x] `tiers`, `panels`, `urls`, `tree` and `regions` goldens unchanged; `search` as approved; old URLs open the same view.
 - [x] No regression: every existing unit and e2e test passes unchanged, except where a step lists why (spec §2.1). Performance parity with the new features off (bench, perf-load, main chunk ≤ 500.1 kB).
 - [x] The allowlist has no M14 entry (M15 ×6 only).
-- [ ] **Hosted copy is live and linked below** (an extra requirement for every milestone).
+- [x] **Hosted copy is live and linked below** (an extra requirement for every milestone). `/m14/`: https://ajmarr04-ux.github.io/SkeletonViewer/m14/, checked by the user on a device (CA's patterns at `6118b64`; the larger legend swatches deployed at `85c43d3`, Deploy run 38). `m14` frozen at `85c43d3` (`85c43d3f1fb10822e4b748bd25ef350776445d5d`, the merge of PR 32); `current` is `null` until M15's planning sets 15.
 
 ---
 
