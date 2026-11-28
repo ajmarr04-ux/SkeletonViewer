@@ -2,7 +2,7 @@
 // No I/O here: callers pass in plain data read from the .glb, ids.json and
 // the Blender manifest. File names and budgets come from the registry's descriptors.
 
-import { isOverlayId, layerDescriptor, LAZY_LAYERS, OVERLAYS, type LayerId, type LazyLayerId, type OverlayId } from "../../src/systems/registry";
+import { EAGER_LAYER, isOverlayId, layerDescriptor, LAZY_LAYERS, OVERLAYS, type LayerId, type LazyLayerId, type OverlayId } from "../../src/systems/registry";
 import type { Lod } from "../../src/systems/types";
 
 export type Vec3 = [number, number, number];
@@ -23,6 +23,9 @@ export const LAYER_FILES: readonly LayerFile[] = [...LAZY_LAYERS, ...OVERLAYS.ma
 const modelOf = (name: LayerId | OverlayId) => (isOverlayId(name) ? OVERLAYS.find((o) => o.id === name)! : layerDescriptor(name).models);
 /** A layer's or overlay's file stem in public/models (`<stem>-<lod>.glb`). */
 export const fileStem = (name: LayerId | OverlayId): string => modelOf(name).file;
+
+/** A layer's or overlay's Blender manifest in assets/build: `manifest.json` for the eager layer, else `manifest-<id>.json`. */
+export const manifestFile = (name: LayerId | OverlayId): string => (name === EAGER_LAYER ? "manifest.json" : `manifest-${name}.json`);
 
 /** A layer's or overlay's budget for one LOD, from its descriptor (`budgets`). */
 export function lodBudget(name: LayerId | OverlayId, lod: Lod): LodBudget {
