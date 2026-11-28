@@ -6,7 +6,7 @@
 import { graphVersion } from "../content/appGraph";
 import { leaderEnd } from "../scene/labels";
 import { usePatchBatch } from "../scene/layerRegistry";
-import { markColour, PATTERN_SWATCH_CSS, patternCells, type Pattern } from "../scene/patterns";
+import { markColour, PATTERN_SWATCH_CSS, PATTERN_SWATCH_SIZE_CSS, patternCells, type Pattern } from "../scene/patterns";
 import { REGIONS, regionColour } from "../scene/regionColours";
 import { ATTRIBUTION_STAMP, screenshotFileName, stripBox } from "../scene/screenshot";
 import { useViewer } from "../state/store";
@@ -100,7 +100,9 @@ function drawLegend(ctx: CanvasRenderingContext2D, scale: number, imageH: number
   ctx.textBaseline = "middle";
   const row = 22;
   const pad = 8;
-  const w = pad * 2 + 22 + Math.max(...rows.map((r) => ctx.measureText(r.name).width));
+  // A patterned swatch is larger (PATTERN_SWATCH_SIZE_CSS), so the names start after the widest swatch.
+  const text = 8 + (rows.some((r) => r.pattern !== "none") ? PATTERN_SWATCH_SIZE_CSS : 14);
+  const w = pad * 2 + text + Math.max(...rows.map((r) => ctx.measureText(r.name).width));
   const h = pad * 2 + row * rows.length;
   const x = 12;
   const y = imageH / scale - 40 - h;
@@ -109,15 +111,16 @@ function drawLegend(ctx: CanvasRenderingContext2D, scale: number, imageH: number
   ctx.fill();
   rows.forEach((r, i) => {
     const ry = y + pad + i * row + row / 2;
+    const z = r.pattern === "none" ? 14 : PATTERN_SWATCH_SIZE_CSS;
     ctx.fillStyle = r.colour;
-    ctx.fillRect(x + pad, ry - 7, 14, 14);
+    ctx.fillRect(x + pad, ry - z / 2, z, z);
     const marks = r.pattern === "none" ? null : marksPattern(ctx, r.pattern, r.colour, scale);
     if (marks) {
       ctx.fillStyle = marks;
-      ctx.fillRect(x + pad, ry - 7, 14, 14);
+      ctx.fillRect(x + pad, ry - z / 2, z, z);
     }
     ctx.fillStyle = "#e8eaed";
-    ctx.fillText(r.name, x + pad + 22, ry);
+    ctx.fillText(r.name, x + pad + text, ry);
   });
   ctx.restore();
 }

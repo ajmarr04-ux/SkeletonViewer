@@ -46,10 +46,13 @@ const TRIPLANAR_SHARPNESS = 8;
 
 /**
  * The period of the legend's and the screenshot key's swatches, in CSS px: they
- * show the pattern's look (two periods in a 14 px chip), not its size on
- * screen, which now depends on the zoom.
+ * show the pattern's look (two periods in a `PATTERN_SWATCH_SIZE_CSS` chip),
+ * not its size on screen, which depends on the zoom. 10 in 20 since M14 CB (the
+ * user found 7 in 14 too small to read).
  */
-export const PATTERN_SWATCH_CSS = 7;
+export const PATTERN_SWATCH_CSS = 10;
+/** The patterned swatch's side in CSS px (the plain layer and region swatches stay 14). */
+export const PATTERN_SWATCH_SIZE_CSS = 2 * PATTERN_SWATCH_CSS;
 
 /** How much darker the pattern's marks are than the tint (not black, so the AO still reads). */
 export const PATTERN_DARKEN = 0.25;
