@@ -1,20 +1,19 @@
-# Handoff — written 2026-11-29 at the end of M15 CF
+# Handoff — written 2026-11-29 at the end of M15 CG
 
 ## Next session
-CG (design): `scripts/blender/rebuild_curves.py` and the curve measurements: triangles for every curve in collections 5 and 7 at 6, 8 and 12 sides (adaptive length, cap, end caps), the left upper limb's files exported and packed into `.cache/curve-spike/` (plan step 5, decision 5).
-Done when: a numbers table is in CG's session notes; the region files are in `.cache/curve-spike/`; nothing in `public/` changes; `npm run check` passes.
+CH (routine): the curve spike's screenshot pairs and `assets/audit/REPORT-curve-spike.md` (plan step 6, decision 5). `scripts/curve-spike/shots.ts`: source and each setting (6, 8, 12 sides) from the same camera, three.js lighting in Chromium through Playwright, two views (the whole left upper limb; a close-up of the cubital fossa), PNGs at deviceScaleFactor 2 in `assets/audit/curve-spike/`. The report: triangles, sizes, the screenshot pairs, projected totals, the rules (from CG's notes and `assets/audit/curve-spike.json`).
+Done when: the report and PNGs are committed; nothing in `public/`; `npm run check` passes; **checkpoint: the user looks at the pairs** (the session ends there).
 
 ## State
-- Last commit: M15 CF (mapping scripts moved to `src/systems/musculoskeletal/mapping/`)
-- `npm run check`: pass (904 tests)
+- Last commit: M15 CG (curve measurements, `rebuild_curves.py`)
+- `npm run check`: pass
 - Open fan-out work: none
 
 ## Waiting on the user
-none
+- QUESTIONS 140: should CH's screenshots leave out the 22 left-lung and heart vessels that the shoulder box pulls into `upper_limb_left`? (CG kept them in the numbers, as the rule says; the default for CH is to frame the limb so they're off-screen or cropped, and say so in the report.)
 
 ## Things the next session must know
-- Run `bash scripts/setup-blender.sh` first: CG needs Blender.
-- The registry allowlist's `files` is now empty; any new script outside `src/systems/**` must not name a layer or kind ID. `rebuild_curves.py` names collections (source facts), not registry IDs.
-- The region test (≥ 15 % of vertices inside `upper_limb_left`) uses the volumes in `assets/build/region-volumes.json`, the same rule as membership (`src/regions/membership.ts`).
-- The mapping scripts now live in `src/systems/musculoskeletal/mapping/`; `REPORT-soft-tissue.md` changed in two path lines on purpose (CF notes).
-- QUESTIONS: the next is 140. Kill stale `vite preview` servers before Playwright.
+- `.cache/curve-spike/` doesn't survive the container. Re-create the region files first: `bash scripts/setup-blender.sh`, then the command in CG's notes (`docs/PLAN-milestone-15.md`, about 5 min, run in the background). Files: `.cache/curve-spike/packed/upper_limb_left-{artery,vein,nerve}-{source,6,8,12}.glb` (meshopt; the screenshots load these, so the quantisation shows). Each node is a source object name, already in world space, glTF Y-up; the left limb is at +X.
+- The numbers for the report are in `assets/audit/curve-spike.json` (`totals`, `files`, `meshes`, per-object `objects`) and CG's tables; don't re-derive them by hand.
+- The packed files carry no COLOR_0 and no material; give them one plain material under `src/scene/Lighting.tsx`'s lights (import the lighting setup, don't copy it, if that's practical from a standalone page).
+- QUESTIONS: the next is 141. Kill stale `vite preview` servers before Playwright.

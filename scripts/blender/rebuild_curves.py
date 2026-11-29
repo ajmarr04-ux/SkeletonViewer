@@ -190,6 +190,16 @@ def to_gltf_np(co):
     return np.stack([co[:, 0], co[:, 2], -co[:, 1]], axis=1)
 
 
+def dump(out):
+    """Indented JSON, except one line per object row (the rows are most of the file)."""
+    rows = {k: out[k] for k in ("objects", "meshObjects")}
+    head = json.dumps({k: v for k, v in out.items() if k not in rows}, indent=1)[:-2]
+    parts = [head]
+    for k, v in rows.items():
+        parts.append(f',\n "{k}": [\n' + ",\n".join("  " + json.dumps(r) for r in v) + "\n ]")
+    return "".join(parts) + "\n}\n"
+
+
 # --------------------------------------------------------------------- main
 
 def main():
@@ -408,10 +418,10 @@ def main():
         "objects": rows,
         "meshObjects": mesh_rows,
     }
+    text = dump(out)
     for p in [os.path.join(args.out_dir, "curve-spike.json")] + ([args.json] if args.json else []):
         with open(p, "w") as f:
-            json.dump(out, f, indent=1)
-            f.write("\n")
+            f.write(text)
     log(f"done in {out['seconds']} s")
     for g, t in totals.items():
         log(g, json.dumps(t))
