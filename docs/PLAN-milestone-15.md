@@ -35,7 +35,7 @@ Session kinds: **design** = strong model; **routine** = Sonnet is fine. No subag
 | CF | routine | The mapping scripts move into the musculoskeletal system's folder, outputs byte-identical (step 4) | none | decision 4 | `npm run ids`, `audit-soft`, `soft-ids` give byte-identical files; the allowlist has no file entries | **Done** (2026-11-29). See CF notes |
 | CG | design | `rebuild_curves.py` and the measurements: triangles for collections 5 and 7 at three settings, the left upper limb's files packed (step 5) | none | decision 5 | numbers table in CG's notes; region files in `.cache/curve-spike/`; nothing in `public/` | Done |
 | CH | routine | The curve spike's screenshot pairs and `assets/audit/REPORT-curve-spike.md` (step 6) | none | decision 5, CG | report with triangles, sizes, screenshot pairs and projected totals; **checkpoint: the user looks at the pairs** | Done (user: 8 sides) |
-| CI | design | `STATUS.md` rewritten for the platform: the new-system checklist, the descriptor reference, the generated edge-type table (step 7) | none | decision 6 | `STATUS.md` rewritten; `npm run docs:tables -- --check` in `npm run check` | Not started |
+| CI | design | `STATUS.md` rewritten for the platform: the new-system checklist, the descriptor reference, the generated edge-type table (step 7) | none | decision 6 | `STATUS.md` rewritten; `npm run docs:tables -- --check` in `npm run check` | **Done** (2026-11-29). See CI notes |
 | CJ | routine | `docs/ADDING-A-SYSTEM.md`, each step pointing at the fixture file that does it (step 8) | none | decision 7, CI | the doc written; its path test passes; **checkpoint: the user reads it** | Not started |
 | CK | routine | Wrap-up: goldens, parity, full e2e in the background, docs, `/m15/` (step 9) | none | everything above | exit criteria ticked; `/m15/` live | Not started |
 
@@ -58,7 +58,7 @@ Triggers: "begin session CC" to "begin session CK". Every session follows `docs/
 
 - [ ] `build.json` per layer; the build loops over the registry; rebuild parity with M10's files (CC, CD, CE).
 - [x] `rebuild_curves.py` and the curve spike report (CG, CH). The user chose 8 sides (recorded in the report).
-- [ ] `STATUS.md` rewritten for the platform: what a new system needs (a checklist), the descriptor reference, and the edge type table (CI).
+- [x] `STATUS.md` rewritten for the platform: what a new system needs (a checklist), the descriptor reference, and the edge type table (CI).
 - [ ] A short `docs/ADDING-A-SYSTEM.md`: the step-by-step for the next spec to point at (CJ).
 - [ ] All six goldens unchanged; old URLs open the same view; `git diff 85c43d3` empty for the paths in the header.
 - [ ] No regression: every unit and e2e test passes unchanged, except where a step lists why (spec §2.1). Performance parity (bench, perf-load, main chunk ≤ 500.1 kB).
@@ -253,3 +253,12 @@ The cap list (32 at 12 sides) is the central retinal arteries (207,360 → 9,408
 - **Output.** `assets/audit/REPORT-curve-spike.md` (rules, triangles, region files, projected totals, the pairs, what I see, the verdict section waiting for the user) and six PNGs in `assets/audit/curve-spike/` (`limb-{6,8,12}.png`, `cubital-{6,8,12}.png`, about 4.5 MB in all). Nothing in `public/`.
 - **What I see:** at limb scale none of the settings can be told from the source. In the close-up, smooth normals hide the 6-sided facets; the visible difference is small length kinks where the 10° rule leaves few segments on a bend (the same at every number of sides).
 - **Verdict (user, after CH):** 8 sides, "a good mix of triangles and quality"; written into the report.
+
+### CI (2026-11-29, design): `STATUS.md` for the platform
+- **`STATUS.md` rewritten** as one document (15 sections): what the app is; systems, layers and kinds (the two halves, isolation, the fixture, goldens); **§3 "What a new system needs"** (checklist: source and IDs, descriptors, content, geometry, checks); **§4 descriptor reference** (every field of `SystemDescriptor`, `EdgeTypeDescriptor`, `LayerDescriptor`, `KindDescriptor`, `RegionsDescriptor`, `LayerContent`/`KindContent`/`SystemContent` and `build.json`, each with what reads it); **§5 the generated edge type table**; then the still-true parts shortened (pipeline with CC–CH, loading and rendering, content formats as one table, selection/tiers/panels/search, colour, body regions, performance, differences from the three specs (a new platform-spec table), known bugs, folder layout). `STATUS-M10.md` untouched.
+- **Generated table.** `scripts/docs/tables.ts` (`npm run docs:tables [-- --check]`, the check appended to `npm run check`) splices between `<!-- generated:edge-types … -->` markers; pure helpers in `scripts/lib/doc-tables.ts` (`edgeTypeRows`, `renderEdgeTable`, `sourceLabel`, `spliceMarked`), tests `tests/docTables.test.ts` (8). Columns: edge type, label (inverse), symmetric, derived or authored, edge count, from → to kinds with counts (symmetric as `a ↔ b`), where the edges come from (front-matter folder, JSON file or rule, with counts). The content graph comes from `compileGraphFromDisk`; `located_in` from `REGIONS.membershipFile` (never in the content graph). 14 types, 20,054 edges (17,640 + 2,414).
+- **To know where each edge came from**, `compileGraph` now also returns `where` (parallel to `edges`: the source or rule that wrote each kept edge), and a rule's `where` is `<owner> rule <function name>` (was `<owner> rules`; only error messages read it). No edge, order or golden changes.
+- Counts are in the table on purpose: a content change that changes the edge counts fails `npm run check` until `npm run docs:tables` is re-run (said in `CLAUDE.md`'s new key-files row).
+- Found while writing: the old STATUS called `region_neighbour` symmetric; it is stored as written (`symmetric: false`). `.claude/agents/` still has `mesh-auditor.md` and `verifier.md` (WORKFLOW_NEW §8 says delete them); listed in §14, not changed here.
+- `CLAUDE.md`: the STATUS description, the section references (§7, §10, §11, §12), QUESTIONS 1–140 (next 141), and a key-files row for the tables script.
+

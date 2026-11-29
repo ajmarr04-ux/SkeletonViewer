@@ -25,7 +25,8 @@ export type CompileInput = {
   rules?: readonly EdgeRule[];
 };
 
-export type CompiledGraph = { edges: Edge[]; errors: string[] };
+/** `where[i]` names the source or rule that wrote `edges[i]` (the docs table of edge types reads it). */
+export type CompiledGraph = { edges: Edge[]; where: string[]; errors: string[] };
 
 const metaKey = (m: Edge["meta"]): string =>
   m
@@ -40,26 +41,28 @@ export function compileGraph(input: CompileInput): CompiledGraph {
   const types = edgeTypeIndex(input.types);
   const nodes = new Set(input.nodes);
   const edges: Edge[] = [];
+  const where: string[] = [];
   const seen = new Set<string>();
   const errors: string[] = [];
 
-  const add = (where: string, e: Edge, derived: boolean) => {
+  const add = (from: string, e: Edge, derived: boolean) => {
     const t = types.edgeType(e.type);
-    if (!t) return void errors.push(`${where}: edge type ${e.type} is not registered`);
-    if (t.derived && !derived) return void errors.push(`${where}: ${e.type} is derived and can't be written by a file`);
+    if (!t) return void errors.push(`${from}: edge type ${e.type} is not registered`);
+    if (t.derived && !derived) return void errors.push(`${from}: ${e.type} is derived and can't be written by a file`);
     const missing = [e.from, e.to].filter((x) => !nodes.has(x));
-    if (missing.length > 0) return void errors.push(`${where}: ${e.type} ${e.from} → ${e.to}: ${[...new Set(missing)].join(", ")} not known`);
-    if (e.from === e.to) return void errors.push(`${where}: ${e.type} ${e.from} → itself`);
+    if (missing.length > 0) return void errors.push(`${from}: ${e.type} ${e.from} → ${e.to}: ${[...new Set(missing)].join(", ")} not known`);
+    if (e.from === e.to) return void errors.push(`${from}: ${e.type} ${e.from} → itself`);
     const stored: Edge = t.symmetric && e.to < e.from ? { ...e, from: e.to, to: e.from } : e;
     const k = edgeKey(stored);
     if (seen.has(k)) return;
     seen.add(k);
     edges.push(stored);
+    where.push(from);
   };
 
   for (const s of input.sources) for (const e of s.edges) add(s.where, e, false);
   for (const r of input.rules ?? []) for (const e of r.derive(edges.slice())) add(r.where, e, true);
-  return { edges, errors };
+  return { edges, where, errors };
 }
 
 /** Edge counts per type, in the registered order (types with none left out). */

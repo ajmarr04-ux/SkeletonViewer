@@ -1,17 +1,20 @@
-# Handoff — written 2026-11-29 at the end of M15 CH
+# Handoff — written 2026-11-29 at the end of M15 CI
 
 ## Next session
-CI (design): `STATUS.md` rewritten for the platform: the new-system checklist, the descriptor reference, the generated edge-type table (plan step 7, decision 6). Done when: `STATUS.md` rewritten; `npm run docs:tables -- --check` in `npm run check`.
+CJ (routine): `docs/ADDING-A-SYSTEM.md`, a short numbered list of what to write for a new system, each step naming the fixture file that does it for `demo` (plan step 8, decision 7).
+Done when: the doc is written; `tests/docsPaths.test.ts` (every backticked repo path in the doc exists) passes; **checkpoint: the user reads it**.
 
 ## State
-- Last commit: M15 CH (screenshot pairs, `scripts/curve-spike/`, `REPORT-curve-spike.md`)
-- `npm run check`: pass (904 tests)
+- Last commit: M15 CI (`STATUS.md` rewritten, `scripts/docs/tables.ts`, `npm run docs:tables -- --check` in `npm run check`)
+- `npm run check`: pass (912 tests); `npm run golden`: unchanged
 - Open fan-out work: none
 
 ## Waiting on the user
-- QUESTIONS 140: still open. CH took the default (the 22 lung and heart vessels are left out of the pictures by name, and the limb is framed laterally of the rib cage; the numbers keep them). If the user wants them drawn, change `THORACIC` in `scripts/curve-spike/views.ts` and re-run `shots.ts`.
+- QUESTIONS 140: still open (default taken in CH; numbers unaffected).
 
 ## Things the next session must know
-- The curve spike verdict is 8 sides (recorded in `assets/audit/REPORT-curve-spike.md`).
-- Re-running the screenshots needs `.cache/curve-spike/packed/` (CG's command in the plan notes, about 5 min), then `npx tsx scripts/curve-spike/shots.ts` (about 2 min).
+- `STATUS.md` §3 is the checklist CJ turns into steps; §4 is the descriptor reference to point at. Keep the doc short and reuse §3's order.
+- The edge type table in `STATUS.md` §5 is generated: never edit between its markers; any change to edge counts needs `npm run docs:tables`.
+- `compileGraph` now returns `where` alongside `edges`; rule `where` strings are `<owner> rule <fn name>`.
+- Fixture files to cite: `tests/fixtures/systems/{registry,registry.content,vite}.ts`, `demo/{system,edges,content}.ts`, `demo/widgets/{layer,content,compile,generate,membership}.ts`, `build.json`, `content/`.
 - QUESTIONS: the next is 141. Kill stale `vite preview` servers before Playwright.
