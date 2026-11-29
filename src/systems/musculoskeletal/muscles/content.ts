@@ -59,6 +59,7 @@ export type MusclePartFm = z.infer<typeof musclePartSchema>;
 
 export const musclesContent = defineLayerContent({
   folder: "muscles",
+  build: "src/systems/musculoskeletal/muscles/build.json",
   searchChunk: "virtual:skeleton-search-muscles",
   idsFile: "content/soft-ids.json",
   kinds: {

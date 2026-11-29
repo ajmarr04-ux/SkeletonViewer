@@ -2,7 +2,8 @@
 // and the Blender manifests (Milestone 1 step 4; M6 step 6 adds the four
 // soft-tissue layer files). Exits non-zero on failure. M13 (plan decision 9):
 // a layer chunked by body region is checked over the union of its chunks, the
-// same way as a single file, plus every structure in its home chunk.
+// same way as a single file, plus every structure in its home chunk. M15 CD:
+// the budgets are each layer's build.json (scripts/lib/build-config.ts).
 //   npx tsx scripts/check-models.ts      (npm run check-models)
 //   SKV_REGISTRY=fixture npx tsx scripts/check-models.ts   the fixture layer's own files only
 //   --models <dir>     read the .glb files from <dir> instead of public/models
@@ -17,10 +18,10 @@ import { MeshoptDecoder } from "meshoptimizer";
 import { checkChunks, chunkStem, type LayerChunks } from "../src/regions/chunks";
 import { EAGER_LAYER } from "../src/systems/registry";
 import { readChunkTable, readLayerIds } from "./lib/index-plugin";
+import { layerBudget } from "./lib/build-config";
 import { registryOption } from "./lib/registry-option";
 import {
   LAYER_FILES,
-  TRI_TOLERANCE,
   checkSize,
   checkTriangles,
   compareBounds,
@@ -28,8 +29,6 @@ import {
   expectedLayerNodeNames,
   expectedNodeNames,
   fileStem,
-  layerBudget,
-  lodBudget,
   manifestFile,
   type Bounds,
   type IdEntry,
@@ -149,17 +148,21 @@ if (reg?.modelFiles) {
   const layerIds = readLayerIds(reg);
   for (const [layer, where] of Object.entries(reg.modelFiles)) {
     const { models } = reg.layers.find((l) => l.id === layer)!;
-    const budget = (lod: "high" | "low"): LodBudget => ({ maxBytes: models.budgets[lod].maxMiB * 1024 * 1024, targetTris: models.budgets[lod].targetTris, triTolerance: TRI_TOLERANCE });
     const expected = layerIds.filter((e) => e.layer === layer && e.meshAvailable).map((e) => e.id);
-    const manifest = manifestsArg ? join(manifestsDir, basename(where.manifest)) : where.manifest;
+    const manifest = readJson<Manifest>(manifestsArg ? join(manifestsDir, basename(where.manifest)) : where.manifest);
+    const src = manifest.sourceTris ?? Infinity;
+    const budget = (lod: "high" | "low") => layerBudget(layer, lod, src, reg.content);
     const dir = modelsArg ? modelsDir : where.dir;
-    await checkFile(models.file, expected, readJson<Manifest>(manifest), { high: budget("high"), low: budget("low") }, { dir, chunks: chunkTable[layer] });
+    await checkFile(models.file, expected, manifest, { high: budget("high"), low: budget("low") }, { dir, chunks: chunkTable[layer] });
   }
 } else {
   // The eager layer (the skeleton), then every lazy layer and overlay, from the registry.
-  await checkFile(fileStem(EAGER_LAYER), expectedNodeNames(ids), readJson<Manifest>(join(manifestsDir, manifestFile(EAGER_LAYER))), {
-    high: lodBudget(EAGER_LAYER, "high"),
-    low: lodBudget(EAGER_LAYER, "low"),
+  // Every file's triangle target is capped at its manifest's source total (M6 plan decision 8; above the target for the bones).
+  const eager = readJson<Manifest>(join(manifestsDir, manifestFile(EAGER_LAYER)));
+  const eagerSrc = eager.sourceTris ?? Infinity;
+  await checkFile(fileStem(EAGER_LAYER), expectedNodeNames(ids), eager, {
+    high: layerBudget(EAGER_LAYER, "high", eagerSrc),
+    low: layerBudget(EAGER_LAYER, "low", eagerSrc),
   });
   for (const layer of LAYER_FILES) {
     const manifest = readJson<Manifest>(join(manifestsDir, manifestFile(layer)));

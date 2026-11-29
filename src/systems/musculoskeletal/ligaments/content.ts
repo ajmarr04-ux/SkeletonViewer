@@ -48,6 +48,7 @@ export const ligamentEdges = (fm: LigamentFm): Edge[] => [
 
 export const ligamentsContent = defineLayerContent({
   folder: "ligaments",
+  build: "src/systems/musculoskeletal/ligaments/build.json",
   searchChunk: "virtual:skeleton-search-ligaments",
   idsFile: "content/soft-ids.json",
   kinds: {

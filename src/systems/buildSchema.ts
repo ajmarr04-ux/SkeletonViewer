@@ -1,0 +1,128 @@
+// A layer's build configuration, `build.json` (SPEC-platform.md §9.1; M15 plan
+// decision 2): what its model files are built from and their budgets. One file
+// per layer, beside its descriptor (`src/systems/<system>/<layer>/build.json`),
+// named by the content half's `build`. The authoring half only: zod, so never
+// in the main chunk. Read by `scripts/lib/build-config.ts` (check-models,
+// perf-load) and, from M15 CE, by the Blender build (plain `json`, no
+// re-validation: it fails on a missing key).
+
+import { z } from "zod";
+
+const repoPath = z.string().regex(/^[\w.-]+(\/[\w.() -]+)*$/, "a path relative to the repository root");
+const positive = z.number().positive();
+const count = z.number().int().positive();
+
+/** One LOD of one model file: the triangle target (±15 % in check-models), the size cap, and the decimation exponent (Blender builds). */
+const lodSchema = z.strictObject({
+  targetTris: count,
+  maxMiB: positive,
+  /** Per-object budget t = k · w · n^alpha: below 1, big meshes give up proportionally more. */
+  alpha: z.number().gt(0).lte(1).optional(),
+});
+
+/** A decimation weight rule over the ids file's fields; the first rule that matches wins, else 1. */
+const weightSchema = z.union([
+  z.strictObject({ kind: z.string(), weight: positive }),
+  z.strictObject({ groupHas: z.string(), weight: positive }),
+  z.strictObject({ idPrefix: z.string(), weight: positive }),
+]);
+
+const fileSchema = z.strictObject({
+  /** `public/models/<stem>-<lod>.glb` (`<stem>-<coarse>-<lod>.glb` when chunked by region). */
+  stem: z.string().regex(/^[a-z][a-z0-9-]*$/),
+  /** The descriptor overlay this file is (`OverlaySpec.id`), or null for the layer's own structures. */
+  overlay: z.string().nullable(),
+  /** Which key of the mapping file lists this file's structures (`map`, or the overlay's `attachments`). Blender builds only. */
+  mapKey: z.string().optional(),
+  lods: z.strictObject({ high: lodSchema, low: lodSchema }),
+  /** Per-object triangle floor (or the source count, if lower). Blender builds only. */
+  minTris: count.optional(),
+  /** First match wins; an empty list = every object weighs 1. Blender builds only. */
+  weights: z.array(weightSchema).optional(),
+  /** Smallest AO spread (p95 − p5) that counts as a real bake. Blender builds only. */
+  aoMinSpread: z.number().nonnegative().optional(),
+});
+
+const blendSource = z.strictObject({
+  /** The pinned source `scripts/setup-blender.sh` fetches; the only one today. */
+  blend: z.literal("z-anatomy"),
+  /** Source collections the layer's audit read (documentation; the build reads the mapping). */
+  collections: z.array(z.string()).min(1),
+  mapping: repoPath,
+  ids: repoPath,
+  audit: repoPath,
+  /** Rows of `ids` that belong to this layer (soft layers share one ids file); null = every row. */
+  filter: z.strictObject({ layer: z.string() }).nullable(),
+});
+
+const generatorSource = z.strictObject({
+  /** A script that writes the layer's files itself (the fixture's widgets: no Blender). */
+  generator: repoPath,
+});
+
+const compressSchema = z.strictObject({
+  /** gltfpack position quantisation bits (`-vp`). */
+  vp: z.number().int().min(8).max(16),
+});
+
+const common = {
+  /** Every model file the layer builds, its own first, then its overlays'. */
+  files: z.array(fileSchema).min(1),
+  /** Must equal the descriptor's `models.chunking` (tests/buildConfig.test.ts). */
+  chunking: z.enum(["single", "region"]),
+  compress: compressSchema,
+};
+
+export const blendBuildSchema = z.strictObject({
+  source: blendSource,
+  ...common,
+  cleanup: z.strictObject({
+    /** Merge vertices by distance (m). */
+    mergeDist: positive,
+    /** Holes with more boundary edges than this stay open. */
+    holeMaxEdges: count,
+    /** World bounding box against the audit's (m). */
+    bboxTol: positive,
+    /** "volume": reverse a structure whose signed volume is negative; "volume+ao": then also reverse one that bakes darker than `ao.flipBelow` if that makes it lighter. */
+    orient: z.enum(["volume", "volume+ao"]),
+  }),
+  ao: z.strictObject({
+    /** Cycles CPU bake, falling back to the scripted ray-cast. */
+    method: z.enum(["cycles", "raycast"]),
+    /** "object": each structure only occludes itself; "layer": one bake with the whole layer visible (pipeline_lib's "skeleton" scope). */
+    scope: z.enum(["object", "layer"]),
+    samples: count,
+    /** Occlusion search distance (m). */
+    distance: positive,
+    /** Mean AO below which `orient: "volume+ao"` tries the reverse winding; null without it. */
+    flipBelow: z.number().gt(0).lt(1).nullable(),
+  }),
+  /** The material the AO bake assigns (the files are exported without materials). */
+  material: z.string(),
+});
+
+export const generatorBuildSchema = z.strictObject({ source: generatorSource, ...common });
+
+export const buildConfigSchema = z.union([blendBuildSchema, generatorBuildSchema]);
+
+export type BuildConfig = z.infer<typeof buildConfigSchema>;
+export type BuildFile = BuildConfig["files"][number];
+export type BuildLod = BuildFile["lods"]["high"];
+
+/** Rules a schema can't state: unique stems, a Blender file's own fields, `volume+ao` ⇔ `flipBelow`. Error lines, empty when fine. */
+export function buildConfigErrors(c: BuildConfig, where: string): string[] {
+  const errors: string[] = [];
+  const stems = c.files.map((f) => f.stem);
+  if (new Set(stems).size !== stems.length) errors.push(`${where}: a file stem is listed twice (${stems.join(", ")})`);
+  if (c.files[0]!.overlay !== null) errors.push(`${where}: the first file must be the layer's own (overlay null)`);
+  if ("blend" in c.source) {
+    const b = c as z.infer<typeof blendBuildSchema>;
+    for (const f of c.files) {
+      for (const key of ["mapKey", "minTris", "weights", "aoMinSpread"] as const) if (f[key] === undefined) errors.push(`${where}: ${f.stem} needs ${key} (a Blender build)`);
+      for (const lod of ["high", "low"] as const) if (f.lods[lod].alpha === undefined) errors.push(`${where}: ${f.stem} ${lod} needs alpha (a Blender build)`);
+    }
+    if ((b.cleanup.orient === "volume+ao") !== (b.ao.flipBelow !== null)) errors.push(`${where}: ao.flipBelow is set exactly when cleanup.orient is "volume+ao"`);
+  }
+  for (const f of c.files) if (f.lods.high.targetTris < f.lods.low.targetTris) errors.push(`${where}: ${f.stem}'s high target is below its low one`);
+  return errors;
+}

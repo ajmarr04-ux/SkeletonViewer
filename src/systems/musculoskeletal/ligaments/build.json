@@ -1,0 +1,57 @@
+{
+  "source": {
+    "blend": "z-anatomy",
+    "collections": [
+      "1: Skeletal system",
+      "2: Muscular insertions",
+      "3: Joints",
+      "4: Muscular system"
+    ],
+    "mapping": "assets/mapping/soft-to-id.json",
+    "ids": "content/soft-ids.json",
+    "audit": "assets/audit/soft-tissue.json",
+    "filter": {
+      "layer": "ligaments"
+    }
+  },
+  "files": [
+    {
+      "stem": "ligaments",
+      "overlay": null,
+      "mapKey": "map",
+      "lods": {
+        "high": {
+          "targetTris": 120000,
+          "maxMiB": 2.5,
+          "alpha": 0.85
+        },
+        "low": {
+          "targetTris": 40000,
+          "maxMiB": 1,
+          "alpha": 0.6
+        }
+      },
+      "minTris": 100,
+      "weights": [],
+      "aoMinSpread": 0.05
+    }
+  ],
+  "chunking": "single",
+  "compress": {
+    "vp": 14
+  },
+  "cleanup": {
+    "mergeDist": 1e-06,
+    "holeMaxEdges": 100,
+    "bboxTol": 0.0001,
+    "orient": "volume+ao"
+  },
+  "ao": {
+    "method": "cycles",
+    "scope": "object",
+    "samples": 32,
+    "distance": 0.02,
+    "flipBelow": 0.3
+  },
+  "material": "bone"
+}

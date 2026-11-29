@@ -23,7 +23,7 @@
 // before turning the layer on (diagnosis).
 //
 // M14 BZ: "largest" is read from the registry, the lazy layer with the
-// largest high-LOD budget (`models.budgets.high.targetTris`, then `maxMiB`),
+// largest high-LOD budget (its build.json's `lods.high.targetTris`, then `maxMiB`; M15 CD),
 // so this script names no layer.
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer, type Server } from "node:http";
@@ -31,7 +31,7 @@ import { extname, join, normalize } from "node:path";
 import { createGzip } from "node:zlib";
 import { chromium, devices, type BrowserContextOptions } from "playwright";
 import { layerDescriptor, layerLabel } from "../src/systems/registry";
-import { largestLazyLayer } from "./lib/model-checks";
+import { largestLazyLayer } from "./lib/build-config";
 
 const TYPES: Record<string, string> = {
   ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json",
