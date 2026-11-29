@@ -82,7 +82,7 @@ What I see (to be confirmed by the user):
 
 ## The user's verdict
 
-*Pending: the CH checkpoint. Record which setting looks acceptable, for each view, here.*
+**8 sides** (the user, 2026-11-29, after the CH pairs): "a good mix of triangles and quality", for both views. For the next spec, the whole-body curves at 8 sides are 1,190,284 triangles, measured, and about 5.1 MB packed, projected. The left upper limb at 8 sides is 144,644 triangles and 0.61 MB, measured. The other settings: `maxAngle` 10°, cap 10,000 triangles, ends closed.
 
 ## For the next spec
 
