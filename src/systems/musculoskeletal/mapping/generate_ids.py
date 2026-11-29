@@ -1,6 +1,6 @@
 """Generate content/ids.json and assets/mapping/source-to-id.json.
 
-Usage: python3 scripts/mapping/generate_ids.py
+Usage: python3 src/systems/musculoskeletal/mapping/generate_ids.py
 Reads assets/audit/z-anatomy.json and fails if any mapped source object is
 missing, if any audited object is neither mapped nor explicitly excluded, or
 if a side suffix disagrees with the mesh position (patient right = -X in the
@@ -10,7 +10,7 @@ import json
 import pathlib
 import sys
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
+ROOT = pathlib.Path(__file__).resolve().parents[4]
 AUDIT = ROOT / "assets/audit/z-anatomy.json"
 IDS_OUT = ROOT / "content/ids.json"
 MAP_OUT = ROOT / "assets/mapping/source-to-id.json"

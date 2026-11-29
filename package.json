@@ -6,9 +6,9 @@
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "ids": "python3 scripts/mapping/generate_ids.py",
-    "audit-soft": "python3 scripts/mapping/classify_soft_tissue.py",
-    "soft-ids": "python3 scripts/mapping/generate_soft_ids.py",
+    "ids": "python3 src/systems/musculoskeletal/mapping/generate_ids.py",
+    "audit-soft": "python3 src/systems/musculoskeletal/mapping/classify_soft_tissue.py",
+    "soft-ids": "python3 src/systems/musculoskeletal/mapping/generate_soft_ids.py",
     "check-models": "tsx scripts/check-models.ts",
     "models:parity": "tsx scripts/models/parity.ts",
     "build-models": "bash scripts/build-models.sh",

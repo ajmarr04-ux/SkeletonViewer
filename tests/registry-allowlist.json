@@ -1,18 +1,5 @@
 {
-  "files": {
-    "scripts/mapping/classify_soft_tissue.py": {
-      "milestone": "M15",
-      "reason": "M6 soft-tissue classifier (layer and kind per source object); M15's per-system mapping."
-    },
-    "scripts/mapping/generate_ids.py": {
-      "milestone": "M15",
-      "reason": "Bone and tooth ID generator; M15's per-system mapping."
-    },
-    "scripts/mapping/generate_soft_ids.py": {
-      "milestone": "M15",
-      "reason": "Soft-tissue ID generator (layers, kinds); M15's per-system mapping."
-    }
-  },
+  "files": {},
   "otherVocabulary": [
     {
       "literal": "bone",
