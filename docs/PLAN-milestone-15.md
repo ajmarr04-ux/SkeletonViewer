@@ -34,7 +34,7 @@ Session kinds: **design** = strong model; **routine** = Sonnet is fine. No subag
 | CE | design | One generic Blender build reading `build.json`, and `build-models.sh` looping over the registry (step 3) | none | decision 3, CD | parity with CC's baseline for all five files; the three build entries gone from the allowlist | **Done** (2026-11-29). See CE notes |
 | CF | routine | The mapping scripts move into the musculoskeletal system's folder, outputs byte-identical (step 4) | none | decision 4 | `npm run ids`, `audit-soft`, `soft-ids` give byte-identical files; the allowlist has no file entries | **Done** (2026-11-29). See CF notes |
 | CG | design | `rebuild_curves.py` and the measurements: triangles for collections 5 and 7 at three settings, the left upper limb's files packed (step 5) | none | decision 5 | numbers table in CG's notes; region files in `.cache/curve-spike/`; nothing in `public/` | Done |
-| CH | routine | The curve spike's screenshot pairs and `assets/audit/REPORT-curve-spike.md` (step 6) | none | decision 5, CG | report with triangles, sizes, screenshot pairs and projected totals; **checkpoint: the user looks at the pairs** | Not started |
+| CH | routine | The curve spike's screenshot pairs and `assets/audit/REPORT-curve-spike.md` (step 6) | none | decision 5, CG | report with triangles, sizes, screenshot pairs and projected totals; **checkpoint: the user looks at the pairs** | Done (awaiting the user's look) |
 | CI | design | `STATUS.md` rewritten for the platform: the new-system checklist, the descriptor reference, the generated edge-type table (step 7) | none | decision 6 | `STATUS.md` rewritten; `npm run docs:tables -- --check` in `npm run check` | Not started |
 | CJ | routine | `docs/ADDING-A-SYSTEM.md`, each step pointing at the fixture file that does it (step 8) | none | decision 7, CI | the doc written; its path test passes; **checkpoint: the user reads it** | Not started |
 | CK | routine | Wrap-up: goldens, parity, full e2e in the background, docs, `/m15/` (step 9) | none | everything above | exit criteria ticked; `/m15/` live | Not started |
@@ -57,7 +57,7 @@ Triggers: "begin session CC" to "begin session CK". Every session follows `docs/
 ## Exit criteria (from `SPEC-platform.md` §11, M15)
 
 - [ ] `build.json` per layer; the build loops over the registry; rebuild parity with M10's files (CC, CD, CE).
-- [ ] `rebuild_curves.py` and the curve spike report (CG, CH).
+- [x] `rebuild_curves.py` and the curve spike report (CG, CH). The user's verdict on the pairs is still to be recorded in the report.
 - [ ] `STATUS.md` rewritten for the platform: what a new system needs (a checklist), the descriptor reference, and the edge type table (CI).
 - [ ] A short `docs/ADDING-A-SYSTEM.md`: the step-by-step for the next spec to point at (CJ).
 - [ ] All six goldens unchanged; old URLs open the same view; `git diff 85c43d3` empty for the paths in the header.
@@ -245,4 +245,11 @@ The cap list (32 at 12 sides) is the central retinal arteries (207,360 → 9,408
 - **Nothing moved:** the packed files' overall bounds agree with the source's within 0.1 mm per class and setting (decoded with `@gltf-transform/core`, a scratch check; not gated). Left-side curves are negative-scale, flipped on export.
 - **Finding: the region takes in thoracic vessels** (QUESTIONS 140). The shoulder box, fitted around the scapula, reaches over the left lung, so 22 lung and heart vessels count as upper limb (lung segmental vessels up to 100 % inside; circumflex artery 76 %). Kept, since the rule is the plan's; the table's last row gives their share, and the bytes per triangle barely change without them. CH should frame the limb itself in its screenshots.
 - Nothing in `public/`, no descriptor, no layer. `git diff 85c43d3` for the header's paths: only `content/QUESTIONS.md` (CF's two path lines and question 140).
+
+### CH (2026-11-29, routine): screenshot pairs and report
+- **Script.** `npx tsx scripts/curve-spike/shots.ts [packed_dir=.cache/curve-spike/packed] [out_dir=assets/audit/curve-spike]` (about 2 min). Vite serves `scripts/curve-spike/page.tsx` (packed files under `/packed/`); two R3F canvases side by side, the source and one setting, each with the app's own `<Lighting />` (imported, not copied), `FOV_DEG`, the packed files through the Meshopt decoder, one `MeshStandardMaterial` per class in the proposed future-system colours (`tests/fixtures/future-colours.json`). Views and the thoracic filter in `views.ts`. Playwright's Chromium at deviceScaleFactor 2; `shots.json` records the triangles drawn per pane.
+- The region files from CG were still in `.cache/curve-spike/packed/` (sizes checked against `curve-spike.json`), so CG's rebuild wasn't re-run.
+- **QUESTIONS 140 (no answer yet): default taken.** The 22 lung and heart vessels are left out of the pictures (name filter `/lung|heart|cardiac|ventric|pulmonary/i`, exactly 22 matched, 132,480 source triangles), and the limb view is framed laterally of the rib cage (x 0.128 to 0.376 m); a few intercostal curves still show at its left edge. All numbers keep them.
+- **Output.** `assets/audit/REPORT-curve-spike.md` (rules, triangles, region files, projected totals, the pairs, what I see, the verdict section waiting for the user) and six PNGs in `assets/audit/curve-spike/` (`limb-{6,8,12}.png`, `cubital-{6,8,12}.png`, about 4.5 MB in all). Nothing in `public/`.
+- **What I see:** at limb scale none of the settings can be told from the source. In the close-up, smooth normals hide the 6-sided facets; the visible difference is small length kinks where the 10° rule leaves few segments on a bend (the same at every number of sides).
 

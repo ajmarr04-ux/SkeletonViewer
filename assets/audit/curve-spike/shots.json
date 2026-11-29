@@ -1,0 +1,393 @@
+{
+  "generatedBy": "scripts/curve-spike/shots.ts",
+  "views": {
+    "limb": {
+      "title": "Whole left upper limb, anterior",
+      "target": [
+        0.252,
+        1.065,
+        0
+      ],
+      "from": [
+        0,
+        0,
+        1
+      ],
+      "height": 0.82,
+      "width": 0.248,
+      "size": [
+        290,
+        960
+      ]
+    },
+    "cubital": {
+      "title": "Cubital fossa (left), anterior close-up",
+      "target": [
+        0.215,
+        1.09,
+        -0.02
+      ],
+      "from": [
+        0,
+        0,
+        1
+      ],
+      "height": 0.15,
+      "width": 0.13,
+      "size": [
+        520,
+        600
+      ]
+    }
+  },
+  "shots": {
+    "limb-6": {
+      "6": {
+        "tris": 90820,
+        "hidden": [
+          "Anterior_segmental_artery_of_left_lung",
+          "Apical_segmental_artery_of_left_lung",
+          "Circumflex_artery_of_heart",
+          "Inferior_lingular_artery_of_left_lung",
+          "Lateral_basal_segmental_artery_of_left_lung",
+          "Left_pulmonary_artery",
+          "Medial_basal_segmental_artery_of_left_lung",
+          "Posterior_basal_segmental_artery_of_left_lung",
+          "Posterior_segmental_artery_of_left_lung",
+          "Septal_branches_of_anterior_interventricular_artery",
+          "Superior_lingular_artery_of_left_lung",
+          "Superior_segmental_artery_of_left_lung",
+          "Anterior_vein_of_left_lung",
+          "Apicoposterior_vein_of_left_lung",
+          "Great_cardiac_vein",
+          "Inferior_basal_vein_of_left_lung",
+          "Inferior_lingular_vein_of_left_lung",
+          "Inferior_vein_of_left_ventricle",
+          "Lingular_vein_of_left_lung",
+          "Superior_basal_vein_of_left_lung",
+          "Superior_lingular_vein_of_left_lung",
+          "Superior_vein_of_left_lung"
+        ]
+      },
+      "view": "Whole left upper limb, anterior",
+      "setting": "6",
+      "source": {
+        "tris": 504000,
+        "hidden": [
+          "Anterior_segmental_artery_of_left_lung",
+          "Apical_segmental_artery_of_left_lung",
+          "Circumflex_artery_of_heart",
+          "Inferior_lingular_artery_of_left_lung",
+          "Lateral_basal_segmental_artery_of_left_lung",
+          "Left_pulmonary_artery",
+          "Medial_basal_segmental_artery_of_left_lung",
+          "Posterior_basal_segmental_artery_of_left_lung",
+          "Posterior_segmental_artery_of_left_lung",
+          "Septal_branches_of_anterior_interventricular_artery",
+          "Superior_lingular_artery_of_left_lung",
+          "Superior_segmental_artery_of_left_lung",
+          "Anterior_vein_of_left_lung",
+          "Apicoposterior_vein_of_left_lung",
+          "Great_cardiac_vein",
+          "Inferior_basal_vein_of_left_lung",
+          "Inferior_lingular_vein_of_left_lung",
+          "Inferior_vein_of_left_ventricle",
+          "Lingular_vein_of_left_lung",
+          "Superior_basal_vein_of_left_lung",
+          "Superior_lingular_vein_of_left_lung",
+          "Superior_vein_of_left_lung"
+        ]
+      }
+    },
+    "limb-8": {
+      "8": {
+        "tris": 113424,
+        "hidden": [
+          "Anterior_segmental_artery_of_left_lung",
+          "Apical_segmental_artery_of_left_lung",
+          "Circumflex_artery_of_heart",
+          "Inferior_lingular_artery_of_left_lung",
+          "Lateral_basal_segmental_artery_of_left_lung",
+          "Left_pulmonary_artery",
+          "Medial_basal_segmental_artery_of_left_lung",
+          "Posterior_basal_segmental_artery_of_left_lung",
+          "Posterior_segmental_artery_of_left_lung",
+          "Septal_branches_of_anterior_interventricular_artery",
+          "Superior_lingular_artery_of_left_lung",
+          "Superior_segmental_artery_of_left_lung",
+          "Anterior_vein_of_left_lung",
+          "Apicoposterior_vein_of_left_lung",
+          "Great_cardiac_vein",
+          "Inferior_basal_vein_of_left_lung",
+          "Inferior_lingular_vein_of_left_lung",
+          "Inferior_vein_of_left_ventricle",
+          "Lingular_vein_of_left_lung",
+          "Superior_basal_vein_of_left_lung",
+          "Superior_lingular_vein_of_left_lung",
+          "Superior_vein_of_left_lung"
+        ]
+      },
+      "view": "Whole left upper limb, anterior",
+      "setting": "8",
+      "source": {
+        "tris": 504000,
+        "hidden": [
+          "Anterior_segmental_artery_of_left_lung",
+          "Apical_segmental_artery_of_left_lung",
+          "Circumflex_artery_of_heart",
+          "Inferior_lingular_artery_of_left_lung",
+          "Lateral_basal_segmental_artery_of_left_lung",
+          "Left_pulmonary_artery",
+          "Medial_basal_segmental_artery_of_left_lung",
+          "Posterior_basal_segmental_artery_of_left_lung",
+          "Posterior_segmental_artery_of_left_lung",
+          "Septal_branches_of_anterior_interventricular_artery",
+          "Superior_lingular_artery_of_left_lung",
+          "Superior_segmental_artery_of_left_lung",
+          "Anterior_vein_of_left_lung",
+          "Apicoposterior_vein_of_left_lung",
+          "Great_cardiac_vein",
+          "Inferior_basal_vein_of_left_lung",
+          "Inferior_lingular_vein_of_left_lung",
+          "Inferior_vein_of_left_ventricle",
+          "Lingular_vein_of_left_lung",
+          "Superior_basal_vein_of_left_lung",
+          "Superior_lingular_vein_of_left_lung",
+          "Superior_vein_of_left_lung"
+        ]
+      }
+    },
+    "limb-12": {
+      "12": {
+        "tris": 158368,
+        "hidden": [
+          "Anterior_segmental_artery_of_left_lung",
+          "Apical_segmental_artery_of_left_lung",
+          "Circumflex_artery_of_heart",
+          "Inferior_lingular_artery_of_left_lung",
+          "Lateral_basal_segmental_artery_of_left_lung",
+          "Left_pulmonary_artery",
+          "Medial_basal_segmental_artery_of_left_lung",
+          "Posterior_basal_segmental_artery_of_left_lung",
+          "Posterior_segmental_artery_of_left_lung",
+          "Septal_branches_of_anterior_interventricular_artery",
+          "Superior_lingular_artery_of_left_lung",
+          "Superior_segmental_artery_of_left_lung",
+          "Anterior_vein_of_left_lung",
+          "Apicoposterior_vein_of_left_lung",
+          "Great_cardiac_vein",
+          "Inferior_basal_vein_of_left_lung",
+          "Inferior_lingular_vein_of_left_lung",
+          "Inferior_vein_of_left_ventricle",
+          "Lingular_vein_of_left_lung",
+          "Superior_basal_vein_of_left_lung",
+          "Superior_lingular_vein_of_left_lung",
+          "Superior_vein_of_left_lung"
+        ]
+      },
+      "view": "Whole left upper limb, anterior",
+      "setting": "12",
+      "source": {
+        "tris": 504000,
+        "hidden": [
+          "Anterior_segmental_artery_of_left_lung",
+          "Apical_segmental_artery_of_left_lung",
+          "Circumflex_artery_of_heart",
+          "Inferior_lingular_artery_of_left_lung",
+          "Lateral_basal_segmental_artery_of_left_lung",
+          "Left_pulmonary_artery",
+          "Medial_basal_segmental_artery_of_left_lung",
+          "Posterior_basal_segmental_artery_of_left_lung",
+          "Posterior_segmental_artery_of_left_lung",
+          "Septal_branches_of_anterior_interventricular_artery",
+          "Superior_lingular_artery_of_left_lung",
+          "Superior_segmental_artery_of_left_lung",
+          "Anterior_vein_of_left_lung",
+          "Apicoposterior_vein_of_left_lung",
+          "Great_cardiac_vein",
+          "Inferior_basal_vein_of_left_lung",
+          "Inferior_lingular_vein_of_left_lung",
+          "Inferior_vein_of_left_ventricle",
+          "Lingular_vein_of_left_lung",
+          "Superior_basal_vein_of_left_lung",
+          "Superior_lingular_vein_of_left_lung",
+          "Superior_vein_of_left_lung"
+        ]
+      }
+    },
+    "cubital-6": {
+      "6": {
+        "tris": 90820,
+        "hidden": [
+          "Anterior_segmental_artery_of_left_lung",
+          "Apical_segmental_artery_of_left_lung",
+          "Circumflex_artery_of_heart",
+          "Inferior_lingular_artery_of_left_lung",
+          "Lateral_basal_segmental_artery_of_left_lung",
+          "Left_pulmonary_artery",
+          "Medial_basal_segmental_artery_of_left_lung",
+          "Posterior_basal_segmental_artery_of_left_lung",
+          "Posterior_segmental_artery_of_left_lung",
+          "Septal_branches_of_anterior_interventricular_artery",
+          "Superior_lingular_artery_of_left_lung",
+          "Superior_segmental_artery_of_left_lung",
+          "Anterior_vein_of_left_lung",
+          "Apicoposterior_vein_of_left_lung",
+          "Great_cardiac_vein",
+          "Inferior_basal_vein_of_left_lung",
+          "Inferior_lingular_vein_of_left_lung",
+          "Inferior_vein_of_left_ventricle",
+          "Lingular_vein_of_left_lung",
+          "Superior_basal_vein_of_left_lung",
+          "Superior_lingular_vein_of_left_lung",
+          "Superior_vein_of_left_lung"
+        ]
+      },
+      "view": "Cubital fossa (left), anterior close-up",
+      "setting": "6",
+      "source": {
+        "tris": 504000,
+        "hidden": [
+          "Anterior_segmental_artery_of_left_lung",
+          "Apical_segmental_artery_of_left_lung",
+          "Circumflex_artery_of_heart",
+          "Inferior_lingular_artery_of_left_lung",
+          "Lateral_basal_segmental_artery_of_left_lung",
+          "Left_pulmonary_artery",
+          "Medial_basal_segmental_artery_of_left_lung",
+          "Posterior_basal_segmental_artery_of_left_lung",
+          "Posterior_segmental_artery_of_left_lung",
+          "Septal_branches_of_anterior_interventricular_artery",
+          "Superior_lingular_artery_of_left_lung",
+          "Superior_segmental_artery_of_left_lung",
+          "Anterior_vein_of_left_lung",
+          "Apicoposterior_vein_of_left_lung",
+          "Great_cardiac_vein",
+          "Inferior_basal_vein_of_left_lung",
+          "Inferior_lingular_vein_of_left_lung",
+          "Inferior_vein_of_left_ventricle",
+          "Lingular_vein_of_left_lung",
+          "Superior_basal_vein_of_left_lung",
+          "Superior_lingular_vein_of_left_lung",
+          "Superior_vein_of_left_lung"
+        ]
+      }
+    },
+    "cubital-8": {
+      "8": {
+        "tris": 113424,
+        "hidden": [
+          "Anterior_segmental_artery_of_left_lung",
+          "Apical_segmental_artery_of_left_lung",
+          "Circumflex_artery_of_heart",
+          "Inferior_lingular_artery_of_left_lung",
+          "Lateral_basal_segmental_artery_of_left_lung",
+          "Left_pulmonary_artery",
+          "Medial_basal_segmental_artery_of_left_lung",
+          "Posterior_basal_segmental_artery_of_left_lung",
+          "Posterior_segmental_artery_of_left_lung",
+          "Septal_branches_of_anterior_interventricular_artery",
+          "Superior_lingular_artery_of_left_lung",
+          "Superior_segmental_artery_of_left_lung",
+          "Anterior_vein_of_left_lung",
+          "Apicoposterior_vein_of_left_lung",
+          "Great_cardiac_vein",
+          "Inferior_basal_vein_of_left_lung",
+          "Inferior_lingular_vein_of_left_lung",
+          "Inferior_vein_of_left_ventricle",
+          "Lingular_vein_of_left_lung",
+          "Superior_basal_vein_of_left_lung",
+          "Superior_lingular_vein_of_left_lung",
+          "Superior_vein_of_left_lung"
+        ]
+      },
+      "view": "Cubital fossa (left), anterior close-up",
+      "setting": "8",
+      "source": {
+        "tris": 504000,
+        "hidden": [
+          "Anterior_segmental_artery_of_left_lung",
+          "Apical_segmental_artery_of_left_lung",
+          "Circumflex_artery_of_heart",
+          "Inferior_lingular_artery_of_left_lung",
+          "Lateral_basal_segmental_artery_of_left_lung",
+          "Left_pulmonary_artery",
+          "Medial_basal_segmental_artery_of_left_lung",
+          "Posterior_basal_segmental_artery_of_left_lung",
+          "Posterior_segmental_artery_of_left_lung",
+          "Septal_branches_of_anterior_interventricular_artery",
+          "Superior_lingular_artery_of_left_lung",
+          "Superior_segmental_artery_of_left_lung",
+          "Anterior_vein_of_left_lung",
+          "Apicoposterior_vein_of_left_lung",
+          "Great_cardiac_vein",
+          "Inferior_basal_vein_of_left_lung",
+          "Inferior_lingular_vein_of_left_lung",
+          "Inferior_vein_of_left_ventricle",
+          "Lingular_vein_of_left_lung",
+          "Superior_basal_vein_of_left_lung",
+          "Superior_lingular_vein_of_left_lung",
+          "Superior_vein_of_left_lung"
+        ]
+      }
+    },
+    "cubital-12": {
+      "12": {
+        "tris": 158368,
+        "hidden": [
+          "Anterior_segmental_artery_of_left_lung",
+          "Apical_segmental_artery_of_left_lung",
+          "Circumflex_artery_of_heart",
+          "Inferior_lingular_artery_of_left_lung",
+          "Lateral_basal_segmental_artery_of_left_lung",
+          "Left_pulmonary_artery",
+          "Medial_basal_segmental_artery_of_left_lung",
+          "Posterior_basal_segmental_artery_of_left_lung",
+          "Posterior_segmental_artery_of_left_lung",
+          "Septal_branches_of_anterior_interventricular_artery",
+          "Superior_lingular_artery_of_left_lung",
+          "Superior_segmental_artery_of_left_lung",
+          "Anterior_vein_of_left_lung",
+          "Apicoposterior_vein_of_left_lung",
+          "Great_cardiac_vein",
+          "Inferior_basal_vein_of_left_lung",
+          "Inferior_lingular_vein_of_left_lung",
+          "Inferior_vein_of_left_ventricle",
+          "Lingular_vein_of_left_lung",
+          "Superior_basal_vein_of_left_lung",
+          "Superior_lingular_vein_of_left_lung",
+          "Superior_vein_of_left_lung"
+        ]
+      },
+      "view": "Cubital fossa (left), anterior close-up",
+      "setting": "12",
+      "source": {
+        "tris": 504000,
+        "hidden": [
+          "Anterior_segmental_artery_of_left_lung",
+          "Apical_segmental_artery_of_left_lung",
+          "Circumflex_artery_of_heart",
+          "Inferior_lingular_artery_of_left_lung",
+          "Lateral_basal_segmental_artery_of_left_lung",
+          "Left_pulmonary_artery",
+          "Medial_basal_segmental_artery_of_left_lung",
+          "Posterior_basal_segmental_artery_of_left_lung",
+          "Posterior_segmental_artery_of_left_lung",
+          "Septal_branches_of_anterior_interventricular_artery",
+          "Superior_lingular_artery_of_left_lung",
+          "Superior_segmental_artery_of_left_lung",
+          "Anterior_vein_of_left_lung",
+          "Apicoposterior_vein_of_left_lung",
+          "Great_cardiac_vein",
+          "Inferior_basal_vein_of_left_lung",
+          "Inferior_lingular_vein_of_left_lung",
+          "Inferior_vein_of_left_ventricle",
+          "Lingular_vein_of_left_lung",
+          "Superior_basal_vein_of_left_lung",
+          "Superior_lingular_vein_of_left_lung",
+          "Superior_vein_of_left_lung"
+        ]
+      }
+    }
+  }
+}
