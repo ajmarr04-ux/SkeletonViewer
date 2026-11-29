@@ -1,22 +1,20 @@
-# Handoff — written 2026-11-29 at the end of M15 CD
+# Handoff — written 2026-11-29 at the end of M15 CE
 
 ## Next session
-CE (design): one generic Blender build. `scripts/blender/build_layer.py <Startup.blend> <out_dir> --config <build.json> [--config …] [--ao cycles|raycast]` replacing `build_skeleton.py` and `build_soft_tissue.py` (deleted), `pipeline_lib.py` without its constants, `scripts/models/build-plan.ts`, the new `build-models.sh` looping over the registry; delete `build-soft` and `build-soft-tissue.sh`; full rebuild into `.cache/`; parity (plan step 3, decision 3).
-Done when: `npm run models:parity -- <rebuild dir>` passes for all five files against the **committed** files; `check-models` output unchanged; the three build entries gone from `tests/registry-allowlist.json`; `CLAUDE.md` rows updated.
+CF (routine): the mapping scripts (`generate_ids.py`, `classify_soft_tissue.py`, `generate_soft_ids.py`) move to `src/systems/musculoskeletal/mapping/`, paths and npm scripts (`ids`, `audit-soft`, `soft-ids`) fixed, `BUDGET_HIGH` read from the layers' `build.json` (plan step 4, decision 4).
+Done when: the three scripts' outputs (`content/ids.json`, `assets/mapping/*.json`, `content/soft-ids.json`, `assets/audit/REPORT-soft-tissue.md`) come out byte-identical (`git diff` empty); `tests/registry-allowlist.json` has no `files` entries; `CLAUDE.md` rows updated; `npm run check` passes.
 
 ## State
-- Last commit: M15 CD (`build.json` per layer, budgets off the descriptors)
-- `npm run check`: pass (873 tests)
+- Last commit: M15 CE (one generic Blender build, build-models loops over the registry)
+- `npm run check`: pass (904 tests)
 - Open fan-out work: none
 
 ## Waiting on the user
 none
 
 ## Things the next session must know
-- Every value the Python needs is now in the five `build.json` files (`src/systems/buildSchema.ts` documents each field). Per file: `mapKey`, `minTris`, `weights`, `aoMinSpread`, `lods.*.alpha`. Top level: `cleanup.{mergeDist,holeMaxEdges,bboxTol,orient}`, `ao.{method,scope,samples,distance,flipBelow}`, `material`, `compress.vp`. Python reads them with plain `json`, no defaults.
-- `ao.scope` is `"object" | "layer"`; pipeline_lib's `"skeleton"` scope is `"layer"`. `orient: "volume+ao"` = the soft build's `fix_orientation_by_ao` (with `flipBelow` 0.3); `"volume"` = the bones' path.
-- The attachments overlay: `mapKey: "attachments"`, each entry's `source` is its one source object (`idmap_for` in `build_soft_tissue.py`). A soft layer's own file: `mapping.map` filtered by `source.filter.layer` against `content/soft-ids.json`.
-- Manifest `lods.*.classWeights` in the bones' manifest is a hand-written summary (`teeth/ossicles/phalanges` …); keep writing it the same, or parity on the manifests may need a look (parity gates IDs, triangles and bounds, not that field, but check).
-- `scripts/lib/build-config.ts` reads the configs (`buildConfig(layer, content)`); `build-plan.ts` can use it. `model-checks.ts` must stay free of zod and the content registry (`src/scene/debugLayers.ts` bundles it).
-- Rebuild recipe and timings: CC's notes in `docs/PLAN-milestone-15.md` (bones 47 s, soft 426 s; run in the background). AO noise on `ethmoid_bone` and the two `extensor_digitorum_longus_tendon_*` is expected and not gated.
-- Main chunk: measure with the `gzip -9` CLI over index + modulepreloads (494,496 B at CD); Node's zlib gives ~1.7 kB more. QUESTIONS: the next is 140. Kill stale `vite preview` servers before Playwright.
+- The build is now `scripts/blender/build_layer.py --plan` (plan from `scripts/models/build-plan.ts`) and `npm run build-models` (`BUILD`/`OUT`/`MANIFESTS` env, `--layer`, `--write-manifests`). CE's parity run passed against the committed files; recipe in CE's notes. CF needs no Blender rebuild.
+- `classify_soft_tissue.py` line ~596 mentions `build_skeleton.py` in report text: changing it changes `REPORT-soft-tissue.md`, so either leave the text (byte-identical acceptance) or record the one-line change as deliberate.
+- `BUDGET_HIGH` must give the same numbers as the `build.json` files' `lods.high.targetTris` (check before switching, so the report stays identical). Python reads `build.json` with plain `json`.
+- Material name decision (plan decision 8) taken in CE: the viewer's `"bone"` stays in `otherVocabulary`.
+- QUESTIONS: the next is 140. Kill stale `vite preview` servers before Playwright.

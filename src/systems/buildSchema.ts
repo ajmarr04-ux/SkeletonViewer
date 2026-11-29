@@ -89,7 +89,7 @@ export const blendBuildSchema = z.strictObject({
   ao: z.strictObject({
     /** Cycles CPU bake, falling back to the scripted ray-cast. */
     method: z.enum(["cycles", "raycast"]),
-    /** "object": each structure only occludes itself; "layer": one bake with the whole layer visible (pipeline_lib's "skeleton" scope). */
+    /** "object": each structure only occludes itself; "layer": one bake with the whole layer visible. */
     scope: z.enum(["object", "layer"]),
     samples: count,
     /** Occlusion search distance (m). */

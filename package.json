@@ -12,7 +12,6 @@
     "check-models": "tsx scripts/check-models.ts",
     "models:parity": "tsx scripts/models/parity.ts",
     "build-models": "bash scripts/build-models.sh",
-    "build-soft": "bash scripts/build-soft-tissue.sh",
     "compress-models": "bash scripts/compress-models.sh",
     "dev": "vite",
     "build": "vite build",
