@@ -2,7 +2,7 @@
 
 Rewritten for the platform on 2026-11-29 (M15 session CI). It describes the build as it stands at the end of the platform phase (M11–M15), for whoever writes the next spec or adds the next system. Earlier versions grew milestone by milestone; this one is a single description. `STATUS-M10.md` stays frozen as the starting point of the platform phase (the platform spec calls it "STATUS §n").
 
-**Specs.** `SPEC (2).md` is the bone spec (M1–M5; it calls itself `SPEC.md`). `SPEC-musculoskeletal.md` adds muscle, ligament and cartilage layers (M6–M10) and wins where they conflict. `SPEC-platform.md` (M11–M15) turns the app into a registry-driven platform and wins over both. `/m1/` to `/m14/` are live and frozen on GitHub Pages (`README.md` has the links); the main site, https://ajmarr04-ux.github.io/SkeletonViewer/, follows `main`. M15 (pipeline and curve spike) is built (wrap-up CK, 2026-12-01) and waits for its merge and the `/m15/` check: plan `docs/PLAN-milestone-15.md`. It ends the platform phase.
+**Specs.** `SPEC (2).md` is the bone spec (M1–M5; it calls itself `SPEC.md`). `SPEC-musculoskeletal.md` adds muscle, ligament and cartilage layers (M6–M10) and wins where they conflict. `SPEC-platform.md` (M11–M15) turns the app into a registry-driven platform and wins over both. `/m1/` to `/m15/` are live and frozen on GitHub Pages (`README.md` has the links); the main site, https://ajmarr04-ux.github.io/SkeletonViewer/, follows `main`. M15 (pipeline and curve spike, plan `docs/PLAN-milestone-15.md`) ended the platform phase; no milestone is in progress.
 
 **Contents.** 1 What the app is · 2 Systems, layers and kinds · 3 What a new system needs · 4 Descriptor reference · 5 Edge types · 6 Model source and pipeline · 7 Loading and rendering · 8 Content formats · 9 Selection, tiers, panels, search · 10 Colour · 11 Body regions · 12 Measured performance · 13 Where the build differs from the specs · 14 Known bugs and loose ends · 15 Folder layout
 
@@ -513,7 +513,7 @@ The musculoskeletal programme added +19.1 kB over M5, against the spec's +150 kB
 - Ghosts can't be picked; depth peel, Hide and regions hide rather than ghost.
 - Explode moves bones only, along box centres.
 - Search covers names, Latin, common names, synonyms and FDI numbers, not the summaries; bone words also match muscles ("femur" finds the femoris muscles).
-- The site deploys only from `main` through `.github/workflows/deploy.yml`; a second Pages workflow would overwrite it. `deploy/pages.json` freezes `m1`–`m14`, with `"current": 15`.
+- The site deploys only from `main` through `.github/workflows/deploy.yml`; a second Pages workflow would overwrite it. `deploy/pages.json` freezes `m1`–`m15`, with `"current": null`.
 
 ---
 
