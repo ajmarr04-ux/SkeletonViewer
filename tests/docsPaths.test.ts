@@ -1,11 +1,22 @@
-// docs/ADDING-A-SYSTEM.md (M15 CJ): every repo path in backticks must exist, so
-// the step-by-step can't point at a file that has moved or been deleted.
-import { existsSync, readFileSync } from "node:fs";
+// docs/ADDING-A-SYSTEM.md (M15 CJ): every repo path in backticks must be a
+// tracked file or a folder holding one, so the step-by-step can't point at a
+// file that has moved or been deleted. Tracked, not merely on disk: a git-ignored
+// folder (`.cache/`) exists in a working container but not in a fresh checkout
+// (it passed locally and failed the M15 deploy).
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const repo = join(import.meta.dirname, "..");
 const DOCS = ["docs/ADDING-A-SYSTEM.md"];
+
+const tracked: readonly string[] = execFileSync("git", ["ls-files", "-z"], { cwd: repo, encoding: "utf8" }).split("\0").filter(Boolean);
+/** A tracked file, or a folder (with or without its trailing slash) that holds one. */
+const isTracked = (p: string): boolean => {
+  const dir = p.endsWith("/") ? p : `${p}/`;
+  return tracked.some((f) => f === p || f.startsWith(dir));
+};
 
 /**
  * The backticked spans that are repo paths: they hold a slash, and no spaces
@@ -27,6 +38,16 @@ describe("docPaths", () => {
   });
 });
 
+describe("isTracked", () => {
+  it("accepts tracked files and folders, rejects git-ignored and missing ones", () => {
+    expect(isTracked("docs/ADDING-A-SYSTEM.md")).toBe(true);
+    expect(isTracked("tests/fixtures/systems/demo/widgets/content/")).toBe(true);
+    expect(isTracked("tests/fixtures/systems/demo")).toBe(true);
+    expect(isTracked(".cache/")).toBe(false);
+    expect(isTracked("docs/NOT-A-FILE.md")).toBe(false);
+  });
+});
+
 describe.each(DOCS)("%s", (doc) => {
   const paths = docPaths(readFileSync(join(repo, doc), "utf8"));
 
@@ -34,7 +55,7 @@ describe.each(DOCS)("%s", (doc) => {
     expect(paths.length).toBeGreaterThan(20);
   });
 
-  it("every backticked path exists", () => {
-    expect(paths.filter((p) => !existsSync(join(repo, p)))).toEqual([]);
+  it("every backticked path is tracked by git", () => {
+    expect(paths.filter((p) => !isTracked(p))).toEqual([]);
   });
 });
