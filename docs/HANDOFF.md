@@ -1,18 +1,19 @@
-# Handoff — written 2026-12-01 after the M15 handover
+# Handoff — written 2026-12-01 at the end of M16 planning
 
 ## Next session
-None planned. **The platform phase is over** (M11–M15). `deploy/pages.json` has `"current": null`; `m1`–`m15` are frozen and live. The next milestone needs a new spec from the user; a new system then follows `docs/ADDING-A-SYSTEM.md` and `STATUS.md` §3–§5, and its handover sets `current` to the new milestone number.
+CL (design): the organ audit additions (overlaps, curves, sides) by one committed script → `assets/audit/REPORT-organs.md`; delete `.claude/agents/mesh-auditor.md` and `verifier.md`.
+Done when: `assets/audit/organs.json` and `REPORT-organs.md` committed; `npm run audit-organs` works; `npm run check` passes.
 
 ## State
-- Last commit: M15 handover (`m15` frozen at `c978fb8`, the merge of #35; `current: null`)
-- `npm run check`: pass; all six goldens unchanged since M14
-- Open fan-out work: none
+- Last commit: M16 planning (`SPEC-organs.md` added, `current` 16, `docs/PLAN-milestone-16.md`)
+- `npm run check`: unchanged since M15 (docs and config only)
+- Open fan-out work: none (no subagents planned in M16)
 
 ## Waiting on the user
-- A new spec, whenever wanted.
-- QUESTIONS 140: still open (refit the body-region volumes before vessels or organs get membership). The content review of QUESTIONS 1–140 and the per-browser bench table (M5 step 12) stay open, any time.
+- Plan decisions 1–10 in `docs/PLAN-milestone-16.md`, especially 1 (register the organs in M16), 2 (golden approvals), 3 (codes `o`/`p`) and 6 (salivary glands, mouth, epiglottis, nasal mucosa, caecum). Sessions build them as written unless told otherwise.
 
 ## Things the next session must know
-- Before any milestone merge, run `npm run check` in a fresh clone (with `node_modules` symlinked): git-ignored files in the container hid M15's deploy failure (#35).
-- `bench-container.ts` takes its directory relative to the working directory; to bench another build, run it from that build's folder.
-- QUESTIONS: the next is 141. Kill stale `vite preview` servers before Playwright.
+- Run `bash scripts/setup-blender.sh` first. Collection is `8: Visceral systems`; the M10 rows are in `assets/audit/body-systems.json`.
+- The script lives in `src/systems/organs/mapping/` (registry isolation: nothing organ-specific outside `src/systems/organs/**`).
+- QUESTIONS: the next is 141.
+- The planning session's attempt to delete the two agent files was refused by the tool permissions; CL does it (or the user).
