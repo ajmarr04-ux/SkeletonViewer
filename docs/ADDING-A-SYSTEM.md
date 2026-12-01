@@ -50,7 +50,7 @@ What to write for a new body system (vessels, nerves, organs…), in order. Each
     - Fixture: `tests/fixtures/systems/demo/widgets/build.json` (a `generator` source, chunked by region).
     - Copy, for a Blender source: `src/systems/musculoskeletal/ligaments/build.json`.
 
-12. **Build the models.** `npm run build-models -- --layer <layer>` builds into `.cache/` and runs `check-models`; when it passes, rerun with `--write-manifests` and commit the `.glb` files and manifests (no LFS).
+12. **Build the models.** `npm run build-models -- --layer <layer>` builds into the git-ignored .cache folder and runs `check-models`; when it passes, rerun with `--write-manifests` and commit the `.glb` files and manifests (no LFS).
     - Fixture: `SKV_REGISTRY=fixture npm run build-models -- --layer widgets` runs `generate.ts` and writes `tests/fixtures/systems/demo/widgets/models/`.
 
 13. **Body regions.** `npm run regions` adds the new structures' `located_in` edges and rewrites `assets/build/located-in.json` and its report. Look at the volumes first (QUESTIONS 140: the shoulder box reaches over the lung).
