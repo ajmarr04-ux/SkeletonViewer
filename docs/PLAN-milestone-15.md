@@ -37,7 +37,7 @@ Session kinds: **design** = strong model; **routine** = Sonnet is fine. No subag
 | CH | routine | The curve spike's screenshot pairs and `assets/audit/REPORT-curve-spike.md` (step 6) | none | decision 5, CG | report with triangles, sizes, screenshot pairs and projected totals; **checkpoint: the user looks at the pairs** | Done (user: 8 sides) |
 | CI | design | `STATUS.md` rewritten for the platform: the new-system checklist, the descriptor reference, the generated edge-type table (step 7) | none | decision 6 | `STATUS.md` rewritten; `npm run docs:tables -- --check` in `npm run check` | **Done** (2026-11-29). See CI notes |
 | CJ | routine | `docs/ADDING-A-SYSTEM.md`, each step pointing at the fixture file that does it (step 8) | none | decision 7, CI | the doc written; its path test passes; **checkpoint: the user reads it** | **Done** (2026-12-01), waiting for the user's read. See CJ notes |
-| CK | routine | Wrap-up: goldens, parity, full e2e in the background, docs, `/m15/` (step 9) | none | everything above | exit criteria ticked; `/m15/` live | **Built** (2026-12-01); merge to `main` and the user's check of `/m15/` pending. See CK notes |
+| CK | routine | Wrap-up: goldens, parity, full e2e in the background, docs, `/m15/` (step 9) | none | everything above | exit criteria ticked; `/m15/` live | **Done** (2026-12-01; merged in #34, deploy fix #35, `/m15/` confirmed live by the user, frozen at `c978fb8`). See CK notes |
 
 Triggers: "begin session CC" to "begin session CK". Every session follows `docs/WORKFLOW_NEW.md` §7: read `docs/HANDOFF.md` and this file, do the one serial task, end with `npm run check` (and any e2e spec it touched), commit, push to the session branch, tick the row, write `docs/HANDOFF.md`, and stop.
 
@@ -63,7 +63,7 @@ Triggers: "begin session CC" to "begin session CK". Every session follows `docs/
 - [x] All six goldens unchanged; old URLs open the same view; `git diff 85c43d3` empty for the paths in the header (except `content/QUESTIONS.md`: question 140 and two script paths, no anatomy; CK notes).
 - [x] No regression: every unit and e2e test passes unchanged, except where a step lists why (spec §2.1). Performance parity (bench, perf-load, main chunk ≤ 500.1 kB).
 - [x] The registry allowlist has **no file entries** (only `otherVocabulary`), so `src/` and `scripts/` outside `src/systems/**` name no layer or kind.
-- [ ] **Hosted copy is live and linked below** (an extra requirement for every milestone). `/m15/`: https://ajmarr04-ux.github.io/SkeletonViewer/m15/
+- [x] **Hosted copy is live and linked below** (an extra requirement for every milestone). `/m15/`: https://ajmarr04-ux.github.io/SkeletonViewer/m15/
 
 ---
 
@@ -293,3 +293,5 @@ The cap list (32 at 12 sides) is the central retinal arteries (207,360 → 9,408
 - **Docs.** `STATUS.md` (status line, main chunk row, the bench note), `README.md` (row 15: built, hosted check pending), `CLAUDE.md` (status: M15 built; the platform phase ends, so the next handover freezes `m15` and sets `current` to `null`).
 - **`deploy/pages.json` keeps `"current": 15`** until `/m15/` is live: `scripts/build-pages.sh` builds `/m<current>/` from the branch head, so setting `null` now would leave `/m15/` unbuilt. The freeze and `null` are the next handover (CLAUDE.md "Milestone handover").
 - **Checks.** `npm run check`: pass (915 tests, 1 skipped).
+- **Merge and deploy.** Merged as ajmarr04-ux/SkeletonViewer#34; Deploy then failed in `npm run check`: `tests/docsPaths.test.ts` checked paths on disk, and `.cache/` (git-ignored, named in the doc) exists in the container but not in the workflow's fresh checkout. Fixed in ajmarr04-ux/SkeletonViewer#35: the test checks `git ls-files` (a tracked file or a folder holding one), and the doc no longer backticks `.cache/`; `npm run check` passed in a fresh clone first. **Lesson:** run `npm run check` in a fresh clone before a milestone merge.
+- **Handover (2026-12-01).** The user confirmed `/m15/` live. `deploy/pages.json`: `"m15": "c978fb8…"` (the merge of #35), `"current": null` (the platform phase is over; no new spec yet). README row 15 Live.
