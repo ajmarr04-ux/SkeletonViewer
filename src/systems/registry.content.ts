@@ -94,8 +94,8 @@ export function compileContentGraph(input: ContentGraphInput, reg: ContentRegist
     }
   }
   const rules: EdgeRule[] = [
-    ...reg.layers.flatMap((l) => (reg.content[l.id]?.rules ?? []).map((r) => ({ where: `${l.id} rules`, derive: (e: readonly Edge[]) => r(e, ctx) }))),
-    ...reg.systems.flatMap((s) => (s.rules ?? []).map((r) => ({ where: `${s.id} rules`, derive: (e: readonly Edge[]) => r(e, ctx) }))),
+    ...reg.layers.flatMap((l) => (reg.content[l.id]?.rules ?? []).map((r) => ({ where: `${l.id} rule ${r.name}`, derive: (e: readonly Edge[]) => r(e, ctx) }))),
+    ...reg.systems.flatMap((s) => (s.rules ?? []).map((r) => ({ where: `${s.id} rule ${r.name}`, derive: (e: readonly Edge[]) => r(e, ctx) }))),
   ];
   return { ...compileGraph({ nodes: ctx.nodes, types: reg.types, sources, rules }), joints };
 }

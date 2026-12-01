@@ -14,7 +14,7 @@ vertices lie from the surface of the bone it is parented to (BVH nearest
 point), which decides whether the patches can be drawn on the bones (plan
 decision 12).
 
-Classification is NOT done here; `scripts/mapping/classify_soft_tissue.py`
+Classification is NOT done here; `src/systems/musculoskeletal/mapping/classify_soft_tissue.py`
 adds it from this file, so rules can change without reopening the source.
 The source file is never saved.
 """

@@ -1,9 +1,9 @@
 // Pure checks used by scripts/check-models.ts (and unit-tested in tests/).
 // No I/O here: callers pass in plain data read from the .glb, ids.json and
-// the Blender manifest. File names and budgets come from the registry's descriptors.
+// the Blender manifest. File names come from the registry's descriptors; the
+// budgets from each layer's build.json (./build-config.ts, M15 CD).
 
-import { isOverlayId, layerDescriptor, LAZY_LAYERS, OVERLAYS, type LayerId, type LazyLayerId, type OverlayId } from "../../src/systems/registry";
-import type { Lod } from "../../src/systems/types";
+import { EAGER_LAYER, isOverlayId, layerDescriptor, LAZY_LAYERS, OVERLAYS, type LayerId, type LazyLayerId, type OverlayId } from "../../src/systems/registry";
 
 export type Vec3 = [number, number, number];
 export type Bounds = { min: Vec3; max: Vec3 };
@@ -14,7 +14,6 @@ export type LodBudget = { maxBytes: number; targetTris: number; triTolerance: nu
 
 /** Every model's triangle count may be this far from its target (spec §5 / plan step 4). */
 export const TRI_TOLERANCE = 0.15;
-const MiB = 1024 * 1024;
 
 /** The lazy layers' and overlays' model files (M6 plan decision 8), in registry order. */
 export type LayerFile = LazyLayerId | OverlayId;
@@ -24,29 +23,8 @@ const modelOf = (name: LayerId | OverlayId) => (isOverlayId(name) ? OVERLAYS.fin
 /** A layer's or overlay's file stem in public/models (`<stem>-<lod>.glb`). */
 export const fileStem = (name: LayerId | OverlayId): string => modelOf(name).file;
 
-/** A layer's or overlay's budget for one LOD, from its descriptor (`budgets`). */
-export function lodBudget(name: LayerId | OverlayId, lod: Lod): LodBudget {
-  const b = modelOf(name).budgets[lod];
-  return { maxBytes: b.maxMiB * MiB, targetTris: b.targetTris, triTolerance: TRI_TOLERANCE };
-}
-
-/**
- * The lazy layer with the largest high-LOD budget (target triangles, then
- * size): the one `scripts/perf-load.ts` times turning on (M14 BZ).
- */
-export function largestLazyLayer(layers: readonly LazyLayerId[] = LAZY_LAYERS): LazyLayerId {
-  const size = (id: LazyLayerId) => layerDescriptor(id).models.budgets.high;
-  return [...layers].sort((a, b) => size(b).targetTris - size(a).targetTris || size(b).maxMiB - size(a).maxMiB)[0]!;
-}
-
-/**
- * A layer's budget with the triangle target capped at the source total:
- * a layer with less geometry than its target keeps all of it (decision 8).
- */
-export function layerBudget(layer: LayerFile, lod: Lod, sourceTris: number): LodBudget {
-  const b = lodBudget(layer, lod);
-  return { ...b, targetTris: Math.min(b.targetTris, sourceTris) };
-}
+/** A layer's or overlay's Blender manifest in assets/build: `manifest.json` for the eager layer, else `manifest-<id>.json`. */
+export const manifestFile = (name: LayerId | OverlayId): string => (name === EAGER_LAYER ? "manifest.json" : `manifest-${name}.json`);
 
 export type SoftIdEntry = IdEntry & { layer: string };
 

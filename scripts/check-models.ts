@@ -2,11 +2,15 @@
 // and the Blender manifests (Milestone 1 step 4; M6 step 6 adds the four
 // soft-tissue layer files). Exits non-zero on failure. M13 (plan decision 9):
 // a layer chunked by body region is checked over the union of its chunks, the
-// same way as a single file, plus every structure in its home chunk.
+// same way as a single file, plus every structure in its home chunk. M15 CD:
+// the budgets are each layer's build.json (scripts/lib/build-config.ts).
 //   npx tsx scripts/check-models.ts      (npm run check-models)
 //   SKV_REGISTRY=fixture npx tsx scripts/check-models.ts   the fixture layer's own files only
+//   --models <dir>     read the .glb files from <dir> instead of public/models
+//   --manifests <dir>  read manifest*.json from <dir> instead of assets/build
+//                      (M15 plan decision 1: a rebuild in .cache/ checked the same way)
 import { readFileSync, statSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { NodeIO, getBounds, type Node } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
@@ -14,10 +18,10 @@ import { MeshoptDecoder } from "meshoptimizer";
 import { checkChunks, chunkStem, type LayerChunks } from "../src/regions/chunks";
 import { EAGER_LAYER } from "../src/systems/registry";
 import { readChunkTable, readLayerIds } from "./lib/index-plugin";
+import { layerBudget } from "./lib/build-config";
 import { registryOption } from "./lib/registry-option";
 import {
   LAYER_FILES,
-  TRI_TOLERANCE,
   checkSize,
   checkTriangles,
   compareBounds,
@@ -25,8 +29,7 @@ import {
   expectedLayerNodeNames,
   expectedNodeNames,
   fileStem,
-  layerBudget,
-  lodBudget,
+  manifestFile,
   type Bounds,
   type IdEntry,
   type LodBudget,
@@ -35,10 +38,22 @@ import {
 } from "./lib/model-checks";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+/** `--name <value>` from the command line, if given. */
+function argOf(name: string): string | undefined {
+  const i = process.argv.indexOf(name);
+  if (i < 0) return undefined;
+  const v = process.argv[i + 1];
+  if (!v || v.startsWith("--")) throw new Error(`${name} needs a directory`);
+  return v;
+}
+const modelsArg = argOf("--models");
+const manifestsArg = argOf("--manifests");
+const modelsDir = resolve(root, modelsArg ?? "public/models");
+const manifestsDir = resolve(root, manifestsArg ?? "assets/build");
 const ids = JSON.parse(readFileSync(join(root, "content/ids.json"), "utf8")) as IdEntry[];
 type ManifestLod = { tris: number; bboxMin: Vec3; bboxMax: Vec3 };
 type Manifest = { sourceTris?: number; objects: Record<string, { lods: Record<string, ManifestLod> }> };
-const readJson = <T>(rel: string) => JSON.parse(readFileSync(join(root, rel), "utf8")) as T;
+const readJson = <T>(rel: string) => JSON.parse(readFileSync(resolve(root, rel), "utf8")) as T;
 const softIds = readJson<SoftIdEntry[]>("content/soft-ids.json");
 const attachmentIds = Object.keys(
   readJson<{ attachments: Record<string, unknown> }>("assets/mapping/soft-to-id.json").attachments,
@@ -71,7 +86,7 @@ function subtreeTriangles(node: Node): number {
 
 const errors: string[] = [];
 
-/** Where a layer's files are (default public/models), and its chunks if it is chunked. */
+/** Where a layer's files are (default `--models`, else public/models), and its chunks if it is chunked. */
 type Files = { dir?: string; chunks?: LayerChunks };
 
 async function checkFile(stem: string, expected: string[], manifest: Manifest, budgets: Record<"high" | "low", LodBudget>, files: Files = {}) {
@@ -83,7 +98,7 @@ async function checkFile(stem: string, expected: string[], manifest: Manifest, b
     const named: Node[] = [];
     const inChunk = new Map<string, string[]>();
     for (const part of parts) {
-      const file = join(root, files.dir ?? "public/models", `${part.name}.glb`);
+      const file = join(files.dir ? resolve(root, files.dir) : modelsDir, `${part.name}.glb`);
       const size = statSync(file).size;
       bytes += size;
       const doc = await io.read(file);
@@ -133,18 +148,24 @@ if (reg?.modelFiles) {
   const layerIds = readLayerIds(reg);
   for (const [layer, where] of Object.entries(reg.modelFiles)) {
     const { models } = reg.layers.find((l) => l.id === layer)!;
-    const budget = (lod: "high" | "low"): LodBudget => ({ maxBytes: models.budgets[lod].maxMiB * 1024 * 1024, targetTris: models.budgets[lod].targetTris, triTolerance: TRI_TOLERANCE });
     const expected = layerIds.filter((e) => e.layer === layer && e.meshAvailable).map((e) => e.id);
-    await checkFile(models.file, expected, readJson<Manifest>(where.manifest), { high: budget("high"), low: budget("low") }, { dir: where.dir, chunks: chunkTable[layer] });
+    const manifest = readJson<Manifest>(manifestsArg ? join(manifestsDir, basename(where.manifest)) : where.manifest);
+    const src = manifest.sourceTris ?? Infinity;
+    const budget = (lod: "high" | "low") => layerBudget(layer, lod, src, reg.content);
+    const dir = modelsArg ? modelsDir : where.dir;
+    await checkFile(models.file, expected, manifest, { high: budget("high"), low: budget("low") }, { dir, chunks: chunkTable[layer] });
   }
 } else {
   // The eager layer (the skeleton), then every lazy layer and overlay, from the registry.
-  await checkFile(fileStem(EAGER_LAYER), expectedNodeNames(ids), readJson<Manifest>("assets/build/manifest.json"), {
-    high: lodBudget(EAGER_LAYER, "high"),
-    low: lodBudget(EAGER_LAYER, "low"),
+  // Every file's triangle target is capped at its manifest's source total (M6 plan decision 8; above the target for the bones).
+  const eager = readJson<Manifest>(join(manifestsDir, manifestFile(EAGER_LAYER)));
+  const eagerSrc = eager.sourceTris ?? Infinity;
+  await checkFile(fileStem(EAGER_LAYER), expectedNodeNames(ids), eager, {
+    high: layerBudget(EAGER_LAYER, "high", eagerSrc),
+    low: layerBudget(EAGER_LAYER, "low", eagerSrc),
   });
   for (const layer of LAYER_FILES) {
-    const manifest = readJson<Manifest>(`assets/build/manifest-${layer}.json`);
+    const manifest = readJson<Manifest>(join(manifestsDir, manifestFile(layer)));
     const src = manifest.sourceTris ?? Infinity;
     await checkFile(
       fileStem(layer),

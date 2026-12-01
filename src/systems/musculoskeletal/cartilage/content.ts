@@ -39,6 +39,7 @@ const check = jointStructureCheck("attachedTo", CARTILAGE_NO_JOINT);
 const words = { min: 40, max: 80 } as const;
 export const cartilageContent = defineLayerContent({
   folder: "cartilage",
+  build: "src/systems/musculoskeletal/cartilage/build.json",
   searchChunk: "virtual:skeleton-search-cartilage",
   idsFile: "content/soft-ids.json",
   kinds: {

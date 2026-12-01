@@ -1,7 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import softIds from "../../content/soft-ids.json" with { type: "json" };
 import softMap from "../../assets/mapping/soft-to-id.json" with { type: "json" };
-import { LAYER_FILES, lodBudget, type LayerFile } from "../../scripts/lib/model-checks";
+import { lodBudget } from "../../scripts/lib/build-config";
+import { LAYER_FILES, type LayerFile } from "../../scripts/lib/model-checks";
 
 // M6 plan step 9: the debug layer view (`?debug&layers=all`) and no regression without it.
 

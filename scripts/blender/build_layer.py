@@ -1,0 +1,299 @@
+"""Build the registry's model files from the pinned source (M15 plan decision 3).
+
+One generic build for every layer whose build.json names a Blender source
+(src/systems/<system>/<layer>/build.json, schema src/systems/buildSchema.ts).
+It replaces the M1 bone build and the M6 soft-tissue build: every value they
+held is a build.json field, and their differences are config switches
+(`cleanup.orient`, `ao.scope`, `ao.flipBelow`), not code keyed by layer.
+
+Usage (bpy as a Python module, see scripts/setup-blender.sh; normally run by
+scripts/build-models.sh, which writes the plan with scripts/models/build-plan.ts):
+    .cache/venv/bin/python -I scripts/blender/build_layer.py <Startup.blend> <out_dir> \
+        --plan <plan.json> [--ao cycles|raycast] [--manifest-dir <dir>] [--only <stem> ...]
+
+The plan lists, in registry order, each Blender layer's build.json and, per
+model file, its stem, the layer or overlay it is (`name`) and its manifest's
+file name (from the registry, scripts/lib/model-checks.ts `manifestFile`).
+`--manifest-dir` defaults to <out_dir>; only build-models.sh's
+`--write-manifests` points it at assets/build.
+
+For each file (a layer's own, then its overlays), in a fresh empty Blender file:
+ 1. Per ID of `mapping[mapKey]` (the layer's own file: filtered by
+    `source.filter` against the ids file): the viewport-evaluated mesh of each
+    source object, in world space, winding flipped where the world matrix
+    mirrors, parts joined. The source is read only and never saved.
+ 2. Clean up (`cleanup.mergeDist`, `holeMaxEdges`): merge by distance, loose
+    geometry, duplicate faces, small holes, outward normals by volume.
+ 3. Origin to the bounds centre (origin only), then the bounds check against
+    the audit within `cleanup.bboxTol`, failing loudly.
+ 4. AO (`ao.method`, `scope`, `samples`, `distance`) into COLOR_0; with
+    `orient: "volume+ao"` structures darker than `ao.flipBelow` are reversed
+    if that lightens them. Checked against the file's `aoMinSpread`.
+ 5. Two LODs by Decimate (collapse): t = k * w * n^alpha, floored at
+    `minTris`, the target capped at the file's source total, `weights`
+    first match wins (`kind`, `groupHas`, `idPrefix` over the ids entry).
+ 6. Export <stem>-{high,low}.glb (+Y up, one node per ID, no materials).
+ 7. Write the manifest (triangles, bounds, centroid per ID per LOD, in glTF
+    Y-up coordinates; AO, cleanup log).
+
+Nothing is ever translated, rotated or re-posed: the world transform is baked
+into the vertices exactly once, and only origins move afterwards.
+"""
+import json
+import os
+import sys
+import time
+
+import bpy  # must be imported before bmesh/mathutils
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from pipeline_lib import (  # noqa: E402
+    bake_ao_cycles, bake_ao_raycast, build_objects, check_ao, check_bounds, describe, export_glb,
+    extract, fix_orientation_by_ao, lod_budget, log, make_lod, raw_bounds,
+    set_origin_to_bounds_centre,
+)
+
+REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+ORIENTS = ("volume", "volume+ao")
+MATCHERS = ("kind", "groupHas", "idPrefix")
+
+
+def req(d, key, where):
+    """d[key], failing with the config's name (build.json has no defaults)."""
+    if key not in d:
+        raise SystemExit(f"{where}: missing key {key!r}")
+    return d[key]
+
+
+def read_json(rel):
+    with open(os.path.join(REPO, rel)) as fh:
+        return json.load(fh)
+
+
+def idmap_for(cfg, f, mapping, ids, where):
+    """{id: [source object names]} for one file of a layer.
+
+    A map value is a list of names, or one entry with a `source` (an
+    overlay's patches). The layer's own file keeps the IDs whose ids-file entry
+    matches every `source.filter` field; an overlay's file takes its whole key.
+    """
+    flt = req(cfg["source"], "filter", where)
+    out = {}
+    for sid, v in req(mapping, req(f, "mapKey", where), where).items():
+        if f["overlay"] is None and flt is not None:
+            e = ids[sid]
+            if any(e[k] != val for k, val in flt.items()):
+                continue
+        out[sid] = list(v) if isinstance(v, list) else [v["source"]]
+    return out
+
+
+def rule_matches(rule, e):
+    keys = [k for k in MATCHERS if k in rule]
+    if len(keys) != 1:
+        raise SystemExit(f"weight rule needs exactly one of {MATCHERS}: {rule}")
+    k = keys[0]
+    if k == "kind":
+        return e["kind"] == rule[k]
+    if k == "groupHas":
+        return rule[k] in e["group"]
+    return e["id"].startswith(rule[k])
+
+
+def weight_of(sid, rules, ids):
+    if not rules:
+        return 1.0
+    for r in rules:
+        if rule_matches(r, ids[sid]):
+            return r["weight"]
+    return 1.0
+
+
+def class_weights(rules):
+    """The manifest's summary of the weight rules: matched values grouped by weight."""
+    if not rules:
+        return {"all": 1.0}
+    out = {}
+    for r in rules:
+        label = next(r[k] for k in MATCHERS if k in r)
+        out.setdefault(r["weight"], []).append(label)
+    summary = {"/".join(labels): w for w, labels in out.items()}
+    summary["other"] = 1.0
+    return summary
+
+
+def build_file(src, out_dir, manifest_dir, layer_id, cfg_path, cfg, f, plan_file, ao_override):
+    where = f"{cfg_path} ({f['stem']})"
+    source, cleanup, ao = cfg["source"], req(cfg, "cleanup", where), req(cfg, "ao", where)
+    orient = req(cleanup, "orient", where)
+    if orient not in ORIENTS:
+        raise SystemExit(f"{where}: cleanup.orient {orient!r} not in {ORIENTS}")
+    name = plan_file["name"]
+    mapping = read_json(req(source, "mapping", where))
+    ids = {e["id"]: e for e in read_json(req(source, "ids", where))}
+    by_name = {o["name"]: o for o in read_json(req(source, "audit", where))["objects"]}
+    idmap = idmap_for(cfg, f, mapping, ids, where)
+    min_tris, rules = req(f, "minTris", where), req(f, "weights", where)
+    min_spread = req(f, "aoMinSpread", where)
+    scope, samples, distance = req(ao, "scope", where), req(ao, "samples", where), req(ao, "distance", where)
+    flip_below = req(ao, "flipBelow", where)
+    material = req(cfg, "material", where)
+    tol = req(cleanup, "bboxTol", where)
+
+    t_file = time.time()
+    t0 = time.time()
+    geo = extract(src, idmap)
+    log(f"[{name}] extracted {len(geo)} IDs in {time.time() - t0:.1f}s")
+
+    # fresh, empty file: the source is gone from memory and never saved
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene = bpy.context.scene
+    scene.unit_settings.system = "METRIC"
+    scene.unit_settings.scale_length = 1.0
+    base_coll = bpy.data.collections.new("base")
+    scene.collection.children.link(base_coll)
+
+    t0 = time.time()
+    raw = {sid: raw_bounds(co, faces) for sid, (co, faces) in geo.items()}
+    objs, clog = build_objects(geo, base_coll, req(cleanup, "mergeDist", where),
+                               req(cleanup, "holeMaxEdges", where))
+    del geo
+    log(f"[{name}] built and cleaned {len(objs)} objects in {time.time() - t0:.1f}s")
+
+    for o in objs.values():
+        set_origin_to_bounds_centre(o)
+    shrunk = check_bounds(objs, raw, idmap, by_name, tol, what=f"{name} structure")
+
+    t0 = time.time()
+    ao_used = ao_override or req(ao, "method", where)
+    if ao_used not in ("cycles", "raycast"):
+        raise SystemExit(f"{where}: unknown AO method {ao_used!r}")
+    if ao_used == "cycles":
+        try:
+            bake_ao_cycles(objs, scope, samples, distance, material)
+        except Exception as exc:  # noqa: BLE001
+            log(f"[{name}] Cycles AO bake failed ({exc}); falling back to ray-cast AO")
+            ao_used = "raycast"
+    if ao_used == "raycast":
+        bake_ao_raycast(objs, scope, samples, distance)
+    flipped = {}
+    if orient == "volume+ao":
+        bake = (lambda sub: bake_ao_cycles(sub, scope, samples, distance, material)) \
+            if ao_used == "cycles" else (lambda sub: bake_ao_raycast(sub, scope, samples, distance))
+        flipped = fix_orientation_by_ao(objs, bake, clog, flip_below)
+    ao_secs = time.time() - t0
+    log(f"[{name}] AO ({ao_used}) in {ao_secs:.1f}s")
+    ao_stats = check_ao(objs, f"{name} after bake", min_spread)
+
+    counts = {sid: len(o.data.polygons) for sid, o in objs.items()}
+    source_tris = sum(counts.values())
+    weights = {sid: weight_of(sid, rules, ids) for sid in objs}
+    # free the stable IDs for the exported LOD objects (Blender names are unique)
+    for sid, o in objs.items():
+        o.name = o.data.name = f"{sid}__base"
+    manifest = {
+        "generator": "scripts/blender/build_layer.py",
+        "layer": name,
+        "config": cfg_path,
+        "blenderVersion": bpy.app.version_string,
+        "coordinateSystem": "glTF: metres, +Y up, facing +Z, patient's right is -X",
+        "ao": {
+            "method": ao_used,
+            "engine": "Cycles CPU bake (bpy.ops.object.bake type=AO, target=VERTEX_COLORS)"
+            if ao_used == "cycles" else "scripted BVHTree hemisphere ray-cast",
+            "scope": scope,
+            "attribute": "COLOR_0 (greyscale, 1 = unoccluded)",
+            "samples": samples,
+            "distanceM": distance,
+            "seconds": round(ao_secs, 1),
+            "stats": ao_stats,
+        },
+        "lods": {},
+        "objects": {sid: {"lods": {}} for sid in sorted(objs)},
+        "orientationFixedByAo": flipped,
+        "boundsCheck": {"toleranceM": tol, "bboxShrunkByLooseVertexRemovalM": shrunk},
+        "sourceTris": source_tris,
+        "cleanup": clog,
+    }
+    for lod in ("high", "low"):
+        spec = req(req(f, "lods", where), lod, where)
+        target, alpha = req(spec, "targetTris", where), req(spec, "alpha", where)
+        eff = min(target, source_tris)
+        budget = lod_budget(counts, weights, eff, alpha, min_tris)
+        coll = bpy.data.collections.new(lod)
+        scene.collection.children.link(coll)
+        lobjs = make_lod(objs, budget, coll)
+        check_ao(lobjs, f"{name} {lod} LOD", min_spread)
+        path = os.path.join(out_dir, f"{f['stem']}-{lod}.glb")
+        export_glb(lobjs, path)
+        tris = 0
+        for sid, o in lobjs.items():
+            d = describe(o)
+            tris += d["tris"]
+            manifest["objects"][sid]["lods"][lod] = d
+        manifest["lods"][lod] = {"file": os.path.basename(path), "targetTris": eff,
+                                 "plannedTargetTris": target, "tris": tris,
+                                 "alpha": alpha, "minTrisPerObject": min_tris,
+                                 "classWeights": class_weights(rules),
+                                 "bytesUncompressed": os.path.getsize(path)}
+        log(f"[{name}] {lod}: {tris} tris (target {eff}) -> {path} "
+            f"({os.path.getsize(path) / 1e6:.1f} MB)")
+        for o in list(lobjs.values()):
+            me = o.data
+            bpy.data.objects.remove(o)
+            bpy.data.meshes.remove(me)
+        bpy.data.collections.remove(coll)
+    manifest["seconds"] = round(time.time() - t_file, 1)
+    path = os.path.join(manifest_dir, plan_file["manifest"])
+    with open(path, "w") as fh:
+        json.dump(manifest, fh, indent=1)
+    log(f"[{name}] wrote {path} ({manifest['seconds']} s)")
+
+
+def main():
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
+    plan_path, ao_override, manifest_dir, only = None, None, None, []
+    pos = []
+    i = 0
+    while i < len(argv):
+        if argv[i] == "--plan":
+            plan_path = argv[i + 1]; i += 2
+        elif argv[i] == "--ao":
+            ao_override = argv[i + 1]; i += 2
+        elif argv[i] == "--manifest-dir":
+            manifest_dir = argv[i + 1]; i += 2
+        elif argv[i] == "--only":
+            only.append(argv[i + 1]); i += 2
+        else:
+            pos.append(argv[i]); i += 1
+    if len(pos) != 2 or not plan_path:
+        raise SystemExit("usage: build_layer.py <Startup.blend> <out_dir> --plan <plan.json> "
+                         "[--ao cycles|raycast] [--manifest-dir <dir>] [--only <stem> ...]")
+    src, out_dir = pos
+    manifest_dir = manifest_dir or out_dir
+    os.makedirs(out_dir, exist_ok=True)
+    os.makedirs(manifest_dir, exist_ok=True)
+    with open(plan_path) as fh:
+        plan = json.load(fh)
+    jobs = []
+    for layer in plan["layers"]:
+        cfg = read_json(layer["config"])
+        if "blend" not in req(cfg, "source", layer["config"]):
+            raise SystemExit(f"{layer['config']}: not a Blender build (source.blend)")
+        by_stem = {f["stem"]: f for f in req(cfg, "files", layer["config"])}
+        for pf in layer["files"]:
+            if pf["stem"] not in by_stem:
+                raise SystemExit(f"{layer['config']}: no file {pf['stem']!r}")
+            jobs.append((layer, cfg, by_stem[pf["stem"]], pf))
+    known = {pf["stem"] for _, _, _, pf in jobs}
+    bad = [s for s in only if s not in known]
+    if bad:
+        raise SystemExit(f"--only: unknown file stem(s) {bad}; the plan has {sorted(known)}")
+    for layer, cfg, f, pf in jobs:
+        if only and pf["stem"] not in only:
+            continue
+        build_file(src, out_dir, manifest_dir, layer["id"], layer["config"], cfg, f, pf, ao_override)
+
+
+if __name__ == "__main__":
+    main()

@@ -8,7 +8,7 @@
 | Collection audited | `1: Skeletal system` (278 mesh objects with geometry) |
 | Tool | Blender 5.3.0 as the `bpy` Python module (`scripts/setup-blender.sh`) |
 | Raw data | `assets/audit/z-anatomy.json` (made by `scripts/blender/audit_source.py`) |
-| ID list and mapping | `content/ids.json` and `assets/mapping/source-to-id.json` (made and checked by `scripts/mapping/generate_ids.py`) |
+| ID list and mapping | `content/ids.json` and `assets/mapping/source-to-id.json` (made and checked by `src/systems/musculoskeletal/mapping/generate_ids.py`) |
 
 ## Coordinate space
 - Metres, **Z up, facing −Y**, feet at z ≈ 0.009 and vertex at z ≈ 1.706 (height about 1.70 m).

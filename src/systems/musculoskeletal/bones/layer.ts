@@ -36,7 +36,6 @@ export const bones = defineLayer({
     file: "skeleton",
     eager: true,
     chunking: "single",
-    budgets: { high: { maxMiB: 15, targetTris: 500_000 }, low: { maxMiB: 6, targetTris: 150_000 } },
   },
   defaultSetting: "on",
   // The sidebar: content/hierarchy.json, then one group per tooth type across all four quadrants (Milestone 5 plan decision 5).

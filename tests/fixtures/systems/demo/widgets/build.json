@@ -1,0 +1,25 @@
+{
+  "source": {
+    "generator": "tests/fixtures/systems/demo/widgets/generate.ts"
+  },
+  "files": [
+    {
+      "stem": "widgets",
+      "overlay": null,
+      "lods": {
+        "high": {
+          "targetTris": 144,
+          "maxMiB": 0.1
+        },
+        "low": {
+          "targetTris": 144,
+          "maxMiB": 0.1
+        }
+      }
+    }
+  ],
+  "chunking": "region",
+  "compress": {
+    "vp": 14
+  }
+}

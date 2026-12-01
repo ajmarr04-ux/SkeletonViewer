@@ -1,30 +1,5 @@
 {
-  "files": {
-    "scripts/blender/build_skeleton.py": {
-      "milestone": "M15",
-      "reason": "Python bone build (tooth decimation weight); M15 moves build tables into build.json (SPEC-platform \u00a79.1)."
-    },
-    "scripts/blender/build_soft_tissue.py": {
-      "milestone": "M15",
-      "reason": "Python soft-tissue build (layer list, budgets, minimum triangles, AO spread); M15's build.json."
-    },
-    "scripts/blender/pipeline_lib.py": {
-      "milestone": "M15",
-      "reason": "Shared Blender pipeline (bone material name, bounds-check label); M15's build.json."
-    },
-    "scripts/mapping/classify_soft_tissue.py": {
-      "milestone": "M15",
-      "reason": "M6 soft-tissue classifier (layer and kind per source object); M15's per-system mapping."
-    },
-    "scripts/mapping/generate_ids.py": {
-      "milestone": "M15",
-      "reason": "Bone and tooth ID generator; M15's per-system mapping."
-    },
-    "scripts/mapping/generate_soft_ids.py": {
-      "milestone": "M15",
-      "reason": "Soft-tissue ID generator (layers, kinds); M15's per-system mapping."
-    }
-  },
+  "files": {},
   "otherVocabulary": [
     {
       "literal": "bone",

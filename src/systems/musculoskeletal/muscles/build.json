@@ -1,0 +1,77 @@
+{
+  "source": {
+    "blend": "z-anatomy",
+    "collections": [
+      "1: Skeletal system",
+      "2: Muscular insertions",
+      "3: Joints",
+      "4: Muscular system"
+    ],
+    "mapping": "assets/mapping/soft-to-id.json",
+    "ids": "content/soft-ids.json",
+    "audit": "assets/audit/soft-tissue.json",
+    "filter": {
+      "layer": "muscles"
+    }
+  },
+  "files": [
+    {
+      "stem": "muscles",
+      "overlay": null,
+      "mapKey": "map",
+      "lods": {
+        "high": {
+          "targetTris": 800000,
+          "maxMiB": 10,
+          "alpha": 0.85
+        },
+        "low": {
+          "targetTris": 230000,
+          "maxMiB": 4,
+          "alpha": 0.6
+        }
+      },
+      "minTris": 300,
+      "weights": [],
+      "aoMinSpread": 0.05
+    },
+    {
+      "stem": "attachments",
+      "overlay": "attachments",
+      "mapKey": "attachments",
+      "lods": {
+        "high": {
+          "targetTris": 150000,
+          "maxMiB": 3,
+          "alpha": 0.85
+        },
+        "low": {
+          "targetTris": 50000,
+          "maxMiB": 1,
+          "alpha": 0.6
+        }
+      },
+      "minTris": 64,
+      "weights": [],
+      "aoMinSpread": 0.01
+    }
+  ],
+  "chunking": "single",
+  "compress": {
+    "vp": 14
+  },
+  "cleanup": {
+    "mergeDist": 1e-06,
+    "holeMaxEdges": 100,
+    "bboxTol": 0.0001,
+    "orient": "volume+ao"
+  },
+  "ao": {
+    "method": "cycles",
+    "scope": "object",
+    "samples": 32,
+    "distance": 0.02,
+    "flipBelow": 0.3
+  },
+  "material": "bone"
+}

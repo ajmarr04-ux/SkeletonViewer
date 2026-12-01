@@ -1,10 +1,10 @@
-"""Shared Blender helpers for the model builds (M1 bones, M6 soft tissue).
+"""Shared Blender helpers for the model build (scripts/blender/build_layer.py).
 
-Used by scripts/blender/build_skeleton.py (bones and teeth) and
-scripts/blender/build_soft_tissue.py (muscles, ligaments, cartilage and the
-insertion patches). Factored out of build_skeleton.py in M6 session R with no
-change in behaviour (plan decision 9): extract, clean up, origins and the
-bounds check, AO bake, LOD budgets and decimation, export and manifest rows.
+Factored out of the M1 bone build in M6 session R; since M15 CE every value
+comes from the caller (each layer's build.json, plan decision 3), so nothing
+here names a layer, kind or material: extract, clean up, origins and the
+bounds check, AO bake (and the orientation check by AO), LOD budgets and
+decimation, export and manifest rows.
 
 Nothing here translates, rotates or re-poses geometry: the world transform is
 baked into the vertices exactly once (extract), and only origins move.
@@ -16,13 +16,6 @@ import bmesh
 import numpy as np
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
-
-MERGE_DIST = 1e-6          # m
-BBOX_TOL = 1e-4            # m, world bbox vs audit
-HOLE_MAX_EDGES = 100       # holes with more boundary edges than this stay open
-MIN_TRIS = 300             # default per-object floor for decimation
-AO_SAMPLES = 32            # rays per vertex (raycast) / Cycles samples
-AO_DISTANCE = 0.02         # m, occlusion search distance (per-object crevices)
 
 
 def log(*a):
@@ -117,11 +110,12 @@ def boundary_loops(bm):
     return loops
 
 
-def cleanup(bm, entry):
+def cleanup(bm, entry, merge_dist, hole_max_edges):
+    """merge_dist (m): merge by distance; holes with more boundary edges than hole_max_edges stay open."""
     bm.verts.ensure_lookup_table()
     v0, f0 = len(bm.verts), len(bm.faces)
     # merge by distance
-    bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=MERGE_DIST)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=merge_dist)
     entry["mergedVerts"] = v0 - len(bm.verts)
     # duplicate faces (same vertex set) and degenerate faces
     bm.verts.index_update()
@@ -149,7 +143,7 @@ def cleanup(bm, entry):
     # fill small holes, one loop at a time so the size cap is per hole
     filled, skipped = [], []
     for lp in boundary_loops(bm):
-        if len(lp) <= HOLE_MAX_EDGES:
+        if len(lp) <= hole_max_edges:
             res = bmesh.ops.holes_fill(bm, edges=lp, sides=len(lp))
             if res["faces"]:
                 bmesh.ops.triangulate(bm, faces=res["faces"], quad_method="BEAUTY",
@@ -187,7 +181,7 @@ def cleanup(bm, entry):
     return entry
 
 
-def build_objects(geo, coll):
+def build_objects(geo, coll, merge_dist, hole_max_edges):
     """Make one cleaned object per ID in `coll`. Returns {id: obj}, cleanup log."""
     objs, clog = {}, {}
     for sid, (co, faces) in geo.items():
@@ -200,7 +194,7 @@ def build_objects(geo, coll):
             except ValueError:  # face already exists / repeated vertex
                 bad += 1
         entry = {"sourceTris": sum(len(f) - 2 for f in faces), "rejectedFaces": bad}
-        cleanup(bm, entry)
+        cleanup(bm, entry, merge_dist, hole_max_edges)
         for f in bm.faces:
             f.smooth = True
         me = bpy.data.meshes.new(sid)
@@ -242,8 +236,8 @@ def raw_bounds(co, faces):
     return {"all": (co.min(0), co.max(0)), "faces": (co[used].min(0), co[used].max(0))}
 
 
-def check_bounds(objs, raw, idmap, by_name, what="bone"):
-    """Fail loudly if any bone moved.
+def check_bounds(objs, raw, idmap, by_name, tol, what="structure"):
+    """Fail loudly if any structure moved (tol in m, build.json `cleanup.bboxTol`).
 
     (a) The raw extraction (every vertex, loose ones included) must match the
         audit's bbox: the world transform was applied correctly.
@@ -259,18 +253,18 @@ def check_bounds(objs, raw, idmap, by_name, what="bone"):
         hi = np.max([p["bboxMax"] for p in parts], axis=0)
         (alo, ahi), (flo, fhi) = raw[sid]["all"], raw[sid]["faces"]
         da = max(np.abs(alo - lo).max(), np.abs(ahi - hi).max())
-        if da > BBOX_TOL:
+        if da > tol:
             problems.append(f"{sid}: extracted bbox differs from audit by {da:.6f} m")
         co = world_coords(obj)
         db = max(np.abs(co.min(0) - flo).max(), np.abs(co.max(0) - fhi).max())
-        if db > BBOX_TOL:
+        if db > tol:
             problems.append(f"{sid}: final bbox differs from source geometry by {db:.6f} m")
         dl = max(np.abs(alo - flo).max(), np.abs(ahi - fhi).max())
-        if dl > BBOX_TOL:
+        if dl > tol:
             shrunk[sid] = round(float(dl), 6)
     if problems:
         raise SystemExit(f"BOUNDS CHECK FAILED (a {what} moved?):\n  " + "\n  ".join(problems))
-    log(f"bounds check passed for {len(objs)} objects (tol {BBOX_TOL} m); "
+    log(f"bounds check passed for {len(objs)} objects (tol {tol} m); "
         f"bbox reduced only by deleting stray loose vertices: {shrunk}")
     return shrunk
 
@@ -287,29 +281,32 @@ def ensure_color_attr(obj):
     return attr
 
 
-def bake_ao_cycles(objs, scope):
+def bake_ao_cycles(objs, scope, samples, distance, material):
     """Cycles CPU AO bake into the per-vertex "AO" colour attribute.
 
-    scope "object": each bone is baked with every other bone hidden from
-    render, so it only occludes itself. The viewer isolates bones (spec §4),
-    and with whole-skeleton AO enclosed bones such as the ossicles and the
+    scope "object": each structure is baked with every other one hidden from
+    render, so it only occludes itself. The viewer isolates structures (spec
+    §4), and with whole-layer AO enclosed bones such as the ossicles and the
     ethmoid would be black when shown on their own.
-    scope "skeleton": one bake with every bone visible (contact shading).
-    The same holds for any layer: "object" means per structure.
+    scope "layer": one bake with every structure of the file visible (contact
+    shading). `material` names the temporary bake material (exported without
+    materials); samples are Cycles samples, distance the AO distance in m.
     """
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
-    scene.cycles.samples = AO_SAMPLES
+    scene.cycles.samples = samples
     scene.world = scene.world or bpy.data.worlds.new("World")
-    scene.world.light_settings.distance = AO_DISTANCE
-    mat = bpy.data.materials.get("bone") or bpy.data.materials.new("bone")
+    scene.world.light_settings.distance = distance
+    mat = bpy.data.materials.get(material) or bpy.data.materials.new(material)
     for o in objs.values():
         ensure_color_attr(o)
         if not o.data.materials:
             o.data.materials.append(mat)
     allo = list(objs.values())
-    if scope == "skeleton":
+    if scope not in ("object", "layer"):
+        raise SystemExit(f"unknown AO scope {scope!r}")
+    if scope == "layer":
         for o in allo:
             o.hide_render = False
             o.select_set(True)
@@ -333,11 +330,11 @@ def bake_ao_cycles(objs, scope):
         o.data.materials.clear()  # export without materials
 
 
-def bake_ao_raycast(objs, scope, samples=AO_SAMPLES, dist=AO_DISTANCE):
+def bake_ao_raycast(objs, scope, samples, dist):
     """Fallback: cosine-weighted hemisphere ray-cast AO with BVHTree.
 
-    Rays hit the whole skeleton (scope "skeleton") or only the bone itself
-    (scope "object"). Slow (pure Python), so only used if Cycles fails.
+    Rays hit every structure of the file (scope "layer") or only the structure
+    itself (scope "object"). Slow (pure Python), so only used if Cycles fails.
     """
     # one BVH over every object in world space
     all_v, all_f, off = [], [], 0
@@ -351,7 +348,7 @@ def bake_ao_raycast(objs, scope, samples=AO_SAMPLES, dist=AO_DISTANCE):
         all_f.append(tri.reshape(-1, 3) + off)
         off += len(co)
         per[sid] = co
-    if scope == "skeleton":
+    if scope == "layer":
         V = np.concatenate(all_v)
         F = np.concatenate(all_f)
         whole = BVHTree.FromPolygons(V.tolist(), F.tolist(), all_triangles=True, epsilon=0.0)
@@ -371,7 +368,7 @@ def bake_ao_raycast(objs, scope, samples=AO_SAMPLES, dist=AO_DISTANCE):
         me.vertices.foreach_get("normal", n)
         n = n.reshape(-1, 3)
         co = per[sid]
-        bvh = whole if scope == "skeleton" else BVHTree.FromPolygons(
+        bvh = whole if scope == "layer" else BVHTree.FromPolygons(
             co.tolist(), (local_f[sid] - local_off[sid]).tolist(), all_triangles=True, epsilon=0.0)
         ao = np.ones(len(co))
         twist = rng.uniform(0, 2 * math.pi, len(co))
@@ -404,11 +401,12 @@ def ao_values(obj):
     return v.reshape(-1, 4)[:, 0]
 
 
-def check_ao(objs, stage, min_spread=0.05):
+def check_ao(objs, stage, min_spread):
     """Fail loudly if the AO is missing or flat (a silent bake failure).
 
-    min_spread is the smallest allowed p95 - p5; thin sheets (insertion
-    patches) are almost unoccluded, so their layer passes a lower value.
+    min_spread is the smallest allowed p95 - p5 (build.json `aoMinSpread`);
+    thin sheets (insertion patches) are almost unoccluded, so their file
+    passes a lower value.
     """
     vals = np.concatenate([ao_values(o) for o in objs.values()])
     missing = [sid for sid, o in objs.items() if o.data.color_attributes.get("AO") is None]
@@ -421,11 +419,63 @@ def check_ao(objs, stage, min_spread=0.05):
     return stats
 
 
+def reverse_faces(obj):
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
+    bm.to_mesh(obj.data)
+    bm.free()
+    obj.data.update()
+
+
+def fix_orientation_by_ao(objs, bake, clog, flip_below):
+    """Reverse structures that bake (almost) black if that makes them lighter.
+
+    build.json `cleanup.orient: "volume+ao"` (the M6 soft-tissue layers). Many
+    ligaments and patches are thin sheets thickened by Solidify (0.1-2 mm);
+    their signed volume is unreliable (the shells overlap), so the rule
+    "reverse if the volume is negative" can turn a correctly wound sheet inside
+    out, and its faces then look into the slab and bake black. A structure
+    whose mean AO is below `flip_below` (`ao.flipBelow`) is reversed and baked
+    again, and the orientation with the higher mean AO is kept (logged).
+    """
+    def bake_alone(sub):
+        # the bake leaves every object render-visible; hide the rest of the
+        # file so each structure still only occludes itself
+        for sid, o in objs.items():
+            o.hide_render = sid not in sub
+        bake(sub)
+        for o in objs.values():
+            o.hide_render = False
+
+    dark = {sid: float(ao_values(o).mean()) for sid, o in objs.items()}
+    dark = {sid: v for sid, v in dark.items() if v < flip_below}
+    if not dark:
+        return {}
+    sub = {sid: objs[sid] for sid in dark}
+    for o in sub.values():
+        reverse_faces(o)
+    bake_alone(sub)
+    fixed = {}
+    for sid, o in sub.items():
+        after = float(ao_values(o).mean())
+        if after > dark[sid]:
+            fixed[sid] = {"meanAoBefore": round(dark[sid], 3), "meanAoAfter": round(after, 3)}
+            clog[sid]["reversedByAoCheck"] = True
+        else:  # reversing didn't help: put it back as it was
+            reverse_faces(o)
+            bake_alone({sid: o})
+            clog[sid]["reversedByAoCheck"] = False
+    log(f"orientation fixed by AO check: {fixed}; still dark: "
+        f"{sorted(set(dark) - set(fixed))}")
+    return fixed
+
+
 # --------------------------------------------------------------------------
 # 5. LODs
 # --------------------------------------------------------------------------
 
-def lod_budget(counts, weights, target, alpha, min_tris=MIN_TRIS):
+def lod_budget(counts, weights, target, alpha, min_tris):
     """Per-object triangle targets summing to ~target.
 
     t_i = clamp(k * w_i * n_i^alpha, min(n_i, min_tris), n_i), with k found by

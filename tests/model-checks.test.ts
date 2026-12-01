@@ -2,14 +2,12 @@ import { describe, expect, it } from "vitest";
 import ids from "../content/ids.json";
 import softIds from "../content/soft-ids.json";
 import softMapping from "../assets/mapping/soft-to-id.json";
+import { layerBudget, largestLazyLayer, lodBudget } from "../scripts/lib/build-config";
 import {
   BOUNDS_TOLERANCE_M,
   LAYER_FILES,
   expectedLayerNodeNames,
   fileStem,
-  layerBudget,
-  largestLazyLayer,
-  lodBudget,
   type SoftIdEntry,
   type LayerFile,
   boundsDelta,
@@ -47,7 +45,7 @@ describe("compareNames", () => {
 const LOD_BUDGETS = { high: lodBudget("bones", "high"), low: lodBudget("bones", "low") };
 
 describe("budgets", () => {
-  it("reads the skeleton's budgets from the bones descriptor (15 and 6 MiB; 500k and 150k triangles)", () => {
+  it("reads the skeleton's budgets from the bones' build.json (15 and 6 MiB; 500k and 150k triangles)", () => {
     expect(LOD_BUDGETS.high).toEqual({ maxBytes: 15 * 1024 * 1024, targetTris: 500_000, triTolerance: 0.15 });
     expect(LOD_BUDGETS.low).toEqual({ maxBytes: 6 * 1024 * 1024, targetTris: 150_000, triTolerance: 0.15 });
   });
