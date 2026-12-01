@@ -31,7 +31,7 @@ Session kinds: **design** = strong model; **routine** = Sonnet is fine. **No sub
 | Session | Kind | Serial task (one sentence) | Fan-out | Inputs | Done when | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | (planning) | design | Add `SPEC-organs.md`, M15 → M16 handover, this plan (step 0) | none | `SPEC-organs.md` | spec committed, `current` 16, plan written | **Done** (2026-12-01). See step 0 |
-| CL | design | The organ audit additions: overlaps, curves, sides, by one committed script → `REPORT-organs.md`; delete the two retired agent files (step 1) | none | spec §4.1 | `assets/audit/REPORT-organs.md` and its JSON committed | |
+| CL | design | The organ audit additions: overlaps, curves, sides, by one committed script → `REPORT-organs.md`; delete the two retired agent files (step 1) | none | spec §4.1 | `assets/audit/REPORT-organs.md` and its JSON committed | **Done** (2026-12-01). See "CL" notes |
 | CM | design | `generate_organ_ids.py`: the ID table and mapping file with the whole/part policies as tables, tests, QUESTIONS (step 2) | none | decisions 5–7, CL | `npm run organ-ids` writes both files; `tests/organ-ids.test.ts` passes | |
 | CN | routine | The report back: counts per kind, the liver and stomach screenshots, the exclusions (step 3) | none | CL, CM | **gate: the user replies on the report** | |
 | CO | design | The generic curve stage in `build_layer.py`, the `curves` block in `buildSchema.ts`, a synthetic-curve test, parity for the four layers (step 4) | none | decision 8 | parity with the committed files; curve test passes | |
@@ -58,7 +58,7 @@ Triggers: "begin session CL" to "begin session CT". Every session follows `docs/
 
 ## Exit criteria (from `SPEC-organs.md` §11, M16)
 
-- [ ] Organ audit additions (§4.1) and `assets/audit/REPORT-organs.md` (CL).
+- [x] Organ audit additions (§4.1) and `assets/audit/REPORT-organs.md` (CL).
 - [ ] Mapping script, ID table and mapping file; whole/part policies (§4.2) (CM).
 - [ ] **Reported back:** counts per kind, the liver and stomach decisions with screenshots, the exclusions (CN; the user's answer recorded).
 - [ ] Generic curve stage in `build_layer.py`; parity with the committed files; synthetic curve test (CO).
@@ -158,3 +158,13 @@ As decisions 1–4 and 10, after CN's answer. Both `build.json` files (`src/syst
 - Spec added as `SPEC-organs.md`. Collection 8's audit rows were read to write decisions 5–6: the spec doesn't name the salivary glands, the mouth, the epiglottis or the nasal mucosa, and the caecum is missing from the source.
 - The registry drives the build, the model checks and the regions, so registration moved from M17 into M16 (decision 1), with the golden approvals that follow (decision 2).
 - **ADDING-A-SYSTEM findings so far:** step 11 has no curve stage; step 13 doesn't mention `admits` or that `regions:volumes` reads bone anchors only; nothing says the goldens fail on new IDs until their entries are approved (step 17 implies it, but not that it blocks `npm run check` from the moment the layer is registered).
+
+### CL (2026-12-01, design)
+- `src/systems/organs/mapping/audit_organs.py` (`npm run audit-organs`, about 30 s; `--report-only` rewrites the report from the JSON) → `assets/audit/organs.json`, `assets/audit/REPORT-organs.md`. It imports `rebuild_curves.py`'s calibration and adaptive-length helpers and repeats the spike's cap schedule (about 25 lines); CO moves both copies into `pipeline_lib.py`.
+- **Cross-check:** all 121 geometry rows match the M10 rows (triangles, non-manifold edges, side by x, negative scale). 104 objects kept for mapping (485k mesh triangles + 45k rebuilt curve triangles), 15 excluded, 2 marks. Nothing in collection 8 belongs to another system. The absent structures (ileum, caecum, rectum, anal canal, whole lungs, larynx) were confirmed by searching every object name in the file.
+- **Liver:** the segments cover the whole surface (none of it more than 2 mm from a segment, largest 3.2 mm; segments' volume 96 % of the whole's). Between segments, 8.8 % of their surface is more than 1 mm from both the whole and any other segment, but almost none is more than 2 mm (0.0 %): the segments meet within 1–2 mm. The default stands on the numbers; CN's pictures decide whether seams show.
+- **Stomach:** the mucosa is a constant 1.00 mm inside the wall (a Geometry Nodes offset, normals inward), 98 % of it enclosed; the only coincident vertices are on the open rims; coincident face area 0.00 %. The default (keep it, `partType: layer`) stands.
+- **Curves, findings for CO:** (1) the **oesophagus uses a profile object** (`bevel_mode` OBJECT, `Oesophagus-profile`, 4 points) plus a Solidify modifier: the spike's rules set `bevel_resolution`, which a profile ignores, so the curve stage needs a rule for object bevels (keep the profile and only adapt the length, or replace it). (2) With caps on, each spline's tube and caps are separate rings (32 non-manifold edges per spline) until merged; merging closes single-spline tubes, but on branched curves whose spline ends meet (pancreatic ducts, the oesophagus) it creates edges shared by more than two faces (144, 560, 96). (3) Rebuilt bounds move at most 0.34 mm against the source curve's bounds: the allowance the stage's bounds check needs. (4) Two curves hit the 10k cap (jejunum at 30°, pancreatic duct at 45°), none stays over it.
+- **Budgets:** the kept membranes are 211k triangles (pleura 112k, greater omentum 78k) against a 60k high target: a 3.5× cut, the largest of any layer. CN reports it; CQ judges the quality (decision 10).
+- `.claude/agents/mesh-auditor.md` and `verifier.md` deleted (spec §13); STATUS's known-issue line about them removed.
+

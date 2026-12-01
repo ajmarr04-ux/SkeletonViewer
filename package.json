@@ -8,6 +8,7 @@
     "typecheck": "tsc --noEmit",
     "ids": "python3 src/systems/musculoskeletal/mapping/generate_ids.py",
     "audit-soft": "python3 src/systems/musculoskeletal/mapping/classify_soft_tissue.py",
+    "audit-organs": ".cache/venv/bin/python -I src/systems/organs/mapping/audit_organs.py .cache/z-anatomy/Z-Anatomy/Startup.blend assets/audit/organs.json",
     "soft-ids": "python3 src/systems/musculoskeletal/mapping/generate_soft_ids.py",
     "check-models": "tsx scripts/check-models.ts",
     "models:parity": "tsx scripts/models/parity.ts",
