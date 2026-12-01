@@ -1,21 +1,20 @@
-# Handoff — written 2026-12-01 at the end of M16 session CL
+# Handoff — written 2026-12-01 at the end of M16 session CM
 
 ## Next session
-CM (design): `src/systems/organs/mapping/generate_organ_ids.py` (`npm run organ-ids`) → `content/organ-ids.json` and `assets/mapping/organ-to-id.json`, with the whole/part policies and decision 6's defaults as tables; `tests/organ-ids.test.ts`; QUESTIONS from 141 (plan step 2).
-Done when: `npm run organ-ids` writes both files; `tests/organ-ids.test.ts` passes; `npm run check` passes.
+CN (routine): the report back (plan step 3): a short section at the top of `assets/audit/REPORT-organs.md` (counts per layer and kind, the liver and stomach numbers and screenshots in `assets/audit/organs/`, decision 6's list = QUESTIONS 141–151, the exclusions, the expected high/low totals per layer), then a message to the user.
+Done when: the report and screenshots are committed and the user has been asked. **Gate: nothing is built until the user replies.**
 
 ## State
-- Last commit: M16 CL (organ audit: `audit_organs.py`, `organs.json`, `REPORT-organs.md`; agent files deleted)
-- `npm run check`: passes (62 test files, 916 tests)
+- Last commit: M16 CM (organ IDs: `generate_organ_ids.py`, `organ-ids.json`, `organ-to-id.json`, `tests/organ-ids.test.ts`, QUESTIONS 141–151)
+- `npm run check`: passes (63 test files, 930 tests)
 - Open fan-out work: none
 
 ## Waiting on the user
 - Plan decisions 1–10 in `docs/PLAN-milestone-16.md` (still built as written unless told otherwise).
 
 ## Things the next session must know
-- Run `bash scripts/setup-blender.sh` first only if CM needs Blender (it shouldn't: read `assets/audit/organs.json`).
-- `organs.json` rows carry `place` (`system`/`unnamed`/`excluded`/`mark`) and `placeNote` (organ system or reason) from the script's `PLACE` table: CM's "every geometry object mapped or excluded exactly once" check can read them. 104 kept objects, 15 excluded, 2 marks.
-- Liver and stomach numbers support the spec's defaults (segments as parts of a no-mesh `liver`, whole `Liver` excluded; mucosa kept as `partType: layer`); CN still shows pictures.
-- "Left"/"right" in liver segment names are the liver's halves, not body sides (segment IV's centroid is right of the midline): liver segment IDs carry no side.
-- The oesophagus is an object-bevel curve with Solidify (CO's problem, noted in the plan).
-- QUESTIONS: the next is 141.
+- Counts for the report: 112 IDs (103 with a mesh); organs layer 107 (organ 30, organ_part 29, duct 38, gland 10), membranes 5; 18 objects excluded. Per-kind breakdown: CM notes in the plan.
+- The liver and stomach choices are `WHOLE_PART` in the script; if the user picks the alternative, change the word and re-run `npm run organ-ids` (the test pins the defaults: update it too).
+- CN's pictures need Blender (`bash scripts/setup-blender.sh` first) to export the liver, segments, stomach and mucosa, then the CH shot page (`scripts/curve-spike/shots.ts`, `views.ts`) with the app's `<Lighting />`.
+- Bronchus IDs end in the side (`…_bronchus_right`), not spec §4.3's `…_right_lung` (QUESTIONS 149): say so in the report.
+- QUESTIONS: the next is 152.

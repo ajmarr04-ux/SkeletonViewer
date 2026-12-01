@@ -32,7 +32,7 @@ Session kinds: **design** = strong model; **routine** = Sonnet is fine. **No sub
 | --- | --- | --- | --- | --- | --- | --- |
 | (planning) | design | Add `SPEC-organs.md`, M15 → M16 handover, this plan (step 0) | none | `SPEC-organs.md` | spec committed, `current` 16, plan written | **Done** (2026-12-01). See step 0 |
 | CL | design | The organ audit additions: overlaps, curves, sides, by one committed script → `REPORT-organs.md`; delete the two retired agent files (step 1) | none | spec §4.1 | `assets/audit/REPORT-organs.md` and its JSON committed | **Done** (2026-12-01). See "CL" notes |
-| CM | design | `generate_organ_ids.py`: the ID table and mapping file with the whole/part policies as tables, tests, QUESTIONS (step 2) | none | decisions 5–7, CL | `npm run organ-ids` writes both files; `tests/organ-ids.test.ts` passes | |
+| CM | design | `generate_organ_ids.py`: the ID table and mapping file with the whole/part policies as tables, tests, QUESTIONS (step 2) | none | decisions 5–7, CL | `npm run organ-ids` writes both files; `tests/organ-ids.test.ts` passes | **Done** (2026-12-01). See "CM" notes |
 | CN | routine | The report back: counts per kind, the liver and stomach screenshots, the exclusions (step 3) | none | CL, CM | **gate: the user replies on the report** | |
 | CO | design | The generic curve stage in `build_layer.py`, the `curves` block in `buildSchema.ts`, a synthetic-curve test, parity for the four layers (step 4) | none | decision 8 | parity with the committed files; curve test passes | |
 | CP | design | Generic region `admits` and `regions:volumes` anchors from any layer, proven on the fixture; `admits` on the existing regions (step 5) | none | decision 9 | `admits` tests pass; `golden/regions.json` and `located-in.json` unchanged | |
@@ -59,7 +59,7 @@ Triggers: "begin session CL" to "begin session CT". Every session follows `docs/
 ## Exit criteria (from `SPEC-organs.md` §11, M16)
 
 - [x] Organ audit additions (§4.1) and `assets/audit/REPORT-organs.md` (CL).
-- [ ] Mapping script, ID table and mapping file; whole/part policies (§4.2) (CM).
+- [x] Mapping script, ID table and mapping file; whole/part policies (§4.2) (CM).
 - [ ] **Reported back:** counts per kind, the liver and stomach decisions with screenshots, the exclusions (CN; the user's answer recorded).
 - [ ] Generic curve stage in `build_layer.py`; parity with the committed files; synthetic curve test (CO).
 - [ ] Both layers built, within budget, passing `check-models`; manifests committed (CQ).
@@ -168,3 +168,11 @@ As decisions 1–4 and 10, after CN's answer. Both `build.json` files (`src/syst
 - **Budgets:** the kept membranes are 211k triangles (pleura 112k, greater omentum 78k) against a 60k high target: a 3.5× cut, the largest of any layer. CN reports it; CQ judges the quality (decision 10).
 - `.claude/agents/mesh-auditor.md` and `verifier.md` deleted (spec §13); STATUS's known-issue line about them removed.
 
+### CM (2026-12-01, design)
+- `src/systems/organs/mapping/generate_organ_ids.py` (`npm run organ-ids`, plain Python, reads `organs.json`) → `content/organ-ids.json` and `assets/mapping/organ-to-id.json`; `tests/organ-ids.test.ts` (14 tests); QUESTIONS 141–151.
+- **Counts: 112 IDs, 103 with a mesh** (no fan-out needed). organs layer 107: `organ` 30 (8 without a mesh: the parents `lung_left`, `lung_right`, `liver`, `colon`, `pharynx` and the missing `ileum`, `rectum`, `anal_canal`), `organ_part` 29 (`caecum` without a mesh), `duct` 38 (39 curve-built IDs in all, with the oesophagus and jejunum), `gland` 10; membranes layer 5. 18 objects excluded (14 male genital, urethra, the whole `Liver`, 2 marks); every one of the 121 geometry objects is used exactly once.
+- **Whole/part policies are a table, `WHOLE_PART`**, with both alternatives implemented (`liver`: `segments` | `whole`; `stomach_mucosa`: `part` | `excluded`), so CN's answer is a one-word change and a re-run. The choice in force is written to the mapping's `policies`.
+- **Deviation from spec §4.3's example:** bronchus IDs end in the side (`superior_segmental_bronchus_right`, not `…_right_lung`), because `softOpposite`, `content:mirror`, `sideFree` and the tree's leaf names all strip a final `_left`/`_right` (QUESTIONS 149). Lobes are `superior_lobe_lung_left`. 11 airway IDs have no twin, each with a reason (`UNPAIRED`); the test pins the list.
+- **Shape for registration (CQ):** rows match `RawSoftId` (`id`, `name`, `latin`, `kind`, `layer`, `side`, `group` as a list, `parent`/`partType`, `parts`, `inconstant`, `meshAvailable`), so the index plugin can read `organ-ids.json` as an `idsFile` unchanged. New for the trimmed-entry code: a **no-mesh part** (`caecum`) and **parents with a mesh** (stomach, kidneys, soft palate; QUESTIONS 150); the muscle rule "a parent has no mesh, every part has one" doesn't hold here, so anything in `src/` that assumes it must be checked in CQ/M17. `partType` gains `lobe`, `segment`, `layer`, `band` (the `PartType` union is the muscles').
+- **Extra data for later sessions:** `curves` (the 39 curve-built IDs, for CO and CQ's budgets) and `sourceParents` (the source's object tree between mapped objects: every bronchus under its parent bronchus, ducts under the pancreas; input for M17's `branches_from`, not an edge list).
+- **ADDING-A-SYSTEM finding:** the side-suffix rule (`_left`/`_right` last, used by the side toggle and mirroring) isn't written down as a requirement for a new system's IDs.
