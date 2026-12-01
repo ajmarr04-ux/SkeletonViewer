@@ -1,20 +1,24 @@
-# Handoff — written 2026-12-01 at the end of M15 CJ
+# Handoff — written 2026-12-01 at the end of M15 CK
 
 ## Next session
-CK (routine): M15 wrap-up (plan step 9): `npm run check`; all six goldens unchanged; `git diff 85c43d3` empty for the header's paths; parity against the committed files once more; the full Playwright run in the background with a log grep (both projects); the container parity table (bench, perf-load, main chunk) against M14 CB; `CLAUDE.md`, `README.md`, `STATUS.md`; merge to `main`; `/m15/` checked by the user. `current` goes to `null` (the platform phase ends).
-Done when: exit criteria ticked; `/m15/` live.
+None planned: **M15 ends the platform phase** (`SPEC-platform.md` §11). The next step is the user's:
+1. Merge `claude/keen-clarke-32a10a` into `main` (a PR, when the user asks for one), so Deploy builds `/m15/`.
+2. The user confirms `https://ajmarr04-ux.github.io/SkeletonViewer/m15/` is live.
+3. Then the handover (`CLAUDE.md` "Milestone handover"): freeze `"m15": "<merge commit SHA>"` in `deploy/pages.json`, set `"current": null` (no new spec yet), tick "Hosted copy is live" in `docs/PLAN-milestone-15.md`, set README row 15 to Live (frozen at the SHA).
+Don't set `current` to `null` before `/m15/` is live: `scripts/build-pages.sh` builds `/m<current>/` from the branch head.
 
 ## State
-- Last commit: M15 CJ (`docs/ADDING-A-SYSTEM.md`, `tests/docsPaths.test.ts`)
-- `npm run check`: pass (915 tests); goldens unchanged
+- Last commit: M15 CK (wrap-up: parity again, full e2e, container parity table, docs)
+- `npm run check`: pass (915 tests); all six goldens unchanged since `85c43d3`
+- `models:parity` against the committed files: OK (rebuild in `.cache/parity/ck`, container-local)
+- Full e2e: 201/205 with two workers; the 4 timing failures pass alone
 - Open fan-out work: none
 
 ## Waiting on the user
-- **Checkpoint CJ:** the user reads `docs/ADDING-A-SYSTEM.md`. Apply any changes they ask for before (or at the start of) CK.
-- QUESTIONS 140: still open (default taken in CH).
+- The merge and the `/m15/` check (above).
+- QUESTIONS 140: still open (refit the body-region volumes before vessels or organs get membership).
 
 ## Things the next session must know
-- `tests/docsPaths.test.ts` checks backticked paths with a slash in `docs/ADDING-A-SYSTEM.md`; add other docs to its `DOCS` list if wanted.
-- The edge type table in `STATUS.md` §5 is generated (`npm run docs:tables`).
-- `.claude/agents/` still holds `mesh-auditor.md` and `verifier.md` (WORKFLOW_NEW §8 says delete them; listed in STATUS §14).
+- A new system starts from `docs/ADDING-A-SYSTEM.md` and `STATUS.md` §3–§5.
+- `bench-container.ts` takes its directory relative to the working directory; to bench another build, run it from that build's folder.
 - QUESTIONS: the next is 141. Kill stale `vite preview` servers before Playwright.

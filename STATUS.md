@@ -2,7 +2,7 @@
 
 Rewritten for the platform on 2026-11-29 (M15 session CI). It describes the build as it stands at the end of the platform phase (M11–M15), for whoever writes the next spec or adds the next system. Earlier versions grew milestone by milestone; this one is a single description. `STATUS-M10.md` stays frozen as the starting point of the platform phase (the platform spec calls it "STATUS §n").
 
-**Specs.** `SPEC (2).md` is the bone spec (M1–M5; it calls itself `SPEC.md`). `SPEC-musculoskeletal.md` adds muscle, ligament and cartilage layers (M6–M10) and wins where they conflict. `SPEC-platform.md` (M11–M15) turns the app into a registry-driven platform and wins over both. `/m1/` to `/m14/` are live and frozen on GitHub Pages (`README.md` has the links); the main site, https://ajmarr04-ux.github.io/SkeletonViewer/, follows `main`. M15 (pipeline and curve spike) is in progress on `claude/keen-clarke-32a10a`: plan `docs/PLAN-milestone-15.md`.
+**Specs.** `SPEC (2).md` is the bone spec (M1–M5; it calls itself `SPEC.md`). `SPEC-musculoskeletal.md` adds muscle, ligament and cartilage layers (M6–M10) and wins where they conflict. `SPEC-platform.md` (M11–M15) turns the app into a registry-driven platform and wins over both. `/m1/` to `/m14/` are live and frozen on GitHub Pages (`README.md` has the links); the main site, https://ajmarr04-ux.github.io/SkeletonViewer/, follows `main`. M15 (pipeline and curve spike) is built (wrap-up CK, 2026-12-01) and waits for its merge and the `/m15/` check: plan `docs/PLAN-milestone-15.md`. It ends the platform phase.
 
 **Contents.** 1 What the app is · 2 Systems, layers and kinds · 3 What a new system needs · 4 Descriptor reference · 5 Edge types · 6 Model source and pipeline · 7 Loading and rendering · 8 Content formats · 9 Selection, tiers, panels, search · 10 Colour · 11 Body regions · 12 Measured performance · 13 Where the build differs from the specs · 14 Known bugs and loose ends · 15 Folder layout
 
@@ -392,11 +392,11 @@ Each cue has one job: **hue** says which layer, a **pattern** says which relatio
 
 **Click → highlight** (bones, M3): PC 10 ms, iPhone 55 ms (budgets 50 / 100 ms). Soft structures: *unmeasured*.
 
-**Load time** (container only, `npm run perf-load`: Fast 4G, 4× CPU, cold cache, gzip as on Pages, medians of 3). M5: first skeleton 1.90 s and full detail 5.96 s on desktop (budgets 3 / 8 s), 1.91 / 6.08 s on the phone profile (5 / 12 s). Later containers are slower, so figures are compared only within one session: M10 against M9 gave desktop 4.47 / 7.80 s, muscles on 9.01 s. Single skeleton runs are bimodal (1.9 s or about 4.5 s), depending on SwiftShader's shader compilation. The muscles layer misses its 3 s budget **in the container** (7–12.6 s for a 1.6 MB file), because the software GPU blocks the main thread; the real-device figure is *unmeasured*. The user's `?debug` skeleton load on `/m7/`: 360 ms (low) and 483 ms (high) on the PC, 176 ms on the iPhone.
+**Load time** (container only, `npm run perf-load`: Fast 4G, 4× CPU, cold cache, gzip as on Pages, medians of 3). M5: first skeleton 1.90 s and full detail 5.96 s on desktop (budgets 3 / 8 s), 1.91 / 6.08 s on the phone profile (5 / 12 s). Later containers are slower, so figures are compared only within one session: M10 against M9 gave desktop 4.47 / 7.80 s, muscles on 9.01 s. M15 against M14 (CK): desktop 2.05 / 6.34 s and muscles 9.34 s against 2.08 / 6.46 / 9.41 s, the same within spread. Single skeleton runs are bimodal (1.9 s or about 4.5 s), depending on SwiftShader's shader compilation. The muscles layer misses its 3 s budget **in the container** (7–12.6 s for a 1.6 MB file), because the software GPU blocks the main thread; the real-device figure is *unmeasured*. The user's `?debug` skeleton load on `/m7/`: 360 ms (low) and 483 ms (high) on the PC, 176 ms on the iPhone.
 
 **Main chunk** (`gzip -9` CLI over `index` plus its modulepreloads):
 
-| Build | M5 | M6 | M9 | M10 | M13 | M14 | M15 CD |
+| Build | M5 | M6 | M9 | M10 | M13 | M14 | M15 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | kB | 451.0 | 458.4 | 468.1 | 470.1 | 490.9 | 494.6 | 494.5 |
 
@@ -501,6 +501,7 @@ The musculoskeletal programme added +19.1 kB over M5, against the spec's +150 kB
 **Build and tooling**
 - Vite warns about chunks over 500 kB raw; "configLoader: native" warnings; the `THREE.Clock` deprecation; `KHR_parallel_shader_compile` unsupported (SwiftShader).
 - `?lod=high` skips the preloaded low file (a browser warning); `?debug` reads pixels ("GPU stall due to ReadPixels").
+- `scripts/bench-container.ts` joins its directory argument onto the working directory, so an absolute path fails ("index.html is missing"); to bench another build, run it from inside that build's folder (M15 CK).
 - `.claude/agents/` still holds `mesh-auditor.md` and `verifier.md`, which `docs/WORKFLOW_NEW.md` §8 says to delete.
 
 **Testing gaps**
