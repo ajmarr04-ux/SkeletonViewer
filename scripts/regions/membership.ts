@@ -5,12 +5,16 @@
 // Reads assets/build/region-volumes.json, content/regions/overrides.json, every
 // layer's high-LOD model (vertex shares) and build manifest (triangle totals),
 // and, for the structures without a mesh, the relationship graph (tier 1).
+// Every layer's ID file the registry names is read; a fine region's `admits`
+// (M16 CP) limits it to the listed systems' structures.
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createGraph } from "../../src/graph/graph";
 import { tierEngine } from "../../src/graph/query";
 import {
+  admittedMask,
+  admitsSystem,
   applyOverrides,
   checkOverrides,
   inheritRegions,
@@ -24,11 +28,11 @@ import {
   type StructureMembership,
 } from "../../src/regions/membership";
 import type { RegionVolumes } from "../../src/regions/volume";
-import { EAGER_LAYER, EDGE_TYPES, indexRank, LAYER_IDS, REGIONS, layerLabel, tierContext, type LayerId } from "../../src/systems/registry";
-import { compileGraphFromDisk, readIds, readSoftIds, root } from "../lib/content-files";
+import { EDGE_TYPES, indexRank, LAYER_IDS, REGIONS, layerLabel, tierContext, type LayerId } from "../../src/systems/registry";
+import { compileGraphFromDisk, root } from "../lib/content-files";
 import { readNodePoints } from "../lib/glb-points";
 import { fileStem } from "../lib/model-checks";
-import { manifestPath, meshLayers } from "../lib/region-files";
+import { manifestPath, meshLayers, regionRows, structureSystems } from "../lib/region-files";
 
 const VOLUMES = REGIONS.volumesFile;
 const OVERRIDES = "content/regions/overrides.json";
@@ -44,13 +48,25 @@ const regionOrder = volumes.regions.map((r) => r.key);
 const coarseKeys = volumes.coarse.map((c) => c.key);
 const coarse = volumes.coarse.map((c) => ({ key: c.key, regions: volumes.regions.filter((r) => r.coarse === c.key).map((r) => r.key) }));
 
-type Row = { id: string; kind: string; meshAvailable: boolean; layer?: string; parts?: string[] };
-const rows: Row[] = [...(readIds() as unknown as Row[]), ...(readSoftIds() as unknown as Row[])];
+const rows = regionRows();
 const layerOf = meshLayers();
 /** Every structure → its layer (with or without a mesh), for the report. */
-const anyLayer = new Map<string, LayerId>(rows.map((r) => [r.id, (r.layer ?? EAGER_LAYER) as LayerId]));
+const anyLayer = new Map<string, LayerId>(rows.map((r) => [r.id, r.layer]));
 const allIds = rows.map((r) => r.id);
 const errors = checkOverrides(overrides, (id) => allIds.includes(id), new Set(regionOrder));
+
+// Region `admits` (M16 CP): per system, which fine regions take its structures.
+const systemOf = structureSystems();
+const regionByKey = new Map(volumes.regions.map((r) => [r.key, r]));
+const masks = new Map<string, boolean[]>();
+const maskOf = (id: string) => {
+  const s = systemOf.get(id)!;
+  if (!masks.has(s)) masks.set(s, admittedMask(volumes.regions, s));
+  return masks.get(s)!;
+};
+const admitted = (id: string, region: string) => admitsSystem(regionByKey.get(region) ?? {}, systemOf.get(id)!);
+/** Structures with a mesh whose vertices reach only regions that don't admit them: no located_in (decision 9), listed in the report. */
+const notAdmitted: string[] = [];
 
 // 1. Structures with a mesh: vertex shares in every layer's high-LOD file.
 const test = regionTester(volumes.regions);
@@ -69,11 +85,13 @@ for (const layer of LAYER_IDS) {
     vertices += p.length / 3;
     const { shares, home } = vertexShares(p, volumes.regions, coarseKeys, test);
     const touched = Object.fromEntries(shares.flatMap((s, k) => (round3(s) > 0 ? [[regionOrder[k]!, round3(s)]] : [])));
-    out.set(id, { regions: memberIndices(shares, volumes.threshold).map((k) => regionOrder[k]!), shares: touched, home });
+    const regions = memberIndices(shares, volumes.threshold, maskOf(id)).map((k) => regionOrder[k]!);
+    if (regions.length === 0 && shares.some((s) => s > 0)) notAdmitted.push(id);
+    out.set(id, { regions, shares: touched, home });
   }
 }
 const seconds = ((performance.now() - t0) / 1000).toFixed(1);
-errors.push(...applyOverrides(out, overrides, regionOrder, (id) => layerOf.has(id)));
+errors.push(...applyOverrides(out, overrides, regionOrder, (id) => layerOf.has(id), admitted));
 
 // 2. Structures without a mesh inherit (decision 4): parts first, then tier-1 neighbours.
 const graph = createGraph(EDGE_TYPES);
@@ -83,9 +101,11 @@ const engine = tierEngine(tierContext(graph, { kindOf: (id) => kinds.get(id), ra
 const noMesh = rows.filter((r) => !layerOf.has(r.id));
 const regionsOf = (id: string) => out.get(id)?.regions;
 for (const r of [...noMesh.filter((x) => x.parts?.length), ...noMesh.filter((x) => !x.parts?.length)])
-  out.set(r.id, inheritRegions(r.parts ?? [], () => engine.evaluate(r.id, "t1") ?? [], regionsOf, regionOrder));
-errors.push(...applyOverrides(out, overrides, regionOrder, (id) => !layerOf.has(id)));
-for (const id of allIds) if (out.get(id)!.regions.length === 0) errors.push(`${id}: no region (${layerOf.has(id) ? "no vertex in any volume" : "nothing to inherit from"})`);
+  out.set(r.id, inheritRegions(r.parts ?? [], () => engine.evaluate(r.id, "t1") ?? [], regionsOf, regionOrder, (k) => admitted(r.id, k)));
+errors.push(...applyOverrides(out, overrides, regionOrder, (id) => !layerOf.has(id), admitted));
+const notAdmittedSet = new Set(notAdmitted);
+for (const id of allIds)
+  if (out.get(id)!.regions.length === 0 && !notAdmittedSet.has(id)) errors.push(`${id}: no region (${layerOf.has(id) ? "no vertex in any volume" : "nothing to inherit from"})`);
 for (const k of regionOrder) if (![...out.values()].some((m) => m.regions.includes(k))) errors.push(`region ${k}: contains no structure`);
 
 // 3. Triangle totals per layer, LOD and region, from the build manifests.
@@ -133,6 +153,8 @@ function report(): string {
     "",
     `Generated by \`npm run regions\` (scripts/regions/membership.ts). Threshold ${volumes.threshold * 100} %: a structure is \`located_in\` every fine region holding at least that share of its high-LOD vertices, else its single best. ${allIds.length} structures (${layerOf.size} with a mesh, ${vertices.toLocaleString("en")} vertices, ${seconds} s), ${regionOrder.length} fine regions.`,
     "",
+    `Region \`admits\` (M16 CP): ${volumes.regions.some((r) => r.admits) ? volumes.regions.filter((r) => r.admits).map((r) => `\`${r.key}\` ${r.admits!.join(", ")}`).join("; ") + "; every other region admits every system." : "none; every region admits every system."}`,
+    "",
     "## Members per region",
     "",
     `| Region | Coarse | ${LAYER_IDS.map(layerLabel).join(" | ")} | Triangles (high) |`,
@@ -167,6 +189,15 @@ function report(): string {
     for (const [what, list] of [["add", overrides.add], ["remove", overrides.remove]] as const)
       for (const x of list) lines.push(`| ${what} | \`${x.id}\` | ${x.region} | ${Math.round((out.get(x.id)!.shares?.[x.region] ?? 0) * 100)} % | ${x.reason} |`);
   }
+  lines.push("", `## Not admitted (${notAdmitted.length})`, "", "Structures with a mesh whose vertices lie only in regions whose `admits` leaves out their system: no `located_in` (never a forced region).", "");
+  if (notAdmitted.length === 0) lines.push("None.");
+  else {
+    lines.push("| Structure | System | Regions reached (share) |", "| --- | --- | --- |");
+    for (const id of notAdmitted) {
+      const m = out.get(id)!;
+      lines.push(`| \`${id}\` | ${systemOf.get(id)} | ${Object.entries(m.shares ?? {}).map(([k, v]) => `${k} ${Math.round(v * 100)} %`).join(", ")} |`);
+    }
+  }
   const inherited = allIds.filter((id) => out.get(id)!.inherited);
   lines.push("", `## Inherited (structures without a mesh: ${inherited.length})`, "", "| Structure | From | Regions |", "| --- | --- | --- |");
   for (const id of inherited) {
@@ -176,7 +207,7 @@ function report(): string {
   return lines.join("\n") + "\n";
 }
 
-const summary = `${allIds.length} structures, ${[...out.values()].reduce((s, m) => s + m.regions.length, 0)} located_in edges, ${overrides.add.length + overrides.remove.length} overrides`;
+const summary = `${allIds.length} structures, ${[...out.values()].reduce((s, m) => s + m.regions.length, 0)} located_in edges, ${overrides.add.length + overrides.remove.length} overrides${notAdmitted.length ? `, ${notAdmitted.length} not admitted` : ""}`;
 if (process.argv.includes("--check")) {
   if (read(OUT) !== json) {
     const committed = JSON.parse(read(OUT)) as LocatedInFile;

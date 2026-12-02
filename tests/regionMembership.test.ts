@@ -8,6 +8,8 @@ import { lazyEntries } from "../src/content/index";
 import { decodeRegions, encodeRegions } from "../src/regions/codec";
 import { isInRegion, membersOf, regionInfo, regionList, regionsOf, regionTriangles } from "../src/regions/index";
 import {
+  admittedMask,
+  admitsSystem,
   applyOverrides,
   checkMembership,
   checkOverrides,
@@ -20,8 +22,11 @@ import {
   type Overrides,
   type StructureMembership,
 } from "../src/regions/membership";
-import type { OBox, Vec3 } from "../src/regions/volume";
-import { LAYER_IDS, REGIONS } from "../src/systems/registry";
+import type { OBox, RegionVolumes, Vec3 } from "../src/regions/volume";
+import { boxPoints, centres } from "./fixtures/systems/demo/widgets/generate";
+import { WIDGET_IDS, widgets } from "./fixtures/systems/demo/widgets/layer";
+import { fixtureVolumes, PLACES, WIDGETS_MEMBERSHIP, widgetsMembership } from "./fixtures/systems/demo/widgets/membership";
+import { LAYER_IDS, REGIONS, REGISTRY } from "../src/systems/registry";
 
 const box = (center: Vec3, half: Vec3): OBox => ({ type: "box", center, axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], half });
 // Two fine regions side by side (x < 0 and x > 0) in coarse "a", one above them in coarse "b".
@@ -95,6 +100,98 @@ describe("overrides and inheritance", () => {
   });
 });
 
+describe("admits (M16 CP, SPEC-organs §5.2)", () => {
+  // "west" takes only system s1, "east" every system, "up" only s2.
+  const LIMITED: MemberRegion[] = [{ ...REGS[0]!, admits: ["s1"] }, REGS[1]!, { ...REGS[2]!, admits: ["s2"] }];
+  it("a region without admits takes every system; one with it, only those listed", () => {
+    expect(admittedMask(LIMITED, "s1")).toEqual([true, true, false]);
+    expect(admittedMask(LIMITED, "s2")).toEqual([false, true, true]);
+    expect(admittedMask(LIMITED, "s3")).toEqual([false, true, false]);
+    expect(admitsSystem({}, "anything")).toBe(true);
+  });
+  it("filters the candidates before both the threshold rule and the best-region fallback", () => {
+    const shares = [0.5, 0.2, 0.3];
+    expect(memberIndices(shares, 0.15)).toEqual([0, 1, 2]);
+    expect(memberIndices(shares, 0.15, admittedMask(LIMITED, "s1"))).toEqual([0, 1]);
+    expect(memberIndices(shares, 0.15, admittedMask(LIMITED, "s3"))).toEqual([1]);
+    // Below the threshold everywhere: the best admitted region, not the best overall.
+    expect(memberIndices([0.1, 0.02, 0.05], 0.15, admittedMask(LIMITED, "s2"))).toEqual([2]);
+    // Admitted by no region it reaches: none (never a forced region).
+    expect(memberIndices([0.6, 0, 0.4], 0.15, admittedMask(LIMITED, "s3"))).toEqual([]);
+  });
+  it("leaves the shares and the home coarse region geometric", () => {
+    const { shares, home } = vertexShares([-1, 0, 0, 0, 3, 0], LIMITED, ["a", "b"]);
+    expect(shares).toEqual([0.5, 0, 0.5]);
+    expect(home).toBe("a");
+  });
+  it("inheritance takes only admitted regions; an override can't add a region that doesn't admit the structure", () => {
+    const of = (id: string) => ({ p: ["west"], q: ["east", "up"] })[id];
+    expect(inheritRegions(["p", "q"], () => [], of, ORDER, (r) => r !== "west").regions).toEqual(["east", "up"]);
+    expect(inheritRegions([], () => ["p", "q"], of, ORDER, (r) => r === "up")).toEqual({ regions: ["up"], home: null, inherited: "neighbours", from: ["q"] });
+    const m = new Map<string, StructureMembership>([["x", { regions: ["east"], home: "a" }]]);
+    const o: Overrides = { add: [{ id: "x", region: "west", reason: "r" }], remove: [] };
+    expect(applyOverrides(m, o, ORDER, () => true, (_, r) => r !== "west")).toEqual(["overrides add x → west: the region doesn't admit its system"]);
+    expect(m.get("x")!.regions).toEqual(["east"]);
+  });
+  it("the checks: no structure in a region that doesn't admit it; a mesh with no region only when nothing it reaches admits it", () => {
+    const file = (structures: Record<string, StructureMembership>): LocatedInFile => ({
+      $comment: "",
+      threshold: 0.15,
+      sourceHash: "",
+      regions: ORDER,
+      coarse: [{ key: "a", regions: ["west", "east"] }, { key: "b", regions: ["up"] }],
+      structures,
+      triangles: {},
+    });
+    const admitted = (id: string, r: string) => r !== "west" || id !== "m2";
+    const check = (structures: Record<string, StructureMembership>) =>
+      checkMembership({ file: file(structures), overrides: { add: [], remove: [] }, ids: Object.keys(structures), meshIds: new Set(["m1", "m2"]), regionKeys: ORDER, admitted });
+    expect(check({ m1: { regions: ["west", "east"], home: "a" }, m2: { regions: [], shares: { west: 0.9 }, home: "a" }, n: { regions: ["up"], home: null } })).toEqual([]);
+    expect(check({ m1: { regions: ["east", "up"], home: "a" }, m2: { regions: ["west"], home: "a" } })).toEqual(["m2: located in west, which doesn't admit its system"]);
+    expect(check({ m1: { regions: ["west", "east", "up"], home: "a" }, m2: { regions: [], shares: { west: 0.5, east: 0.1 }, home: "a" } })).toEqual(["m2: has a mesh but no located_in region"]);
+  });
+});
+
+describe("admits on the fixture (M16 CP)", () => {
+  const read = <T,>(rel: string) => JSON.parse(readFileSync(rel, "utf8")) as T;
+  const volumes = read<RegionVolumes>(REGIONS.volumesFile);
+  const base = read<LocatedInFile>(REGIONS.membershipFile);
+  const points = centres().map(boxPoints);
+  const committed = read<LocatedInFile>(WIDGETS_MEMBERSHIP);
+  const row = (m: Omit<LocatedInFile, "$comment">, kind: number) => WIDGET_IDS.slice(4 * kind, 4 * kind + 4).map((id) => m.structures[id]!);
+
+  it("with the real admits only, the demo widgets leave the walls and limbs (no region, the same home); the face, admitting every system, keeps its gears", () => {
+    const real = widgetsMembership(volumes, base, points, 12);
+    expect(row(real, 0).map((m) => m.regions)).toEqual(row(committed, 0).map((m) => m.regions));
+    for (const k of [1, 2])
+      row(real, k).forEach((m, i) => {
+        expect(m.regions).toEqual([]);
+        expect(m.home).toBe(PLACES[k]!.coarse);
+        expect(m.shares).toEqual(row(committed, k)[i]!.shares);
+      });
+  });
+  it("the fixture's own additions (its places also admit demo) give the committed file", () => {
+    const now = widgetsMembership(fixtureVolumes(volumes), base, points, 12);
+    expect(now.structures).toEqual(committed.structures);
+    expect(fixtureVolumes(volumes).regions.filter((r) => r.admits?.includes(widgets.system)).map((r) => r.key)).toEqual(["thoracic_wall", "thigh_left"]);
+  });
+  it("a fixture region admitting only demo takes the widgets and no musculoskeletal structure at the same points", () => {
+    const only = { ...volumes, regions: volumes.regions.map((r) => (r.key === "face" ? { ...r, admits: [widgets.system] } : r)) };
+    const demo = widgetsMembership(only, base, points, 12);
+    for (const m of row(demo, 0)) expect(m.regions).toContain("face");
+    // A bone made of the gears' vertices: the same shares, but the face no longer admits it.
+    const regions: MemberRegion[] = only.regions;
+    const face = regions.findIndex((r) => r.key === "face");
+    const bones = REGISTRY.find((l) => l.models.eager)!.system;
+    for (let i = 0; i < 4; i++) {
+      const { shares } = vertexShares(points[i]!, regions, base.coarse.map((c) => c.key));
+      expect(shares[face]).toBeGreaterThan(0.15);
+      expect(memberIndices(shares, only.threshold, admittedMask(regions, bones))).not.toContain(face);
+      expect(memberIndices(shares, only.threshold, admittedMask(regions, widgets.system))).toContain(face);
+    }
+  });
+});
+
 describe("the spec §10 region checks", () => {
   const file = (structures: Record<string, StructureMembership>): LocatedInFile => ({
     $comment: "",
@@ -156,6 +253,15 @@ describe("triangle totals", () => {
 
 const real = JSON.parse(readFileSync(REGIONS.membershipFile, "utf8")) as LocatedInFile;
 const order = [...(ids as { id: string }[]).map((e) => e.id), ...lazyEntries().map((e) => e.id)];
+
+describe("admits on the real data (M16 CP)", () => {
+  it("every structure is located only in regions that admit its system", () => {
+    const volumes = JSON.parse(readFileSync(REGIONS.volumesFile, "utf8")) as RegionVolumes;
+    const byKey = new Map(volumes.regions.map((r) => [r.key, r]));
+    const system = new Map<string, string>([...(ids as { id: string }[]).map((e) => [e.id, REGISTRY.find((l) => l.models.eager)!.system] as const), ...lazyEntries().map((e) => [e.id, REGISTRY.find((l) => l.id === e.layer)!.system] as const)]);
+    for (const [id, m] of Object.entries(real.structures)) for (const r of m.regions) expect(admitsSystem(byKey.get(r)!, system.get(id)!), `${id} in ${r}`).toBe(true);
+  });
+});
 
 describe("the shipped index (main chunk)", () => {
   it("round-trips every structure's regions, mirroring right sides", () => {

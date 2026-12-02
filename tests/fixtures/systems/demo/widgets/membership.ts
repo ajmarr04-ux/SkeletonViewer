@@ -6,9 +6,10 @@
 // computed with the app's own pure functions (src/regions/membership.ts) and
 // written by generate.ts to located-in.json, which the fixture's registry
 // option merges into the real file (scripts/lib/index-plugin.ts, `extraMembership`).
-import { memberIndices, triangleTotals, vertexShares, type LocatedInFile, type MemberRegion, type StructureMembership } from "../../../../../src/regions/membership";
+import { admittedMask, memberIndices, triangleTotals, vertexShares, type LocatedInFile, type MemberRegion, type StructureMembership } from "../../../../../src/regions/membership";
 import type { OBox, RegionVolumes, Vec3 } from "../../../../../src/regions/volume";
 import { WIDGET_IDS, widgets } from "./layer";
+import { demo } from "../system";
 
 /** The membership file the fixture merges (repo path). */
 export const WIDGETS_MEMBERSHIP = "tests/fixtures/systems/demo/widgets/located-in.json";
@@ -21,6 +22,17 @@ export const PLACES = [
   { region: "thoracic_wall", coarse: "thorax" },
   { region: "thigh_left", coarse: "lower_limb_left" },
 ] as const;
+/**
+ * Region `admits` (M16 CP): the authoring file can only name the real systems,
+ * so the fixture adds its own system to the regions it places widgets in that
+ * limit their systems (`thoracic_wall` and `thigh_left` admit only the
+ * musculoskeletal system). Regions without `admits` already take every system.
+ */
+export function fixtureVolumes(volumes: RegionVolumes): RegionVolumes {
+  const places = new Set<string>(PLACES.map((p) => p.region));
+  return { ...volumes, regions: volumes.regions.map((r) => (r.admits && places.has(r.key) ? { ...r, admits: [...r.admits, demo.id] } : r)) };
+}
+
 /** Grid offset from the region's centre, along its two non-depth axes, metres. */
 const STEP = 0.035;
 
@@ -41,20 +53,21 @@ export function widgetCentres(volumes: RegionVolumes): Vec3[] {
   });
 }
 
-/** The widgets' membership, as a file `mergeMembership` adds to the real one (its region lists, threshold and hash). */
+/** The widgets' membership, as a file `mergeMembership` adds to the real one (its region lists, threshold and hash); `admits` applied for the demo system (pass `fixtureVolumes(…)` for the fixture's own additions). */
 export function widgetsMembership(
   volumes: RegionVolumes,
   base: Pick<LocatedInFile, "regions" | "coarse">,
   points: readonly ArrayLike<number>[],
   trianglesEach: number,
 ): Omit<LocatedInFile, "$comment"> {
-  const regions: MemberRegion[] = volumes.regions.map((r) => ({ key: r.key, coarse: r.coarse, shapes: r.shapes }));
+  const regions: MemberRegion[] = volumes.regions.map((r) => ({ key: r.key, coarse: r.coarse, admits: r.admits, shapes: r.shapes }));
   const coarseKeys = base.coarse.map((c) => c.key);
+  const admitted = admittedMask(regions, widgets.system);
   const structures: Record<string, StructureMembership> = {};
   WIDGET_IDS.forEach((id, i) => {
     const { shares, home } = vertexShares(points[i]!, regions, coarseKeys);
     const touched = Object.fromEntries(shares.flatMap((s, k) => (s > 0 ? [[regions[k]!.key, Math.round(s * 1000) / 1000]] : [])));
-    structures[id] = { regions: memberIndices(shares, volumes.threshold).map((k) => regions[k]!.key), shares: touched, home };
+    structures[id] = { regions: memberIndices(shares, volumes.threshold, admitted).map((k) => regions[k]!.key), shares: touched, home };
   });
   const tris = () => trianglesEach;
   return {

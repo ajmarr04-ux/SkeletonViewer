@@ -52,7 +52,12 @@ export type LiteralCapsule = { capsule: { a: Vec3; b: Vec3; radius: number }; re
 export type ShapeSpec = FitShape | LiteralBox | LiteralCapsule;
 
 export type CoarseSpec = { key: string; name: string; sides?: boolean };
-export type RegionSpec = { key: string; name: string; coarse: string; sides?: boolean; shapes: ShapeSpec[] };
+/**
+ * A fine region. `admits` (SPEC-organs §5.2, M16 CP): the system IDs whose
+ * structures membership may place in it; left out, it admits every system.
+ * Read only by membership (`src/regions/membership.ts`); the volumes ignore it.
+ */
+export type RegionSpec = { key: string; name: string; coarse: string; sides?: boolean; admits?: string[]; shapes: ShapeSpec[] };
 export type RegionsFile = { threshold: number; coarse: CoarseSpec[]; regions: RegionSpec[] };
 
 /** An oriented box: centre, three orthonormal axes, half extents along them. */
@@ -60,7 +65,7 @@ export type OBox = { type: "box"; center: Vec3; axes: [Vec3, Vec3, Vec3]; half: 
 export type Capsule = { type: "capsule"; a: Vec3; b: Vec3; radius: number };
 export type Shape = OBox | Capsule;
 
-export type ResolvedRegion = { key: string; name: string; coarse: string; side: Side | null; shapes: Shape[]; literal: boolean };
+export type ResolvedRegion = { key: string; name: string; coarse: string; side: Side | null; admits?: string[]; shapes: Shape[]; literal: boolean };
 export type ResolvedCoarse = { key: string; name: string; side: Side | null };
 export type RegionVolumes = {
   $comment: string;
@@ -372,7 +377,7 @@ function sideShape(s: ShapeSpec, side: Side): ShapeSpec {
 }
 
 /** A fine region with its sides and `eachSide` shapes expanded; `side` drives `medial`/`lateral` pads. */
-export type ExpandedRegion = { key: string; name: string; coarse: string; side: Side | null; shapes: { spec: ShapeSpec; side: Side | null }[] };
+export type ExpandedRegion = { key: string; name: string; coarse: string; side: Side | null; admits?: string[]; shapes: { spec: ShapeSpec; side: Side | null }[] };
 
 /** Expand `{side}` templates: sided regions into one region per side, `eachSide` shapes into two shapes. */
 export function expandRegions(file: RegionsFile): { coarse: ResolvedCoarse[]; regions: ExpandedRegion[] } {
@@ -391,7 +396,7 @@ export function expandRegions(file: RegionsFile): { coarse: ResolvedCoarse[]; re
         }
         return [{ spec: side ? sideShape(s, side) : s, side }];
       });
-      regions.push({ key: sub(r.key), name: sub(r.name), coarse: sub(r.coarse), side, shapes });
+      regions.push({ key: sub(r.key), name: sub(r.name), coarse: sub(r.coarse), side, ...(r.admits ? { admits: [...r.admits] } : {}), shapes });
     }
   }
   return { coarse, regions };
@@ -400,10 +405,27 @@ export function expandRegions(file: RegionsFile): { coarse: ResolvedCoarse[]; re
 /**
  * Problems with the authoring file that need no geometry: keys (snake_case, unique,
  * not an existing ID or group key), coarse parents, `{side}` use, the threshold,
- * a reason on every literal shape, and anchors that name known structures with a mesh.
+ * a reason on every literal shape, anchors that name known structures with a mesh
+ * (any layer's), and `admits` (on fine regions only: a non-empty list of known
+ * system IDs, each once; checked when `systems` is given).
  */
-export function checkRegionsFile(file: RegionsFile, meshIds: ReadonlySet<string>, takenKeys: ReadonlySet<string> = new Set()): string[] {
+export function checkRegionsFile(
+  file: RegionsFile,
+  meshIds: ReadonlySet<string>,
+  takenKeys: ReadonlySet<string> = new Set(),
+  systems?: ReadonlySet<string>,
+): string[] {
   const errors: string[] = [];
+  for (const c of file.coarse) if ("admits" in c) errors.push(`coarse ${c.key}: admits belongs on fine regions`);
+  for (const r of file.regions) {
+    if (r.admits === undefined) continue;
+    if (!Array.isArray(r.admits) || r.admits.length === 0) {
+      errors.push(`${r.key}: admits must be a non-empty list of system IDs (leave it out to admit every system)`);
+      continue;
+    }
+    if (new Set(r.admits).size !== r.admits.length) errors.push(`${r.key}: admits lists a system twice`);
+    if (systems) for (const s of r.admits) if (!systems.has(s)) errors.push(`${r.key}: admits unknown system ${s}`);
+  }
   if (!(file.threshold > 0 && file.threshold < 1)) errors.push(`threshold ${file.threshold} is not between 0 and 1`);
   for (const c of file.coarse) if (c.sides !== !!c.key.includes("{side}") && (c.sides || c.key.includes("{side}"))) errors.push(`coarse ${c.key}: sides and {side} disagree`);
   for (const r of file.regions) if (!!r.sides !== r.key.includes("{side}")) errors.push(`${r.key}: sides and {side} disagree`);
@@ -470,7 +492,7 @@ export function resolveRegions(
         throw new Error(`${r.key}: ${(e as Error).message}`);
       }
     });
-    return { key: r.key, name: r.name, coarse: r.coarse, side: r.side, shapes, literal };
+    return { key: r.key, name: r.name, coarse: r.coarse, side: r.side, ...(r.admits ? { admits: r.admits } : {}), shapes, literal };
   });
   return {
     $comment: "Generated by scripts/regions/volumes.ts from content/regions/regions.json (npm run regions:volumes). Do not edit.",

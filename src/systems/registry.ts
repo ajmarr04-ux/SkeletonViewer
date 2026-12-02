@@ -242,6 +242,10 @@ export const DEBUG_CODES: ReadonlyMap<string, string> = new Map([...REGISTRY.map
 // ---------------------------------------------------------------------------
 // Systems and presets (the Layers panel's groups; M11 plan decision 5)
 
+/** Every system's ID, in registry order. */
+export const SYSTEM_IDS: readonly SystemId[] = SYSTEMS.map((s) => s.id);
+/** The system a layer belongs to (region `admits` reads it, M16 CP). */
+export const systemOfLayer = (layer: LayerId): SystemId => REGISTRY.find((l) => l.id === layer)!.system as SystemId;
 /** The layers of a system, in registry order. */
 export const layersOfSystem = (system: SystemId): readonly LayerId[] => REGISTRY.filter((l) => l.system === system).map((l) => l.id);
 /** Every system's edge types, in system order (M12 plan decision 1), then the body regions' `located_in` (M13). */

@@ -2,12 +2,14 @@
 //   npm run regions:volumes            writes assets/build/region-volumes.json
 //   npm run regions:volumes -- --check fails if that file is stale (in `npm run check`)
 // Reads content/regions/regions.json and the anchors' vertices from the high-LOD
-// layer files (the eager layer first; a lazy layer's file only if an anchor is in it).
+// layer files (the eager layer first; a lazy layer's file only if an anchor is in
+// it). An anchor may be any registered layer's structure with a mesh (every ID
+// file the registry names, M16 CP). `admits` is checked and copied through.
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { REGIONS, type LayerId } from "../../src/systems/registry";
+import { REGIONS, SYSTEM_IDS, type LayerId } from "../../src/systems/registry";
 import { checkRegionsFile, expandRegions, resolveRegions, type RegionsFile } from "../../src/regions/volume";
 import { volumesStale } from "../../src/regions/stale";
 import { fileStem } from "../lib/model-checks";
@@ -23,7 +25,7 @@ const layerOf = meshLayers();
 
 const text = readFileSync(join(root, SOURCE), "utf8");
 const file = JSON.parse(text) as RegionsFile;
-const errors = checkRegionsFile(file, new Set(layerOf.keys()), takenKeys());
+const errors = checkRegionsFile(file, new Set(layerOf.keys()), takenKeys(), new Set(SYSTEM_IDS));
 if (errors.length) {
   console.error(`${SOURCE}:\n  ${errors.join("\n  ")}`);
   process.exit(1);

@@ -6,8 +6,16 @@
 
 import { inShape, type Shape, type Vec3 } from "./volume";
 
-/** A fine region as membership reads it (from assets/build/region-volumes.json). */
-export type MemberRegion = { key: string; coarse: string; shapes: Shape[] };
+/** A fine region as membership reads it (from assets/build/region-volumes.json). `admits`: the systems it takes; left out, every system. */
+export type MemberRegion = { key: string; coarse: string; admits?: readonly string[]; shapes: Shape[] };
+
+// ------------------------------------------------------------ admits (SPEC-organs §5.2, M16 CP)
+
+/** Whether a fine region takes structures of a system (no `admits`: every system). */
+export const admitsSystem = (r: Pick<MemberRegion, "admits">, system: string): boolean => !r.admits || r.admits.includes(system);
+
+/** Per fine region, in order: whether it admits the system. */
+export const admittedMask = (regions: readonly Pick<MemberRegion, "admits">[], system: string): boolean[] => regions.map((r) => admitsSystem(r, system));
 
 export type Override = { id: string; region: string; reason: string };
 /** content/regions/overrides.json. */
@@ -107,13 +115,20 @@ export function vertexShares(
   return { shares: fine.map((c) => (n === 0 ? 0 : c / n)), home: best < 0 ? null : coarseKeys[best]! };
 }
 
-/** The fine regions a structure is `located_in`: every share ≥ threshold, else its single best (if any share is above 0). Indices, ascending. */
-export function memberIndices(shares: readonly number[], threshold: number): number[] {
-  const over = shares.flatMap((s, k) => (s >= threshold ? [k] : []));
+/**
+ * The fine regions a structure is `located_in`: every share ≥ threshold, else
+ * its single best (if any share is above 0). Indices, ascending. With
+ * `admitted` (`admittedMask`), only the regions that admit the structure's
+ * system are candidates, for both rules: none admitted, none returned (never a
+ * forced region). The shares themselves stay geometric.
+ */
+export function memberIndices(shares: readonly number[], threshold: number, admitted?: readonly boolean[]): number[] {
+  const ok = (k: number) => !admitted || admitted[k] === true;
+  const over = shares.flatMap((s, k) => (s >= threshold && ok(k) ? [k] : []));
   if (over.length > 0) return over;
   let best = -1;
   shares.forEach((s, k) => {
-    if (s > 0 && (best < 0 || s > shares[best]!)) best = k;
+    if (s > 0 && ok(k) && (best < 0 || s > shares[best]!)) best = k;
   });
   return best < 0 ? [] : [best];
 }
@@ -147,13 +162,15 @@ export function checkOverrides(o: Overrides, known: (id: string) => boolean, reg
 /**
  * Apply the overrides of the IDs `which` accepts, in place. An override that
  * changes nothing (adds a region the structure is already in, removes one it
- * isn't) is an error. Region order is kept.
+ * isn't) is an error, as is adding a region that doesn't admit the structure's
+ * system (`admitted`). Region order is kept.
  */
 export function applyOverrides(
   out: Map<string, StructureMembership>,
   o: Overrides,
   regionOrder: readonly string[],
   which: (id: string) => boolean,
+  admitted: (id: string, region: string) => boolean = () => true,
 ): string[] {
   const errors: string[] = [];
   const rank = (k: string) => regionOrder.indexOf(k);
@@ -162,6 +179,10 @@ export function applyOverrides(
       if (!which(x.id)) continue;
       const m = out.get(x.id);
       if (!m) continue; // unknown IDs are checkOverrides' error
+      if (what === "add" && !admitted(x.id, x.region)) {
+        errors.push(`overrides add ${x.id} → ${x.region}: the region doesn't admit its system`);
+        continue;
+      }
       const has = m.regions.includes(x.region);
       if (what === "add" ? has : !has) {
         errors.push(`overrides ${what} ${x.id} → ${x.region}: changes nothing (${what === "add" ? "already in it" : "not in it"})`);
@@ -178,18 +199,22 @@ export function applyOverrides(
  * takes the union of its parts' regions; any other takes the regions most of
  * its tier-1 neighbours (those with regions) share: a wisdom tooth is where its
  * neighbouring tooth and its jaw both are (the oral cavity), not everywhere the
- * jaw reaches. Region order; `from` in the order given.
+ * jaw reaches. Only the regions `admitted` (the structure's own system's) are
+ * inherited or counted: an organ part never inherits a wall from a bone it
+ * touches. Region order; `from` in the order given.
  */
 export function inheritRegions(
   parts: readonly string[],
   neighbours: () => readonly string[],
   regionsOf: (id: string) => readonly string[] | undefined,
   regionOrder: readonly string[],
+  admitted: (region: string) => boolean = () => true,
 ): StructureMembership {
   const via: Inherited = parts.length > 0 ? "parts" : "neighbours";
-  const from = (parts.length > 0 ? parts : neighbours()).filter((id) => (regionsOf(id)?.length ?? 0) > 0);
+  const usable = (id: string) => (regionsOf(id) ?? []).filter(admitted);
+  const from = (parts.length > 0 ? parts : neighbours()).filter((id) => usable(id).length > 0);
   const count = new Map<string, number>();
-  for (const id of from) for (const r of regionsOf(id)!) count.set(r, (count.get(r) ?? 0) + 1);
+  for (const id of from) for (const r of usable(id)) count.set(r, (count.get(r) ?? 0) + 1);
   const most = Math.max(0, ...count.values());
   const keep = (r: string) => (via === "parts" ? count.has(r) : count.get(r) === most);
   return { regions: regionOrder.filter(keep), home: null, inherited: via, from };
@@ -205,10 +230,12 @@ export type MembershipCheckInput = {
   meshIds: ReadonlySet<string>;
   /** Fine region keys from region-volumes.json. */
   regionKeys: readonly string[];
+  /** Whether a region admits a structure's system (region `admits`); default: every region admits everything. */
+  admitted?: (id: string, region: string) => boolean;
 };
 
 /** Spec §10's region checks over the generated file and the overrides. */
-export function checkMembership({ file, overrides, ids, meshIds, regionKeys }: MembershipCheckInput): string[] {
+export function checkMembership({ file, overrides, ids, meshIds, regionKeys, admitted = () => true }: MembershipCheckInput): string[] {
   const errors: string[] = [];
   const known = new Set(ids);
   const keys = new Set(regionKeys);
@@ -216,8 +243,15 @@ export function checkMembership({ file, overrides, ids, meshIds, regionKeys }: M
   for (const id of ids) if (!file.structures[id]) errors.push(`${id}: missing from located-in.json (run npm run regions)`);
   for (const [id, m] of Object.entries(file.structures)) {
     if (!known.has(id)) errors.push(`${id}: in located-in.json but not a structure`);
-    if (meshIds.has(id) && m.regions.length === 0) errors.push(`${id}: has a mesh but no located_in region`);
-    for (const r of m.regions) if (!keys.has(r)) errors.push(`${id}: located in unknown region ${r}`);
+    // A structure with a mesh and no region is allowed only when no region its vertices reach admits it (decision 9).
+    if (meshIds.has(id) && m.regions.length === 0) {
+      const reached = Object.keys(m.shares ?? {});
+      if (reached.length === 0 || reached.some((r) => admitted(id, r))) errors.push(`${id}: has a mesh but no located_in region`);
+    }
+    for (const r of m.regions) {
+      if (!keys.has(r)) errors.push(`${id}: located in unknown region ${r}`);
+      else if (!admitted(id, r)) errors.push(`${id}: located in ${r}, which doesn't admit its system`);
+    }
   }
   for (const k of regionKeys) if (!Object.values(file.structures).some((m) => m.regions.includes(k))) errors.push(`region ${k}: contains no structure`);
   errors.push(...checkOverrides(overrides, (id) => known.has(id), keys));
