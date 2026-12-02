@@ -33,7 +33,7 @@ Session kinds: **design** = strong model; **routine** = Sonnet is fine. **No sub
 | (planning) | design | Add `SPEC-organs.md`, M15 → M16 handover, this plan (step 0) | none | `SPEC-organs.md` | spec committed, `current` 16, plan written | **Done** (2026-12-01). See step 0 |
 | CL | design | The organ audit additions: overlaps, curves, sides, by one committed script → `REPORT-organs.md`; delete the two retired agent files (step 1) | none | spec §4.1 | `assets/audit/REPORT-organs.md` and its JSON committed | **Done** (2026-12-01). See "CL" notes |
 | CM | design | `generate_organ_ids.py`: the ID table and mapping file with the whole/part policies as tables, tests, QUESTIONS (step 2) | none | decisions 5–7, CL | `npm run organ-ids` writes both files; `tests/organ-ids.test.ts` passes | **Done** (2026-12-01). See "CM" notes |
-| CN | routine | The report back: counts per kind, the liver and stomach screenshots, the exclusions (step 3) | none | CL, CM | **gate: the user replies on the report** | done; waiting on the user |
+| CN | routine | The report back: counts per kind, the liver and stomach screenshots, the exclusions (step 3) | none | CL, CM | **gate: the user replies on the report** | done; the user kept every default (2026-12-02) |
 | CO | design | The generic curve stage in `build_layer.py`, the `curves` block in `buildSchema.ts`, a synthetic-curve test, parity for the four layers (step 4) | none | decision 8 | parity with the committed files; curve test passes | |
 | CP | design | Generic region `admits` and `regions:volumes` anchors from any layer, proven on the fixture; `admits` on the existing regions (step 5) | none | decision 9 | `admits` tests pass; `golden/regions.json` and `located-in.json` unchanged | |
 | CQ | design | Register the organs system minimally, write both `build.json`, build both layers, commit the models and manifests (step 6) | none | decisions 1–4, CN's answer, CO, CP | `check-models` passes for six files; **checkpoint: the user approves the new IDs' golden entries** | |
@@ -60,7 +60,7 @@ Triggers: "begin session CL" to "begin session CT". Every session follows `docs/
 
 - [x] Organ audit additions (§4.1) and `assets/audit/REPORT-organs.md` (CL).
 - [x] Mapping script, ID table and mapping file; whole/part policies (§4.2) (CM).
-- [ ] **Reported back:** counts per kind, the liver and stomach decisions with screenshots, the exclusions (CN; the user's answer recorded).
+- [x] **Reported back:** counts per kind, the liver and stomach decisions with screenshots, the exclusions (CN; the user's answer recorded).
 - [ ] Generic curve stage in `build_layer.py`; parity with the committed files; synthetic curve test (CO).
 - [ ] Both layers built, within budget, passing `check-models`; manifests committed (CQ).
 - [ ] Region `admits` and the 7 new fine regions with volumes; the user checked the list and the volumes (CP, CR).
@@ -182,5 +182,5 @@ As decisions 1–4 and 10, after CN's answer. Both `build.json` files (`src/syst
 - **Liver:** the outline matches the whole from every side, but the segments' seams show (dark grooves in front, light lines behind and below). The default stands (QUESTIONS 153); the user decides.
 - **Stomach: new asset finding.** Wall and mucosa both have a ~47 × 50 mm window in the anterior wall (a third boundary loop, 78 edges; CL had counted it among the "open rims"). Drawn front faces only, as the app does, the stomach is see-through there. QUESTIONS 152 lists the options; default: ship as the source has it. **For CQ:** the musculoskeletal `cleanup.holeMaxEdges: 100` would silently cap the window and the cardia (26 edges) and pylorus (36) rims; the organs' `build.json` must set it lower and the fill log be checked.
 - Expected totals: organs 306,566 source → 250k / 75k; membranes 211,252 → 60k / 18k (3.5× / 11.7×).
-- Gate: the user was asked on 2026-12-02; their answer goes here.
+- **The user's answer (2026-12-02):** every default stands. Liver: the 8 segments (seams and all), whole mesh excluded. Stomach mucosa: kept as an `organ_part`. Stomach window (QUESTIONS 152): (a), shipped as the source has it, a see-through opening; CQ keeps `holeMaxEdges` below 26 for the organs so neither the window nor the cardia and pylorus rims are capped. Decision 6's list (QUESTIONS 141–151): as it is. No change to `WHOLE_PART`, the IDs or the mapping.
 
