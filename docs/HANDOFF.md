@@ -1,20 +1,20 @@
-# Handoff — written 2026-12-02 at the end of M16 session CN (gate answered)
+# Handoff — written 2026-12-02 at the end of M16 session CO
 
 ## Next session
-CO (design): the curve stage (plan step 4, decision 8): a `curves` block in `buildSchema.ts` (`{ sides, maxAngle, cap, fillCaps }`, rejected on a `generator` source by `buildConfigErrors`), the rules moved from `rebuild_curves.py` into `pipeline_lib.py` (the spike then reproduces its committed `curve-spike.json`), curve objects rebuilt and converted before clean/origin/bounds/AO; `scripts/blender/test_curve_stage.py` (`npm run test:blender`); parity: rebuild the four musculoskeletal layers into `.cache/` (about 8 min, background) and `npm run models:parity` must pass.
-Done when: parity passes, the synthetic curve test passes, `npm run check` is green.
-CP (`admits`) can follow; CQ needs CO and CP.
+CP (design): generic region `admits` and `regions:volumes` anchors from any layer, proven on the fixture; `admits` on the existing regions (plan step 5, decision 9).
+Done when: `admits` tests pass; `tests/golden/regions.json` and `assets/build/located-in.json` unchanged; `npm run check` green.
+CQ follows CP (needs CO, CP and CN's answer, all done after CP).
 
 ## State
-- Last commit: M16 CN (report back, screenshots, QUESTIONS 152–153; the user's answer recorded)
-- `npm run check`: passes (63 test files, 930 tests)
+- Last commit: M16 CO (curve stage, rules in `pipeline_lib.py`, synthetic tests, parity)
+- `npm run check`: passes (63 test files, 931 tests); `npm run test:blender`: 11 passed
 - Open fan-out work: none
 
 ## Waiting on the user
-- Nothing from CN: **every default kept** (liver segments, stomach mucosa kept, stomach window shipped as is, QUESTIONS 141–153 as written).
-- Plan decisions 1–10 in `docs/PLAN-milestone-16.md` (still built as written unless told otherwise).
+- Nothing from CO. Plan decisions 1–10 in `docs/PLAN-milestone-16.md` still built as written unless told otherwise.
 
 ## Things the next session must know
-- CL's curve findings for CO (plan CL notes): the oesophagus uses a profile object plus Solidify (needs a rule for object bevels); merging caps on branched curves creates edges shared by more than two faces (pancreatic ducts, oesophagus); rebuilt bounds move up to 0.34 mm (the bounds check's allowance); two curves hit the 10k cap.
-- **For CQ:** the stomach and its mucosa have a 78-edge window plus the cardia (26) and pylorus (36) rims, all to stay open (QUESTIONS 152 answered (a)). The musculoskeletal `cleanup.holeMaxEdges` is 100; the organs' must be below 26, and the fill log checked.
+- `curves` block in `build.json`: `{ sides, maxAngle, cap, fillCaps, boundsTol }` (`boundsTol` is new, CO notes); organs should use `{ 8, 10, 10000, true, 0.0005 }`.
+- For CQ: the 39 curve IDs build to 44,972 triangles; the pancreatic ducts and oesophagus keep internal non-manifold edges (560/144/96), logged, not fixed.
+- For CQ: the stomach's 78-edge window and cardia (26) / pylorus (36) rims stay open: organs' `cleanup.holeMaxEdges` below 26; check the fill log.
 - QUESTIONS: the next is 154.
