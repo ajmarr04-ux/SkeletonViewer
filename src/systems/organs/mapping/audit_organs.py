@@ -741,6 +741,10 @@ def reading(data):
     return "\n".join(out)
 
 
+REPORT_BACK_START = "<!-- report-back:start (hand-written, kept by --report-only) -->"
+REPORT_BACK_END = "<!-- report-back:end -->"
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("paths", nargs="+", help="<Startup.blend> <organs.json>, or <organs.json> with --report-only")
@@ -756,8 +760,16 @@ def main():
         with open(json_path, "w") as f:
             f.write(dump(data))
         print(f"[audit-organs] wrote {json_path}")
+    text = report(data)
+    # Keep the hand-written report-back section (M16 CN) above §1 when rewriting.
+    if os.path.exists(args.report):
+        old = open(args.report).read()
+        a, b = old.find(REPORT_BACK_START), old.find(REPORT_BACK_END)
+        if a >= 0 and b > a:
+            block = old[a:b + len(REPORT_BACK_END)]
+            text = text.replace("\n## 1. Summary", "\n" + block + "\n\n## 1. Summary", 1)
     with open(args.report, "w") as f:
-        f.write(report(data))
+        f.write(text)
     print(f"[audit-organs] wrote {args.report}")
 
 
