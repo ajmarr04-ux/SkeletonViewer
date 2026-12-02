@@ -247,6 +247,15 @@ export const SYSTEM_IDS: readonly SystemId[] = SYSTEMS.map((s) => s.id);
 /** The system a layer belongs to (region `admits` reads it, M16 CP). */
 export const systemOfLayer = (layer: LayerId): SystemId => REGISTRY.find((l) => l.id === layer)!.system as SystemId;
 /** The layers of a system, in registry order. */
+/**
+ * Colour-by-region pauses while a layer of another system than the eager
+ * layer's is drawn (On or Ghost): the region colours are the bones' only, and
+ * the other systems' colours were chosen without them (SPEC-organs.md §7.3,
+ * pulled into M16 CQ with the organs' registration).
+ */
+export const pausesRegionColours = (modes: Readonly<Record<LayerId, LayerMode>>): boolean =>
+  REGISTRY.some((l) => l.system !== EAGER_SYSTEM && modes[l.id as LayerId] !== "off");
+
 export const layersOfSystem = (system: SystemId): readonly LayerId[] => REGISTRY.filter((l) => l.system === system).map((l) => l.id);
 /** Every system's edge types, in system order (M12 plan decision 1), then the body regions' `located_in` (M13). */
 export const EDGE_TYPES: readonly EdgeTypeDescriptor[] = [

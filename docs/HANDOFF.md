@@ -1,21 +1,20 @@
-# Handoff — written 2026-12-02 at the end of M16 session CP
+# Handoff — written 2026-12-02 at the end of M16 session CQ (paused at its checkpoint)
 
-## Next session
-CQ (design): register the organs system minimally, write both `build.json` (`src/systems/organs/{organs,membranes}/build.json`), build both layers, commit the models and manifests (plan step 6, decisions 1–4 and 10, CN's answer).
-Done when: `check-models` passes for six files; **checkpoint: the user approves the new IDs' golden entries** (marked provisional for regions).
-CR follows CQ (its anchors are organ meshes).
+## Next step
+**CQ's checkpoint:** the user approves the new IDs' golden entries (and the changes to existing entries listed below). On approval, in a session with permission to write goldens: `npm run golden -- --write --force`, then `npm run check` must pass in full, commit, push, tick CQ in the plan. Then CR.
 
 ## State
-- Last commit: M16 CP (region `admits`, anchors and structures from every layer's ID file)
-- `npm run check`: passes (63 test files, 943 tests)
-- Open fan-out work: none
+- Last commit: M16 CQ (organs system registered, both layers built, provisional membership); goldens not written.
+- `npm run check`: **fails only on the goldens** (`tests/golden.test.ts` 6, and `tests/graphTiers.test.ts` "covers every ID the golden holds", which reads `tiers.json`). Everything else passes: tsc, 953 Vitest tests, both `check-models` runs (six real files), `regions:volumes`/`regions:membership -- --check`, `validate-content` (2 warnings: organ content pending M17), attachments, docs tables.
+- Playwright not run this session (`tests/e2e/layers-debug.spec.ts` was updated for the two new files and is untested).
 
 ## Waiting on the user
-- Nothing from CP. Plan decisions 1–10 still built as written unless told otherwise.
+1. The golden entries (summary in the plan's CQ notes): 112 new IDs in panels, tiers, tree and regions (provisional regions); existing entries changed only by: urls' `state.layers` gaining `organs`/`membranes` "off" (every address and serialised URL identical); search `pelvis` gaining the two renal pelves after the hip bones; tree level-1 `size` 6 → 8 and the two roots appended to `rows:initial`/`rows:order`; ten region entries gaining organ members.
+2. The membranes colour `#8faae0` (light blue) instead of the spec's cream `#e3d6b4`, which fails against the bone ivory.
+3. The colour-by-region pause and the `layers=` format rule, both pulled forward because registration needed them.
 
 ## Things the next session must know
-- `admits` is in place: walls, back and limb regions admit `["musculoskeletal"]` only. Once the organs are registered, CQ's provisional `npm run regions` will place organs only in head, neck, pelvis and perineum regions; organs whose vertices reach only the walls get **no region** and appear under "Not admitted" in `assets/build/REPORT-regions.md`. That is expected until CR adds the cavity regions (each `admits: ["organs"]`). `checkMembership` accepts those (a mesh with no region is fine when nothing it reaches admits it). Organ structures without a mesh that inherit nothing will fail `npm run regions` ("nothing to inherit from"): CQ may need to commit provisional membership with that noted, or wait for CR.
-- The region scripts read every layer's `idsFile` (`scripts/lib/region-files.ts`), so the organs layer needs `idsFile: "content/organ-ids.json"` in its content half for anchors and membership to see it.
-- Any `regions.json` edit changes `located-in.json`'s `sourceHash` line; re-run `npm run regions` and the fixture's `generate.ts` (its membership copies the hash).
-- From CO: `curves` block `{ sides: 8, maxAngle: 10, cap: 10000, fillCaps: true, boundsTol: 0.0005 }` for the organs; the pancreatic ducts and oesophagus keep internal non-manifold edges (560/144/96), logged; the stomach's 78-edge window and cardia (26) / pylorus (36) rims stay open, so organs' `cleanup.holeMaxEdges` below 26.
-- QUESTIONS: the next is 154.
+- Candidate goldens were computed into the scratchpad by a throwaway Vitest file importing `tests/golden/harness.ts` builders and `formatGolden`; nothing under `tests/golden/` was touched.
+- Organs' provisional membership: lungs, trachea, oesophagus and pleura in `anterior_neck`, colon and jejunum in `pelvis`; 54 not admitted, 5 not placed (liver, ileum, caecum, rectum, anal canal). CR's cavity regions fix this; CS re-runs `npm run regions` and asks again.
+- `contentPending: "M17"` on both organ content halves: M17 removes it once the files exist.
+- QUESTIONS: the next is 154 (none added in CQ).

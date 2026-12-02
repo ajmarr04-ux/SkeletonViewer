@@ -9,7 +9,8 @@ import { decodeIndex, encodeIndex } from "../src/content/indexCodec";
 import { fixtureRegistry } from "./fixtures/systems/vite";
 import { WIDGET_IDS } from "./fixtures/systems/demo/widgets/layer";
 
-const SOFT = JSON.parse(readFileSync("content/soft-ids.json", "utf8")) as { id: string; meshAvailable: boolean }[];
+// Every lazy layer's ID file in registry order (M16 CQ: then content/organ-ids.json).
+const SOFT = ["content/soft-ids.json", "content/organ-ids.json"].flatMap((f) => JSON.parse(readFileSync(f, "utf8")) as { id: string; meshAvailable: boolean }[]);
 
 describe("the ID index", () => {
   it("answers for every layer's structures at once", () => {
@@ -55,8 +56,9 @@ describe("the index's wire format", () => {
     const p = encodeIndex(readIndexData());
     const ids = SOFT.map((e) => e.id);
     const leftFirst = ids.filter((id, i) => id.endsWith("_right") && ids.indexOf(id.replace(/_right$/, "_left")) < i).length;
-    expect(leftFirst).toBe(430); // the two wrist collateral ligaments list their right side first
-    expect(p.entries.filter((r) => typeof r !== "number")).toHaveLength(SOFT.length - leftFirst);
+    expect(leftFirst).toBe(430 + 31); // the two wrist collateral ligaments list their right side first; 31 organ pairs (M16 CQ)
+    // 8 organ right sides aren't mirrors of their left (the right lung's lobes and bronchi differ from the left's), so they keep a row (M16 CQ).
+    expect(p.entries.filter((r) => typeof r !== "number")).toHaveLength(SOFT.length - leftFirst + 8);
     expect(p.nodes.filter((r) => typeof r === "number")).toHaveLength(165);
   });
   it("keeps a right side that isn't a mirror, and refuses a parent its muscle doesn't list", () => {

@@ -297,7 +297,8 @@ describe("the shipped index (main chunk)", () => {
   });
   it("whole-layer totals are the build manifests' (the governor's estimate, decision 10)", () => {
     const sum = LAYER_IDS.reduce((s, l) => s + regionTriangles(l, "high", null), 0);
-    expect(sum).toBe(1_499_634);
-    expect(LAYER_IDS.reduce((s, l) => s + regionTriangles(l, "low", null), 0)).toBe(449_623);
+    // The musculoskeletal 1,499,634 / 449,623 plus the organs and membranes (M16 CQ).
+    expect(sum).toBe(1_499_634 + 249_974 + 60_000);
+    expect(LAYER_IDS.reduce((s, l) => s + regionTriangles(l, "low", null), 0)).toBe(449_623 + 75_230 + 17_996);
   });
 });

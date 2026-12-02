@@ -123,8 +123,8 @@ describe("soft-tissue layers (M6)", () => {
     expect(layerBudget("ligaments", "high", 90_000).targetTris).toBe(90_000);
     expect(layerBudget("ligaments", "high", 90_000).maxBytes).toBe(2.5 * 1024 * 1024);
   });
-  it("lists M6's four layer files, from the registry", () => {
-    expect([...LAYER_FILES].sort()).toEqual(["attachments", "cartilage", "ligaments", "muscles"]);
+  it("lists M6's four layer files and M16's two, from the registry", () => {
+    expect([...LAYER_FILES].sort()).toEqual(["attachments", "cartilage", "ligaments", "membranes", "muscles", "organs"]);
     expect(LAYER_FILES.map(fileStem)).toEqual(LAYER_FILES);
     expect(fileStem("bones")).toBe("skeleton");
   });

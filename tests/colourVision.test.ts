@@ -47,6 +47,8 @@ describe("colour vision: every colour that can be on screen at once (M10 decisio
     for (const [a, b] of all) {
       const [x, y] = [a.name, b.name];
       if (x === EAGER_LAYER || y === EAGER_LAYER) continue;
+      // A region colour never meets another system's layer (pausesRegionColours, M16 CQ).
+      if ((x in REGION || y in REGION) && exemptWhy(a, b)?.startsWith("colour-by-region pauses while another system")) continue;
       if ((solidish(x) && (solidish(y) || y in TINTS || y in REGION)) || (solidish(y) && (x in TINTS || x in REGION))) expect(exemptWhy(a, b), `${x}/${y}`).toBeUndefined();
     }
     // Every pair with the selection outline is checked, except with the accent it surrounds and the hover outline.

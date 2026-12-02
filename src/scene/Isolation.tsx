@@ -149,7 +149,7 @@ export function Isolation({ scene, onStats }: { scene: SkeletonScene | null; onS
       const st = useViewer.getState();
       view = viewOf(st, hasMesh);
       const focusChanged = view.focus !== focus;
-      const mode = drawnColourMode(st.colourMode, view);
+      const mode = drawnColourMode(st.colourMode, view, st.layers);
       const base = baseTintFor(mode);
       if (mode !== colour) {
         // Colour-by-region on or off (or paused for the tints): every instance gets its new base colour, then the accent goes back on.

@@ -28,7 +28,7 @@ import {
   type StructureMembership,
 } from "../../src/regions/membership";
 import type { RegionVolumes } from "../../src/regions/volume";
-import { EDGE_TYPES, indexRank, LAYER_IDS, REGIONS, layerLabel, tierContext, type LayerId } from "../../src/systems/registry";
+import { EDGE_TYPES, hasTier, indexRank, LAYER_IDS, REGIONS, layerLabel, tierContext, type LayerId } from "../../src/systems/registry";
 import { compileGraphFromDisk, root } from "../lib/content-files";
 import { readNodePoints } from "../lib/glb-points";
 import { fileStem } from "../lib/model-checks";
@@ -104,8 +104,22 @@ for (const r of [...noMesh.filter((x) => x.parts?.length), ...noMesh.filter((x) 
   out.set(r.id, inheritRegions(r.parts ?? [], () => engine.evaluate(r.id, "t1") ?? [], regionsOf, regionOrder, (k) => admitted(r.id, k)));
 errors.push(...applyOverrides(out, overrides, regionOrder, (id) => !layerOf.has(id), admitted));
 const notAdmittedSet = new Set(notAdmitted);
+/**
+ * Structures without a mesh left with no region, for a reason the regions can't
+ * fix (M16 CQ): every part is itself not admitted (the liver while no region
+ * admits the organs where its segments are), or it has no parts and its kind
+ * has no tier-1 rule to inherit through (the organs until M17). Listed in the
+ * report; any other no-mesh structure without a region is an error, as before.
+ */
+const unplaced: { id: string; why: string }[] = [];
+for (const r of noMesh) {
+  if (out.get(r.id)!.regions.length > 0) continue;
+  if (r.parts?.length && r.parts.every((p) => notAdmittedSet.has(p) || (!layerOf.has(p) && unplaced.some((u) => u.id === p)))) unplaced.push({ id: r.id, why: "every part is not admitted" });
+  else if (!r.parts?.length && !hasTier(r.kind, "t1")) unplaced.push({ id: r.id, why: "no parts, and its kind has no tier-1 rule to inherit through" });
+}
+const unplacedSet = new Set(unplaced.map((u) => u.id));
 for (const id of allIds)
-  if (out.get(id)!.regions.length === 0 && !notAdmittedSet.has(id)) errors.push(`${id}: no region (${layerOf.has(id) ? "no vertex in any volume" : "nothing to inherit from"})`);
+  if (out.get(id)!.regions.length === 0 && !notAdmittedSet.has(id) && !unplacedSet.has(id)) errors.push(`${id}: no region (${layerOf.has(id) ? "no vertex in any volume" : "nothing to inherit from"})`);
 for (const k of regionOrder) if (![...out.values()].some((m) => m.regions.includes(k))) errors.push(`region ${k}: contains no structure`);
 
 // 3. Triangle totals per layer, LOD and region, from the build manifests.
@@ -198,6 +212,12 @@ function report(): string {
       lines.push(`| \`${id}\` | ${systemOf.get(id)} | ${Object.entries(m.shares ?? {}).map(([k, v]) => `${k} ${Math.round(v * 100)} %`).join(", ")} |`);
     }
   }
+  lines.push("", `## Not placed (structures without a mesh: ${unplaced.length})`, "", "No region to inherit: every part is not admitted, or no parts and no tier-1 rule (see `unplaced` in scripts/regions/membership.ts).", "");
+  if (unplaced.length === 0) lines.push("None.");
+  else {
+    lines.push("| Structure | Why |", "| --- | --- |");
+    for (const u of unplaced) lines.push(`| \`${u.id}\` | ${u.why} |`);
+  }
   const inherited = allIds.filter((id) => out.get(id)!.inherited);
   lines.push("", `## Inherited (structures without a mesh: ${inherited.length})`, "", "| Structure | From | Regions |", "| --- | --- | --- |");
   for (const id of inherited) {
@@ -207,7 +227,7 @@ function report(): string {
   return lines.join("\n") + "\n";
 }
 
-const summary = `${allIds.length} structures, ${[...out.values()].reduce((s, m) => s + m.regions.length, 0)} located_in edges, ${overrides.add.length + overrides.remove.length} overrides${notAdmitted.length ? `, ${notAdmitted.length} not admitted` : ""}`;
+const summary = `${allIds.length} structures, ${[...out.values()].reduce((s, m) => s + m.regions.length, 0)} located_in edges, ${overrides.add.length + overrides.remove.length} overrides${notAdmitted.length ? `, ${notAdmitted.length} not admitted` : ""}${unplaced.length ? `, ${unplaced.length} not placed` : ""}`;
 if (process.argv.includes("--check")) {
   if (read(OUT) !== json) {
     const committed = JSON.parse(read(OUT)) as LocatedInFile;

@@ -96,6 +96,12 @@ export type LayerContent = {
   searchChunk: string;
   /** One entry per kind of the layer's descriptor (checked by tests/registry.test.ts). */
   kinds: Readonly<Record<string, KindContent>>;
+  /**
+   * The milestone that writes the layer's content files, while none exist yet
+   * (M16 CQ: a system registered for its geometry before its content). Missing
+   * files are then a warning, not an error; remove it once they are written.
+   */
+  contentPending?: string;
   /** A lazy layer's generated ID table (`[{ id, name, kind, layer, side, meshAvailable, … }]`, relative to the repository root); entries of other layers in the same file are left to those layers. */
   idsFile?: string;
   /** The layer's depth table (`content/…`), for the layer whose descriptor has `depth`. */

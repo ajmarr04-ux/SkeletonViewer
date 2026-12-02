@@ -12,7 +12,7 @@ import type { TintRole } from "./tints";
 import type { ColourMode } from "./regionColours";
 import type { Tier } from "../state/isolation";
 import { type GhostMode, type Layer, type LayerModes, type MuscleDepth } from "../state/url";
-import { DEFAULT_MODES, EAGER_LAYER, LAYER_IDS } from "../systems/registry";
+import { DEFAULT_MODES, EAGER_LAYER, LAYER_IDS, pausesRegionColours } from "../systems/registry";
 import { peeledAt, softEntry, softLayerOf } from "../content/softRegistry";
 import { memberSet } from "../regions/index";
 import { drawnModes } from "./budget";
@@ -356,7 +356,7 @@ export function viewOf(
   const iso = withJoint(tinted, st.joint, hasMesh);
   const view = sceneView(iso, st.layers, withPeeled(st.hidden, peel(st.muscleDepth ?? 0)), region);
   // Context dimming (M14 plan decision 9): the focus layer is the selection's; off at tier 0 and with colour-by-region drawn.
-  const on = st.tier !== 0 && drawnColourMode(st.colourMode ?? "bone", view) !== "region";
+  const on = st.tier !== 0 && drawnColourMode(st.colourMode ?? "bone", view, st.layers) !== "region";
   view.dimmed = dimmedIn(iso, st.sel === null ? null : layerOfAny(st.sel), layerOfAny, on);
   return view;
 }
@@ -367,10 +367,12 @@ export function viewOf(
  * drawn: the tints are Okabe–Ito colours like the regions, and an origin patch
  * on an upper-limb bone (yellow on yellow), an antagonist beside the pectoral
  * girdle or an insertion on a lower-limb bone would not stay apart (M10 plan
- * decision 3, session AL; tests/colourVision.test.ts).
+ * decision 3, session AL; tests/colourVision.test.ts). It also pauses while
+ * a layer of another system is drawn (`pausesRegionColours`, M16 CQ), when the
+ * layer modes are given.
  */
-export function drawnColourMode(mode: ColourMode, view: Pick<SceneView, "tints" | "patches">): ColourMode {
-  return mode === "region" && (view.tints.size > 0 || view.patches.size > 0) ? "bone" : mode;
+export function drawnColourMode(mode: ColourMode, view: Pick<SceneView, "tints" | "patches">, layers?: LayerModes): ColourMode {
+  return mode === "region" && (view.tints.size > 0 || view.patches.size > 0 || (layers !== undefined && pausesRegionColours(layers))) ? "bone" : mode;
 }
 
 /** Hidden structures plus the muscles peeled by the depth control (cached for the same two sets). */

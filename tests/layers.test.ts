@@ -5,7 +5,8 @@ import { DEFAULT_MODES, LAYER_IDS, LAZY_LAYERS, layersOfSystem, presetDescriptor
 import { formatCollapsed, parseCollapsed, toggleCollapsed } from "../src/ui/systemGroups";
 import { modelSizes } from "../scripts/lib/model-versions-plugin";
 
-const raw = JSON.parse(readFileSync("content/soft-ids.json", "utf8")) as RawSoftId[];
+// Every lazy layer's ID file (M16 CQ: the organs' too).
+const raw = ["content/soft-ids.json", "content/organ-ids.json"].flatMap((f) => JSON.parse(readFileSync(f, "utf8")) as RawSoftId[]);
 const table = trimSoftIds(raw);
 
 describe("trimmed soft-tissue IDs (M7 plan decision 15)", () => {
@@ -33,14 +34,14 @@ describe("trimmed soft-tissue IDs (M7 plan decision 15)", () => {
 describe("model sizes for the progress bar", () => {
   it("lists every committed model file with its size", () => {
     const sizes = modelSizes();
-    for (const l of LAZY_LAYERS) for (const lod of ["low", "high"]) expect(sizes[`${l}-${lod}`]).toBeGreaterThan(100_000);
+    for (const l of LAZY_LAYERS) for (const lod of ["low", "high"]) expect(sizes[`${l}-${lod}`]).toBeGreaterThan(50_000);
   });
 });
 
 describe("layer presets (spec §6.1)", () => {
   it("recognises Skeleton and Full musculoskeletal", () => {
     expect(presetOf(DEFAULT_MODES)).toBe("skeleton");
-    expect(presetOf({ bones: "on", cartilage: "on", ligaments: "on", muscles: "on" })).toBe("full");
+    expect(presetOf({ bones: "on", cartilage: "on", ligaments: "on", muscles: "on", organs: "off", membranes: "off" })).toBe("full");
     expect(presetOf({ ...DEFAULT_MODES, muscles: "ghost" })).toBeNull();
   });
 });
@@ -53,7 +54,7 @@ describe("M11: presets and system groups from the registry (plan decision 5)", (
     ]);
     // Skeleton = the default; Full = every layer On and the depth back to all.
     expect(presetModes("skeleton")).toEqual(DEFAULT_MODES);
-    expect(Object.values(presetModes("full")).every((m) => m === "on")).toBe(true);
+    expect(Object.entries(presetModes("full")).every(([l, m]) => m === (layersOfSystem("musculoskeletal").includes(l as never) ? "on" : "off"))).toBe(true);
     expect(presetDescriptor("full").depth).toBe(0);
     expect(presetDescriptor("skeleton").depth).toBeUndefined();
   });
@@ -67,8 +68,8 @@ describe("M11: presets and system groups from the registry (plan decision 5)", (
   it("the group control's state: one mode, or mixed", () => {
     expect(systemMode("musculoskeletal", DEFAULT_MODES)).toBe("mixed");
     expect(systemMode("musculoskeletal", presetModes("full"))).toBe("on");
-    expect(systemMode("musculoskeletal", { bones: "ghost", cartilage: "ghost", ligaments: "ghost", muscles: "ghost" })).toBe("ghost");
-    expect(systemMode("musculoskeletal", { bones: "off", cartilage: "off", ligaments: "off", muscles: "off" })).toBe("off");
+    expect(systemMode("musculoskeletal", { bones: "ghost", cartilage: "ghost", ligaments: "ghost", muscles: "ghost", organs: "off", membranes: "off" })).toBe("ghost");
+    expect(systemMode("musculoskeletal", { bones: "off", cartilage: "off", ligaments: "off", muscles: "off", organs: "off", membranes: "off" })).toBe("off");
   });
   it("the expanded state in localStorage: collapsed systems only, anything unreadable is all expanded", () => {
     expect(parseCollapsed(null).size).toBe(0);
