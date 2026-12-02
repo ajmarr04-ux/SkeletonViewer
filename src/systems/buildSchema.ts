@@ -65,12 +65,34 @@ const compressSchema = z.strictObject({
   vp: z.number().int().min(8).max(16),
 });
 
+/**
+ * The curve stage (SPEC-organs.md §4.4; M16 plan decision 8): bevelled curve
+ * objects of the mapping are rebuilt with the M15 spike's rules before they are
+ * converted to meshes and go through clean-up, origins, bounds and AO. Absent:
+ * the layer has no curves (a curve object in its mapping then fails the build).
+ * Blender builds only (`buildConfigErrors`).
+ */
+const curvesSchema = z.strictObject({
+  /** Sides of a round bevel (calibrated to `bevel_resolution`). An object (profile) bevel keeps its profile; only its length adapts. */
+  sides: z.number().int().min(3),
+  /** Degrees of turn per length segment: each spline's resolution is its sharpest Bezier segment's turn / maxAngle, at most the source's. */
+  maxAngle: z.number().gt(0).lte(180),
+  /** Triangles per object: over it, a coarser angle (15° … 180°), then fewer sides, until it fits. */
+  cap: count,
+  /** Close each spline's ends (`use_fill_caps`). */
+  fillCaps: z.boolean(),
+  /** Added to `cleanup.bboxTol` for a curve's bounds against the source curve's (m): the bevel change (M16 CL measured at most 0.34 mm). */
+  boundsTol: z.number().nonnegative(),
+});
+
 const common = {
   /** Every model file the layer builds, its own first, then its overlays'. */
   files: z.array(fileSchema).min(1),
   /** Must equal the descriptor's `models.chunking` (tests/buildConfig.test.ts). */
   chunking: z.enum(["single", "region"]),
   compress: compressSchema,
+  /** Blender builds only; see `curvesSchema`. */
+  curves: curvesSchema.optional(),
 };
 
 export const blendBuildSchema = z.strictObject({
@@ -109,7 +131,7 @@ export type BuildConfig = z.infer<typeof buildConfigSchema>;
 export type BuildFile = BuildConfig["files"][number];
 export type BuildLod = BuildFile["lods"]["high"];
 
-/** Rules a schema can't state: unique stems, a Blender file's own fields, `volume+ao` ⇔ `flipBelow`. Error lines, empty when fine. */
+/** Rules a schema can't state: unique stems, a Blender file's own fields, `volume+ao` ⇔ `flipBelow`, no `curves` on a generator. Error lines, empty when fine. */
 export function buildConfigErrors(c: BuildConfig, where: string): string[] {
   const errors: string[] = [];
   const stems = c.files.map((f) => f.stem);
@@ -123,6 +145,7 @@ export function buildConfigErrors(c: BuildConfig, where: string): string[] {
     }
     if ((b.cleanup.orient === "volume+ao") !== (b.ao.flipBelow !== null)) errors.push(`${where}: ao.flipBelow is set exactly when cleanup.orient is "volume+ao"`);
   }
+  if ("generator" in c.source && c.curves !== undefined) errors.push(`${where}: curves is for a Blender build (a generator writes its own geometry)`);
   for (const f of c.files) if (f.lods.high.targetTris < f.lods.low.targetTris) errors.push(`${where}: ${f.stem}'s high target is below its low one`);
   return errors;
 }

@@ -21,7 +21,8 @@ is never saved):
     is listed in the report.
  2. Every curve: splines, Bezier segments, bevel depth and resolution, length
     resolution, caps, and the triangles the M15 rules give at 8 sides
-    (`scripts/blender/rebuild_curves.py`: adaptive length at 10 degrees per
+    (`scripts/blender/pipeline_lib.py` since M16 CO, the M15 spike's
+    `rebuild_curves.py` before: adaptive length at 10 degrees per
     segment, a 10k-triangle cap, end caps), with the change in bounds that the
     rebuild causes (input to the bounds check of the curve stage, session CO).
  3. The overlap of each whole-versus-part pair (spec §4.2, plan decision 7):
@@ -194,7 +195,7 @@ def measure(blend):
     from mathutils import Vector
     from mathutils.bvhtree import BVHTree
     from audit_source import collection_paths, mesh_stats
-    import rebuild_curves as rc
+    import pipeline_lib as rc  # the curve rules (M15 spike's, moved there in M16 CO)
 
     t0 = time.time()
     bpy.ops.wm.open_mainfile(filepath=os.path.abspath(blend))
@@ -361,7 +362,7 @@ def measure(blend):
 
     # --- 2. curves (changes curve data in memory: last)
     sides_of = rc.calibrate_sides()
-    bevel_res = [r for r, s in sides_of.items() if s == CURVE_SIDES][0]
+    bevel_res = rc.bevel_resolution_for(sides_of, CURVE_SIDES)
     curves = []
     for row in rows:
         if row["type"] != "CURVE":
@@ -380,45 +381,18 @@ def measure(blend):
                        "segments": sum(len(s.bezier_points) - (0 if s.use_cyclic_u else 1)
                                        for s in cu.splines),
                        "source": src, "_obj": o, "_row": row})
-    turns = {c["name"]: [rc.segment_turns(s) for s in c["_obj"].data.splines] for c in curves}
-    ceilings = {c["name"]: [s.resolution_u for s in c["_obj"].data.splines] for c in curves}
+    states = {c["name"]: rc.curve_state(c["_obj"]) for c in curves}  # from the untouched source
 
     def apply(c, br, angle, caps):
-        o = c["_obj"]
-        cu = o.data
-        res = [rc.spline_res(t, angle, ceilings[c["name"]][i]) for i, t in enumerate(turns[c["name"]])]
-        cu.bevel_resolution = br
-        cu.use_fill_caps = caps
-        for s, r in zip(cu.splines, res):
-            s.resolution_u = r
-        for m in o.modifiers:
-            if m.type == "SUBSURF":
-                m.show_viewport = False
-        cu.update_tag()
-        bpy.context.view_layer.update()
-        return res
+        return rc.apply_curve(c["_obj"], states[c["name"]], br, angle, caps)
 
     def tris_now(o):
         return rc.tris_of(o, bpy.context.evaluated_depsgraph_get())
 
     for c in curves:
-        # The spike's schedule (rebuild_curves.py `settle`): coarser angle, then fewer sides.
-        angles = [CURVE_MAX_ANGLE] + [a for a in rc.CAP_ANGLES if a > CURVE_MAX_ANGLE]
-        br, step = bevel_res, 0
-        res = apply(c, br, angles[0], True)
-        tris = tris_now(c["_obj"])
-        while tris > CURVE_CAP:
-            step += 1
-            if step < len(angles):
-                res = apply(c, br, angles[step], True)
-            else:
-                br -= 1
-                if br < 0:
-                    br = 0
-                    break
-                res = apply(c, br, angles[-1], True)
-            tris = tris_now(c["_obj"])
-        angle = angles[min(step, len(angles) - 1)]
+        # The spike's schedule (`settle_curve`): coarser angle, then fewer sides.
+        tris, br, angle, step, res = rc.settle_curve(c["_obj"], states[c["name"]], bevel_res,
+                                                     CURVE_MAX_ANGLE, CURVE_CAP, True)
         dg2 = bpy.context.evaluated_depsgraph_get()
         stats = mesh_stats(c["_obj"], dg2)
         mbm = world_bm(c["_obj"])

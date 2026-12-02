@@ -13,6 +13,7 @@
     "organ-ids": "python3 src/systems/organs/mapping/generate_organ_ids.py",
     "check-models": "tsx scripts/check-models.ts",
     "models:parity": "tsx scripts/models/parity.ts",
+    "test:blender": ".cache/venv/bin/python -I scripts/blender/test_curve_stage.py",
     "build-models": "bash scripts/build-models.sh",
     "compress-models": "bash scripts/compress-models.sh",
     "dev": "vite",

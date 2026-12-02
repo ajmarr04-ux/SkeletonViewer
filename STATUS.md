@@ -177,6 +177,7 @@ Two shapes, chosen by `source`. Every key the Blender build reads is required (n
 | `cleanup` | `mergeDist` (1e-6 m), `holeMaxEdges` (100), `bboxTol` (1e-4 m, the bounds assertion), `orient` (`"volume"` or `"volume+ao"`) |
 | `ao` | `method` (`cycles`, falling back to `raycast`), `scope` (`object` or `layer`), `samples`, `distance`, `flipBelow` (set exactly with `volume+ao`) |
 | `material` | The material the AO bake assigns (files are exported without materials) |
+| `curves` | Optional, Blender only (M16 CO; `buildConfigErrors` rejects it on a generator): the curve stage. `sides` (round bevel), `maxAngle` (degrees of turn per length segment), `cap` (triangles per object: coarser angles, then fewer sides), `fillCaps`, `boundsTol` (m, added to `bboxTol` for a curve's bounds: the bevel change). Curve objects are rebuilt in memory by the M15 spike's rules (`pipeline_lib.py`) before extraction; an object (profile) bevel keeps its profile. Absent: a curve object in the mapping fails the build. Tested on synthetic curves by `npm run test:blender` (`scripts/blender/test_curve_stage.py`) |
 
 Per-object budget: t = k · w · n^alpha, with k solved so the file meets `targetTris`, capped at the source total; no object goes below `minTris` (or its source count).
 

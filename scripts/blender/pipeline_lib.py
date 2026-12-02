@@ -2,9 +2,14 @@
 
 Factored out of the M1 bone build in M6 session R; since M15 CE every value
 comes from the caller (each layer's build.json, plan decision 3), so nothing
-here names a layer, kind or material: extract, clean up, origins and the
-bounds check, AO bake (and the orientation check by AO), LOD budgets and
-decimation, export and manifest rows.
+here names a layer, kind or material: the curve stage (M16 CO), extract,
+clean up, origins and the bounds check, AO bake (and the orientation check by
+AO), LOD budgets and decimation, export and manifest rows.
+
+The curve rules (calibration, adaptive length, the cap schedule) are the M15
+spike's (scripts/blender/rebuild_curves.py, which imports them from here, as
+does src/systems/organs/mapping/audit_organs.py). CAP_ANGLES and
+BEZIER_SAMPLES are part of the rules, not settings.
 
 Nothing here translates, rotates or re-poses geometry: the world transform is
 baked into the vertices exactly once (extract), and only origins move.
@@ -16,6 +21,7 @@ import bmesh
 import numpy as np
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
+from mathutils.geometry import interpolate_bezier
 
 
 def log(*a):
@@ -23,14 +29,184 @@ def log(*a):
 
 
 # --------------------------------------------------------------------------
-# 1. Extract
+# 0. Curves (rebuilt in the open source, in memory, before extraction)
 # --------------------------------------------------------------------------
 
-def extract(src, idmap):
-    """Open the source and return extract_open(idmap)."""
-    bpy.ops.wm.open_mainfile(filepath=src)
-    return extract_open(idmap)
+CAP_ANGLES = [15, 20, 30, 45, 60, 90, 180]
+BEZIER_SAMPLES = 33
 
+
+def tris_of(obj, dg):
+    """Triangles of an object's evaluated mesh."""
+    ev = obj.evaluated_get(dg)
+    me = ev.to_mesh()
+    n = sum(len(p.vertices) - 2 for p in me.polygons)
+    ev.to_mesh_clear()
+    return n
+
+
+def calibrate_sides(max_res=6):
+    """bevel_resolution -> sides, measured on a straight two-point scratch curve."""
+    cu = bpy.data.curves.new("spike_calibration", "CURVE")
+    cu.dimensions = "3D"
+    cu.bevel_mode = "ROUND"
+    cu.bevel_depth = 0.01
+    sp = cu.splines.new("BEZIER")
+    sp.bezier_points.add(1)
+    for i, p in enumerate(sp.bezier_points):
+        p.co = (0, 0, i * 0.1)
+        p.handle_left_type = p.handle_right_type = "VECTOR"
+    sp.resolution_u = 1
+    ob = bpy.data.objects.new("spike_calibration", cu)
+    bpy.context.scene.collection.objects.link(ob)
+    table = {}
+    for r in range(max_res + 1):
+        cu.bevel_resolution = r
+        bpy.context.view_layer.update()
+        dg = bpy.context.evaluated_depsgraph_get()
+        ev = ob.evaluated_get(dg)
+        me = ev.to_mesh()
+        quads = sum(1 for p in me.polygons if len(p.vertices) == 4)
+        ev.to_mesh_clear()
+        table[r] = quads  # one segment: one quad per side
+    bpy.data.objects.remove(ob)
+    bpy.data.curves.remove(cu)
+    return table
+
+
+def bevel_resolution_for(sides_of, sides):
+    """The bevel_resolution that gives `sides` (from calibrate_sides), failing loudly."""
+    rs = [r for r, s in sides_of.items() if s == sides]
+    if not rs:
+        raise SystemExit(f"no bevel_resolution gives {sides} sides (calibration: {sides_of})")
+    return rs[0]
+
+
+def segment_turns(spline):
+    """Turning angle (degrees) of each Bezier segment, from a sampled polyline."""
+    pts = spline.bezier_points
+    n = len(pts)
+    segs = range(n if spline.use_cyclic_u else n - 1)
+    out = []
+    for i in segs:
+        a, b = pts[i], pts[(i + 1) % n]
+        poly = interpolate_bezier(a.co, a.handle_right, b.handle_left, b.co, BEZIER_SAMPLES)
+        turn, prev = 0.0, None
+        for k in range(len(poly) - 1):
+            d = poly[k + 1] - poly[k]
+            if d.length < 1e-12:
+                continue
+            d.normalize()
+            if prev is not None:
+                turn += math.degrees(prev.angle(d, 0.0))
+            prev = d
+        out.append(turn)
+    return out
+
+
+def spline_res(turns, max_angle, ceiling):
+    """A spline's length resolution: its sharpest segment's turn / max_angle, in [1, ceiling]."""
+    need = max((math.ceil(t / max_angle - 1e-9) for t in turns), default=1)
+    return int(min(ceiling, max(1, need)))
+
+
+def curve_state(obj):
+    """What the rules read from the untouched source: per spline, the segment turns and the resolution ceiling."""
+    return {"turns": [segment_turns(s) for s in obj.data.splines],
+            "ceilings": [s.resolution_u for s in obj.data.splines]}
+
+
+def apply_curve(obj, state, bevel_res, max_angle, caps):
+    """Set one setting on a curve object (its data, in memory); returns the spline resolutions.
+
+    bevel_resolution only shapes a round bevel; an object (profile) bevel
+    keeps its profile and only its length adapts. Subdivision modifiers go
+    off; every other modifier (Solidify) stays.
+    """
+    cu = obj.data
+    res = [spline_res(t, max_angle, state["ceilings"][i]) for i, t in enumerate(state["turns"])]
+    cu.bevel_resolution = bevel_res
+    cu.use_fill_caps = caps
+    for s, r in zip(cu.splines, res):
+        s.resolution_u = r
+    for m in obj.modifiers:
+        if m.type == "SUBSURF":
+            m.show_viewport = False
+    cu.update_tag()
+    bpy.context.view_layer.update()
+    return res
+
+
+def settle_curve(obj, state, bevel_res, max_angle, cap, caps=True):
+    """The spike's cheapest-first schedule at one setting: the angle limit, then
+    coarser angles (CAP_ANGLES above max_angle), then fewer sides, until the
+    object fits `cap` triangles. Leaves the object at the result and returns
+    (tris, bevel_res, angle, step, spline resolutions); step > 0 = capped."""
+    angles = [max_angle] + [a for a in CAP_ANGLES if a > max_angle]
+    br, step = bevel_res, 0
+    res = apply_curve(obj, state, br, angles[0], caps)
+    tris = tris_of(obj, bpy.context.evaluated_depsgraph_get())
+    while tris > cap:
+        step += 1
+        if step < len(angles):
+            res = apply_curve(obj, state, br, angles[step], caps)
+        else:
+            br -= 1
+            if br < 0:
+                br = 0
+                break
+            res = apply_curve(obj, state, br, angles[-1], caps)
+        tris = tris_of(obj, bpy.context.evaluated_depsgraph_get())
+    return tris, br, angles[min(step, len(angles) - 1)], step, res
+
+
+def rebuild_curves(names, cfg):
+    """The build's curve stage: rebuild every CURVE object among `names` in the
+    open file (in memory; the source is never saved) by build.json's `curves`
+    block (sides, maxAngle, cap, fillCaps), so extract_open then reads the
+    rebuilt meshes. Mesh objects are left alone. Linked duplicates share their
+    curve data and are rebuilt once. Returns the manifest's rows by name.
+    cfg None with a curve among `names` fails loudly."""
+    curves = [bpy.data.objects[n] for n in names if bpy.data.objects[n].type == "CURVE"]
+    if not curves:
+        return {}
+    if cfg is None:
+        raise SystemExit("curve objects in the mapping but no `curves` block in build.json: "
+                         + ", ".join(o.name for o in curves[:5]))
+    other = [n for n in names if bpy.data.objects[n].type not in ("CURVE", "MESH")]
+    if other:
+        raise SystemExit(f"objects that are neither meshes nor curves: {other[:5]}")
+    sides_of = calibrate_sides()
+    bevel_res = bevel_resolution_for(sides_of, cfg["sides"])
+    dg = bpy.context.evaluated_depsgraph_get()
+    rows, done = {}, {}
+    for o in curves:
+        cu = o.data
+        if cu.name in done:  # linked duplicate: its data is already rebuilt
+            rows[o.name] = dict(rows[done[cu.name]], sharedWith=done[cu.name])
+            continue
+        source_tris = tris_of(o, dg)
+        source = {"tris": source_tris, "bevelMode": cu.bevel_mode, "fillCaps": cu.use_fill_caps,
+                  "bevelResolution": cu.bevel_resolution, "resolutionU": cu.resolution_u}
+        tris, br, angle, step, res = settle_curve(o, curve_state(o), bevel_res, cfg["maxAngle"],
+                                                  cfg["cap"], cfg["fillCaps"])
+        rows[o.name] = {"source": source, "splines": len(cu.splines), "tris": tris,
+                        "bevel": "round" if cu.bevel_mode == "ROUND" else "profile",
+                        "sides": sides_of[br] if cu.bevel_mode == "ROUND" else None,
+                        "maxAngle": angle, "capped": step > 0, "overCap": tris > cfg["cap"],
+                        "splineRes": {"min": min(res), "max": max(res)},
+                        "modifiers": [m.type for m in o.modifiers if m.show_viewport]}
+        done[cu.name] = o.name
+    over = [n for n, r in rows.items() if r["overCap"]]
+    log(f"curve stage: {len(rows)} curves rebuilt at {cfg['sides']} sides "
+        f"({sum(r['source']['tris'] for r in rows.values())} -> {sum(r['tris'] for r in rows.values())} tris; "
+        f"capped {sum(r['capped'] for r in rows.values())}, still over the cap {over})")
+    return rows
+
+
+# --------------------------------------------------------------------------
+# 1. Extract
+# --------------------------------------------------------------------------
 
 def extract_open(idmap):
     """{id: [source object names]} -> {id: (verts Nx3 float64 world, faces)}.
@@ -236,11 +412,14 @@ def raw_bounds(co, faces):
     return {"all": (co.min(0), co.max(0)), "faces": (co[used].min(0), co[used].max(0))}
 
 
-def check_bounds(objs, raw, idmap, by_name, tol, what="structure"):
+def check_bounds(objs, raw, idmap, by_name, tol, what="structure", extra_tol=None):
     """Fail loudly if any structure moved (tol in m, build.json `cleanup.bboxTol`).
 
     (a) The raw extraction (every vertex, loose ones included) must match the
-        audit's bbox: the world transform was applied correctly.
+        audit's bbox: the world transform was applied correctly. A structure
+        rebuilt by the curve stage is compared with its source curve's
+        evaluated bbox within tol + extra_tol[id] (`curves.boundsTol`: the
+        bevel change).
     (b) The final object (after cleanup and the origin move) must match the
         raw bbox of face-connected vertices: cleanup and origins moved nothing.
     Loose stray vertices can sit outside the bone (one does in the body of
@@ -253,8 +432,9 @@ def check_bounds(objs, raw, idmap, by_name, tol, what="structure"):
         hi = np.max([p["bboxMax"] for p in parts], axis=0)
         (alo, ahi), (flo, fhi) = raw[sid]["all"], raw[sid]["faces"]
         da = max(np.abs(alo - lo).max(), np.abs(ahi - hi).max())
-        if da > tol:
-            problems.append(f"{sid}: extracted bbox differs from audit by {da:.6f} m")
+        ta = tol + (extra_tol or {}).get(sid, 0.0)
+        if da > ta:
+            problems.append(f"{sid}: extracted bbox differs from audit by {da:.6f} m (tol {ta} m)")
         co = world_coords(obj)
         db = max(np.abs(co.min(0) - flo).max(), np.abs(co.max(0) - fhi).max())
         if db > tol:
