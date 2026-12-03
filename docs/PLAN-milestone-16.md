@@ -38,7 +38,7 @@ Session kinds: **design** = strong model; **routine** = Sonnet is fine. **No sub
 | CP | design | Generic region `admits` and `regions:volumes` anchors from any layer, proven on the fixture; `admits` on the existing regions (step 5) | none | decision 9 | `admits` tests pass; `golden/regions.json` and `located-in.json` unchanged | **Done** (2026-12-02). See "CP" notes |
 | CQ | design | Register the organs system minimally, write both `build.json`, build both layers, commit the models and manifests (step 6) | none | decisions 1–4, CN's answer, CO, CP | `check-models` passes for six files; **checkpoint: the user approves the new IDs' golden entries** || done (2026-12-03): built and registered; goldens approved and written. See "CQ" notes |
 | CR | design | The 7 new fine regions, fitted round anchor organs, and the body map (step 7) | none | spec §5.3, CQ | **checkpoint: the user approves the region list and a `?debug&regions` screenshot** | done (2026-12-03): approved, with `perineum` limited to the musculoskeletal system (applied in CS). See "CR" notes |
-| CS | routine | Organs' `located_in`: membership written, report, the Thorax low-total check, docs tables (step 8) | none | CR's answer | `regions:membership -- --check` passes; existing IDs' regions unchanged; **checkpoint: the new IDs' region entries** | membership written; **waiting on the golden checkpoint** (2026-12-03). See "CS" notes |
+| CS | routine | Organs' `located_in`: membership written, report, the Thorax low-total check, docs tables (step 8) | none | CR's answer | `regions:membership -- --check` passes; existing IDs' regions unchanged; **checkpoint: the new IDs' region entries** | done (2026-12-03): membership written; the regions golden approved and written. See "CS" notes |
 | CT | routine | Wrap-up: full checks in a fresh clone, Playwright in the background, plan notes, ADDING-A-SYSTEM findings, `/m16/` (step 9) | none | everything above | exit criteria ticked; `/m16/` live | |
 
 Triggers: "begin session CL" to "begin session CT". Every session follows `docs/WORKFLOW_NEW.md` §7: read `docs/HANDOFF.md` and this file, do the one serial task, end with `npm run check`, commit, push to the session branch, tick the row, write `docs/HANDOFF.md`, and stop.
@@ -64,8 +64,8 @@ Triggers: "begin session CL" to "begin session CT". Every session follows `docs/
 - [x] Generic curve stage in `build_layer.py`; parity with the committed files; synthetic curve test (CO).
 - [x] Both layers built, within budget, passing `check-models`; manifests committed (CQ).
 - [ ] Region `admits` (done, CP) and the 7 new fine regions with volumes; the user checked the list and the volumes (CP, CR).
-- [ ] Organs' `located_in`; `golden/regions.json` unchanged for existing IDs (CS).
-- [ ] All six goldens unchanged for existing IDs; the new IDs' entries approved by the user (CQ, CS).
+- [x] Organs' `located_in`; `golden/regions.json` unchanged for existing IDs (CS).
+- [x] All six goldens unchanged for existing IDs; the new IDs' entries approved by the user (CQ, CS).
 - [ ] No regression with the organ layers Off: unit and e2e tests, `perf-load`, bench parity, main chunk ≤ 509.5 kB (CT).
 - [ ] `tests/registryIsolation.test.ts` passes with an empty file allowlist; nothing organ-specific outside `src/systems/organs/**`, `content/organs/`, `content/membranes/` and the build files (spec §2.1).
 - [ ] **Hosted copy is live and linked below** (an extra requirement for every milestone). `/m16/`: https://ajmarr04-ux.github.io/SkeletonViewer/m16/
@@ -247,3 +247,4 @@ As decisions 1–4 and 10, after CN's answer. Both `build.json` files (`src/syst
 - **Fixture regenerated** (its copy of the region list gains the seven cavities; the widgets' regions unchanged).
 - **Golden candidate (`regions.json`, computed into the scratchpad):** 7 new region entries; 78 organ-system ID entries change (55 gain a region they lacked; the rest gain or lose cavity, neck or perineum regions); no musculoskeletal ID entry changes, and no musculoskeletal layer's members in any region. Region entries that change: `thorax` and `abdomen` gain their organs and membranes; `anterior_neck` and `neck` lose the lungs, both upper lobes and the pleura (CQ's provisional best-region placements); `perineum` loses the colon, sigmoid colon and bladder.
 - **Playwright** (`regions.spec.ts`, `layers-debug.spec.ts`, app project, on a fresh `vite build`): 20 passed, including CQ's untested `layers-debug` changes and the picker's body-map tests with the Surface / Inside switch.
+- **Checkpoint (2026-12-03):** the user approved the regions golden as listed; written with `npm run golden -- --write --force` and identical to the candidate computed before approval. `npm run check` passes in full (962 Vitest tests).
