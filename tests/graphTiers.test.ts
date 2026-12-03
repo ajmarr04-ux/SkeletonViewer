@@ -1,5 +1,5 @@
 // M12 session BA: the tier engine over the graph compiled from disk gives
-// tests/golden/tiers.json exactly, for every one of the 1,138 IDs (M12 plan
+// tests/golden/tiers.json exactly, for every ID (1,138 in M12, 1,250 since M16 CQ; M12 plan
 // step 2): tiers 1 and 2 with every layer On, tiers 1 and 2 with only the
 // eager layer on (bones and teeth), and the antagonist set (`ant`) of every
 // muscle and part. The app still runs on the old tier code until BC.
@@ -24,13 +24,15 @@ graph.add("all", compiled.edges);
 const engine = tierEngine(tierContext(graph, { kindOf: (id) => kinds.get(id), rank: indexRank(entries) }));
 
 const allOn: LayerModes = Object.fromEntries(LAYER_IDS.map((l) => [l, "on"]));
-/** A missing tier shows the tier below it (today's `t2: null`). */
-const at = (id: string, tier: "t1" | "t2", modes: LayerModes) => engine.related(id, tier, modes) ?? (tier === "t2" ? engine.related(id, "t1", modes) : null);
+/** A missing tier shows the tier below it (today's `t2: null`); a kind with no tier rules (the organs
+ *  system's placeholder kinds, M16 CQ) relates to nothing, as `relatedAt` gives it. */
+const at = (id: string, tier: "t1" | "t2", modes: LayerModes) =>
+  engine.related(id, tier, modes) ?? (tier === "t2" ? engine.related(id, "t1", modes) : null) ?? [];
 
 describe("tier engine against tiers.json", () => {
   it("covers every ID the golden holds", () => {
     expect(compiled.errors).toEqual([]);
-    expect(Object.keys(golden)).toHaveLength(1138);
+    expect(Object.keys(golden)).toHaveLength(1250);
     expect(Object.keys(golden).sort()).toEqual(entries.map((e) => e.id).sort());
   });
 
