@@ -11,12 +11,30 @@
 // front) is left out of that view, and is reached from the list or the other
 // view. A region whose volume lies inside another's (the orbit in the face) is
 // painted just after it, so it isn't lost under it. Names no region.
+//
+// Two sets of views (M16 CR): the *surface* (front and back) and, when the
+// caller marks some regions as inside the body (the cavities, which would
+// otherwise cover the walls they lie in), the *inside* (front and back), drawn
+// over a faint, non-interactive outline of the surface regions that hold them.
+// The surface views are built from the surface regions alone, so adding inside
+// regions leaves them unchanged. Which regions are inside is the caller's rule.
 
 import { boxCorners, type RegionVolumes, type Shape, type Vec3 } from "./volume";
 
 export type MapView = "front" | "back";
+/** `surface`: the regions seen from outside; `inside`: the regions the caller marks as within the body. */
+export type MapSet = "surface" | "inside";
 export type MapShape = { key: string; name: string; /** SVG path, one closed polygon per shape. */ d: string };
-export type BodyMapView = { view: MapView; /** `0 0 w h` in map units. */ viewBox: string; /** Back to front: the last drawn is on top. */ shapes: MapShape[] };
+export type BodyMapView = {
+  view: MapView;
+  set: MapSet;
+  /** `0 0 w h` in map units. */
+  viewBox: string;
+  /** Back to front: the last drawn is on top. */
+  shapes: MapShape[];
+  /** Inside views only: the surface regions holding the inside ones, drawn faintly behind them (not choosable). */
+  context?: MapShape[];
+};
 export type RegionBox = { min: Vec3; max: Vec3 };
 export type BodyMap = {
   views: BodyMapView[];
@@ -186,26 +204,51 @@ export function visibleShares(regions: readonly Projected[]): Map<string, number
 
 const fmt = (x: number) => String(Math.round(x * MAP_SCALE));
 
-/** The two views and the regions' boxes. */
-export function buildBodyMap(volumes: Pick<RegionVolumes, "regions" | "coarse">): BodyMap {
-  const views = (["front", "back"] as const).map((view): BodyMapView => {
-    const projected = projectAll(volumes.regions, view);
+/** The views of one set of regions (back to front), framed on `frame` (the regions shown, plus any context). */
+function setViews(set: MapSet, shown: readonly Region[], context: readonly Region[]): BodyMapView[] {
+  return (["front", "back"] as const).map((view): BodyMapView => {
+    const projected = projectAll(shown, view);
     const shares = visibleShares(projected);
-    const all = projected.flatMap((r) => r.polys.flat());
+    const backdrop = context.map((r) => projectRegion(r, view));
+    const all = [...projected, ...backdrop].flatMap((r) => r.polys.flat());
     const u0 = Math.min(...all.map((p) => p[0])) - MARGIN;
     const v0 = Math.min(...all.map((p) => p[1])) - MARGIN;
     const w = Math.max(...all.map((p) => p[0])) + MARGIN - u0;
     const h = Math.max(...all.map((p) => p[1])) + MARGIN - v0;
+    const path = (r: Projected) => r.polys.map((poly) => `M${poly.map((p) => `${fmt(p[0] - u0)} ${fmt(p[1] - v0)}`).join("L")}Z`).join("");
     const shapes = projected
       .filter((r) => (shares.get(r.key) ?? 0) >= MIN_VISIBLE)
       .sort((a, b) => a.front - b.front || a.key.localeCompare(b.key))
-      .map((r) => ({
-        key: r.key,
-        name: r.name,
-        d: r.polys.map((poly) => `M${poly.map((p) => `${fmt(p[0] - u0)} ${fmt(p[1] - v0)}`).join("L")}Z`).join(""),
-      }));
-    return { view, viewBox: `0 0 ${fmt(w)} ${fmt(h)}`, shapes };
+      .map((r) => ({ key: r.key, name: r.name, d: path(r) }));
+    const out: BodyMapView = { view, set, viewBox: `0 0 ${fmt(w)} ${fmt(h)}`, shapes };
+    if (set === "inside") out.context = backdrop.map((r) => ({ key: r.key, name: r.name, d: path(r) }));
+    return out;
   });
+}
+
+/**
+ * The inside rule the app uses: a region that doesn't admit `system` (the eager
+ * system, the skeleton's) lies inside the body. Same test as membership's `admitsSystem`.
+ */
+export const notAdmitting =
+  (system: string) =>
+  (r: { admits?: readonly string[] }): boolean =>
+    r.admits !== undefined && !r.admits.includes(system);
+
+/**
+ * The views and the regions' boxes. `inside` marks the regions drawn on the
+ * inside views instead of the surface ones (none by default: surface views only).
+ */
+export function buildBodyMap(volumes: Pick<RegionVolumes, "regions" | "coarse">, inside: (r: Region) => boolean = () => false): BodyMap {
+  const surface = volumes.regions.filter((r) => !inside(r));
+  const deep = volumes.regions.filter((r) => inside(r));
+  const views = setViews("surface", surface, []);
+  if (deep.length) {
+    // The context: the surface regions that hold an inside one (by `containers` over every region).
+    const holder = containers(volumes.regions);
+    const held = new Set(deep.flatMap((r) => (holder.has(r.key) ? [holder.get(r.key)!] : [])));
+    views.push(...setViews("inside", deep, surface.filter((r) => held.has(r.key))));
+  }
   const boxes: Record<string, RegionBox> = {};
   const grow = (key: string, p: Vec3) => {
     const b = (boxes[key] ??= { min: [Infinity, Infinity, Infinity], max: [-Infinity, -Infinity, -Infinity] });

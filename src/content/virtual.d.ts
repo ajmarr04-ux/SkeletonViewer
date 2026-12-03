@@ -28,7 +28,7 @@ declare module "virtual:skeleton-index" {
   export const regions: import("../regions/codec").PackedRegions;
 }
 declare module "virtual:skeleton-region-map" {
-  /** The region picker's front and back body maps and each region's box (src/regions/bodyMap.ts; M13 plan decision 8). Lazy: the picker's chunk only. */
+  /** The region picker's body maps (surface front and back; inside front and back when a region doesn't admit the eager system, M16 CR) and each region's box (src/regions/bodyMap.ts; M13 plan decision 8). Lazy: the picker's chunk only. */
   const map: import("../regions/bodyMap").BodyMap;
   export default map;
 }

@@ -4,7 +4,7 @@
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import volumes from "../assets/build/region-volumes.json";
-import { buildBodyMap, containers, convexHull, inConvex, project, MIN_VISIBLE } from "../src/regions/bodyMap";
+import { buildBodyMap, containers, convexHull, inConvex, notAdmitting, project, MIN_VISIBLE } from "../src/regions/bodyMap";
 import type { RegionVolumes } from "../src/regions/volume";
 import { compileAllSoftFromDisk } from "../scripts/lib/content-files";
 import { countsPhrase, isolationAnnouncement, LEFT_REGION_ANNOUNCEMENT, OUTSIDE_REGION, regionAnnouncement, regionCounts } from "../src/content/announce";
@@ -12,7 +12,7 @@ import { registerSoftContent, resetSoftContent } from "../src/content/softConten
 import { resetAppGraph } from "../src/content/appGraph";
 import { hasMesh } from "../src/content/index";
 import { membersOf, regionList } from "../src/regions/index";
-import { DEFAULT_MODES } from "../src/systems/registry";
+import { DEFAULT_MODES, EAGER_SYSTEM } from "../src/systems/registry";
 import type { LayerModes } from "../src/state/url";
 
 const V = volumes as unknown as RegionVolumes;
@@ -36,16 +36,28 @@ describe("body map geometry", () => {
     expect(inConvex([...hull].reverse(), [1, 1])).toBe(true);
     expect(inConvex(hull, [3, 1])).toBe(false);
   });
-  it("nested volumes: the orbit and the oral cavity in the face, the ear in the cranium", () => {
-    expect(Object.fromEntries(containers(V.regions))).toEqual({ orbit: "face", oral_cavity: "face", ear: "cranium" });
+  it("nested volumes: the orbit and the oral cavity in the face, the ear in the cranium; the cavities (M16 CR) in the walls and the pelvis", () => {
+    expect(Object.fromEntries(containers(V.regions))).toEqual({
+      orbit: "face",
+      oral_cavity: "face",
+      ear: "cranium",
+      mediastinum: "thoracic_wall",
+      pleural_cavity_left: "thoracic_wall",
+      pleural_cavity_right: "thoracic_wall",
+      abdominal_cavity_upper: "abdominal_wall",
+      abdominal_cavity_lower: "abdominal_wall",
+      pelvic_cavity: "pelvis",
+    });
   });
 });
 
 describe("the generated body map (real volumes)", () => {
-  const map = buildBodyMap(V);
-  const keys = (view: "front" | "back") => map.views.find((v) => v.view === view)!.shapes.map((s) => s.key);
-  it("has a front and a back view, each shape a region with its own name", () => {
-    expect(map.views.map((v) => v.view)).toEqual(["front", "back"]);
+  // As the app builds it (scripts/lib/index-plugin.ts): a region the eager system isn't admitted to lies inside.
+  const inside = notAdmitting(EAGER_SYSTEM);
+  const map = buildBodyMap(V, inside);
+  const keys = (view: "front" | "back", set: "surface" | "inside" = "surface") => map.views.find((v) => v.view === view && v.set === set)!.shapes.map((s) => s.key);
+  it("has a front and a back view of the surface, then of the inside (M16 CR), each shape a region with its own name", () => {
+    expect(map.views.map((v) => `${v.set}:${v.view}`)).toEqual(["surface:front", "surface:back", "inside:front", "inside:back"]);
     const names = new Map(V.regions.map((r) => [r.key, r.name]));
     for (const v of map.views) for (const s of v.shapes) expect(s.name).toBe(names.get(s.key));
     expect(MIN_VISIBLE).toBeGreaterThan(0);
@@ -57,9 +69,26 @@ describe("the generated body map (real volumes)", () => {
     expect(keys("back")).toEqual(expect.arrayContaining(["back_thoracic", "back_lumbar", "back_sacral", "posterior_neck", "ear", "forearm_left"]));
     expect(keys("back")).not.toContain("face");
   });
-  it("puts every fine region except the pelvis and the perineum on at least one view", () => {
-    const shown = new Set([...keys("front"), ...keys("back")]);
+  it("puts every fine region except the pelvis and the perineum on at least one view (surface or inside)", () => {
+    const shown = new Set(map.views.flatMap((v) => v.shapes.map((s) => s.key)));
     expect(V.regions.map((r) => r.key).filter((k) => !shown.has(k))).toEqual(["pelvis", "perineum"]);
+  });
+  it("inside views (M16 CR): the regions the skeleton isn't admitted to, each on one view at least, over their walls drawn as context", () => {
+    const deep = V.regions.filter(inside).map((r) => r.key);
+    expect(deep.sort()).toEqual(["abdominal_cavity_lower", "abdominal_cavity_upper", "mediastinum", "pelvic_cavity", "pleural_cavity_left", "pleural_cavity_right", "retroperitoneum"]);
+    const shown = new Set([...keys("front", "inside"), ...keys("back", "inside")]);
+    expect(deep.filter((k) => !shown.has(k))).toEqual([]);
+    expect(keys("back", "inside")).toContain("retroperitoneum");
+    for (const v of map.views) {
+      for (const s of v.shapes) expect(deep.includes(s.key), `${v.set}:${v.view} ${s.key}`).toBe(v.set === "inside");
+      if (v.set === "inside") expect(v.context!.map((c) => c.key)).toEqual(["thoracic_wall", "abdominal_wall", "pelvis"]);
+      else expect(v.context).toBeUndefined();
+    }
+  });
+  it("the surface views are those of the surface regions alone: adding inside regions changes nothing there", () => {
+    const alone = buildBodyMap({ ...V, regions: V.regions.filter((r) => !inside(r)) });
+    expect(map.views.filter((v) => v.set === "surface")).toEqual(alone.views);
+    expect(buildBodyMap(V).views.map((v) => v.set)).toEqual(["surface", "surface"]);
   });
   it("paints a nested region after its container", () => {
     const f = keys("front");
