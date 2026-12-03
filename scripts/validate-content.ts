@@ -11,10 +11,10 @@ import type { DepthEntry } from "../src/content/muscleDepth";
 import { validateMuscleDepth } from "../src/content/muscleDepthRules";
 import { checkNoJointLists, validateSoftContent } from "../src/content/softValidate";
 import { compileGraph, edgeCounts } from "../src/graph/compile";
-import { checkMembership, type LocatedInFile, type Overrides } from "../src/regions/membership";
+import { admitsSystem, checkMembership, type LocatedInFile, type MemberRegion, type Overrides } from "../src/regions/membership";
 import { checkRegionsFile, type RegionsFile } from "../src/regions/volume";
-import { meshLayers, takenKeys } from "./lib/region-files";
-import { EDGE_TYPES, LAZY_LAYERS, REGIONS, layerDescriptor } from "../src/systems/registry";
+import { meshLayers, regionRows, structureSystems, takenKeys } from "./lib/region-files";
+import { EDGE_TYPES, LAZY_LAYERS, REGIONS, SYSTEM_IDS, layerDescriptor } from "../src/systems/registry";
 import { DEPTH_FILE } from "../src/systems/registry.content";
 import {
   compileGraphFromDisk,
@@ -104,10 +104,13 @@ if (report.errors.length === 0) {
 // group key), every structure with a mesh in a region, every region holding one, every override with a reason
 // that names a real structure and region and changes something; the located_in edges' endpoints.
 const regionsFile = readJson("content/regions/regions.json") as RegionsFile;
-report.errors.push(...checkRegionsFile(regionsFile, new Set(meshLayers().keys()), takenKeys()).map((e) => `content/regions/regions.json: ${e}`));
+report.errors.push(...checkRegionsFile(regionsFile, new Set(meshLayers().keys()), takenKeys(), new Set(SYSTEM_IDS)).map((e) => `content/regions/regions.json: ${e}`));
 const located = readJson(REGIONS.membershipFile) as LocatedInFile;
-const regionKeys = (readJson(REGIONS.volumesFile) as { regions: { key: string }[] }).regions.map((r) => r.key);
-const allStructures = [...readIds().map((e) => e.id), ...softIds.map((e) => e.id)];
+const volumeRegions = (readJson(REGIONS.volumesFile) as { regions: (Pick<MemberRegion, "key" | "admits">)[] }).regions;
+const regionKeys = volumeRegions.map((r) => r.key);
+const allStructures = regionRows().map((e) => e.id);
+const systemOf = structureSystems();
+const regionByKey = new Map(volumeRegions.map((r) => [r.key, r]));
 report.errors.push(
   ...checkMembership({
     file: located,
@@ -115,6 +118,7 @@ report.errors.push(
     ids: allStructures,
     meshIds: new Set(meshLayers().keys()),
     regionKeys,
+    admitted: (id, region) => admitsSystem(regionByKey.get(region) ?? {}, systemOf.get(id) ?? ""),
   }),
 );
 const locatedEdges = Object.entries(located.structures).flatMap(([id, m]) => m.regions.map((to) => ({ from: id, type: REGIONS.edgeType.id, to })));

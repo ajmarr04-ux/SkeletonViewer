@@ -16,7 +16,7 @@ import {
   type LayerLoadTotals,
 } from "../src/scene/budget";
 import { regionTriangles } from "../src/regions/index";
-import { LAYER_IDS, DEFAULT_MODES } from "../src/systems/registry";
+import { LAYER_IDS, DEFAULT_MODES, EAGER_SYSTEM, systemOfLayer } from "../src/systems/registry";
 import { initBudget, setBudgetPlan, viewTotals, watchBudget, dismissBudgetPrompt } from "../src/state/budget";
 import { useViewer } from "../src/state/store";
 import { composeAnnouncement, type AnnounceState } from "../src/content/announce";
@@ -29,8 +29,13 @@ const BONES = L("bones", 499_981, 149_913);
 const MUSCLES = L("muscles", 799_750, 229_800);
 const LIGAMENTS = L("ligaments", 119_938, 39_934);
 const CARTILAGE = L("cartilage", 79_965, 29_976);
-// Registry order (inside out).
+// Registry order (inside out): the musculoskeletal layers, whose totals these tests were written for.
 const ALL = [BONES, CARTILAGE, LIGAMENTS, MUSCLES];
+// M16 CQ: the organs system's layers (SPEC-organs §9: everything on is 1.81 M, over the desktop budget by design).
+const ORGANS = L("organs", 249_974, 75_230);
+const MEMBRANES = L("membranes", 60_000, 17_996);
+/** The musculoskeletal layers On, every other system's Off (the store slice's tests). */
+const MSK_ON = Object.fromEntries(LAYER_IDS.map((l) => [l, systemOfLayer(l) === EAGER_SYSTEM ? "on" : "off"])) as typeof DEFAULT_MODES;
 const auto = { planLod: "high" as const, source: "auto" as const };
 
 describe("govern (step 1 and step 2)", () => {
@@ -101,14 +106,20 @@ describe("helpers", () => {
 describe("parity: today's content never triggers the governor", () => {
   const real = LAYER_IDS.map((id) => ({ id, high: regionTriangles(id, "high", null), low: regionTriangles(id, "low", null) }));
   it("the index's whole-layer totals are the manifests'", () => {
-    expect(real).toEqual(ALL);
+    expect(real).toEqual([...ALL, ORGANS, MEMBRANES]);
   });
-  it("all four layers fit both budgets", () => {
-    expect(real.reduce((a, l) => a + l.high, 0)).toBeLessThanOrEqual(DESKTOP_BUDGET);
-    expect(real.reduce((a, l) => a + l.low, 0)).toBeLessThanOrEqual(PHONE_BUDGET);
-    expect(govern({ ...auto, layers: real, budget: DESKTOP_BUDGET, caps: [] })).toMatchObject({ caps: [], over: false });
-    expect(govern({ layers: real, planLod: "low", source: "auto", budget: PHONE_BUDGET, caps: [] })).toMatchObject({ caps: [], over: false });
-    expect(heldLayers(real, "low", PHONE_BUDGET)).toEqual([]);
+  it("everything on is over the desktop budget (SPEC-organs §9): the governor caps", () => {
+    expect(real.reduce((a, l) => a + l.high, 0)).toBe(1_809_608);
+    expect(govern({ ...auto, layers: real, budget: DESKTOP_BUDGET, caps: [] }).caps.length).toBeGreaterThan(0);
+  });
+  it("all four musculoskeletal layers fit both budgets", () => {
+    const real4 = real.filter((l) => systemOfLayer(l.id as never) === EAGER_SYSTEM);
+    expect(real4.map((l) => l.id)).toEqual(ALL.map((l) => l.id));
+    expect(real4.reduce((a, l) => a + l.high, 0)).toBeLessThanOrEqual(DESKTOP_BUDGET);
+    expect(real4.reduce((a, l) => a + l.low, 0)).toBeLessThanOrEqual(PHONE_BUDGET);
+    expect(govern({ ...auto, layers: real4, budget: DESKTOP_BUDGET, caps: [] })).toMatchObject({ caps: [], over: false });
+    expect(govern({ layers: real4, planLod: "low", source: "auto", budget: PHONE_BUDGET, caps: [] })).toMatchObject({ caps: [], over: false });
+    expect(heldLayers(real4, "low", PHONE_BUDGET)).toEqual([]);
   });
   it("a region's totals are the members' (smaller than the whole layer)", () => {
     const t = viewTotals({ ...DEFAULT_MODES, muscles: "on" }, "forearm_left");
@@ -118,7 +129,7 @@ describe("parity: today's content never triggers the governor", () => {
 });
 
 describe("the store slice", () => {
-  const allOn = Object.fromEntries(LAYER_IDS.map((l) => [l, "on"])) as typeof DEFAULT_MODES;
+  const allOn = MSK_ON;
   const initial = useViewer.getState();
   let stop: () => void = () => {};
   beforeEach(() => {

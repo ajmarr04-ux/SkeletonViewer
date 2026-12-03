@@ -1,0 +1,54 @@
+{
+  "source": {
+    "blend": "z-anatomy",
+    "collections": [
+      "8: Visceral systems"
+    ],
+    "mapping": "assets/mapping/organ-to-id.json",
+    "ids": "content/organ-ids.json",
+    "audit": "assets/audit/organs.json",
+    "filter": {
+      "layer": "membranes"
+    }
+  },
+  "files": [
+    {
+      "stem": "membranes",
+      "overlay": null,
+      "mapKey": "map",
+      "lods": {
+        "high": {
+          "targetTris": 60000,
+          "maxMiB": 0.4,
+          "alpha": 0.8
+        },
+        "low": {
+          "targetTris": 18000,
+          "maxMiB": 0.15,
+          "alpha": 0.6
+        }
+      },
+      "minTris": 200,
+      "weights": [],
+      "aoMinSpread": 0.05
+    }
+  ],
+  "chunking": "single",
+  "compress": {
+    "vp": 14
+  },
+  "cleanup": {
+    "mergeDist": 1e-06,
+    "holeMaxEdges": 16,
+    "bboxTol": 0.0001,
+    "orient": "volume+ao"
+  },
+  "ao": {
+    "method": "cycles",
+    "scope": "object",
+    "samples": 32,
+    "distance": 0.02,
+    "flipBelow": 0.3
+  },
+  "material": "bone"
+}

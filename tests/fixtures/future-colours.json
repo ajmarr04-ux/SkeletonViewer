@@ -1,5 +1,5 @@
 {
-  "note": "M14 plan decision 10: proposed base colours for future systems, recorded for the next spec and not shipped (nothing in src/ reads this). Checked by tests/futureColours.test.ts against the shipped pair rule, with colour-by-region paused while another system's layer is on (accepted by the user in BW). Hues to revisit later.",
+  "note": "M14 plan decision 10: proposed base colours for future systems, recorded for the next spec and not shipped (nothing in src/ reads this). Checked by tests/futureColours.test.ts against the shipped pair rule, with colour-by-region paused while another system's layer is on (accepted by the user in BW). Hues to revisit later. Since M16 CQ the organs system is registered: its two layers moved to `registered` (their colours are the descriptors', checked by tests/colourVision.test.ts; the nearest neighbours recorded here with the proposals above in the table).",
   "layers": [
     {
       "id": "arteries",
@@ -80,20 +80,23 @@
           "dE": 8
         },
         "protanopia": {
-          "pair": "dim:lymph_nodes/dim:organs",
+          "pair": "dim:organs/dim:lymph_nodes",
           "dE": 8.1
         }
       }
-    },
+    }
+  ],
+  "registered": [
     {
       "id": "organs",
       "label": "Organs",
       "seed": "#c9a07e",
       "material": "#bea5a5",
       "dim": 0.4,
+      "since": "M16 CQ (proposed in M14 BW)",
       "nearest": {
         "normal": {
-          "pair": "dim:lymph_nodes/dim:organs",
+          "pair": "dim:organs/dim:lymph_nodes",
           "dE": 10
         },
         "deuteranopia": {
@@ -101,8 +104,29 @@
           "dE": 8.8
         },
         "protanopia": {
-          "pair": "dim:lymph_nodes/dim:organs",
+          "pair": "dim:organs/dim:lymph_nodes",
           "dE": 8.1
+        }
+      }
+    },
+    {
+      "id": "membranes",
+      "label": "Membranes",
+      "seed": "#e3d6b4",
+      "material": "#8faae0",
+      "since": "M16 CQ: the spec's #e3d6b4 fails against the bone ivory; the nearest passing colour by ΔE2000",
+      "nearest": {
+        "normal": {
+          "pair": "membranes/accent",
+          "dE": 8.7
+        },
+        "deuteranopia": {
+          "pair": "membranes/accent",
+          "dE": 8.3
+        },
+        "protanopia": {
+          "pair": "membranes/accent",
+          "dE": 8.3
         }
       }
     }

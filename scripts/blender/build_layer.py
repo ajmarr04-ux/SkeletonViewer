@@ -18,6 +18,13 @@ file name (from the registry, scripts/lib/model-checks.ts `manifestFile`).
 `--write-manifests` points it at assets/build.
 
 For each file (a layer's own, then its overlays), in a fresh empty Blender file:
+ 0. With a `curves` block (M16 CO, SPEC-organs.md §4.4): the mapped curve
+    objects are rebuilt in the open source by the spike's rules (round bevel
+    at `sides`, adaptive length at `maxAngle`, the `cap` schedule,
+    `fillCaps`), in memory, so step 1 reads them as meshes and every later
+    step treats them like any mesh. Their bounds are checked against the
+    source curve's within `bboxTol + curves.boundsTol`. A curve object with
+    no `curves` block fails the build.
  1. Per ID of `mapping[mapKey]` (the layer's own file: filtered by
     `source.filter` against the ids file): the viewport-evaluated mesh of each
     source object, in world space, winding flipped where the world matrix
@@ -49,7 +56,7 @@ import bpy  # must be imported before bmesh/mathutils
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pipeline_lib import (  # noqa: E402
     bake_ao_cycles, bake_ao_raycast, build_objects, check_ao, check_bounds, describe, export_glb,
-    extract, fix_orientation_by_ao, lod_budget, log, make_lod, raw_bounds,
+    extract_open, fix_orientation_by_ao, lod_budget, log, make_lod, raw_bounds, rebuild_curves,
     set_origin_to_bounds_centre,
 )
 
@@ -141,9 +148,17 @@ def build_file(src, out_dir, manifest_dir, layer_id, cfg_path, cfg, f, plan_file
     tol = req(cleanup, "bboxTol", where)
 
     t_file = time.time()
+    curves_cfg = cfg.get("curves")  # optional block: absent = no curve stage
+    if curves_cfg is not None:
+        for key in ("sides", "maxAngle", "cap", "fillCaps", "boundsTol"):
+            req(curves_cfg, key, f"{where} curves")
+
     t0 = time.time()
-    geo = extract(src, idmap)
+    bpy.ops.wm.open_mainfile(filepath=src)
+    curve_rows = rebuild_curves([n for parts in idmap.values() for n in parts], curves_cfg)
+    geo = extract_open(idmap)
     log(f"[{name}] extracted {len(geo)} IDs in {time.time() - t0:.1f}s")
+    curve_ids = {sid for sid, parts in idmap.items() if any(n in curve_rows for n in parts)}
 
     # fresh, empty file: the source is gone from memory and never saved
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -162,7 +177,8 @@ def build_file(src, out_dir, manifest_dir, layer_id, cfg_path, cfg, f, plan_file
 
     for o in objs.values():
         set_origin_to_bounds_centre(o)
-    shrunk = check_bounds(objs, raw, idmap, by_name, tol, what=f"{name} structure")
+    shrunk = check_bounds(objs, raw, idmap, by_name, tol, what=f"{name} structure",
+                          extra_tol={sid: curves_cfg["boundsTol"] for sid in curve_ids})
 
     t0 = time.time()
     ao_used = ao_override or req(ao, "method", where)
@@ -215,6 +231,8 @@ def build_file(src, out_dir, manifest_dir, layer_id, cfg_path, cfg, f, plan_file
         "sourceTris": source_tris,
         "cleanup": clog,
     }
+    if curve_rows:  # only files with curves carry the key (parity for the others)
+        manifest["curves"] = {"settings": curves_cfg, "objects": curve_rows}
     for lod in ("high", "low"):
         spec = req(req(f, "lods", where), lod, where)
         target, alpha = req(spec, "targetTris", where), req(spec, "alpha", where)

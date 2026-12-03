@@ -60,9 +60,9 @@ describe("registry", () => {
 
   // Session AU: the kind tables moved onto the kind descriptors. These pin M10's orders.
   it("kinds: counted in M10's order (teeth as bones); labels' focus order; one layer with parts", () => {
-    expect(COUNT_ORDER).toEqual(["bone", "muscle", "muscle_part", "ligament", "cartilage", "disc", "meniscus"]);
+    expect(COUNT_ORDER).toEqual(["bone", "muscle", "muscle_part", "ligament", "cartilage", "disc", "meniscus", "membrane", "organ", "organ_part", "gland", "duct"]);
     expect(countKind("tooth")).toBe("bone");
-    expect(LABEL_ORDER).toEqual(["muscles", "ligaments", "cartilage", "bones"]);
+    expect(LABEL_ORDER).toEqual(["muscles", "ligaments", "cartilage", "bones", "membranes", "organs"]);
     expect(REGISTRY.filter((l) => hasNestedParts(l.id)).map((l) => l.id)).toEqual([NESTED_LAYER]);
     for (const l of REGISTRY)
       for (const k of l.kinds)
@@ -81,8 +81,10 @@ describe("registry", () => {
       const m = /(?:^|[?&])layers=([^&]*)/.exec(g.serialised);
       if (!m) continue;
       const value = decodeURIComponent(m[1]!);
-      expect(formatLayers({ layers: g.state.layers, depth: g.state.muscleDepth }), url).toBe(value);
-      expect(parseLayers(value), url).toEqual({ layers: g.state.layers, depth: g.state.muscleDepth });
+      // Layers registered after the snapshot (M16 CQ) are at their defaults in it.
+      const layers = { ...DEFAULT_MODES, ...g.state.layers };
+      expect(formatLayers({ layers, depth: g.state.muscleDepth }), url).toBe(value);
+      expect(parseLayers(value), url).toEqual({ layers, depth: g.state.muscleDepth });
       checked++;
     }
     expect(checked).toBeGreaterThan(5);

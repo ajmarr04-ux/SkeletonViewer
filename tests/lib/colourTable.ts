@@ -16,7 +16,7 @@ import { OUTLINE } from "../../src/scene/outline";
 import { deltaE2000, linearToSrgb, parseHex, REGIONS, regionColour, simulateCvd, srgbToLinear, toLab, type Rgb } from "../../src/scene/regionColours";
 import { TINT_COLOURS } from "../../src/scene/tints";
 import { GHOST_OPACITY } from "../../src/state/store";
-import { EAGER_LAYER, LAYER_IDS, layerDescriptor } from "../../src/systems/registry";
+import { EAGER_LAYER, EAGER_SYSTEM, isLayerId, LAYER_IDS, layerDescriptor, systemOfLayer } from "../../src/systems/registry";
 
 export { drawnColourMode };
 
@@ -101,6 +101,10 @@ export const EXEMPT: { test: (a: Entry, b: Entry) => boolean; why: string }[] = 
   { test: (a, b) => either(is("region"), (e) => e.layer === EAGER && e.role === "solid")(a, b), why: "the teeth keep the ivory in colour-by-region: tests/regionColours.test.ts (M5)" },
   { test: either(is("region"), is("tint")), why: "colour-by-region pauses while any tint or patch is drawn (drawnColourMode, tested below)" },
   { test: either(is("region"), is("dim")), why: "context dimming is off with colour-by-region (plan decision 9)" },
+  {
+    test: either(is("region"), (e) => e.layer !== undefined && isLayerId(e.layer) && systemOfLayer(e.layer) !== EAGER_SYSTEM),
+    why: "colour-by-region pauses while another system's layer is drawn (pausesRegionColours, SPEC-organs §7.3, M16 CQ)",
+  },
   {
     test: either(isName("accent"), (e) => ivory(e) || is("region")(e)),
     why: "the pale accent on ivory and the region colours: the selection outline carries the selection (M3; outline/bone and outline/regions are checked)",

@@ -1,0 +1,290 @@
+{
+  "generatedBy": "src/systems/organs/mapping/shots/shots.ts",
+  "shots": {
+    "liver-anterior": {
+      "title": "Liver, anterior",
+      "camera": {
+        "target": [
+          -0.012,
+          1.175,
+          0.022
+        ],
+        "from": [
+          0,
+          0,
+          1
+        ],
+        "height": 0.25,
+        "width": 0.28
+      },
+      "size": [
+        460,
+        400
+      ],
+      "panes": [
+        {
+          "label": "Whole liver (excluded by default)",
+          "show": {
+            "Liver": "#bea5a5"
+          }
+        },
+        {
+          "label": "8 segments, as the app would draw them",
+          "show": {
+            "Posterior segment of liver (I)": "#bea5a5",
+            "Left posterior lateral segment of liver (II)": "#bea5a5",
+            "Left anterior lateral segment of liver (III)": "#bea5a5",
+            "Left medial segment of liver (IV)": "#bea5a5",
+            "Anterior medial segment of liver (V)": "#bea5a5",
+            "Anterior lateral segment of liver (VI)": "#bea5a5",
+            "Posterior lateral segment of liver (VII)": "#bea5a5",
+            "Posterior medial segment of liver (VIII)": "#bea5a5"
+          }
+        },
+        {
+          "label": "8 segments, one colour each",
+          "show": {
+            "Posterior segment of liver (I)": "#e69f00",
+            "Left posterior lateral segment of liver (II)": "#56b4e9",
+            "Left anterior lateral segment of liver (III)": "#009e73",
+            "Left medial segment of liver (IV)": "#f0e442",
+            "Anterior medial segment of liver (V)": "#0072b2",
+            "Anterior lateral segment of liver (VI)": "#d55e00",
+            "Posterior lateral segment of liver (VII)": "#cc79a7",
+            "Posterior medial segment of liver (VIII)": "#999999"
+          }
+        }
+      ]
+    },
+    "liver-posterior": {
+      "title": "Liver, posterior",
+      "camera": {
+        "target": [
+          -0.012,
+          1.175,
+          0.022
+        ],
+        "from": [
+          0,
+          0,
+          -1
+        ],
+        "height": 0.25,
+        "width": 0.28
+      },
+      "size": [
+        460,
+        400
+      ],
+      "panes": [
+        {
+          "label": "Whole liver (excluded by default)",
+          "show": {
+            "Liver": "#bea5a5"
+          }
+        },
+        {
+          "label": "8 segments, as the app would draw them",
+          "show": {
+            "Posterior segment of liver (I)": "#bea5a5",
+            "Left posterior lateral segment of liver (II)": "#bea5a5",
+            "Left anterior lateral segment of liver (III)": "#bea5a5",
+            "Left medial segment of liver (IV)": "#bea5a5",
+            "Anterior medial segment of liver (V)": "#bea5a5",
+            "Anterior lateral segment of liver (VI)": "#bea5a5",
+            "Posterior lateral segment of liver (VII)": "#bea5a5",
+            "Posterior medial segment of liver (VIII)": "#bea5a5"
+          }
+        },
+        {
+          "label": "8 segments, one colour each",
+          "show": {
+            "Posterior segment of liver (I)": "#e69f00",
+            "Left posterior lateral segment of liver (II)": "#56b4e9",
+            "Left anterior lateral segment of liver (III)": "#009e73",
+            "Left medial segment of liver (IV)": "#f0e442",
+            "Anterior medial segment of liver (V)": "#0072b2",
+            "Anterior lateral segment of liver (VI)": "#d55e00",
+            "Posterior lateral segment of liver (VII)": "#cc79a7",
+            "Posterior medial segment of liver (VIII)": "#999999"
+          }
+        }
+      ]
+    },
+    "liver-inferior": {
+      "title": "Liver, inferior (visceral surface; anterior at the top)",
+      "camera": {
+        "target": [
+          -0.012,
+          1.175,
+          0.022
+        ],
+        "from": [
+          0,
+          -1,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ],
+        "height": 0.22,
+        "width": 0.28
+      },
+      "size": [
+        460,
+        360
+      ],
+      "panes": [
+        {
+          "label": "Whole liver (excluded by default)",
+          "show": {
+            "Liver": "#bea5a5"
+          }
+        },
+        {
+          "label": "8 segments, as the app would draw them",
+          "show": {
+            "Posterior segment of liver (I)": "#bea5a5",
+            "Left posterior lateral segment of liver (II)": "#bea5a5",
+            "Left anterior lateral segment of liver (III)": "#bea5a5",
+            "Left medial segment of liver (IV)": "#bea5a5",
+            "Anterior medial segment of liver (V)": "#bea5a5",
+            "Anterior lateral segment of liver (VI)": "#bea5a5",
+            "Posterior lateral segment of liver (VII)": "#bea5a5",
+            "Posterior medial segment of liver (VIII)": "#bea5a5"
+          }
+        },
+        {
+          "label": "8 segments, one colour each",
+          "show": {
+            "Posterior segment of liver (I)": "#e69f00",
+            "Left posterior lateral segment of liver (II)": "#56b4e9",
+            "Left anterior lateral segment of liver (III)": "#009e73",
+            "Left medial segment of liver (IV)": "#f0e442",
+            "Anterior medial segment of liver (V)": "#0072b2",
+            "Anterior lateral segment of liver (VI)": "#d55e00",
+            "Posterior lateral segment of liver (VII)": "#cc79a7",
+            "Posterior medial segment of liver (VIII)": "#999999"
+          }
+        }
+      ]
+    },
+    "stomach-cutaway": {
+      "title": "Stomach and its mucosa, anterior, cut away in front of the coronal plane through its centre",
+      "camera": {
+        "target": [
+          0.038,
+          1.167,
+          0.037
+        ],
+        "from": [
+          0,
+          0,
+          1
+        ],
+        "height": 0.15,
+        "width": 0.15
+      },
+      "size": [
+        400,
+        400
+      ],
+      "panes": [
+        {
+          "label": "Wall alone (the source has a window)",
+          "show": {
+            "Stomach": "#bea5a5"
+          }
+        },
+        {
+          "label": "Wall + mucosa, front faces only (as the app draws)",
+          "show": {
+            "Stomach": "#bea5a5",
+            "Mucosa of stomach": "#c0606e"
+          }
+        },
+        {
+          "label": "Cut away, both sides drawn",
+          "show": {
+            "Stomach": "#bea5a5",
+            "Mucosa of stomach": "#c0606e"
+          },
+          "clip": {
+            "normal": [
+              0,
+              0,
+              -1
+            ],
+            "constant": 0.037
+          }
+        },
+        {
+          "label": "Cut edge, close-up (greater curvature)",
+          "show": {
+            "Stomach": "#bea5a5",
+            "Mucosa of stomach": "#c0606e"
+          },
+          "clip": {
+            "normal": [
+              0,
+              0,
+              -1
+            ],
+            "constant": 0.037
+          },
+          "camera": {
+            "target": [
+              0.09,
+              1.15,
+              0.037
+            ],
+            "from": [
+              0.3,
+              -0.2,
+              1
+            ],
+            "height": 0.03,
+            "width": 0.03
+          }
+        }
+      ]
+    }
+  },
+  "drawn": {
+    "liver-anterior": {
+      "title": "Liver, anterior",
+      "triangles": {
+        "Whole liver (excluded by default)": 12270,
+        "8 segments, as the app would draw them": 26978,
+        "8 segments, one colour each": 26978
+      }
+    },
+    "liver-posterior": {
+      "title": "Liver, posterior",
+      "triangles": {
+        "Whole liver (excluded by default)": 12270,
+        "8 segments, as the app would draw them": 26978,
+        "8 segments, one colour each": 26978
+      }
+    },
+    "liver-inferior": {
+      "title": "Liver, inferior (visceral surface; anterior at the top)",
+      "triangles": {
+        "Whole liver (excluded by default)": 12270,
+        "8 segments, as the app would draw them": 26978,
+        "8 segments, one colour each": 26978
+      }
+    },
+    "stomach-cutaway": {
+      "title": "Stomach and its mucosa, anterior, cut away in front of the coronal plane through its centre",
+      "triangles": {
+        "Wall alone (the source has a window)": 9468,
+        "Wall + mucosa, front faces only (as the app draws)": 19216,
+        "Cut away, both sides drawn": 19216,
+        "Cut edge, close-up (greater curvature)": 19216
+      }
+    }
+  }
+}

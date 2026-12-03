@@ -211,7 +211,10 @@ export function validateSoftContent(input: SoftContentInput, opts: SoftContentOp
 
   // --- Missing files and meshes ---
   const hasFile = (e: SoftIdEntry) => input.files[e.layer].has(e.id);
-  const missing = input.softIds.filter((e) => !hasFile(e));
+  const pending = input.softIds.filter((e) => !hasFile(e) && layerContent(e.layer as LazyLayerId).contentPending !== undefined);
+  for (const layer of new Set(pending.map((e) => e.layer as LazyLayerId)))
+    warnings.push(`${pending.filter((e) => e.layer === layer).length} ${layer} structures have no content file yet (written in ${layerContent(layer).contentPending})`);
+  const missing = input.softIds.filter((e) => !hasFile(e) && layerContent(e.layer as LazyLayerId).contentPending === undefined);
   if (missing.length) {
     if (allowMissing) warnings.push(`${missing.length} of ${expected} soft-tissue structures have no content file yet (--allow-missing-soft)`);
     else errors.push(`${missing.length} soft-tissue structure(s) without a content file: ${missing.map((e) => e.id).join(", ")}`);

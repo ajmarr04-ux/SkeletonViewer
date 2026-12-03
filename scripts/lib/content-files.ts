@@ -49,7 +49,19 @@ export function glbNodeNames(file: string): string[] {
 // --- Soft-tissue content (M8 plan decision 1) ---
 
 export const softDir = (layer: LazyLayerId): string => join(root, "content", contentFolder(layer));
-export const readSoftIds = (): SoftIdEntry[] => readJson("content/soft-ids.json") as SoftIdEntry[];
+/**
+ * Every lazy layer's rows: each ID file the layers' content halves name
+ * (`idsFile`), in registry order, keeping the rows of the layers that name it
+ * (M16 CQ: content/soft-ids.json, then content/organ-ids.json).
+ */
+export function readSoftIds(): SoftIdEntry[] {
+  const files = new Map<string, Set<string>>();
+  for (const l of LAZY_LAYERS) {
+    const f = layerContent(l).idsFile;
+    if (f) files.set(f, (files.get(f) ?? new Set()).add(l));
+  }
+  return [...files].flatMap(([f, layers]) => (readJson(f) as SoftIdEntry[]).filter((e) => layers.has(e.layer)));
+}
 
 /** content/<layer folder>/<name>.md, by layer and name. */
 export function readSoftFiles(): Record<LazyLayerId, Map<string, string>> {

@@ -12,18 +12,19 @@ import { applyLayerView, viewOf } from "../src/scene/isolation";
 import { desaturate, dimAmount, dimHex, dimmedIn, dimTint } from "../src/scene/dimming";
 import type { BatchedSkeleton } from "../src/scene/batchSkeleton";
 import { type LayerModes } from "../src/state/url";
-import { LAYER_IDS, layerColour } from "../src/systems/registry";
+import { EAGER_SYSTEM, LAYER_IDS, layerColour, systemOfLayer } from "../src/systems/registry";
 
 const BONES = ids as { id: string; meshAvailable: boolean }[];
 const BONE_MESH = new Set(BONES.filter((e) => e.meshAvailable).map((e) => e.id));
 const hasMesh = (id: string) => BONE_MESH.has(id) || softEntry(id)?.mesh === true;
 const SOFT = compileAllSoftFromDisk();
-const ALL_ON = Object.fromEntries(LAYER_IDS.map((l) => [l, "on"])) as LayerModes;
+// The musculoskeletal layers On (another system's layer pauses colour-by-region, M16 CQ: tested below).
+const ALL_ON = Object.fromEntries(LAYER_IDS.map((l) => [l, systemOfLayer(l) === EAGER_SYSTEM ? "on" : "off"])) as LayerModes;
 const layerOf = (id: string) => (BONE_MESH.has(id) ? "bones" : softLayerOf(id));
 
-const view = (sel: string | null, tier: 0 | 1 | 2, extra: { antagonists?: boolean; colourMode?: "bone" | "region"; joint?: { a: string; b: string } | null } = {}) =>
+const view = (sel: string | null, tier: 0 | 1 | 2, extra: { antagonists?: boolean; colourMode?: "bone" | "region"; joint?: { a: string; b: string } | null; layers?: LayerModes } = {}) =>
   viewOf(
-    { sel, tier, ghostMode: "ghost", grp: null, joint: extra.joint ?? null, layers: ALL_ON, hidden: new Set(), antagonists: extra.antagonists, colourMode: extra.colourMode },
+    { sel, tier, ghostMode: "ghost", grp: null, joint: extra.joint ?? null, layers: extra.layers ?? ALL_ON, hidden: new Set(), antagonists: extra.antagonists, colourMode: extra.colourMode },
     hasMesh,
     () => new Set(),
   );
@@ -37,8 +38,8 @@ afterAll(() => {
 });
 
 describe("which structures dim (plan decision 9, amounts from BW)", () => {
-  it("only the muscles have a dim amount (35 %)", () => {
-    expect(Object.fromEntries(LAYER_IDS.map((l) => [l, dimAmount(l)]))).toEqual({ bones: 0, cartilage: 0, ligaments: 0, muscles: 0.35 });
+  it("the muscles (35 %) and the organs (40 %, M16 CQ) have a dim amount", () => {
+    expect(Object.fromEntries(LAYER_IDS.map((l) => [l, dimAmount(l)]))).toEqual({ bones: 0, cartilage: 0, ligaments: 0, muscles: 0.35, organs: 0.4, membranes: 0 });
   });
 
   it("a bone at tier 1 and 2 with every layer on: exactly its related muscles dim; bones, ligaments and cartilage don't", () => {
@@ -70,6 +71,8 @@ describe("which structures dim (plan decision 9, amounts from BW)", () => {
     expect(view(null, 0).dimmed.size).toBe(0);
     expect(view("femur_left", 0).dimmed.size).toBe(0);
     expect(view("femur_left", 1, { colourMode: "region" }).dimmed.size).toBe(0);
+    // Another system's layer drawn pauses colour-by-region (M16 CQ): drawn in the plain colours, so dimming runs.
+    expect(view("femur_left", 1, { colourMode: "region", layers: { ...ALL_ON, membranes: "ghost" } }).dimmed.size).toBeGreaterThan(0);
     // A muscle's tints pause colour-by-region, so the view is drawn in the plain colours: dimming may run (nothing dims for a muscle anyway).
     expect(view("femur_left", 1, { colourMode: "bone" }).dimmed.size).toBeGreaterThan(0);
   });

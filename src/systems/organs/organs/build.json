@@ -1,0 +1,70 @@
+{
+  "source": {
+    "blend": "z-anatomy",
+    "collections": [
+      "8: Visceral systems"
+    ],
+    "mapping": "assets/mapping/organ-to-id.json",
+    "ids": "content/organ-ids.json",
+    "audit": "assets/audit/organs.json",
+    "filter": {
+      "layer": "organs"
+    }
+  },
+  "files": [
+    {
+      "stem": "organs",
+      "overlay": null,
+      "mapKey": "map",
+      "lods": {
+        "high": {
+          "targetTris": 250000,
+          "maxMiB": 1.7,
+          "alpha": 0.85
+        },
+        "low": {
+          "targetTris": 75000,
+          "maxMiB": 0.6,
+          "alpha": 0.6
+        }
+      },
+      "minTris": 300,
+      "weights": [
+        {
+          "kind": "gland",
+          "weight": 2
+        },
+        {
+          "kind": "duct",
+          "weight": 2
+        }
+      ],
+      "aoMinSpread": 0.05
+    }
+  ],
+  "chunking": "single",
+  "compress": {
+    "vp": 14
+  },
+  "curves": {
+    "sides": 8,
+    "maxAngle": 10,
+    "cap": 10000,
+    "fillCaps": true,
+    "boundsTol": 0.0005
+  },
+  "cleanup": {
+    "mergeDist": 1e-06,
+    "holeMaxEdges": 16,
+    "bboxTol": 0.0001,
+    "orient": "volume+ao"
+  },
+  "ao": {
+    "method": "cycles",
+    "scope": "object",
+    "samples": 32,
+    "distance": 0.02,
+    "flipBelow": 0.3
+  },
+  "material": "bone"
+}

@@ -85,7 +85,7 @@ describe("fixture registry", () => {
   });
 
   it("the Layers panel: its own group after the musculoskeletal one, with a group mode", () => {
-    expect(SYSTEMS.map((s) => s.id)).toEqual(["musculoskeletal", "demo"]);
+    expect(SYSTEMS.map((s) => s.id)).toEqual(["musculoskeletal", "organs", "demo"]);
     expect(layersOfSystem(DEMO)).toEqual([W]);
     expect(layersOfSystem("musculoskeletal" as SystemId)).not.toContain(W);
     expect(layerLabel(W)).toBe("Widgets");
@@ -104,8 +104,9 @@ describe("fixture registry", () => {
     const old = parseLayers("b:on,c:off,l:on,m:ghost:2")!;
     expect(old.layers[W]).toBe("off");
     expect(old.depth).toBe(2);
-    expect(formatLayers(old)).toBe("b:on,c:off,l:on,m:ghost:2,w:off");
-    expect(formatLayers(DEFAULT_LAYER_SETTING)).toBe("b:on,c:off,l:off,m:off,w:off");
+    // A system at its defaults is left out (M16 CQ), so M10's URLs are written as they were.
+    expect(formatLayers(old)).toBe("b:on,c:off,l:on,m:ghost:2");
+    expect(formatLayers(DEFAULT_LAYER_SETTING)).toBe("b:on,c:off,l:off,m:off");
   });
 
   it("defaults and presets: off by default; the musculoskeletal presets leave it off", () => {
@@ -150,7 +151,9 @@ describe("fixture files and the content side", () => {
 
   it("the ID table: the real entries unchanged, then the 12 widgets from the fixture's idsFile", () => {
     const realIds = JSON.parse(readFileSync("content/soft-ids.json", "utf8")) as { id: string }[];
-    expect([...idFiles(fixtureRegistry).keys()]).toEqual(["content/soft-ids.json", "tests/fixtures/systems/demo/widgets/ids.json"]);
+    expect([...idFiles(fixtureRegistry).keys()]).toEqual(["content/soft-ids.json", "content/organ-ids.json", "tests/fixtures/systems/demo/widgets/ids.json"]);
+    // M16 CQ: the organs' rows follow the musculoskeletal ones.
+    realIds.push(...(JSON.parse(readFileSync("content/organ-ids.json", "utf8")) as { id: string }[]));
     const all = readLayerIds(fixtureRegistry);
     expect(all.slice(0, realIds.length)).toEqual(realIds);
     expect(all.slice(realIds.length).map((e) => e.id)).toEqual([...WIDGET_IDS]);
@@ -313,13 +316,14 @@ describe("the graph, tiers, panel and tree (M12 plan decision 14)", () => {
     expect(nodeMembers(root)).toEqual([...WIDGET_IDS]);
     // The sidebar's roots: the real ones in their order, then this one (the fixture build appends its built root to the
     // real tree, `fixtureTree` in ./fixtures/systems/vite.ts; tests/e2e/fixture.spec.ts opens it).
-    expect(TREE_ROOTS.map((r) => r.key)).toEqual(["muscles", "ligaments", "cartilage", W]);
+    expect(TREE_ROOTS.map((r) => r.key)).toEqual(["muscles", "ligaments", "cartilage", "organs", "membranes", W]);
     expect(TREE_ROOTS.at(-1)).toEqual({ key: W, label: "Widgets", name: "All widgets", system: "demo" });
   });
 
   it("the sidebar has one row per system, each system's lazy roots in a chunk of its own (M14 plan decision 6)", async () => {
     expect(TREE_SYSTEMS).toEqual([
       { id: "musculoskeletal", label: "Musculoskeletal", eager: true, chunk: "virtual:skeleton-tree-musculoskeletal" },
+      { id: "organs", label: "Organs", eager: false, chunk: "virtual:skeleton-tree-organs" },
       { id: "demo", label: "Demo", eager: false, chunk: "virtual:skeleton-tree-demo" },
     ]);
     expect(treeSystemOf("widgets.gear.rear_train")).toBe("demo");
@@ -332,11 +336,12 @@ describe("the graph, tiers, panel and tree (M12 plan decision 14)", () => {
     const rows = sidebarRows(all);
     const tops = rows.filter((r) => r.level === 1);
     expect(tops.map((r) => [r.key, r.pos, r.size])).toEqual([
-      ["system:musculoskeletal", 1, 2],
-      ["system:demo", 2, 2],
+      ["system:musculoskeletal", 1, 3],
+      ["system:organs", 2, 3],
+      ["system:demo", 3, 3],
     ]);
     // The demo's row holds the widgets' root alone, at level 2, before its chunk loads.
-    expect(rows.slice(rows.indexOf(tops[1]!) + 1).map((r) => [r.key, r.level, r.parent, r.pos, r.size, r.count])).toEqual([[W, 2, "system:demo", 1, 1, null]]);
+    expect(rows.slice(rows.indexOf(tops[2]!) + 1).map((r) => [r.key, r.level, r.parent, r.pos, r.size, r.count])).toEqual([[W, 2, "system:demo", 1, 1, null]]);
     expect([treeLoaded("demo"), treeLoaded("musculoskeletal")]).toEqual([false, false]);
     registerSoftTree({ roots: [widgetsTree(chunk)], sets: [] });
     expect([treeLoaded("demo"), treeLoaded("musculoskeletal")]).toEqual([true, false]);

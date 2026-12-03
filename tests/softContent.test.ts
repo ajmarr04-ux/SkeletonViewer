@@ -126,8 +126,10 @@ function input(over: Partial<SoftContentInput> = {}, files: Partial<Record<SoftL
     },
     ligaments: { band_left: file(ligament("band_left")) },
     cartilage: { pad_left: file(meniscus()) },
+    organs: {},
+    membranes: {},
   };
-  const merged = { muscles: { ...base.muscles, ...files.muscles }, ligaments: { ...base.ligaments, ...files.ligaments }, cartilage: { ...base.cartilage, ...files.cartilage } };
+  const merged = { muscles: { ...base.muscles, ...files.muscles }, ligaments: { ...base.ligaments, ...files.ligaments }, cartilage: { ...base.cartilage, ...files.cartilage }, organs: {}, membranes: {} };
   return {
     softIds: SOFT,
     boneIds: BONES,
@@ -139,6 +141,8 @@ function input(over: Partial<SoftContentInput> = {}, files: Partial<Record<SoftL
       muscles: new Map(Object.entries(merged.muscles)),
       ligaments: new Map(Object.entries(merged.ligaments)),
       cartilage: new Map(Object.entries(merged.cartilage)),
+      organs: new Map(),
+      membranes: new Map(),
     },
     meshes: {},
     articulations: [{ joint: "hinge_left" }, { joint: "hinge_right" }, { joint: "pair2_left" }, { joint: "pair2_right" }],

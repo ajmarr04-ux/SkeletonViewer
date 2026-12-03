@@ -97,6 +97,16 @@ describe("parseBuildConfig rejects", () => {
     expect(() => parseBuildConfig(edit((c) => c.files.push(c.files[0])), "x")).toThrow(/twice/);
     expect(() => parseBuildConfig(edit((c) => (c.files[0].overlay = "attachments")), "x")).toThrow(/first file/);
   });
+  it("a curves block: accepted on a Blender build, rejected on a generator or with a bad field", () => {
+    const curves = { sides: 8, maxAngle: 10, cap: 10000, fillCaps: true, boundsTol: 0.0005 };
+    expect(() => parseBuildConfig(edit((c) => (c.curves = curves)), "x")).not.toThrow();
+    expect(() => parseBuildConfig(edit((c) => (c.curves = { ...curves, boundsTol: undefined })), "x")).toThrow(/boundsTol/);
+    expect(() => parseBuildConfig(edit((c) => (c.curves = { ...curves, sides: 2 })), "x")).toThrow(/sides/);
+    expect(() => parseBuildConfig(edit((c) => (c.curves = { ...curves, extra: 1 })), "x")).toThrow();
+    const fixture = JSON.parse(readFileSync("tests/fixtures/systems/demo/widgets/build.json", "utf8"));
+    expect(() => parseBuildConfig(JSON.stringify(fixture), "x")).not.toThrow();
+    expect(() => parseBuildConfig(JSON.stringify({ ...fixture, curves }), "x")).toThrow(/curves is for a Blender build/);
+  });
   it("a weight rule with two matchers", () => {
     expect(() => parseBuildConfig(edit((c) => (c.files[0].weights = [{ kind: "x", idPrefix: "y", weight: 1 }])), "x")).toThrow();
   });

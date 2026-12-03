@@ -8,7 +8,7 @@ import { TINT_COLOURS, TINT_NAMES, TINT_ROLES, type TintRole } from "../scene/ti
 import { hasMesh, isMuscleKind, isolateGroup } from "../state/selection";
 import { useViewer, type ViewerState } from "../state/store";
 import { type Layer } from "../state/url";
-import { LAYER_IDS, layerDescriptor } from "../systems/registry";
+import { LAYER_IDS, layerDescriptor, pausesRegionColours } from "../systems/registry";
 
 /** A layer's colour-key entry: its descriptor's colour, named by `keyLabel` or its label. */
 const layerKey = (l: Layer): { name: string; colour: string } => {
@@ -81,17 +81,19 @@ export function Legend() {
   const tints = useViewer((s) => tintsInUse(s, version, failed));
   const layers = useViewer((s) => LAYER_IDS.filter((l) => s.layers[l] !== "off").join(","));
   const tintRoles = (tints ? tints.split(",") : []) as TintRole[];
+  const systemPaused = useViewer((s) => pausesRegionColours(s.layers));
+  const paused = tintRoles.length > 0 || systemPaused;
   const items = useMemo(() => keyItems(useViewer.getState(), version, failed), [tints, layers, version, failed]);
   if (!regions && items.length === 0) return null;
   return (
     <section className="legend" aria-label={regions ? "Colour key: regions" : "Colour key"} data-testid="legend">
-      {regions && tintRoles.length > 0 && (
-        // Colour-by-region pauses while tints are drawn (drawnColourMode, M10 session AL): say so rather than key colours not on screen.
+      {regions && paused && (
+        // Colour-by-region pauses while tints, or another system's layers, are drawn (drawnColourMode, M10 session AL, M16 CQ): say so rather than key colours not on screen.
         <p className="legend-note" data-testid="legend-paused">
-          Region colours paused while origins, insertions or antagonists are shown.
+          {tintRoles.length > 0 ? "Region colours paused while origins, insertions or antagonists are shown." : "Region colours paused while another body system is shown."}
         </p>
       )}
-      {regions && tintRoles.length === 0 && (
+      {regions && !paused && (
         <>
           <h2 className="legend-title">Regions</h2>
           <ul>

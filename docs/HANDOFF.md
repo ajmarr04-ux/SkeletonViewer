@@ -1,18 +1,20 @@
-# Handoff — written 2026-12-01 after the M15 handover
+# Handoff — written 2026-12-03 at the end of M16 session CT
 
-## Next session
-None planned. **The platform phase is over** (M11–M15). `deploy/pages.json` has `"current": null`; `m1`–`m15` are frozen and live. The next milestone needs a new spec from the user; a new system then follows `docs/ADDING-A-SYSTEM.md` and `STATUS.md` §3–§5, and its handover sets `current` to the new milestone number.
+## Next step
+**Merge the M16 branch (`claude/keen-clarke-32a10a`) into `main`**, then confirm that https://ajmarr04-ux.github.io/SkeletonViewer/m16/ is live. After that, the M17 handover (CLAUDE.md "Milestone handover"):
+1. Freeze `"m16"` in `deploy/pages.json` at the merge commit and set `current` to 17.
+2. Tick "Hosted copy is live" in `docs/PLAN-milestone-16.md` and update README row 16.
+3. Write `docs/PLAN-milestone-17.md` from `SPEC-organs.md` §11 (M17: the organs' content, registry lines, tier rules).
 
 ## State
-- Last commit: M15 handover (`m15` frozen at `c978fb8`, the merge of #35; `current: null`)
-- `npm run check`: pass; all six goldens unchanged since M14
-- Open fan-out work: none
-
-## Waiting on the user
-- A new spec, whenever wanted.
-- QUESTIONS 140: still open (refit the body-region volumes before vessels or organs get membership). The content review of QUESTIONS 1–140 and the per-browser bench table (M5 step 12) stay open, any time.
+- M16 sessions CL–CT are done, and every exit criterion is ticked except the hosted copy.
+- `npm run check` passes in a fresh clone. Playwright passes in both projects (205 tests; CT fixed 4 test expectations that still counted two systems).
+- Main chunk: 497.0 kB (budget 509.5). `perf-load` and `bench-container` match M15 with the organs Off. With every layer On, the budget governor caps layers to low (1.24 M triangles).
 
 ## Things the next session must know
-- Before any milestone merge, run `npm run check` in a fresh clone (with `node_modules` symlinked): git-ignored files in the container hid M15's deploy failure (#35).
-- `bench-container.ts` takes its directory relative to the working directory; to bench another build, run it from that build's folder.
-- QUESTIONS: the next is 141. Kill stale `vite preview` servers before Playwright.
+- The ADDING-A-SYSTEM findings for M19 are collected in the plan's CT notes.
+- The Vite **dev** server fails on `virtual:skeleton-graph` ("Failed to resolve import …/content/cartilage"); use `npx vite build` + `npx vite preview`.
+- 4 organ structures have no region until M17 (ileum, caecum, rectum, anal canal).
+- Spec §5.2 differs by the user's choice: `perineum` admits the musculoskeletal system only.
+- `bench-container` from another build's folder: run it from inside that folder (absolute paths fail).
+- QUESTIONS: the next is 154.

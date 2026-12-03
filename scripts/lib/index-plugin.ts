@@ -19,11 +19,11 @@ import { join } from "node:path";
 import type { Plugin } from "vite";
 import { trimSoftIds, type RawSoftId } from "../../src/layers/softIds";
 import type { LayerContent } from "../../src/systems/contentTypes";
-import { REGIONS, REGISTRY } from "../../src/systems/registry";
+import { EAGER_SYSTEM, REGIONS, REGISTRY } from "../../src/systems/registry";
 import { encodeRegions, type PackedRegions } from "../../src/regions/codec";
 import { layerChunks, type ChunkTable } from "../../src/regions/chunks";
 import { mergeMembership, type LocatedInFile } from "../../src/regions/membership";
-import { buildBodyMap } from "../../src/regions/bodyMap";
+import { buildBodyMap, notAdmitting } from "../../src/regions/bodyMap";
 import type { RegionVolumes } from "../../src/regions/volume";
 import { CONTENT_REGISTRY, DEPTH_FILE, SYSTEM_CONTENT } from "../../src/systems/registry.content";
 import type { LayerDescriptor } from "../../src/systems/types";
@@ -133,7 +133,8 @@ export function indexPlugin(reg: RegistryOption = REAL): Plugin {
       }
       if (id === MAP_RESOLVED) {
         this.addWatchFile(join(root, REGIONS.volumesFile));
-        return `export default ${JSON.stringify(buildBodyMap(readJsonFile(REGIONS.volumesFile) as RegionVolumes))};`;
+        // A region the eager system isn't admitted to (the cavities, M16 CR) lies inside the body: its own views.
+        return `export default ${JSON.stringify(buildBodyMap(readJsonFile(REGIONS.volumesFile) as RegionVolumes, notAdmitting(EAGER_SYSTEM)))};`;
       }
       if (id !== RESOLVED) return null;
       const data = readIndexData(reg, (rel) => {

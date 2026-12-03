@@ -35,12 +35,15 @@ What it does, per curve object of each collection (the source is never saved):
     world matrix mirrors, smooth normals, no materials), then packed with the
     build's gltfpack flags (-cc -kn -kv -vp 14) into <out_dir>/packed/.
 
+The rules (calibration, adaptive length, the cap schedule) live in
+pipeline_lib.py since M16 CO, where the build's curve stage uses them; this
+script must still reproduce the committed assets/audit/curve-spike.json.
+
 Output: <out_dir>/curve-spike.json (per object rows, totals, region files and
 their bytes), also written to --json if given.
 """
 import argparse
 import json
-import math
 import os
 import re
 import subprocess
@@ -49,16 +52,16 @@ import time
 
 import bpy  # must be imported before bmesh/mathutils
 import numpy as np
-from mathutils.geometry import interpolate_bezier
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from pipeline_lib import export_glb, extract_open, log  # noqa: E402
+from pipeline_lib import (  # noqa: E402  (the curve rules live there since M16 CO)
+    CAP_ANGLES, apply_curve, bevel_resolution_for, calibrate_sides, curve_state, export_glb,
+    extract_open, log, settle_curve, tris_of,
+)
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 VOLUMES = os.path.join(REPO, "assets", "build", "region-volumes.json")
 GLTFPACK = ["npx", "gltfpack", "-cc", "-kn", "-kv", "-vp", "14"]
-CAP_ANGLES = [15, 20, 30, 45, 60, 90, 180]
-BEZIER_SAMPLES = 33
 
 # The class of a curve from its collection's number and its source name: the
 # first rule whose collection matches and whose pattern is found wins.
@@ -77,14 +80,6 @@ def classify(collection, name):
     return "other"
 
 
-def tris_of(obj, dg):
-    ev = obj.evaluated_get(dg)
-    me = ev.to_mesh()
-    n = sum(len(p.vertices) - 2 for p in me.polygons)
-    ev.to_mesh_clear()
-    return n
-
-
 def world_verts(obj, dg):
     ev = obj.evaluated_get(dg)
     me = ev.to_mesh()
@@ -94,66 +89,6 @@ def world_verts(obj, dg):
     co = co.reshape(-1, 3)
     m = np.array(obj.matrix_world, dtype=np.float64)
     return co @ m[:3, :3].T + m[:3, 3]
-
-
-# ---------------------------------------------------------------- calibration
-
-def calibrate_sides(max_res=6):
-    """bevel_resolution -> sides, measured on a straight two-point scratch curve."""
-    cu = bpy.data.curves.new("spike_calibration", "CURVE")
-    cu.dimensions = "3D"
-    cu.bevel_mode = "ROUND"
-    cu.bevel_depth = 0.01
-    sp = cu.splines.new("BEZIER")
-    sp.bezier_points.add(1)
-    for i, p in enumerate(sp.bezier_points):
-        p.co = (0, 0, i * 0.1)
-        p.handle_left_type = p.handle_right_type = "VECTOR"
-    sp.resolution_u = 1
-    ob = bpy.data.objects.new("spike_calibration", cu)
-    bpy.context.scene.collection.objects.link(ob)
-    table = {}
-    for r in range(max_res + 1):
-        cu.bevel_resolution = r
-        bpy.context.view_layer.update()
-        dg = bpy.context.evaluated_depsgraph_get()
-        ev = ob.evaluated_get(dg)
-        me = ev.to_mesh()
-        quads = sum(1 for p in me.polygons if len(p.vertices) == 4)
-        ev.to_mesh_clear()
-        table[r] = quads  # one segment: one quad per side
-    bpy.data.objects.remove(ob)
-    bpy.data.curves.remove(cu)
-    return table
-
-
-# ------------------------------------------------------------ adaptive length
-
-def segment_turns(spline):
-    """Turning angle (degrees) of each Bezier segment, from a sampled polyline."""
-    pts = spline.bezier_points
-    n = len(pts)
-    segs = range(n if spline.use_cyclic_u else n - 1)
-    out = []
-    for i in segs:
-        a, b = pts[i], pts[(i + 1) % n]
-        poly = interpolate_bezier(a.co, a.handle_right, b.handle_left, b.co, BEZIER_SAMPLES)
-        turn, prev = 0.0, None
-        for k in range(len(poly) - 1):
-            d = poly[k + 1] - poly[k]
-            if d.length < 1e-12:
-                continue
-            d.normalize()
-            if prev is not None:
-                turn += math.degrees(prev.angle(d, 0.0))
-            prev = d
-        out.append(turn)
-    return out
-
-
-def spline_res(turns, max_angle, ceiling):
-    need = max((math.ceil(t / max_angle - 1e-9) for t in turns), default=1)
-    return int(min(ceiling, max(1, need)))
 
 
 # ------------------------------------------------------------------- regions
@@ -220,12 +155,7 @@ def main():
 
     bpy.ops.wm.open_mainfile(filepath=os.path.abspath(args.blend))
     sides_of = calibrate_sides()
-    res_for = {}
-    for n in args.sides:
-        rs = [r for r, s in sides_of.items() if s == n]
-        if not rs:
-            raise SystemExit(f"no bevel_resolution gives {n} sides (calibration: {sides_of})")
-        res_for[n] = rs[0]
+    res_for = {n: bevel_resolution_for(sides_of, n) for n in args.sides}
     log("sides by bevel_resolution:", sides_of)
 
     shapes, threshold = region_shapes(args.region) if args.region else (None, None)
@@ -265,48 +195,19 @@ def main():
         })
     mesh_rows = [{"name": o.name, "collection": c, "tris": tris_of(o, dg)} for c, o in meshes]
 
-    # Save what is changed, so the source pass's geometry can be exported afterwards.
-    saved = {}
+    # What the rules read, from the untouched source (linked duplicates share their data).
+    states = {}
     for _, o in curves:
-        cu = o.data
-        if cu.name not in saved:
-            saved[cu.name] = (cu.bevel_resolution, cu.use_fill_caps, [s.resolution_u for s in cu.splines])
-    turns = {o.data.name: [segment_turns(s) for s in o.data.splines] for _, o in curves}
+        if o.data.name not in states:
+            states[o.data.name] = curve_state(o)
 
     def apply(o, bevel_res, max_angle, caps):
-        cu = o.data
-        ceiling = saved[cu.name][2]
-        res = [spline_res(t, max_angle, ceiling[i]) for i, t in enumerate(turns[cu.name])]
-        cu.bevel_resolution = bevel_res
-        cu.use_fill_caps = caps
-        for s, r in zip(cu.splines, res):
-            s.resolution_u = r
-        for m in o.modifiers:
-            if m.type == "SUBSURF":
-                m.show_viewport = False
-        o.data.update_tag()
-        bpy.context.view_layer.update()
-        return res
+        return apply_curve(o, states[o.data.name], bevel_res, max_angle, caps)
 
     def settle(o, n):
         """The cheapest-first schedule for one object at n sides; returns its record."""
-        br = res_for[n]
-        angles = [args.max_angle] + [a for a in CAP_ANGLES if a > args.max_angle]
-        step = 0
-        res = apply(o, br, angles[0], True)
-        tris = tris_of(o, bpy.context.evaluated_depsgraph_get())
-        while tris > args.cap:
-            step += 1
-            if step < len(angles):
-                res = apply(o, br, angles[step], True)
-            else:
-                br -= 1
-                if br < 0:
-                    br = 0
-                    break
-                res = apply(o, br, angles[-1], True)
-            tris = tris_of(o, bpy.context.evaluated_depsgraph_get())
-        angle = angles[min(step, len(angles) - 1)]
+        tris, br, angle, step, res = settle_curve(o, states[o.data.name], res_for[n], args.max_angle,
+                                                  args.cap, True)
         open_res = apply(o, br, angle, False)
         assert open_res == res
         tris_open = tris_of(o, bpy.context.evaluated_depsgraph_get())

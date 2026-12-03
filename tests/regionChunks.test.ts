@@ -11,7 +11,7 @@ import type { RegionVolumes } from "../src/regions/volume";
 import { REGISTRY } from "../src/systems/registry";
 import { boxPoints, centres } from "./fixtures/systems/demo/widgets/generate";
 import { WIDGET_IDS, widgets } from "./fixtures/systems/demo/widgets/layer";
-import { PLACES, WIDGETS_MEMBERSHIP, widgetsMembership } from "./fixtures/systems/demo/widgets/membership";
+import { fixtureVolumes, PLACES, WIDGETS_MEMBERSHIP, widgetsMembership } from "./fixtures/systems/demo/widgets/membership";
 import { fixtureRegistry } from "./fixtures/systems/option";
 
 const readJson = <T>(rel: string) => JSON.parse(readFileSync(rel, "utf8")) as T;
@@ -72,7 +72,7 @@ describe("the fixture's widgets (plan decision 11)", () => {
   const committed = readJson<LocatedInFile>(WIDGETS_MEMBERSHIP);
 
   it("the committed membership file is what generate.ts computes now (re-run it after a region change)", () => {
-    const now = widgetsMembership(volumes, real, centres().map(boxPoints), 12);
+    const now = widgetsMembership(fixtureVolumes(volumes), real, centres().map(boxPoints), 12);
     expect({ ...committed, $comment: undefined }).toEqual({ ...now, $comment: undefined });
   });
 

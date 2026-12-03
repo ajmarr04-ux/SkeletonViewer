@@ -1,6 +1,7 @@
 // The body-region picker (M13 plan decision 8, SPEC-platform §6.4): a modal
 // dialog with the region list (an ARIA tree, the primary control) and the
-// generated front and back body maps. Its own lazy chunk (src/ui/RegionPickerHost.tsx
+// generated body maps (front and back; since M16 CR a Surface / Inside switch
+// when some regions lie inside the body, src/regions/bodyMap.ts). Its own lazy chunk (src/ui/RegionPickerHost.tsx
 // loads it the first time the picker opens), so the maps stay out of the main chunk.
 
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
@@ -47,6 +48,9 @@ export default function RegionPicker({ regions, current: reg, count: countOf, on
   const [open, setOpenRows] = useState<Set<string>>(() => new Set(current ? [current.fine ? current.coarse! : current.key] : []));
   const rows = useMemo(() => treeRows(regions, open), [regions, open]);
   const [active, setActive] = useState<string>(() => reg ?? rows[0]?.info.key ?? "");
+  // The map's sets (surface; inside when some regions lie within the body): opens on the current region's.
+  const sets = [...new Set(map.views.map((v) => v.set))];
+  const [set, setSet] = useState(() => map.views.find((v) => v.shapes.some((s) => s.key === reg))?.set ?? "surface");
   const items = useRef(new Map<string, HTMLLIElement>());
 
   useEffect(() => {
@@ -178,10 +182,23 @@ export default function RegionPicker({ regions, current: reg, count: countOf, on
             );
           })}
         </ul>
-        <div className="region-maps">
-          {map.views.map((v) => (
-            <MapView key={v.view} view={v} current={reg} onChoose={choose} />
-          ))}
+        <div className="region-maps-column">
+          {sets.length > 1 && (
+            <div className="side-toggle map-sets" role="group" aria-label="Body map" data-testid="region-map-sets">
+              {sets.map((s) => (
+                <button key={s} type="button" aria-pressed={set === s} data-set={s} onClick={() => setSet(s)}>
+                  {s === "surface" ? "Surface" : "Inside"}
+                </button>
+              ))}
+            </div>
+          )}
+          <div className="region-maps">
+            {map.views
+              .filter((v) => v.set === set)
+              .map((v) => (
+                <MapView key={`${v.set}-${v.view}`} view={v} current={reg} onChoose={choose} />
+              ))}
+          </div>
         </div>
       </div>
     </dialog>
@@ -189,7 +206,9 @@ export default function RegionPicker({ regions, current: reg, count: countOf, on
 }
 
 function MapView({ view, current, onChoose }: { view: (typeof map.views)[number]; current: string | null; onChoose: (key: string) => void }) {
-  const label = view.view === "front" ? "Front" : "Back";
+  const side = view.view === "front" ? "Front" : "Back";
+  const label = view.set === "inside" ? `Inside, ${side.toLowerCase()}` : side;
+  const testId = view.set === "inside" ? `region-map-inside-${view.view}` : `region-map-${view.view}`;
   const [w, h] = view.viewBox.split(" ").slice(2).map(Number) as [number, number];
   // One stop in the Tab order per map (roving tabindex): the arrow keys move between its regions.
   const [active, setActive] = useState(() => Math.max(0, view.shapes.findIndex((s) => s.key === current)));
@@ -214,9 +233,16 @@ function MapView({ view, current, onChoose }: { view: (typeof map.views)[number]
   // The patient's right is on the viewer's left from the front, on the right from the back.
   const [l, r] = view.view === "front" ? ["R", "L"] : ["L", "R"];
   return (
-    <figure className="region-map" data-view={view.view}>
+    <figure className="region-map" data-view={view.view} data-set={view.set}>
       <figcaption>{label}</figcaption>
-      <svg viewBox={`0 0 ${w} ${h + 60}`} role="group" aria-label={`Body map, ${label.toLowerCase()} view`} data-testid={`region-map-${view.view}`}>
+      <svg viewBox={`0 0 ${w} ${h + 60}`} role="group" aria-label={`Body map, ${label.toLowerCase()} view`} data-testid={testId}>
+        {view.context && (
+          <g className="map-context" aria-hidden="true">
+            {view.context.map((c) => (
+              <path key={c.key} d={c.d} />
+            ))}
+          </g>
+        )}
         {view.shapes.map((s, i) => (
           <g
             key={s.key}

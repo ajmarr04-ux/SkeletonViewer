@@ -21,6 +21,10 @@ import {
 } from "../src/regions/volume";
 import { volumesStale } from "../src/regions/stale";
 import { debugRegionsShown, parseDebugRegions } from "../src/regions/debug";
+import { LAYER_IDS, SYSTEM_IDS } from "../src/systems/registry";
+import { meshLayers, structureSystems, takenKeys } from "../scripts/lib/region-files";
+import { WIDGET_IDS, widgets } from "./fixtures/systems/demo/widgets/layer";
+import { fixtureRegistry } from "./fixtures/systems/option";
 
 const root = join(__dirname, "..");
 const near = (a: number[], b: number[], eps = 1e-6) => a.every((x, i) => Math.abs(x - b[i]!) < eps);
@@ -171,6 +175,30 @@ describe("the authoring file", () => {
     expect(checkRegionsFile(noSides, meshIds).join()).toMatch(/sides and \{side\} disagree/);
   });
 
+  it("checks admits (M16 CP): fine regions only, a non-empty list of known systems, each once; copied through to the volumes", () => {
+    const systems = new Set(["alpha", "beta"]);
+    const good = structuredClone(tiny);
+    good.regions[1]!.admits = ["alpha"];
+    expect(checkRegionsFile(good, meshIds, new Set(), systems)).toEqual([]);
+    const bad = structuredClone(tiny);
+    bad.regions[0]!.admits = [];
+    bad.regions[1]!.admits = ["alpha", "gamma", "alpha"];
+    (bad.coarse[0] as { admits?: string[] }).admits = ["alpha"];
+    expect(checkRegionsFile(bad, meshIds, new Set(), systems)).toEqual([
+      "coarse trunk: admits belongs on fine regions",
+      "core: admits must be a non-empty list of system IDs (leave it out to admit every system)",
+      "hand_{side}: admits lists a system twice",
+      "hand_{side}: admits unknown system gamma",
+    ]);
+    // Both sides of a sided region carry it; a region without it has no field.
+    const { regions } = expandRegions(good);
+    expect(regions.map((r) => r.admits)).toEqual([undefined, ["alpha"], ["alpha"]]);
+    const pts: Record<string, number[]> = { spine: [0, 0, 0, 0, 1, 0], rib_left: [0.1, 0.5, 0, 0.2, 0.6, 0.1], rib_right: [-0.1, 0.5, 0, -0.2, 0.6, 0.1], bone_left: rod([0.5, 1, 0], [0, 1, 0], 0.3), bone_right: rod([-0.5, 1, 0], [0, 1, 0], 0.3) };
+    const v = resolveRegions(good, (id) => pts[id]!, "");
+    expect(v.regions.map((r) => r.admits)).toEqual([undefined, ["alpha"], ["alpha"]]);
+    expect("admits" in v.regions[0]!).toBe(false);
+  });
+
   it("resolves fits, literal shapes and the hash", () => {
     const file: RegionsFile = structuredClone(tiny);
     file.regions[0]!.shapes.push({ box: { center: [0, 2, 0], size: [0.2, 0.2, 0.2] }, reason: "test" });
@@ -191,11 +219,29 @@ describe("the authoring file", () => {
 describe("the committed files", () => {
   const file = JSON.parse(readFileSync(join(root, "content/regions/regions.json"), "utf8")) as RegionsFile;
   const volumes = JSON.parse(readFileSync(join(root, "assets/build/region-volumes.json"), "utf8")) as RegionVolumes;
-  it("regions.json passes its own checks against the structures with a mesh", () => {
-    const ids = JSON.parse(readFileSync(join(root, "content/ids.json"), "utf8")) as { id: string; meshAvailable: boolean }[];
-    const soft = JSON.parse(readFileSync(join(root, "content/soft-ids.json"), "utf8")) as { id: string; meshAvailable: boolean }[];
-    const withMesh = new Set([...ids, ...soft].filter((e) => e.meshAvailable).map((e) => e.id));
-    expect(checkRegionsFile(file, withMesh, new Set([...ids, ...soft].map((e) => e.id)))).toEqual([]);
+  it("regions.json passes its own checks against the structures with a mesh (every registered layer's, M16 CR: the cavities' anchors are organs)", () => {
+    expect(checkRegionsFile(file, new Set(meshLayers().keys()), takenKeys(), new Set(SYSTEM_IDS))).toEqual([]);
+  });
+  it("anchors may be any registered layer's structures with a mesh (M16 CP): the fixture's widgets, through its registry's ID files", () => {
+    const real = meshLayers();
+    const withFixture = meshLayers(fixtureRegistry);
+    expect([...withFixture].filter(([id]) => !real.has(id))).toEqual(WIDGET_IDS.map((id) => [id, widgets.id]));
+    expect(new Set(real.values())).toEqual(new Set(LAYER_IDS));
+    const file = structuredClone(tiny);
+    file.regions = [{ ...file.regions[0]!, shapes: [{ fit: [WIDGET_IDS[0]!, "femur_left"] }] }];
+    file.coarse = [file.coarse[0]!];
+    expect(checkRegionsFile(file, new Set(withFixture.keys()))).toEqual([]);
+    expect(checkRegionsFile(file, new Set(real.keys()))).toEqual([`core: anchor ${WIDGET_IDS[0]} is not a structure with a mesh`]);
+    expect(structureSystems(fixtureRegistry).get(WIDGET_IDS[0]!)).toBe(widgets.system);
+  });
+  it("admits (M16 plan decision 9): the walls, the perineum (M16 CS), the back and every limb region take the musculoskeletal system only; the cavities (M16 CR) the organs only; the rest every system", () => {
+    const only = (system: string) => volumes.regions.filter((r) => r.admits?.join() === system).map((r) => r.key);
+    const trunk = ["thoracic_wall", "abdominal_wall", "posterior_abdominal_wall", "perineum", "back_thoracic", "back_lumbar", "back_sacral"]; // perineum: M16 CS (the user, keeping the bladder out)
+    const limbs = volumes.regions.filter((r) => /^(upper|lower)_limb_/.test(r.coarse)).map((r) => r.key);
+    const cavities = ["mediastinum", "pleural_cavity_left", "pleural_cavity_right", "abdominal_cavity_upper", "abdominal_cavity_lower", "retroperitoneum", "pelvic_cavity"];
+    expect(only("musculoskeletal").sort()).toEqual([...trunk, ...limbs].sort());
+    expect(only("organs").sort()).toEqual([...cavities].sort());
+    expect(volumes.regions.filter((r) => r.admits).length).toBe(trunk.length + limbs.length + cavities.length);
   });
   it("the resolved volumes list every fine region, each with shapes, and every coarse region in use", () => {
     const { regions, coarse } = expandRegions(file);

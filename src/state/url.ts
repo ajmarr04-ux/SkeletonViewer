@@ -119,9 +119,18 @@ export function isDefaultLayers(s: LayerSetting): boolean {
   return s.depth === 0 && LAYER_IDS.every((l) => s.layers[l] === DEFAULT_MODES[l]);
 }
 
-/** Every layer in panel order, the depth on the depth layer's entry when it isn't 0. */
+/**
+ * Every layer in panel order, the depth on the depth layer's entry when it isn't 0.
+ * A system's layers are written together: always the eager layer's system, any
+ * other only when one of its layers differs from its default (M16 CQ), so
+ * registering a system leaves every URL written before it unchanged.
+ */
 export function formatLayers(s: LayerSetting): string {
-  return REGISTRY.map((l) => `${l.code}:${s.layers[l.id]}${"depth" in l && s.depth !== 0 ? `:${s.depth}` : ""}`).join(",");
+  const eager = REGISTRY.find((l) => l.models.eager)!.system;
+  const written = new Set(REGISTRY.filter((l) => l.system === eager || s.layers[l.id] !== DEFAULT_MODES[l.id]).map((l) => l.system));
+  return REGISTRY.filter((l) => written.has(l.system))
+    .map((l) => `${l.code}:${s.layers[l.id]}${"depth" in l && s.depth !== 0 ? `:${s.depth}` : ""}`)
+    .join(",");
 }
 
 /** At most this many hidden structures are kept in the URL (spec §5.5); the rest are dropped with a toast. */

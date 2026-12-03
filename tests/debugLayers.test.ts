@@ -10,7 +10,7 @@ describe("parseDebugLayers", () => {
   });
   // Registry order since M11 AV (M6 listed the files outermost first: muscles, ligaments, cartilage, attachments).
   it("reads all, codes and names, in registry order (layers, then overlays)", () => {
-    const all = ["cartilage", "ligaments", "muscles", "attachments"];
+    const all = ["cartilage", "ligaments", "muscles", "organs", "membranes", "attachments"];
     expect(parseDebugLayers("?debug&layers=all")).toEqual(all);
     expect(parseDebugLayers("?layers=all&debug=1")).toEqual(all);
     expect(parseDebugLayers("?debug&layers=")).toEqual(all);

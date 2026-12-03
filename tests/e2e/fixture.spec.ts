@@ -36,9 +36,10 @@ test("the demo layer is turned on from its system group, loads 12 instances, is 
   expect(files).toEqual([]);
 
   await openPanel(page);
-  // Its own system group, after the musculoskeletal one, with a group control.
+  // Its own system group, after the real ones (musculoskeletal, organs since
+  // M16 CQ), with a group control.
   const headers = page.locator(".layer-system");
-  await expect(headers).toHaveCount(2);
+  await expect(headers).toHaveCount(3);
   await expect(page.getByTestId("system-demo-toggle")).toHaveText(/Demo/);
   await expect(page.getByTestId("system-demo-off")).toBeChecked();
   await page.getByTestId("layer-widgets-on").check();
@@ -282,7 +283,7 @@ test("search filter chips: one per system, a chip filters by system, All restore
   await expect(chips).toHaveCount(0); // only the bones' index so far: one system
   await page.getByTestId("search-input").fill("2");
   await expect(chips).toBeVisible({ timeout: 15_000 });
-  await expect(chips.getByRole("radio")).toHaveCount(3);
+  await expect(chips.getByRole("radio")).toHaveCount(4); // All, Musculoskeletal, Organs (M16 CQ), Demo
   await expect(page.getByTestId("search-chip-all")).toBeChecked();
   const ids = () => page.getByTestId("search-results").getByRole("option").evaluateAll((els) => els.map((e) => e.getAttribute("data-id")!));
   const isWidget = (id: string) => id.startsWith("widget") || id.startsWith("widgets.");
@@ -296,6 +297,8 @@ test("search filter chips: one per system, a chip filters by system, All restore
   await expect(page.getByTestId("announcer")).toHaveText(`Search limited to Demo. ${n} ${n === 1 ? "result" : "results"}.`);
   // Keyboard: the arrows move within the group.
   await page.getByTestId("search-chip-demo").focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.getByTestId("search-chip-organs")).toBeChecked();
   await page.keyboard.press("ArrowLeft");
   await expect(page.getByTestId("search-chip-musculoskeletal")).toBeChecked();
   await expect.poll(async () => (await ids()).some(isWidget)).toBe(false);
@@ -331,10 +334,11 @@ test("the sidebar has a row per system; the demo's tree chunk loads only when it
   const row = (key: string) => tree.locator(`[data-key="${key}"]`);
   const ms = row("system:musculoskeletal");
   const demo = row("system:demo");
-  for (const [r, label, pos] of [[ms, "Musculoskeletal", "1"], [demo, "Demo", "2"]] as const) {
+  // The organs system (M16 CQ) sits between them.
+  for (const [r, label, pos] of [[ms, "Musculoskeletal", "1"], [row("system:organs"), "Organs", "2"], [demo, "Demo", "3"]] as const) {
     await expect(r).toHaveAttribute("aria-level", "1");
     await expect(r).toHaveAttribute("aria-posinset", pos);
-    await expect(r).toHaveAttribute("aria-setsize", "2");
+    await expect(r).toHaveAttribute("aria-setsize", "3");
     await expect(r).toHaveAttribute("aria-expanded", "true");
     await expect(r).toHaveText(new RegExp(`^.${label}$`));
   }

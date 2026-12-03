@@ -1,0 +1,398 @@
+{
+ "generator": "scripts/blender/build_layer.py",
+ "layer": "membranes",
+ "config": "src/systems/organs/membranes/build.json",
+ "blenderVersion": "5.3.0",
+ "coordinateSystem": "glTF: metres, +Y up, facing +Z, patient's right is -X",
+ "ao": {
+  "method": "cycles",
+  "engine": "Cycles CPU bake (bpy.ops.object.bake type=AO, target=VERTEX_COLORS)",
+  "scope": "object",
+  "attribute": "COLOR_0 (greyscale, 1 = unoccluded)",
+  "samples": 32,
+  "distanceM": 0.02,
+  "seconds": 5.8,
+  "stats": {
+   "mean": 0.691,
+   "p5": 0.0,
+   "p95": 1.0
+  }
+ },
+ "lods": {
+  "high": {
+   "file": "membranes-high.glb",
+   "targetTris": 60000,
+   "plannedTargetTris": 60000,
+   "tris": 60000,
+   "alpha": 0.8,
+   "minTrisPerObject": 200,
+   "classWeights": {
+    "all": 1.0
+   },
+   "bytesUncompressed": 1325552
+  },
+  "low": {
+   "file": "membranes-low.glb",
+   "targetTris": 18000,
+   "plannedTargetTris": 18000,
+   "tris": 17996,
+   "alpha": 0.6,
+   "minTrisPerObject": 200,
+   "classWeights": {
+    "all": 1.0
+   },
+   "bytesUncompressed": 401432
+  }
+ },
+ "objects": {
+  "greater_omentum": {
+   "lods": {
+    "high": {
+     "tris": 21892,
+     "bboxMin": [
+      -0.102559,
+      0.879541,
+      0.018615
+     ],
+     "bboxMax": [
+      0.109267,
+      1.162834,
+      0.088063
+     ],
+     "centroid": [
+      0.016028,
+      1.027312,
+      0.062051
+     ],
+     "origin": [
+      0.003353,
+      1.021187,
+      0.05334
+     ]
+    },
+    "low": {
+     "tris": 6290,
+     "bboxMin": [
+      -0.102562,
+      0.879556,
+      0.018591
+     ],
+     "bboxMax": [
+      0.109257,
+      1.162874,
+      0.088114
+     ],
+     "centroid": [
+      0.015424,
+      1.028755,
+      0.061933
+     ],
+     "origin": [
+      0.003353,
+      1.021187,
+      0.05334
+     ]
+    }
+   }
+  },
+  "lesser_omentum": {
+   "lods": {
+    "high": {
+     "tris": 2338,
+     "bboxMin": [
+      -0.034566,
+      1.141963,
+      0.016712
+     ],
+     "bboxMax": [
+      0.025415,
+      1.200027,
+      0.08069
+     ],
+     "centroid": [
+      0.003537,
+      1.166494,
+      0.052318
+     ],
+     "origin": [
+      -0.004572,
+      1.170995,
+      0.048699
+     ]
+    },
+    "low": {
+     "tris": 1174,
+     "bboxMin": [
+      -0.034566,
+      1.14199,
+      0.016712
+     ],
+     "bboxMax": [
+      0.025388,
+      1.200045,
+      0.080686
+     ],
+     "centroid": [
+      0.003261,
+      1.166666,
+      0.051738
+     ],
+     "origin": [
+      -0.004572,
+      1.170995,
+      0.048699
+     ]
+    }
+   }
+  },
+  "meso_appendix": {
+   "lods": {
+    "high": {
+     "tris": 366,
+     "bboxMin": [
+      -0.072034,
+      0.94668,
+      -0.012859
+     ],
+     "bboxMax": [
+      -0.022499,
+      0.990674,
+      0.020026
+     ],
+     "centroid": [
+      -0.053906,
+      0.964623,
+      0.011136
+     ],
+     "origin": [
+      -0.047267,
+      0.968677,
+      0.003583
+     ]
+    },
+    "low": {
+     "tris": 292,
+     "bboxMin": [
+      -0.072034,
+      0.946811,
+      -0.012679
+     ],
+     "bboxMax": [
+      -0.022613,
+      0.990674,
+      0.020026
+     ],
+     "centroid": [
+      -0.054316,
+      0.964752,
+      0.011286
+     ],
+     "origin": [
+      -0.047267,
+      0.968677,
+      0.003583
+     ]
+    }
+   }
+  },
+  "mesocolon": {
+   "lods": {
+    "high": {
+     "tris": 6094,
+     "bboxMin": [
+      -0.031541,
+      1.100227,
+      -0.000978
+     ],
+     "bboxMax": [
+      0.099941,
+      1.147246,
+      0.086819
+     ],
+     "centroid": [
+      0.036866,
+      1.119585,
+      0.047533
+     ],
+     "origin": [
+      0.0342,
+      1.123735,
+      0.042921
+     ]
+    },
+    "low": {
+     "tris": 2410,
+     "bboxMin": [
+      -0.031567,
+      1.100205,
+      -0.000978
+     ],
+     "bboxMax": [
+      0.099933,
+      1.147246,
+      0.086767
+     ],
+     "centroid": [
+      0.038348,
+      1.120206,
+      0.046254
+     ],
+     "origin": [
+      0.0342,
+      1.123735,
+      0.042921
+     ]
+    }
+   }
+  },
+  "pleura": {
+   "lods": {
+    "high": {
+     "tris": 29310,
+     "bboxMin": [
+      -0.132367,
+      1.168261,
+      -0.08451
+     ],
+     "bboxMax": [
+      0.131072,
+      1.432305,
+      0.103802
+     ],
+     "centroid": [
+      0.005531,
+      1.285534,
+      0.003803
+     ],
+     "origin": [
+      -0.000611,
+      1.300264,
+      0.009615
+     ]
+    },
+    "low": {
+     "tris": 7830,
+     "bboxMin": [
+      -0.132247,
+      1.168385,
+      -0.084447
+     ],
+     "bboxMax": [
+      0.13123,
+      1.432001,
+      0.104098
+     ],
+     "centroid": [
+      0.005318,
+      1.284119,
+      0.004527
+     ],
+     "origin": [
+      -0.000611,
+      1.300264,
+      0.009615
+     ]
+    }
+   }
+  }
+ },
+ "orientationFixedByAo": {},
+ "boundsCheck": {
+  "toleranceM": 0.0001,
+  "bboxShrunkByLooseVertexRemovalM": {}
+ },
+ "sourceTris": 211252,
+ "cleanup": {
+  "greater_omentum": {
+   "sourceTris": 77968,
+   "rejectedFaces": 0,
+   "mergedVerts": 0,
+   "duplicateOrDegenerateFaces": 0,
+   "looseEdges": 0,
+   "looseVerts": 0,
+   "holesFilled": [],
+   "holesLeftOpen": [],
+   "inconsistentWindingEdges": 0,
+   "normalsRecalculated": false,
+   "signedVolumeBefore": 3.385e-05,
+   "signedVolumeAfter": 3.385e-05,
+   "nonManifoldEdges": 0,
+   "boundaryEdges": 0,
+   "tris": 77968,
+   "verts": 38986
+  },
+  "lesser_omentum": {
+   "sourceTris": 4760,
+   "rejectedFaces": 0,
+   "mergedVerts": 0,
+   "duplicateOrDegenerateFaces": 0,
+   "looseEdges": 0,
+   "looseVerts": 0,
+   "holesFilled": [],
+   "holesLeftOpen": [],
+   "inconsistentWindingEdges": 0,
+   "normalsRecalculated": false,
+   "signedVolumeBefore": 2.025e-06,
+   "signedVolumeAfter": 2.025e-06,
+   "nonManifoldEdges": 0,
+   "boundaryEdges": 0,
+   "tris": 4760,
+   "verts": 2382
+  },
+  "meso_appendix": {
+   "sourceTris": 468,
+   "rejectedFaces": 0,
+   "mergedVerts": 0,
+   "duplicateOrDegenerateFaces": 0,
+   "looseEdges": 0,
+   "looseVerts": 0,
+   "holesFilled": [],
+   "holesLeftOpen": [],
+   "inconsistentWindingEdges": 0,
+   "normalsRecalculated": false,
+   "signedVolumeBefore": 1.007e-06,
+   "signedVolumeAfter": 1.007e-06,
+   "nonManifoldEdges": 0,
+   "boundaryEdges": 0,
+   "tris": 468,
+   "verts": 236
+  },
+  "mesocolon": {
+   "sourceTris": 15768,
+   "rejectedFaces": 0,
+   "mergedVerts": 0,
+   "duplicateOrDegenerateFaces": 0,
+   "looseEdges": 0,
+   "looseVerts": 0,
+   "holesFilled": [],
+   "holesLeftOpen": [],
+   "inconsistentWindingEdges": 0,
+   "normalsRecalculated": false,
+   "signedVolumeBefore": 5.258e-06,
+   "signedVolumeAfter": 5.258e-06,
+   "nonManifoldEdges": 0,
+   "boundaryEdges": 0,
+   "tris": 15768,
+   "verts": 7886
+  },
+  "pleura": {
+   "sourceTris": 112288,
+   "rejectedFaces": 0,
+   "mergedVerts": 0,
+   "duplicateOrDegenerateFaces": 0,
+   "looseEdges": 0,
+   "looseVerts": 0,
+   "holesFilled": [],
+   "holesLeftOpen": [],
+   "inconsistentWindingEdges": 0,
+   "normalsRecalculated": false,
+   "signedVolumeBefore": 0.000244561,
+   "signedVolumeAfter": 0.000244561,
+   "nonManifoldEdges": 0,
+   "boundaryEdges": 0,
+   "tris": 112288,
+   "verts": 56160
+  }
+ },
+ "seconds": 13.3
+}

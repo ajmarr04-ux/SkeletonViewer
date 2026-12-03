@@ -54,7 +54,8 @@ const ids = JSON.parse(readFileSync(join(root, "content/ids.json"), "utf8")) as 
 type ManifestLod = { tris: number; bboxMin: Vec3; bboxMax: Vec3 };
 type Manifest = { sourceTris?: number; objects: Record<string, { lods: Record<string, ManifestLod> }> };
 const readJson = <T>(rel: string) => JSON.parse(readFileSync(resolve(root, rel), "utf8")) as T;
-const softIds = readJson<SoftIdEntry[]>("content/soft-ids.json");
+/** Every lazy layer's rows, from the ID files the registry's content halves name (M16 CQ: the organs' own file). */
+const softIds: SoftIdEntry[] = readLayerIds();
 const attachmentIds = Object.keys(
   readJson<{ attachments: Record<string, unknown> }>("assets/mapping/soft-to-id.json").attachments,
 );
