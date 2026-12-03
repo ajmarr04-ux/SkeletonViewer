@@ -2,7 +2,9 @@
 
 Rewritten for the platform on 2026-11-29 (M15 session CI). It describes the build as it stands at the end of the platform phase (M11–M15), for whoever writes the next spec or adds the next system. Earlier versions grew milestone by milestone; this one is a single description. `STATUS-M10.md` stays frozen as the starting point of the platform phase (the platform spec calls it "STATUS §n").
 
-**Specs.** `SPEC (2).md` is the bone spec (M1–M5; it calls itself `SPEC.md`). `SPEC-musculoskeletal.md` adds muscle, ligament and cartilage layers (M6–M10) and wins where they conflict. `SPEC-platform.md` (M11–M15) turns the app into a registry-driven platform and wins over both. `/m1/` to `/m15/` are live and frozen on GitHub Pages (`README.md` has the links); the main site, https://ajmarr04-ux.github.io/SkeletonViewer/, follows `main`. M15 (pipeline and curve spike, plan `docs/PLAN-milestone-15.md`) ended the platform phase; no milestone is in progress.
+**Specs.** `SPEC (2).md` is the bone spec (M1–M5; it calls itself `SPEC.md`). `SPEC-musculoskeletal.md` adds muscle, ligament and cartilage layers (M6–M10) and wins where they conflict. `SPEC-platform.md` (M11–M15) turns the app into a registry-driven platform and wins over both. `/m1/` to `/m15/` are live and frozen on GitHub Pages (`README.md` has the links); the main site, https://ajmarr04-ux.github.io/SkeletonViewer/, follows `main`. M15 (pipeline and curve spike, plan `docs/PLAN-milestone-15.md`) ended the platform phase.
+
+**M16 note (2026-12-03, session CT; the full rewrite for the organs is M19's).** `SPEC-organs.md` (M16–M19) adds the first non-musculoskeletal system and wins over the three earlier specs. M16 (plan `docs/PLAN-milestone-16.md`) registered the **organs** system minimally (plan decision 1: two layers, `organs` and `membranes`, IDs and meshes but no content until M17): collection 8 audited (`assets/audit/organs.json`, `REPORT-organs.md`) and mapped (`content/organ-ids.json`: 112 IDs, 103 with a mesh; whole/part policies for the liver segments and the stomach mucosa), a generic curve stage in `build_layer.py` (`build.json` `curves`, 8 sides, `npm run test:blender`), both layers built and committed, region `admits` (which systems a fine region takes) and 7 cavity regions admitting the organs only (mediastinum, pleural cavities, upper and lower abdominal cavity, retroperitoneum, pelvic cavity; the perineum admits the musculoskeletal system only, by the user's choice), the organs' `located_in`, and the region picker's Surface / Inside switch. The goldens now cover 1,250 IDs. The sections below still describe the build as at M15 except where they name M16.
 
 **Contents.** 1 What the app is · 2 Systems, layers and kinds · 3 What a new system needs · 4 Descriptor reference · 5 Edge types · 6 Model source and pipeline · 7 Loading and rendering · 8 Content formats · 9 Selection, tiers, panels, search · 10 Colour · 11 Body regions · 12 Measured performance · 13 Where the build differs from the specs · 14 Known bugs and loose ends · 15 Folder layout
 
@@ -393,15 +395,17 @@ Each cue has one job: **hue** says which layer, a **pattern** says which relatio
 
 **Click → highlight** (bones, M3): PC 10 ms, iPhone 55 ms (budgets 50 / 100 ms). Soft structures: *unmeasured*.
 
-**Load time** (container only, `npm run perf-load`: Fast 4G, 4× CPU, cold cache, gzip as on Pages, medians of 3). M5: first skeleton 1.90 s and full detail 5.96 s on desktop (budgets 3 / 8 s), 1.91 / 6.08 s on the phone profile (5 / 12 s). Later containers are slower, so figures are compared only within one session: M10 against M9 gave desktop 4.47 / 7.80 s, muscles on 9.01 s. M15 against M14 (CK): desktop 2.05 / 6.34 s and muscles 9.34 s against 2.08 / 6.46 / 9.41 s, the same within spread. Single skeleton runs are bimodal (1.9 s or about 4.5 s), depending on SwiftShader's shader compilation. The muscles layer misses its 3 s budget **in the container** (7–12.6 s for a 1.6 MB file), because the software GPU blocks the main thread; the real-device figure is *unmeasured*. The user's `?debug` skeleton load on `/m7/`: 360 ms (low) and 483 ms (high) on the PC, 176 ms on the iPhone.
+**Load time** (container only, `npm run perf-load`: Fast 4G, 4× CPU, cold cache, gzip as on Pages, medians of 3). M5: first skeleton 1.90 s and full detail 5.96 s on desktop (budgets 3 / 8 s), 1.91 / 6.08 s on the phone profile (5 / 12 s). Later containers are slower, so figures are compared only within one session: M10 against M9 gave desktop 4.47 / 7.80 s, muscles on 9.01 s. M15 against M14 (CK): desktop 2.05 / 6.34 s and muscles 9.34 s against 2.08 / 6.46 / 9.41 s, the same within spread. M16 against M15 (CT): desktop 2.21 / 5.49 / 3.75 s against 2.37 / 5.81 / 4.12 s, the same within spread. Single skeleton runs are bimodal (1.9 s or about 4.5 s), depending on SwiftShader's shader compilation. The muscles layer misses its 3 s budget **in the container** (7–12.6 s for a 1.6 MB file), because the software GPU blocks the main thread; the real-device figure is *unmeasured*. The user's `?debug` skeleton load on `/m7/`: 360 ms (low) and 483 ms (high) on the PC, 176 ms on the iPhone.
 
 **Main chunk** (`gzip -9` CLI over `index` plus its modulepreloads):
 
-| Build | M5 | M6 | M9 | M10 | M13 | M14 | M15 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| kB | 451.0 | 458.4 | 468.1 | 470.1 | 490.9 | 494.6 | 494.5 |
+| Build | M5 | M6 | M9 | M10 | M13 | M14 | M15 | M16 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| kB | 451.0 | 458.4 | 468.1 | 470.1 | 490.9 | 494.6 | 494.5 | 497.0 |
 
 The musculoskeletal programme added +19.1 kB over M5, against the spec's +150 kB; the platform phase about +24 kB more (registry, ID index, graph, regions). Lazy chunks (gzip): bone content 42.1 kB, muscles 127.1, ligaments 41.8, cartilage 8.5; search bones 9.1, muscles 22.0, ligaments 12.6, cartilage 2.7; the musculoskeletal tree 12.2.
+
+**Container bench, M16 against M15 (CT):** bones only 7.5 against 6.8 median FPS; the four musculoskeletal layers 2.5 against 2.4 (1.50 M triangles). Every layer on, organs included (`EVERY=1 npm run bench-container`): 2.9 FPS, 1.24 M triangles, because the budget governor caps layers to low. This is the first content that triggers it.
 
 **Label layout** (container): bones only, median 2.4 ms; every layer on, median 7.6 ms, max 27.8 ms.
 

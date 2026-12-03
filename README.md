@@ -24,7 +24,7 @@ muscles, ligaments and cartilage, per [`SPEC-musculoskeletal.md`](SPEC-musculosk
 | 13: Regions (body regions, `located_in` edges, region focus, region chunking, budget governor) | https://ajmarr04-ux.github.io/SkeletonViewer/m13/ | Live (frozen at `dc55686`; [plan](docs/PLAN-milestone-13.md)) |
 | 14: Search, colour and scale UX (per-layer search, filter chips, ranking, sidebar per system, colour model, real-device checks) | https://ajmarr04-ux.github.io/SkeletonViewer/m14/ | Live (frozen at `85c43d3`; [plan](docs/PLAN-milestone-14.md)) |
 | 15: Pipeline and curve spike (`build.json` per layer, one registry-driven build, curve re-tessellation spike, platform `STATUS.md`, `ADDING-A-SYSTEM.md`) | https://ajmarr04-ux.github.io/SkeletonViewer/m15/ | Live (frozen at `c978fb8`; [plan](docs/PLAN-milestone-15.md)) |
-| 16: Organs: mapping, geometry and regions (collection 8 mapped and built as the organs and membranes layers, a generic curve stage, region `admits` and cavity regions) | https://ajmarr04-ux.github.io/SkeletonViewer/m16/ | In progress ([plan](docs/PLAN-milestone-16.md)) |
+| 16: Organs: mapping, geometry and regions (collection 8 mapped and built as the organs and membranes layers, a generic curve stage, region `admits` and cavity regions) | https://ajmarr04-ux.github.io/SkeletonViewer/m16/ | Built; goes live when the M16 branch is merged ([plan](docs/PLAN-milestone-16.md)) |
 
 Known issues and requested changes for later milestones: [`docs/BACKLOG.md`](docs/BACKLOG.md).
 

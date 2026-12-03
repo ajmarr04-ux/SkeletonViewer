@@ -14,16 +14,21 @@
 // DEVICE=1 runs instead the three real-device links of M14 BZ (plan decision
 // 11), with labels on: all four layers On; the same in a dense fine region;
 // a forearm muscle at tier 2 with antagonists (and so the role patterns).
+//
+// EVERY=1 adds a link with every registered layer On (M16 CT: the organs
+// too), its `layers=` written from the registry.
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize } from "node:path";
 import { chromium } from "playwright";
+import { layerDescriptor, LAYER_IDS } from "../src/systems/registry";
 
 const RUNS = Number(process.argv[2] ?? 3);
 const ROOT = join(process.cwd(), process.argv[3] ?? "dist");
 const LABELS = process.env.LABELS === "1" || process.env.DEVICE === "1";
 const LABELMAX = process.env.LABELMAX;
 const DEVICE = process.env.DEVICE === "1";
+const EVERY = process.env.EVERY === "1" ? `layers=${LAYER_IDS.map((id) => `${layerDescriptor(id).code}:on`).join(",")}` : null;
 const ALL = "layers=b:on,c:on,l:on,m:on";
 const DEVICE_LINKS = [
   { name: "1. all four layers on", query: `?bench&${ALL}` },
@@ -33,6 +38,7 @@ const DEVICE_LINKS = [
 const LINKS = (DEVICE ? DEVICE_LINKS.map((l) => ({ ...l, query: l.query.replace("?bench", "?debug&bench") })) : [
   { name: "bones only", query: "?debug&bench" },
   { name: "all four layers on", query: "?debug&bench&layers=b:on,c:on,l:on,m:on" },
+  ...(EVERY ? [{ name: "every layer on", query: `?debug&bench&${EVERY}` }] : []),
   ...(LABELS ? [{ name: "all four layers on, thorax", query: "?debug&bench&layers=b:on,c:on,l:on,m:on&reg=thorax" }] : []),
 ]).map((l) => ({ ...l, query: LABELMAX === undefined ? l.query : `${l.query}&labelmax=${LABELMAX}` }));
 const TYPES: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".glb": "model/gltf-binary", ".md": "text/markdown", ".svg": "image/svg+xml", ".wasm": "application/wasm" };
