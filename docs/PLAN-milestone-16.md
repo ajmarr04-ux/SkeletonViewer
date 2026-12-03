@@ -63,7 +63,7 @@ Triggers: "begin session CL" to "begin session CT". Every session follows `docs/
 - [x] **Reported back:** counts per kind, the liver and stomach decisions with screenshots, the exclusions (CN; the user's answer recorded).
 - [x] Generic curve stage in `build_layer.py`; parity with the committed files; synthetic curve test (CO).
 - [x] Both layers built, within budget, passing `check-models`; manifests committed (CQ).
-- [ ] Region `admits` (done, CP) and the 7 new fine regions with volumes; the user checked the list and the volumes (CP, CR).
+- [x] Region `admits` (done, CP) and the 7 new fine regions with volumes; the user checked the list and the volumes (CP, CR).
 - [x] Organs' `located_in`; `golden/regions.json` unchanged for existing IDs (CS).
 - [x] All six goldens unchanged for existing IDs; the new IDs' entries approved by the user (CQ, CS).
 - [ ] No regression with the organ layers Off: unit and e2e tests, `perf-load`, bench parity, main chunk ≤ 509.5 kB (CT).
