@@ -234,9 +234,9 @@ describe("the committed files", () => {
     expect(checkRegionsFile(file, new Set(real.keys()))).toEqual([`core: anchor ${WIDGET_IDS[0]} is not a structure with a mesh`]);
     expect(structureSystems(fixtureRegistry).get(WIDGET_IDS[0]!)).toBe(widgets.system);
   });
-  it("admits (M16 plan decision 9): the walls, the back and every limb region take the musculoskeletal system only; the cavities (M16 CR) the organs only; the rest every system", () => {
+  it("admits (M16 plan decision 9): the walls, the perineum (M16 CS), the back and every limb region take the musculoskeletal system only; the cavities (M16 CR) the organs only; the rest every system", () => {
     const only = (system: string) => volumes.regions.filter((r) => r.admits?.join() === system).map((r) => r.key);
-    const trunk = ["thoracic_wall", "abdominal_wall", "posterior_abdominal_wall", "back_thoracic", "back_lumbar", "back_sacral"];
+    const trunk = ["thoracic_wall", "abdominal_wall", "posterior_abdominal_wall", "perineum", "back_thoracic", "back_lumbar", "back_sacral"]; // perineum: M16 CS (the user, keeping the bladder out)
     const limbs = volumes.regions.filter((r) => /^(upper|lower)_limb_/.test(r.coarse)).map((r) => r.key);
     const cavities = ["mediastinum", "pleural_cavity_left", "pleural_cavity_right", "abdominal_cavity_upper", "abdominal_cavity_lower", "retroperitoneum", "pelvic_cavity"];
     expect(only("musculoskeletal").sort()).toEqual([...trunk, ...limbs].sort());

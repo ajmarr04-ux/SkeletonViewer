@@ -1,15 +1,14 @@
-# Handoff — written 2026-12-03 in M16 session CR (paused at its checkpoint)
+# Handoff — written 2026-12-03 in M16 session CS (paused at its checkpoint)
 
 ## Next step
-**CR's checkpoint:** the user approves the region list, anchors and screenshots (plan "CR" notes; `assets/audit/organs/regions/`). Possible changes they may ask for: `admits: ["musculoskeletal"]` on `perineum` (keeps the bladder and sigmoid out; changes no existing structure). After approval (and any change: re-run the scratch measurements' equivalent, `npm run regions` into a copy, and confirm existing structures unchanged), tick CR. Then **CS** ("begin session cs"): `npm run regions` for real, the report, the Thorax low-total check, `docs:tables`, and the golden checkpoint for the new region entries.
+**CS's checkpoint:** the user approves the new region entries in `tests/golden/regions.json` (summary in the plan's CS notes). On approval: `npm run golden -- --write --force`, `npm run check` must pass in full, commit, push, tick CS. Then **CT** ("begin session ct"): the wrap-up (fresh-clone check, Playwright both projects, perf-load, bench-container, STATUS note, `/m16/`).
 
 ## State
-- Committed: the seven cavity regions, `region-volumes.json`, the body map's inside views and the picker switch, tests, the regenerated fixture membership, screenshots.
-- `npm run check`: fails only on `regions:membership -- --check` (stale) and `validate-content` (region list differs; the 7 cavities contain no structure). Both are fixed by CS writing membership. Everything else passes (tsc, 962 Vitest tests, both check-models, volumes, attachments, docs tables).
-- `located-in.json` and `REPORT-regions.md` are the committed CQ versions (deliberately). The preview of CS's membership: every existing structure's regions identical; 4 not placed (ileum, caecum, rectum, anal canal).
-- Playwright not run in CQ or CR (`layers-debug.spec.ts` updated in CQ, untested): run it in CS or CT.
+- Membership written (`located-in.json`, `REPORT-regions.md`), perineum limited to the musculoskeletal system, docs tables and the fixture regenerated.
+- `npm run check`: fails only on the regions golden. Everything else passes (tsc, 961 Vitest tests, check-models, volumes and membership checks, validate-content, attachments, docs tables).
+- Playwright: `regions.spec.ts` and `layers-debug.spec.ts` were run in CS: 20 passed. The other specs run in CT.
 
 ## Things the next session must know
-- The Vite **dev** server fails on `virtual:skeleton-graph` ("Failed to resolve import …/content/cartilage"; looks pre-existing). Screenshots were taken from `npx vite build` + `npx vite preview`.
-- `?debug` panel and toolbar were hidden with an injected style for the screenshots.
-- QUESTIONS: the next is 154 (none added in CR).
+- The Vite **dev** server fails on `virtual:skeleton-graph` ("Failed to resolve import …/content/cartilage"); use `npx vite build` + `npx vite preview`.
+- 4 organ structures have no region until M17 (ileum, caecum, rectum, anal canal).
+- QUESTIONS: the next is 154.

@@ -203,8 +203,8 @@ Every relationship is a typed edge, compiled at build time from the authoring fi
 | `antagonist_of` | antagonist of | no | derived | 2,768 | muscle → muscle 1,960; muscle_part → muscle 640; muscle → muscle_part 104; muscle_part → muscle_part 64 | rule `synergistsAndAntagonists` (muscles) 2,768 |
 | `adjacent_tooth` | adjacent tooth | no | derived | 60 | tooth → tooth 60 | rule `adjacentToothEdges` (bones) 60 |
 | `shares_joint_with` | shares a joint with | yes | derived | 1,509 | ligament ↔ ligament 963; disc ↔ disc 253; disc ↔ ligament 165; ligament ↔ meniscus 102; cartilage ↔ ligament 22; meniscus ↔ meniscus 4 | rule `sharesJointEdges` (musculoskeletal) 1,509 |
-| `located_in` | located in (contains) | no | authored | 2,509 | muscle → region 1,096; ligament → region 478; bone → region 339; muscle_part → region 303; tooth → region 72; disc → region 60; cartilage → region 44; organ → region 43; meniscus → region 22; organ_part → region 21; gland → region 15; duct → region 13; membrane → region 3 | `assets/build/located-in.json` 2,509 |
-| **14 types** | | | | **20,149** | | |
+| `located_in` | located in (contains) | no | authored | 2,599 | muscle → region 1,096; ligament → region 478; bone → region 339; muscle_part → region 303; tooth → region 72; disc → region 60; organ → region 58; duct → region 54; organ_part → region 47; cartilage → region 44; meniscus → region 22; gland → region 17; membrane → region 9 | `assets/build/located-in.json` 2,599 |
+| **14 types** | | | | **20,239** | | |
 <!-- /generated:edge-types -->
 
 Notes:

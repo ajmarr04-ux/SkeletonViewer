@@ -62,7 +62,7 @@
     {"key": "pelvis", "name": "Pelvis", "coarse": "pelvis_perineum", "shapes": [
       {"fit": ["hip_bone_left", "hip_bone_right", "sacrum", "coccyx"], "orient": "world", "pad": {"left": -0.02, "right": -0.02, "anterior": 0.01, "posterior": 0.01}}
     ]},
-    {"key": "perineum", "name": "Perineum", "coarse": "pelvis_perineum", "shapes": [
+    {"key": "perineum", "name": "Perineum", "coarse": "pelvis_perineum", "admits": ["musculoskeletal"], "shapes": [
       {"fit": [{"id": "hip_bone_left", "span": [0, 0.3], "axis": "vertical"}, {"id": "hip_bone_right", "span": [0, 0.3], "axis": "vertical"}, "coccyx"], "orient": "world", "pad": {"inferior": 0.03, "left": -0.03, "right": -0.03}}
     ]},
     {"key": "pelvic_cavity", "name": "Pelvic cavity", "coarse": "pelvis_perineum", "admits": ["organs"], "shapes": [
