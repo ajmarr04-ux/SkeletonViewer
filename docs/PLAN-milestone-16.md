@@ -39,7 +39,7 @@ Session kinds: **design** = strong model; **routine** = Sonnet is fine. **No sub
 | CQ | design | Register the organs system minimally, write both `build.json`, build both layers, commit the models and manifests (step 6) | none | decisions 1–4, CN's answer, CO, CP | `check-models` passes for six files; **checkpoint: the user approves the new IDs' golden entries** || done (2026-12-03): built and registered; goldens approved and written. See "CQ" notes |
 | CR | design | The 7 new fine regions, fitted round anchor organs, and the body map (step 7) | none | spec §5.3, CQ | **checkpoint: the user approves the region list and a `?debug&regions` screenshot** | done (2026-12-03): approved, with `perineum` limited to the musculoskeletal system (applied in CS). See "CR" notes |
 | CS | routine | Organs' `located_in`: membership written, report, the Thorax low-total check, docs tables (step 8) | none | CR's answer | `regions:membership -- --check` passes; existing IDs' regions unchanged; **checkpoint: the new IDs' region entries** | done (2026-12-03): membership written; the regions golden approved and written. See "CS" notes |
-| CT | routine | Wrap-up: full checks in a fresh clone, Playwright in the background, plan notes, ADDING-A-SYSTEM findings, `/m16/` (step 9) | none | everything above | exit criteria ticked; `/m16/` live | done (2026-12-03) except the hosted copy, which goes live on merge. See "CT" notes |
+| CT | routine | Wrap-up: full checks in a fresh clone, Playwright in the background, plan notes, ADDING-A-SYSTEM findings, `/m16/` (step 9) | none | everything above | exit criteria ticked; `/m16/` live | **Done** (2026-12-03); merged as `a239e9c` (ajmarr04-ux/SkeletonViewer#37), `/m16/` live (the user confirmed). See "CT" notes |
 
 Triggers: "begin session CL" to "begin session CT". Every session follows `docs/WORKFLOW_NEW.md` §7: read `docs/HANDOFF.md` and this file, do the one serial task, end with `npm run check`, commit, push to the session branch, tick the row, write `docs/HANDOFF.md`, and stop.
 
@@ -68,7 +68,7 @@ Triggers: "begin session CL" to "begin session CT". Every session follows `docs/
 - [x] All six goldens unchanged for existing IDs; the new IDs' entries approved by the user (CQ, CS).
 - [x] No regression with the organ layers Off: unit and e2e tests, `perf-load`, bench parity, main chunk ≤ 509.5 kB (CT).
 - [x] `tests/registryIsolation.test.ts` passes with an empty file allowlist; nothing organ-specific outside `src/systems/organs/**`, `content/organs/`, `content/membranes/` and the build files (spec §2.1).
-- [ ] **Hosted copy is live and linked below** (an extra requirement for every milestone). `/m16/`: https://ajmarr04-ux.github.io/SkeletonViewer/m16/
+- [x] **Hosted copy is live and linked below** (an extra requirement for every milestone). `/m16/`: https://ajmarr04-ux.github.io/SkeletonViewer/m16/
 
 ---
 

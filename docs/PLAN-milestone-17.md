@@ -1,0 +1,173 @@
+# Milestone 17 Plan: Organs — descriptors, relationships and content (Organs spec, M17)
+
+Source of truth: `SPEC-organs.md` §2 (hard rules), §3 (kinds), §6 (relationships), §7 (content and UI), §9 (budgets), §10 (validation), §11 (M17) and §13 (working rules). The earlier specs, `CLAUDE.md`'s ground rules and `docs/WORKFLOW_NEW.md` still apply. The organs go in by following `docs/ADDING-A-SYSTEM.md` steps 3–10 and 14–18; every place it is wrong or incomplete goes in the session notes (M19 fixes the doc). QUESTIONS start at **154**.
+
+## Goal
+
+The organs system's **meaning**: the relationships, the content, and the UI that reads them. M16 registered the system minimally (placeholder panels, no edge types, no tier rules, name-only search, a flat tree). M17 adds:
+- the six edge types of spec §6.1;
+- a **generic `npm run adjacency`** that measures which structures lie against each organ (spec §6.3);
+- the tier rules of spec §6.2;
+- the full front matter schemas and the content of all 112 IDs (88 written by hand, 24 mirrored);
+- the panel sections, the tree by organ system, the presets, the search fields, the labels and the duct shade (spec §7.2–7.3).
+
+**The musculoskeletal side doesn't change.** Every existing ID's entry in all six goldens stays identical (spec §2.3), with one exception that needs approval: a musculoskeletal search query's top 10 may now include organs, and any such change is listed for the user. Organ neighbours never appear on bone or muscle panels or tiers in this phase (spec §6.3, §12). With the organ layers Off there is no regression; the main chunk stays at or under 509.5 kB (M16: 497.0 kB).
+
+Out of scope: cross-sections and the "Thorax in section" preset (M18); device benches, the 2.0 M budget decision, stencil caps, axe and keyboard passes on the new UI, and the `STATUS.md` and `ADDING-A-SYSTEM.md` rewrites (M19).
+
+## What exists already (M1 to M16)
+
+- **IDs and meshes.** `content/organ-ids.json`: 112 IDs, 103 with a mesh.
+  - Organs layer, by kind: `organ` 30 (8 without a mesh: the lungs, liver, colon, pharynx parents; ileum, rectum, anal canal), `organ_part` 29 (the caecum has no mesh), `duct` 38, `gland` 10.
+  - Membranes layer: `membrane` 5.
+  - By side: 53 midline, 28 left, 31 right. 24 right-side IDs have a left twin and are mirrored. 7 right-side IDs have no left twin (the middle lobe, the intermediate and middle lobar bronchi and four segmental bronchi), and 4 left-side IDs have no right twin (the lingular and two combined segmental bronchi). Those 11 are written by hand.
+  - `group` = organ systems, primary first: respiratory 39, digestive 52, urinary 7, endocrine 10, and 4 respiratory-and-digestive (the pharynx and its parts).
+- **Descriptors (M16 CQ, decision 1).**
+  - `src/systems/organs/`: `system.ts` (no presets), `edges.ts` (empty), `content.ts`, `placeholder.ts` (`placeholderKind`: a Summary section, name-only search, no tiers) and `schema.ts` (`placeholderSchema`, 40–80 words).
+  - Each layer's `layer.ts`, `content.ts` and `build.json`.
+  - Codes: `o` organs, `p` membranes. Colours: organs `#bea5a5` with `dim` 0.4; membranes `#8faae0`, chosen in CQ by the colour-vision test (spec §7.3's starting cream failed) and recorded in `tests/fixtures/future-colours.json`.
+  - **The colour-by-region pause is already in place**: `pausesRegionColours` (registry, keyed on the system), read by `drawnColourMode` (M16 CQ).
+- **Regions.** The organs' `located_in` (M16 CS): 4 structures without a mesh have no region (ileum, caecum, rectum, anal canal), because membership inherits through tier-1 neighbours and the organs have no tier rules yet.
+- **Platform pieces M17 can use as they are:**
+  - the tier engine (`follow`, `self`, `tier`, `filter`; `from`, `order`, `exclude`, `parts`, `requires`);
+  - nested part selection (`parentOf`);
+  - system content `sources` (as `located_in`);
+  - `byKind` and `regionCompartment` tree builders;
+  - per-layer search indexes and filter chips;
+  - label priorities with the focus layer winning ties;
+  - context dimming (`colour.dim`);
+  - the budget governor, which already caps everything-on to low on desktop (M16 CT).
+- **Platform pieces M17 needs and doesn't have** (decisions 3–5):
+  - a transitive tier step;
+  - a tree grouped by a field;
+  - presets that isolate a group;
+  - the adjacency script.
+- **Goldens** cover 1,250 IDs. An extra key or any difference fails `npm run check`.
+
+## Progress
+
+Session kinds: **design** = strong model; **routine** = Sonnet is fine. **No subagents** (spec §2.6, WORKFLOW_NEW §3): 112 IDs, of which 88 content files are written by hand, under the 100-item threshold, and spec §7.1 says the main session writes them in sessions of about 40. Session IDs continue from M16 (CU onwards; after CZ come DA and DB).
+
+| Session | Kind | Serial task (one sentence) | Fan-out | Inputs | Done when | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| (handover) | design | Freeze `m16`, `current` 17, this plan (step 0) | none | `SPEC-organs.md` §6–7, §11 | `m16` frozen at `a239e9c`, plan written | **Done** (2026-12-03) |
+| CU | design | The three generic platform extensions: a transitive tier step, the `byField` tree builder, presets that isolate a group; each proven on the fixture (step 1) | none | decisions 3–5 | unit tests pass; all goldens unchanged | |
+| CV | design | Generic `npm run adjacency`: script, lib, report with the spec's sanity checks, overrides file, `-- --check` in `npm run check`; run for the organs (step 2) | none | decision 6 | `assets/build/adjacency-organs.json` and `REPORT-adjacency.md` committed; missing expected neighbours in QUESTIONS; goldens unchanged | |
+| CW | design | The organs' relationships, authoring side: six edge types, full schemas and edge extractors per kind, the adjacency edges as a system source, `docs:tables` (step 3) | none | CV | `validate-content` passes with the content folders empty; goldens unchanged | |
+| CX | design | The organs' runtime descriptors: tier rules and wording, panel sections, tree, presets, search fields, labels, duct shade; `npm run regions` again (step 4) | none | CU, CW | colour test passes; **checkpoint: the user approves the new IDs' golden entries and any musculoskeletal search change** | |
+| CY | routine | Content: the respiratory system, 30 files and the mirror (step 5) | none | CX | `validate-content` passes for them; **checkpoint: their golden entries** | |
+| CZ | routine | Content: the digestive system, 42 files (step 6) | none | CX | the same | |
+| DA | routine | Content: the urinary and endocrine systems and the membranes (16 files), the synonyms (step 7) | none | CX | every organ ID has a file; `validate-content` warns no more; **checkpoint: their golden entries** | |
+| DB | routine | Wrap-up: the organ e2e, full checks in a fresh clone, Playwright, `perf-load`, bench, main chunk, notes, `/m17/` (step 8) | none | everything above | exit criteria ticked; `/m17/` live | |
+
+Triggers: "begin session CU" to "begin session DB". Every session follows `docs/WORKFLOW_NEW.md` §7: read `docs/HANDOFF.md` and this file, do the one serial task, end with `npm run check`, commit, push to the session branch, tick the row, write `docs/HANDOFF.md`, and stop. None of them needs Blender (the adjacency reads the committed models).
+
+**Order:** CU and CV are independent (either first). CW needs CV (its system source is CV's file). CX needs CU and CW. CY, CZ and DA need CX, and run in any order. DB last.
+
+**User checkpoints**
+- **Decisions 1 to 11 below.** Sessions build them as written unless the user says otherwise. Decisions 2 (golden approvals), 6 (adjacency) and 10 (labels) are the ones most worth a look.
+- **CX: the new IDs' golden entries** (tiers, panels, urls, search, tree, regions), and separately **every changed musculoskeletal search query** (spec §2.3).
+- **CY, CZ, DA: the golden entries of the IDs each one writes** (panels and search).
+- **Any change to an existing musculoskeletal ID's golden entry**, other than an approved search change, stops the session that caused it.
+
+## Exit criteria (from `SPEC-organs.md` §11, M17)
+
+- [ ] System, edges, both layers' runtime and authoring halves, registry lines (CW, CX; the registry lines exist since M16 CQ).
+- [ ] Generic `npm run adjacency`, its report and its sanity checks (CV).
+- [ ] All content written and validated; synonyms (CY, CZ, DA).
+- [ ] Panels, tree, presets, search, labels; colours (membranes colour chosen and tested in M16 CQ; the colour-by-region pause in place since M16 CQ; the duct shade) (CX).
+- [ ] New goldens approved; existing goldens unchanged (CX, CY, CZ, DA).
+- [ ] No regression with the organ layers Off: unit and e2e tests, `perf-load`, bench parity, main chunk ≤ 509.5 kB (DB).
+- [ ] `tests/registryIsolation.test.ts` passes with an empty file allowlist; nothing organ-specific outside `src/systems/organs/**`, `content/organs/`, `content/membranes/` and the build files (spec §2.1).
+- [ ] **Hosted copy is live and linked below** (an extra requirement for every milestone). `/m17/`: https://ajmarr04-ux.github.io/SkeletonViewer/m17/
+
+## Decisions made in this plan (say if any should change)
+
+1. **Relationships before content, authoring before runtime.**
+   - CW writes the full schemas, the edge types and the extractors with the content folders still empty, so `validate-content` checks every content file from its first line.
+   - CX then switches the runtime from the placeholder to the real tiers, panels, tree and search, so each content session sees its files in the real panel.
+   - The cost: CX's goldens are approved with placeholder text in the panels, and every content session changes them again (decision 2).
+2. **Golden checkpoints: one per session that changes organ entries** (CX, CY, CZ, DA). This keeps every session green (WORKFLOW_NEW §2 rule 3) at the cost of four short approvals.
+   - CX, CY, CZ and DA each end with `npm run golden`, a list of the differences grouped by file and ID, and `--write --force` only after the user approves.
+   - A difference on a musculoskeletal ID stops the session, unless it is a search change the user approves (spec §2.3).
+   - CU, CV and CW must leave the goldens unchanged.
+   - **Alternative, if the user prefers:** one checkpoint at the end of DA, with CX–CZ ending green except for the golden comparison, whose differences must all be organ IDs (each handoff says so).
+3. **A transitive tier step** (spec §6.2: a duct's tier 2 is "its whole branching tree", and the engine has no such step).
+   - A generic `transitive?: true` on a `follow` step: follow the named edge types repeatedly from what each round reached, until nothing new is found (cycles are safe).
+   - Unit tests are in `tests/graphQuery.test.ts` on a synthetic graph and on the fixture.
+   - Reason recorded per the platform rule: the alternative, a derived edge per ancestor and descendant, would put about 1,000 edges in the organs chunk to say what four lines of the engine say.
+4. **A generic `byField` tree builder** (spec §7.2: "Organs root grouped by organ system → organ → parts").
+   - `regionCompartment` needs a hand-written hierarchy file that would repeat the ID table's `group`.
+   - `byField` groups a layer's structures by an ID row field (`group`), listing a structure under every value it has (the pharynx under Respiratory and Digestive). Parts stay under their structure; values are ordered and labelled by the spec.
+   - It is proven on the fixture (a field on the widgets) and by a unit test. The organs use it on `group`; the membranes keep `byKind`.
+   - The group keys (`organs.respiratory`, …) are tree groups, so `grp=` isolates them like any group.
+5. **Presets can isolate a group** (spec §7.2: Respiratory, Digestive, Urinary and Endocrine are "organs On, isolated as a group").
+   - A generic optional `group` on `PresetDescriptor`: the preset sets its modes, then isolates that tree group (`grp=`), announced as one action.
+   - It is tested on the fixture.
+   - The organs system's presets: Organs (organs On, membranes Off), Respiratory, Digestive, Urinary, Endocrine. "Thorax in section" is M18's.
+6. **Adjacency** (spec §6.3) is a generic script over the committed high-LOD models, with no Blender.
+   - **Files:** `scripts/adjacency/compute.ts`, its lib `scripts/lib/adjacency.ts`.
+   - **Source layers:** named by the system's content half (`adjacency: { sources: [layers], out }`), so the script names no layer.
+   - **Measurement:** each source structure's vertices are sampled (all, up to 4,000 per structure, evenly strided). A structure on **any** layer becomes a neighbour when its surface lies within **4 mm** of at least **5 %** of the samples (three-mesh-bvh `closestPointToPoint`). An organ–organ pair is measured both ways and kept if either way passes. The edge carries the larger share and the minimum distance.
+   - **Outputs:** `assets/build/adjacency-organs.json` and `REPORT-adjacency.md`, with the spec's sanity checks as a table of expected pairs and their measurements.
+   - **Overrides:** `content/organs/adjacency-overrides.json` (add or remove a pair, one-line reason each).
+   - **Checks:** `adjacency -- --check` is added to `npm run check`. Tested on the fixture's widgets (two boxes 3 mm apart are neighbours, 10 mm apart are not).
+   - **Missing pairs:** an expected neighbour that's missing (for example the stomach ↔ spleen, which isn't built) gets a QUESTIONS entry, never an override from memory.
+   - **Quantisation:** the committed models are quantised; the high LODs are used, and their measured drift (the build reports, `check-models`) is far inside 4 mm.
+7. **`adjacent_to` reaches the musculoskeletal side only as an edge, never as a tier or a panel row.**
+   - The edges ship in the organs chunk (lazy), so they load with the organs layer or the first search.
+   - The bone and muscle rules don't name the type, so their tiers can't change, and the goldens prove it.
+   - A bone's panel has no section that reads it.
+8. **Content** (spec §7.1).
+   - Three routine sessions by organ system (30, 42 and 16 files, plus the synonyms), written by the main session; the shared fields and the per-kind fields and word counts follow the spec's table.
+   - `reviewed: false` throughout. Every fact the content asserts as a relationship (`parts`, `continuousWith`, `drainsInto`, `branchesFrom`, `covers`) must agree with the ID table and the mapping; the CW validator checks the targets exist.
+   - Uncertain anatomy goes to QUESTIONS from 154. The 11 one-sided bronchi and lobes are written by hand; the 24 twins come from `content:mirror`.
+   - The caecum, ileum, rectum and anal canal get content and the "No 3D model" note, like the wisdom teeth.
+9. **Regions are re-run in CX.** With tier rules in place, the four structures without a mesh can inherit regions through their tier-1 neighbours (M13 BL), so `npm run regions` is re-run and their `regions.json` golden entries are part of CX's checkpoint. If one still has none, it is listed, not forced.
+10. **Labels** (spec §7.2: "organs take label priority over muscles when the organs layer is the focus layer").
+    - First try the existing rule (the focus layer wins ties within 10 % size) with the organ kinds' `labelPriority` ranked against the muscles'.
+    - CX checks it on a thorax view (organs focus, muscles On): the lung lobes and the trachea must be labelled where a muscle of similar size competes.
+    - If the existing rule isn't enough, the fix is generic (a stronger focus-layer weight for every layer), with a unit test; nothing organ-specific.
+11. **The duct shade** (spec §7.3) is `shades.duct` on the organs layer if a shade passes `tests/colourVision.test.ts` against every colour it can meet; otherwise ducts use the organ colour and the note says why. It is chosen in CX.
+
+---
+
+## Step 0 (handover): freeze `m16`, plan M17
+
+`deploy/pages.json`: `m16` frozen at `a239e9c` (the merge of ajmarr04-ux/SkeletonViewer#37), `current` 17. `/m16/` confirmed live by the user; ticked in the M16 plan, README row 16 updated, row 17 added. This plan.
+
+## Step 1 (CU): generic platform extensions
+
+Decisions 3, 4, 5. Each one in `src/graph/` or `src/tree/` or the preset code, typed in `src/systems/types.ts`, proven on the fixture and by unit tests, named nowhere for organs. All goldens unchanged; the fixture e2e still passes (run the fixture project in the background).
+
+## Step 2 (CV): adjacency
+
+Decision 6. Script, lib, report, overrides, `--check`, fixture test; the organs' file and report committed; the sanity table read and every missing expected neighbour in QUESTIONS.
+
+## Step 3 (CW): relationships, authoring side
+
+Spec §6.1 edge types in `src/systems/organs/edges.ts` (labels must not collide with the musculoskeletal ones). Per kind in the layers' `content.ts`: the spec §7.1 schema (replacing `placeholderSchema`), `bodyWords`, the `edges` extractor. The system content half: the adjacency file as a source (as `located_in`). `validate-content` checks the relationship targets exist and their kinds make sense (a `branchesFrom` target is a duct or an organ; `covers` targets are organs or parts). `docs:tables`. Goldens unchanged.
+
+## Step 4 (CX): runtime descriptors
+
+Spec §6.2 tier rules with `wording`, spec §7.2 panel sections, the `byField` tree, the five presets, search fields (`name`, `common`, `synonyms`, `latin`) and the noun, label priorities, the duct shade. `npm run regions`. Unit tests for the organ tiers on a few IDs (a lobe, a segmental bronchus, the thyroid, the pleura). Golden checkpoint (decision 2).
+
+## Steps 5–7 (CY, CZ, DA): content
+
+Spec §7.1. Each session: write its files, `npm run content:mirror`, `npm run validate-content`, read a few panels in a `vite build` + `vite preview` page, golden checkpoint. DA adds the synonyms of spec §7.1 and ends with no "content pending" warning.
+
+## Step 8 (DB): wrap-up
+
+- **The organ e2e of spec §10** (without the section part, which is M18's): organs On → click a lobe → the lung is selected → click again → the lobe → Show connections → Show neighbours (the diaphragm and ribs appear with bones and muscles On) → Back ×3.
+- **Checks:** `npm run check` in a fresh clone (`node_modules` symlinked); Playwright, both projects, in the background with a log grep; `perf-load` and `bench-container` against M16 (organs Off for parity; `EVERY=1` for organs On); the main-chunk size.
+- **Notes:** the ADDING-A-SYSTEM findings collected in these notes; a short M17 note in `STATUS.md`.
+- **Hosting:** the `/m17/` snapshot and the README link.
+
+---
+
+## Session notes
+
+### Handover (2026-12-03, design)
+- M16 merged as `a239e9c` (ajmarr04-ux/SkeletonViewer#37); `/m16/` live (the user confirmed). Frozen in `deploy/pages.json`, `current` 17.
+- Counted from `content/organ-ids.json` for the content sessions: files to write by hand per organ system are respiratory 30 (organ 4, part 6, duct 20), digestive 42 (organ 18, part 19, duct 5), urinary 4, endocrine 7, membranes 5. That's 88, plus 24 mirrored.
+- Found while planning: the colour-by-region pause (spec §7.3) and the membranes colour were already done in M16 CQ, so they're no longer M17 tasks. The tier engine has no transitive step, and presets can't isolate a group (decisions 3, 5).
