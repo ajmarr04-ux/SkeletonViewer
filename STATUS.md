@@ -37,7 +37,7 @@ Every descriptor has **two halves**, so zod and the schemas stay out of the main
 
 **Registry isolation.** `tests/registryIsolation.test.ts` fails on a layer or kind ID (a quoted literal, a literal type, or a layer ID used as a property name) anywhere in `src/` or `scripts/` outside `src/systems/**`. Its allowlist, `tests/registry-allowlist.json`, has **no file entries** since M15 CF. Four `otherVocabulary` entries stay, because those words aren't layer or kind names: the colour mode `"bone"`, the three.js material name `"bone"`, the migration record's `bones` field and the `section-muscles` test ID.
 
-**The fixture** (`tests/fixtures/systems/`) proves the registry is enough: a system `demo` with one layer `widgets` (code `w`, 12 generated boxes, two edge types of its own, tier rules, a panel, a `byKind` tree, a search index, region chunking, a generator `build.json`). `vite build --mode fixture` swaps `registered.ts` for `tests/fixtures/systems/registry.ts` and builds `dist-fixture/`; Playwright's `fixture` project serves it on port 4175. No file outside the fixture folder names it.
+**The fixture** (`tests/fixtures/systems/`) proves the registry is enough: a system `demo` with one layer `widgets` (code `w`, 12 generated boxes, two edge types of its own, tier rules, a panel, a `byKind` tree, a preset that isolates a group, a transitive tier 2, a search index, region chunking, a generator `build.json`). `vite build --mode fixture` swaps `registered.ts` for `tests/fixtures/systems/registry.ts` and builds `dist-fixture/`; Playwright's `fixture` project serves it on port 4175. No file outside the fixture folder names it.
 
 **Goldens** (`tests/golden/`: `tiers`, `panels`, `urls`, `search`, `tree`, `regions`, for all 1,138 IDs) pin the behaviour. `npm run golden` compares them; they are never rewritten without the user's approval. When a function moves, the harness's import changes, never the snapshot.
 
@@ -87,7 +87,7 @@ Types: `src/systems/types.ts` (runtime), `src/systems/contentTypes.ts` (authorin
 | `id` | Stable system ID; tree chunk `virtual:skeleton-tree-<id>` | `TREE_SYSTEMS`, `treeChunk`, `scripts/lib/soft-tree-data.ts` |
 | `label` | Layers panel group header, sidebar system row | `src/ui/LayersPanel.tsx`, `src/ui/Sidebar.tsx` (`sidebarRows`) |
 | `edgeTypes` | The system's `EdgeTypeDescriptor`s (below) | `EDGE_TYPES` → `src/graph/compile.ts`, `graph.ts`, `query.ts`, `scripts/docs/tables.ts` |
-| `presets` | `{ id, label, summary, modes, depth? }`: layer modes in one click | `PRESETS`, `presetModes`, `presetOf` → `LayersPanel.tsx`, `src/content/announce.ts` |
+| `presets` | `{ id, label, summary, modes, depth?, group? }`: layer modes in one click; with `group` (M17 CU) the preset then isolates that tree group, is pressed only while it is isolated, and is announced as one message | `PRESETS`, `presetModes`, `presetOf` → `LayersPanel.tsx`, `src/content/announce.ts` |
 
 ### `EdgeTypeDescriptor` (`edges.ts`)
 
@@ -119,7 +119,7 @@ Types: `src/systems/types.ts` (runtime), `src/systems/contentTypes.ts` (authorin
 | `defaultSetting` | On / Ghost / Off on a first visit | `DEFAULT_MODES` → `src/state/store.ts` |
 | `depth` | `{ stops, legacy? }`: the peel control (muscles) | `DEPTH_LAYER`, `depthStops` → `LayersPanel.tsx`, `url.ts`, `src/content/softRegistry.ts` |
 | `overlays` | `OverlaySpec[]`: `id`, `debugCode`, `file`, `colour.debug`, `when: "selected-tier"`, `debugManifest` | `OVERLAYS` → `LayerScenes.tsx` (`PatchScene`), `check-models`, the build plan |
-| `tree` | A `TreeSpec`: `hierarchy` (the eager layer), `regionCompartment`, `byJoint` or `byKind`, with `root { label, name, order }` | `src/tree/build.ts`, `TREE_ROOTS`, `EAGER_TREE`, `src/content/searchDocuments.ts` |
+| `tree` | A `TreeSpec`: `hierarchy` (the eager layer), `regionCompartment`, `byJoint`, `byKind` or `byField` (M17 CU: an ID table field's values → structure → parts, a structure listed under each of its values), with `root { label, name, order }` | `src/tree/build.ts`, `TREE_ROOTS`, `EAGER_TREE`, `src/content/searchDocuments.ts` |
 | `searchStopWords` | Generic words beyond the first kind's noun (none today) | `src/content/search.ts` |
 | `kinds` | `KindDescriptor[]` | below |
 
@@ -324,7 +324,7 @@ Compiled forms: the bones' content is the lazy `virtual:skeleton-content` (42 kB
 | Search | one prebuilt minisearch index per layer (`virtual:skeleton-search-<layer>`), ranked by match bands (`src/content/searchRank.ts`) |
 | Announcements | `src/content/announce.ts` (wording from the tier rules), `src/ui/Announcer.tsx` |
 
-**Tier rules** are data: steps `self`, `follow` (edge names, `from` self / self+parts / previous / result, an `order`, `exclude`), `tier` (another tier, in full) and `filter` (kinds, layers); plus a rule's `order`, `parts` (`with` or `instead`), `requires` and `wording`. Off layers add nothing.
+**Tier rules** are data: steps `self`, `follow` (edge names, `from` self / self+parts / previous / result, an `order`, `exclude`, `transitive` (M17 CU: round after round until nothing new)), `tier` (another tier, in full) and `filter` (kinds, layers); plus a rule's `order`, `parts` (`with` or `instead`), `requires` and `wording`. Off layers add nothing.
 
 | Kind | Tier 1 | Tier 2 |
 | --- | --- | --- |

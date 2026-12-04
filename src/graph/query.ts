@@ -6,7 +6,9 @@
 // Evaluation of one rule:
 // - Each step gives an ordered list. `self`: the structure. `follow`: for each
 //   source (from `from`), its neighbours along every step name in turn, sorted
-//   by the step's `order` source by source, minus `exclude`. `tier`: another
+//   by the step's `order` source by source, minus `exclude`; with `transitive`,
+//   round after round from what the last round reached until nothing new is
+//   found (the source itself never counts as found). `tier`: another
 //   tier, in full. `filter`: drops what doesn't match from everything so far.
 // - Parts expansion is generic: a structure with parts in a step's output is
 //   followed by its parts (or replaced by them, `parts: "instead"`).
@@ -122,7 +124,21 @@ export function tierEngine(ctx: TierContext): TierEngine {
         const sort = sorter(step.order ?? "written");
         const names = list(step.follow);
         const out: string[] = [];
-        for (const s of sources) out.push(...sort(expand(names.flatMap((n) => graph.neighbours(s, n)))));
+        const step1 = (s: string) => names.flatMap((n) => graph.neighbours(s, n));
+        for (const s of sources) {
+          if (!step.transitive) {
+            out.push(...sort(expand(step1(s))));
+            continue;
+          }
+          const seen = new Set([s]);
+          let round = [s];
+          while (round.length > 0) {
+            const next = [...new Set(round.flatMap(step1))].filter((x) => !seen.has(x));
+            for (const x of next) seen.add(x);
+            out.push(...sort(expand(next)));
+            round = next;
+          }
+        }
         const ex = list(step.exclude);
         if (ex.length > 0) {
           const drop = new Set(withParts(ex.flatMap((n) => graph.neighbours(id, n))));

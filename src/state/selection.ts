@@ -393,10 +393,22 @@ export function setSystemMode(system: SystemId, mode: LayerMode): void {
 }
 
 /** A preset above the groups (spec §6.1; from the registry since M11). */
-export function applyLayerPreset(preset: PresetId): void {
+/**
+ * A Layers panel preset: its modes (and depth), then, for a preset with a
+ * `group` (M17 CU), that group isolated and framed once its layer shows. The
+ * modes and the isolation change in one task, so they are announced as one
+ * message. A preset without a group runs synchronously and leaves the isolation.
+ */
+export async function applyLayerPreset(preset: PresetId): Promise<void> {
+  const p = presetDescriptor(preset);
+  const key = p.group;
+  if (key !== undefined && !isGroupKey(key) && looksLikeTreeGroup(key)) await loadTreeOf(key);
   const cur = currentLayers();
-  const depth = presetDescriptor(preset).depth;
-  setLayerSetting({ layers: presetModes(preset), depth: depth === undefined ? cur.depth : (depth as MuscleDepth) });
+  setLayerSetting({ layers: presetModes(preset), depth: p.depth === undefined ? cur.depth : (p.depth as MuscleDepth) });
+  if (key === undefined || !isGroupKey(key)) return;
+  dispatchIsolation({ type: "group", key });
+  const layer = groupLayer(key);
+  if (layer !== null) void frameWhenLayerShown(layer, key);
 }
 
 /**

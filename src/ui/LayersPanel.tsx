@@ -22,7 +22,8 @@ export function LayersPanel() {
   // Shared with the sidebar's system rows (M14 plan decision 6).
   const collapsed = useViewer((s) => s.collapsedSystems);
   const toggle = useViewer((s) => s.toggleSystem);
-  const preset = presetOf(layers);
+  const grp = useViewer((s) => s.grp);
+  const preset = presetOf(layers, grp);
   return (
     <div className="layers-panel" data-testid="layers-panel">
       {debugView && (

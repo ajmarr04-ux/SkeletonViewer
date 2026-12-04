@@ -4,6 +4,7 @@
 import { REGISTRY } from "../systems/registry";
 import type { LayerDescriptor, TreeSpec } from "../systems/types";
 import { byJoint } from "./byJoint";
+import { byField } from "./byField";
 import { byKind } from "./byKind";
 import { leaves, type TreeInputs } from "./leaves";
 import { regionCompartment } from "./regionCompartment";
@@ -25,6 +26,8 @@ export function buildSoftTrees(inp: TreeInputs, sets: readonly SoftSet[] = [], r
         return byJoint(spec, layer.id, inp, l);
       case "byKind":
         return byKind(spec, layer.id, inp, l);
+      case "byField":
+        return byField(spec, layer.id, inp, l);
     }
   });
   const setsRoot = layers.find((x) => x.tree.builder === "regionCompartment" && x.tree.sets)?.id;

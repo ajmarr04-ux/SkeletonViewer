@@ -1,19 +1,25 @@
-# Handoff — written 2026-12-03 at the M16 → M17 handover
+# Handoff — written 2026-12-04 at the end of M17 session CU
 
 ## Next session
-**Session CU** ("begin session cu", plan step 1, design): the three generic platform extensions M17 needs: a transitive tier step, the `byField` tree builder, and presets that isolate a group. Each is proven on the fixture, and all goldens stay unchanged. CV (adjacency) is independent and could go first instead.
+**Session CV** ("begin session cv", plan step 2, design): the generic `npm run adjacency` (decision 6, "best judgement, no mistakes"):
+- the script, its lib, the report with the spec's sanity checks, and the overrides file;
+- `-- --check` in `npm run check`, and a fixture test;
+- run for the organs: `assets/build/adjacency-organs.json` and `REPORT-adjacency.md` committed;
+- every missing expected neighbour in QUESTIONS (from 154).
+The goldens stay unchanged.
 
 ## State
-- M16 merged (`a239e9c`, ajmarr04-ux/SkeletonViewer#37) and `/m16/` live; frozen in `deploy/pages.json`, `current` 17.
-- `docs/PLAN-milestone-17.md` written: sessions CU–DB, decisions 1–11.
-- `npm run check` passes.
-
-## Waiting on the user
-- A look at the plan's decisions, mainly 2 (a golden checkpoint per session that changes organ entries), 6 (adjacency) and 10 (labels). Sessions build them as written unless told otherwise.
+- CU done:
+  - the transitive tier step;
+  - the `byField` tree builder;
+  - presets with a `group`;
+  - all proven on the fixture.
+- The plan now holds your answers: one golden checkpoint at DA (decision 2), adjacency by best judgement (6), labels for the topmost visible structure in a new session **DB** (10). The wrap-up is **DC**.
+- `npm run check` passes (973 Vitest tests; goldens unchanged). Playwright: the fixture project, `layers.spec.ts` and `announce.spec.ts` pass.
 
 ## Things the next session must know
-- The colour-by-region pause and the membranes colour were done in M16 CQ.
+- CX, CY and CZ end green except for golden differences, which must all be on organ IDs (decision 2); DA approves them all.
+- Adjacency reads the committed high-LOD models (no Blender). The source layers are named by the system's content half, so the script names no layer.
 - The Vite **dev** server fails on `virtual:skeleton-graph`; use `npx vite build` + `npx vite preview`.
-- 4 organ structures have no region until CX re-runs `npm run regions` (ileum, caecum, rectum, anal canal).
-- The fixture registry carries the real systems: anything added to the organs can change the fixture e2e too.
+- The fixture registry carries the real systems; the demo now has a preset (`gears`), so fixture preset lists have three entries.
 - QUESTIONS: the next is 154.

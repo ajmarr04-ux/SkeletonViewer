@@ -177,6 +177,45 @@ describe("tier engine", () => {
     expect(engine.evaluate("b4", "t2")).toEqual(["b1", "b2"]);
   });
 
+  describe("transitive steps (M17 CU)", () => {
+    // A tree with a cycle: b1 holds b2, b2 holds b3 and b4, b4 holds b1; b2 also holds g1 (a gear with parts g1x, g1y), and g1x holds b5.
+    const TREE: Edge[] = [
+      e("b1", "holds", "b2"),
+      e("b2", "holds", "b3"),
+      e("b2", "holds", "b4"),
+      e("b4", "holds", "b1"),
+      e("b2", "holds", "g1"),
+      e("g1x", "part_of", "g1"),
+      e("g1y", "part_of", "g1"),
+      e("g1x", "holds", "b5"),
+    ];
+    const at = (step: Record<string, unknown>, id: string) => world({ box: { t1: { steps: [step as never] } } }, TREE).engine.evaluate(id, "t1");
+
+    it("lists what each round reaches, round by round, until nothing new turns up; cycles end the walk", () => {
+      expect(at({ follow: "holds" }, "b1")).toEqual(["b2"]);
+      // b1 → b2 → b3, b4, g1 (with its parts) → b4 holds b1, the source: not counted.
+      expect(at({ follow: "holds", transitive: true }, "b1")).toEqual(["b2", "b3", "b4", "g1", "g1x", "g1y"]);
+    });
+
+    it("walks both ways along a type and its inverse label: the whole tree from any member", () => {
+      expect(at({ follow: ["held by", "holds"], transitive: true }, "b3")).toEqual(["b2", "b1", "b4", "g1", "g1x", "g1y"]);
+    });
+
+    it("sorts each round by the step's order", () => {
+      expect(at({ follow: ["held by", "holds"], transitive: true, order: "id" }, "b3")).toEqual(["b2", "b1", "b4", "g1", "g1x", "g1y"]);
+      expect(at({ follow: ["holds", "held by"], transitive: true, order: "id" }, "b3")).toEqual(["b2", "b1", "b4", "g1", "g1x", "g1y"]);
+      expect(at({ follow: ["holds", "held by"], transitive: true }, "b3")).toEqual(["b2", "b4", "g1", "g1x", "g1y", "b1"]);
+    });
+
+    it("expands parts in the output but never walks from them (g1x's b5 stays out)", () => {
+      expect(at({ follow: "holds", transitive: true }, "b2")).not.toContain("b5");
+    });
+
+    it("leaves out what an exclude reaches, as a plain step does", () => {
+      expect(at({ follow: "holds", transitive: true, exclude: "held by" }, "b2")).toEqual(["b3", "b4", "g1", "g1x", "g1y"]);
+    });
+  });
+
   it("has a tier only when the kind has the rule and its requirement holds", () => {
     const { engine } = world({ box: { t1: { steps: [{ follow: "touches" }] }, t2: { steps: [{ tier: "t1" }], requires: "likes" } } });
     expect(engine.hasTier("b1", "t2")).toBe(true);

@@ -51,23 +51,24 @@ Session kinds: **design** = strong model; **routine** = Sonnet is fine. **No sub
 | Session | Kind | Serial task (one sentence) | Fan-out | Inputs | Done when | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | (handover) | design | Freeze `m16`, `current` 17, this plan (step 0) | none | `SPEC-organs.md` §6–7, §11 | `m16` frozen at `a239e9c`, plan written | **Done** (2026-12-03) |
-| CU | design | The three generic platform extensions: a transitive tier step, the `byField` tree builder, presets that isolate a group; each proven on the fixture (step 1) | none | decisions 3–5 | unit tests pass; all goldens unchanged | |
+| CU | design | The three generic platform extensions: a transitive tier step, the `byField` tree builder, presets that isolate a group; each proven on the fixture (step 1) | none | decisions 3–5 | unit tests pass; all goldens unchanged | **Done** (2026-12-04). See "CU" notes |
 | CV | design | Generic `npm run adjacency`: script, lib, report with the spec's sanity checks, overrides file, `-- --check` in `npm run check`; run for the organs (step 2) | none | decision 6 | `assets/build/adjacency-organs.json` and `REPORT-adjacency.md` committed; missing expected neighbours in QUESTIONS; goldens unchanged | |
 | CW | design | The organs' relationships, authoring side: six edge types, full schemas and edge extractors per kind, the adjacency edges as a system source, `docs:tables` (step 3) | none | CV | `validate-content` passes with the content folders empty; goldens unchanged | |
-| CX | design | The organs' runtime descriptors: tier rules and wording, panel sections, tree, presets, search fields, labels, duct shade; `npm run regions` again (step 4) | none | CU, CW | colour test passes; **checkpoint: the user approves the new IDs' golden entries and any musculoskeletal search change** | |
-| CY | routine | Content: the respiratory system, 30 files and the mirror (step 5) | none | CX | `validate-content` passes for them; **checkpoint: their golden entries** | |
+| CX | design | The organs' runtime descriptors: tier rules and wording, panel sections, tree, presets, search fields, label priorities, duct shade; `npm run regions` again (step 4) | none | CU, CW | colour test passes; goldens differ on organ IDs only (decision 2) | |
+| CY | routine | Content: the respiratory system, 30 files and the mirror (step 5) | none | CX | `validate-content` passes for them; goldens differ on organ IDs only | |
 | CZ | routine | Content: the digestive system, 42 files (step 6) | none | CX | the same | |
-| DA | routine | Content: the urinary and endocrine systems and the membranes (16 files), the synonyms (step 7) | none | CX | every organ ID has a file; `validate-content` warns no more; **checkpoint: their golden entries** | |
-| DB | routine | Wrap-up: the organ e2e, full checks in a fresh clone, Playwright, `perf-load`, bench, main chunk, notes, `/m17/` (step 8) | none | everything above | exit criteria ticked; `/m17/` live | |
+| DA | routine | Content: the urinary and endocrine systems and the membranes (16 files), the synonyms (step 7) | none | CX | every organ ID has a file; `validate-content` warns no more; **checkpoint: every new golden entry and any musculoskeletal search change** (decision 2) | |
+| DB | design | Labels: the topmost visible structure wins, generically (step 8) | none | decision 10, CX | layout tests pass; label layout cost within today's; **checkpoint: before-and-after screenshots** | |
+| DC | routine | Wrap-up: the organ e2e, full checks in a fresh clone, Playwright, `perf-load`, bench, main chunk, notes, `/m17/` (step 9) | none | everything above | exit criteria ticked; `/m17/` live | |
 
-Triggers: "begin session CU" to "begin session DB". Every session follows `docs/WORKFLOW_NEW.md` §7: read `docs/HANDOFF.md` and this file, do the one serial task, end with `npm run check`, commit, push to the session branch, tick the row, write `docs/HANDOFF.md`, and stop. None of them needs Blender (the adjacency reads the committed models).
+Triggers: "begin session CU" to "begin session DC". Every session follows `docs/WORKFLOW_NEW.md` §7: read `docs/HANDOFF.md` and this file, do the one serial task, end with `npm run check`, commit, push to the session branch, tick the row, write `docs/HANDOFF.md`, and stop. None of them needs Blender (the adjacency reads the committed models).
 
-**Order:** CU and CV are independent (either first). CW needs CV (its system source is CV's file). CX needs CU and CW. CY, CZ and DA need CX, and run in any order. DB last.
+**Order:** CU and CV are independent (either first). CW needs CV (its system source is CV's file). CX needs CU and CW. CY, CZ and DA need CX, and run in any order (DA last of the three: it holds the golden checkpoint). DB needs CX. DC last.
 
 **User checkpoints**
-- **Decisions 1 to 11 below.** Sessions build them as written unless the user says otherwise. Decisions 2 (golden approvals), 6 (adjacency) and 10 (labels) are the ones most worth a look.
-- **CX: the new IDs' golden entries** (tiers, panels, urls, search, tree, regions), and separately **every changed musculoskeletal search query** (spec §2.3).
-- **CY, CZ, DA: the golden entries of the IDs each one writes** (panels and search).
+- **Decisions 1 to 11 below.** The user answered 2 (one golden checkpoint, at DA), 6 (adjacency: best judgement) and 10 (labels: the topmost visible structure) at the start of CU.
+- **DA: every new golden entry**, and separately **every changed musculoskeletal search query** (spec §2.3).
+- **DB: before-and-after screenshots of the label rule.**
 - **Any change to an existing musculoskeletal ID's golden entry**, other than an approved search change, stops the session that caused it.
 
 ## Exit criteria (from `SPEC-organs.md` §11, M17)
@@ -75,9 +76,9 @@ Triggers: "begin session CU" to "begin session DB". Every session follows `docs/
 - [ ] System, edges, both layers' runtime and authoring halves, registry lines (CW, CX; the registry lines exist since M16 CQ).
 - [ ] Generic `npm run adjacency`, its report and its sanity checks (CV).
 - [ ] All content written and validated; synonyms (CY, CZ, DA).
-- [ ] Panels, tree, presets, search, labels; colours (membranes colour chosen and tested in M16 CQ; the colour-by-region pause in place since M16 CQ; the duct shade) (CX).
-- [ ] New goldens approved; existing goldens unchanged (CX, CY, CZ, DA).
-- [ ] No regression with the organ layers Off: unit and e2e tests, `perf-load`, bench parity, main chunk ≤ 509.5 kB (DB).
+- [ ] Panels, tree, presets, search, labels (DB: the topmost visible structure); colours (membranes colour chosen and tested in M16 CQ; the colour-by-region pause in place since M16 CQ; the duct shade) (CX).
+- [ ] New goldens approved; existing goldens unchanged (DA).
+- [ ] No regression with the organ layers Off: unit and e2e tests, `perf-load`, bench parity, main chunk ≤ 509.5 kB (DC).
 - [ ] `tests/registryIsolation.test.ts` passes with an empty file allowlist; nothing organ-specific outside `src/systems/organs/**`, `content/organs/`, `content/membranes/` and the build files (spec §2.1).
 - [ ] **Hosted copy is live and linked below** (an extra requirement for every milestone). `/m17/`: https://ajmarr04-ux.github.io/SkeletonViewer/m17/
 
@@ -87,11 +88,11 @@ Triggers: "begin session CU" to "begin session DB". Every session follows `docs/
    - CW writes the full schemas, the edge types and the extractors with the content folders still empty, so `validate-content` checks every content file from its first line.
    - CX then switches the runtime from the placeholder to the real tiers, panels, tree and search, so each content session sees its files in the real panel.
    - The cost: CX's goldens are approved with placeholder text in the panels, and every content session changes them again (decision 2).
-2. **Golden checkpoints: one per session that changes organ entries** (CX, CY, CZ, DA). This keeps every session green (WORKFLOW_NEW §2 rule 3) at the cost of four short approvals.
-   - CX, CY, CZ and DA each end with `npm run golden`, a list of the differences grouped by file and ID, and `--write --force` only after the user approves.
-   - A difference on a musculoskeletal ID stops the session, unless it is a search change the user approves (spec §2.3).
-   - CU, CV and CW must leave the goldens unchanged.
-   - **Alternative, if the user prefers:** one checkpoint at the end of DA, with CX–CZ ending green except for the golden comparison, whose differences must all be organ IDs (each handoff says so).
+2. **One golden checkpoint, at the end of DA** (the user's choice at the start of CU; the plan proposed one per session).
+   - CU, CV and CW must leave the goldens unchanged and end fully green.
+   - CX, CY and CZ end green **except for the golden comparison**, whose differences must all be organ-system IDs. Each of them runs `npm run golden`, checks that no musculoskeletal ID's entry changed, and says so in its notes and handoff. A musculoskeletal difference stops the session.
+   - **Musculoskeletal search changes** (spec §2.3: a query's top 10 may now include organs) are listed by CX and approved at DA's checkpoint with the rest.
+   - DA ends with `npm run golden`, the differences grouped by file and ID, and `--write --force` only after the user approves; then `npm run check` passes in full again.
 3. **A transitive tier step** (spec §6.2: a duct's tier 2 is "its whole branching tree", and the engine has no such step).
    - A generic `transitive?: true` on a `follow` step: follow the named edge types repeatedly from what each round reached, until nothing new is found (cycles are safe).
    - Unit tests are in `tests/graphQuery.test.ts` on a synthetic graph and on the fixture.
@@ -124,10 +125,14 @@ Triggers: "begin session CU" to "begin session DB". Every session follows `docs/
    - Uncertain anatomy goes to QUESTIONS from 154. The 11 one-sided bronchi and lobes are written by hand; the 24 twins come from `content:mirror`.
    - The caecum, ileum, rectum and anal canal get content and the "No 3D model" note, like the wisdom teeth.
 9. **Regions are re-run in CX.** With tier rules in place, the four structures without a mesh can inherit regions through their tier-1 neighbours (M13 BL), so `npm run regions` is re-run and their `regions.json` golden entries are part of CX's checkpoint. If one still has none, it is listed, not forced.
-10. **Labels** (spec §7.2: "organs take label priority over muscles when the organs layer is the focus layer").
-    - First try the existing rule (the focus layer wins ties within 10 % size) with the organ kinds' `labelPriority` ranked against the muscles'.
-    - CX checks it on a thorax view (organs focus, muscles On): the lung lobes and the trachea must be labelled where a muscle of similar size competes.
-    - If the existing rule isn't enough, the fix is generic (a stronger focus-layer weight for every layer), with a unit test; nothing organ-specific.
+10. **Labels: the topmost visible structure wins** (spec §7.2 says "organs take label priority over muscles when the organs layer is the focus layer"; the user asked, at the start of CU, for a rule that labels the structure actually visible).
+    - Today a label is placed by priority and size, with the focus layer winning ties within 10 %, whether or not its structure is hidden behind another drawn structure. With organs inside the ribs and muscles, that labels what can't be seen.
+    - The rework is generic and gets its own design session, **DB** (labels), after CX:
+      - a label candidate counts only if its structure is visible at its anchor: the first solid surface along the camera ray to the anchor belongs to that structure, or every surface in front of it is ghosted;
+      - among visible candidates, the existing priority and size rules apply;
+      - the visibility test reuses the pick BVHs and runs only at rest, so the measured label layout cost (`LABELS=1 npm run bench-container`) stays within today's.
+    - Unit tests on the pure layout; an e2e check on a thorax view with organs, ribs and muscles drawn (organs ghosted under solid muscles: the muscles are labelled; muscles ghosted: the organs are).
+    - Any change to which labels the musculoskeletal views show is a visible change, not a golden one (labels aren't in the goldens); DB shows before-and-after screenshots of three views for the user.
 11. **The duct shade** (spec §7.3) is `shades.duct` on the organs layer if a shade passes `tests/colourVision.test.ts` against every colour it can meet; otherwise ducts use the organ colour and the note says why. It is chosen in CX.
 
 ---
@@ -150,13 +155,17 @@ Spec §6.1 edge types in `src/systems/organs/edges.ts` (labels must not collide 
 
 ## Step 4 (CX): runtime descriptors
 
-Spec §6.2 tier rules with `wording`, spec §7.2 panel sections, the `byField` tree, the five presets, search fields (`name`, `common`, `synonyms`, `latin`) and the noun, label priorities, the duct shade. `npm run regions`. Unit tests for the organ tiers on a few IDs (a lobe, a segmental bronchus, the thyroid, the pleura). Golden checkpoint (decision 2).
+Spec §6.2 tier rules with `wording`, spec §7.2 panel sections, the `byField` tree, the five presets, search fields (`name`, `common`, `synonyms`, `latin`) and the noun, label priorities, the duct shade. `npm run regions`. Unit tests for the organ tiers on a few IDs (a lobe, a segmental bronchus, the thyroid, the pleura). `npm run golden`: differences on organ IDs only, musculoskeletal search changes listed for DA (decision 2).
 
 ## Steps 5–7 (CY, CZ, DA): content
 
-Spec §7.1. Each session: write its files, `npm run content:mirror`, `npm run validate-content`, read a few panels in a `vite build` + `vite preview` page, golden checkpoint. DA adds the synonyms of spec §7.1 and ends with no "content pending" warning.
+Spec §7.1. Each session: write its files, `npm run content:mirror`, `npm run validate-content`, read a few panels in a `vite build` + `vite preview` page, `npm run golden` (organ IDs only). DA adds the synonyms of spec §7.1, ends with no "content pending" warning, and holds the golden checkpoint (decision 2).
 
-## Step 8 (DB): wrap-up
+## Step 8 (DB): labels
+
+Decision 10. The visibility rule in `src/scene/labels.ts` and `LabelProbe`, generic; layout unit tests; the thorax e2e; label layout cost measured before and after; screenshots for the user.
+
+## Step 9 (DC): wrap-up
 
 - **The organ e2e of spec §10** (without the section part, which is M18's): organs On → click a lobe → the lung is selected → click again → the lobe → Show connections → Show neighbours (the diaphragm and ribs appear with bones and muscles On) → Back ×3.
 - **Checks:** `npm run check` in a fresh clone (`node_modules` symlinked); Playwright, both projects, in the background with a log grep; `perf-load` and `bench-container` against M16 (organs Off for parity; `EVERY=1` for organs On); the main-chunk size.
@@ -171,3 +180,30 @@ Spec §7.1. Each session: write its files, `npm run content:mirror`, `npm run va
 - M16 merged as `a239e9c` (ajmarr04-ux/SkeletonViewer#37); `/m16/` live (the user confirmed). Frozen in `deploy/pages.json`, `current` 17.
 - Counted from `content/organ-ids.json` for the content sessions: files to write by hand per organ system are respiratory 30 (organ 4, part 6, duct 20), digestive 42 (organ 18, part 19, duct 5), urinary 4, endocrine 7, membranes 5. That's 88, plus 24 mirrored.
 - Found while planning: the colour-by-region pause (spec §7.3) and the membranes colour were already done in M16 CQ, so they're no longer M17 tasks. The tier engine has no transitive step, and presets can't isolate a group (decisions 3, 5).
+
+### CU (2026-12-04, design)
+- **The user's answers to the plan:** decision 2 → one golden checkpoint, at the end of DA; decision 6 → best judgement, no mistakes; decision 10 → rework the label rule so the topmost visible structure is labelled. The plan was updated:
+  - decision 2 rewritten; decision 10 rewritten;
+  - a new design session **DB** (labels), so the wrap-up is now **DC**;
+  - the checkpoint list and exit criteria follow.
+- **Transitive tier step** (decision 3): `transitive?: true` on a `follow` step (`src/graph/types.ts`, `src/graph/query.ts`).
+  - Round after round from what the last round reached, each round in the step's order; the source never counts as found; cycles end the walk; parts are expanded in the output but never walked from; `exclude` applies as for a plain step.
+  - 5 tests in `tests/graphQuery.test.ts` on a synthetic tree with a cycle and a part.
+  - **On the fixture:** the widgets' tier 2 was worded "its whole gear train" but followed the meshing one step past tier 1. It is now transitive, so the wording is true. Spring 1 and gear 1 now reach gear 4 (`tests/fixture.test.ts`); gear 2's tier 2 and the fixture e2e are unchanged.
+- **`byField` tree builder** (decision 4): `src/tree/byField.ts`, `ByFieldTreeSpec` in `src/systems/types.ts`, wired in `src/tree/build.ts`; `TreeEntry.group` typed in `src/tree/leaves.ts`.
+  - It groups a layer's rows by an ID table field (one value or a list): a structure is listed under each value, in the spec's order then table order.
+  - Parts stay under their structure and are never listed at the top, so it avoids the `byKind` double listing noted in M16 CQ.
+  - A structure with no value goes under `other`, or the build fails; an unlisted value fails the build (catches typos).
+  - Tests: `tests/treeByField.test.ts`, synthetic rows plus the fixture's widget rows grouped by `kind`. The fixture's own tree stays `byKind`.
+- **Presets that isolate a group** (decision 5): `PresetDescriptor.group` (`src/systems/types.ts`).
+  - `applyLayerPreset` (now async, synchronous for a preset without a group) loads the group's tree chunk if needed, sets the modes, then isolates the group and frames it once its layer shows.
+  - `presetOf(modes, grp)`: a preset with a group matches only while its group is isolated, and wins over a layers-only preset with the same modes. A preset without one matches whatever is isolated, as before; the Layers panel passes the store's `grp`.
+  - The composer says the group preset's own message instead of the isolation message when both change in one action, however many layers changed (`layersAnnouncement`'s new `grp` argument, passed only when the isolation changed).
+  - Side effect: isolating a preset's group from the sidebar with its layer Off also matches that preset, so it is announced and pressed as the preset (the same state).
+  - **On the fixture:** a demo preset "Gears" (bones and widgets on, `widgets.gear` isolated); unit test in `tests/fixture.test.ts`; e2e in `tests/e2e/fixture.spec.ts` (URL, isolation, solid widgets, pressed state, one message, another preset leaves the group isolated).
+- **Checks:**
+  - `npm run check` passes; Vitest 973 tests, all six goldens unchanged.
+  - Playwright: fixture project 11 passed; app `layers.spec.ts` and `announce.spec.ts` 22 passed.
+- **Docs:** `STATUS.md` §2 (the fixture), §4 (`presets`, `tree`) and §9 (tier steps); CLAUDE.md rows for the tree builders, the tier engine and the Layers panel.
+- **ADDING-A-SYSTEM finding:** a new system should know these three exist (step 5: tree builders and presets; tier rules' steps). M19 adds them to the doc.
+

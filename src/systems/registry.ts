@@ -298,11 +298,17 @@ export function presetModes(id: PresetId): Record<LayerId, LayerMode> {
 }
 export const presetDescriptor = (id: PresetId): PresetDescriptor => PRESETS.find((x) => x.id === id)!;
 
-/** The first preset the layers match, if any. */
-export function presetOf(modes: Readonly<Record<LayerId, LayerMode>>): PresetId | null {
-  for (const p of PRESETS) {
+/**
+ * The preset the layers (and the isolated group) match, if any: a preset with
+ * a `group` while that group is isolated comes first; otherwise the first
+ * preset without one whose modes match (the isolation doesn't matter to it).
+ */
+export function presetOf(modes: Readonly<Record<LayerId, LayerMode>>, grp: string | null = null): PresetId | null {
+  const matches = (p: PresetDescriptor & { id: PresetId }) => {
     const want = presetModes(p.id);
-    if (LAYER_IDS.every((l) => modes[l] === want[l])) return p.id;
-  }
+    return LAYER_IDS.every((l) => modes[l] === want[l]);
+  };
+  if (grp !== null) for (const p of PRESETS) if (p.group === grp && matches(p)) return p.id;
+  for (const p of PRESETS) if (p.group === undefined && matches(p)) return p.id;
   return null;
 }

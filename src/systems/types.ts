@@ -238,7 +238,7 @@ export type PanelChrome = {
  * 10). Each spec names a generic builder in `src/tree/`; the per-layer facts
  * (labels, kind order, names) are data here.
  */
-export type TreeSpec = HierarchyTreeSpec | RegionCompartmentTreeSpec | ByJointTreeSpec | ByKindTreeSpec;
+export type TreeSpec = HierarchyTreeSpec | RegionCompartmentTreeSpec | ByJointTreeSpec | ByKindTreeSpec | ByFieldTreeSpec;
 
 /** A lazy layer's own sidebar root: its key is the layer's ID (group keys are `<layer>.<path>`). */
 export type TreeRootSpec = {
@@ -300,6 +300,22 @@ export type ByKindTreeSpec = {
   kinds: readonly { kind: string; label: string }[];
   /** A joint node's name under a kind ("Discs: Intervertebral joint L4–L5"). */
   nodeName(kindLabel: string, jointLabel: string): string;
+};
+
+/**
+ * By a field of the ID table rows (M17 CU): value → structure → parts. A
+ * structure with several values (a list field) is listed under each; parts sit
+ * under their structure. Group keys are `<layer>.<value>`.
+ */
+export type ByFieldTreeSpec = {
+  builder: "byField";
+  root: TreeRootSpec;
+  /** The ID table field (one value or a list of values). */
+  field: string;
+  /** Every value the field may have, in tree order, with its node's label and name ("Respiratory", "Respiratory system"). */
+  values: readonly { value: string; label: string; name: string }[];
+  /** Where a structure without a value goes; without it, such a structure is an error. */
+  other?: { key: string; label: string; name: string };
 };
 
 /** A kind's subtype (a muscle part's `partType`). */
@@ -387,6 +403,12 @@ export type PresetDescriptor = {
   modes: Readonly<Record<string, LayerMode>>;
   /** The depth layer's stop the preset sets; the depth is kept when absent. */
   depth?: number;
+  /**
+   * A tree group the preset isolates after setting the modes (M17 CU; the
+   * organ systems). Pressed only while that group is isolated; a preset
+   * without one leaves the isolation as it is.
+   */
+  group?: string;
 };
 
 export type SystemDescriptor = {

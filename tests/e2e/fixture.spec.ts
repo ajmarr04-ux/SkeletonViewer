@@ -372,3 +372,33 @@ test("the sidebar has a row per system; the demo's tree chunk loads only when it
   expect(fetched).toEqual(["demo"]);
   expect(errors).toEqual([]);
 });
+
+// M17 CU (plan decision 5): a preset with a group sets its modes, then isolates
+// the group (loading its tree chunk first); pressed only while that group is
+// isolated; one message for the whole action.
+test("a preset that isolates a group: modes, the group in the URL, pressed state and one message", async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("./?lod=low&debug");
+  await bonesShown(page);
+  await openPanel(page);
+  const gears = page.getByTestId("layers-preset-gears");
+  await expect(gears).toHaveText("Gears");
+  await expect(gears).toHaveAttribute("aria-pressed", "false");
+  await gears.click();
+  await expect(page).toHaveURL(/layers=b:on,c:off,l:off,m:off,w:on(&|$)/);
+  await expect(page).toHaveURL(/grp=widgets\.gear(&|$)/);
+  await expect(gears).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("announcer")).toHaveText(/^Gears: widgets on, gears isolated\./);
+  await expect.poll(() => page.evaluate(() => window.__viewer!.state().grp)).toBe("widgets.gear");
+  await expect
+    .poll(() => page.evaluate(() => ["widget_gear_1", "widget_gear_4", "widget_lever_1"].map((id) => window.__viewer!.solidNow(id))), { timeout: 60_000 })
+    .toEqual([true, true, false]);
+  // Another preset leaves the group isolated but is the one pressed; the gears preset no longer is.
+  await page.getByTestId("layers-preset-skeleton").click();
+  await expect(page).toHaveURL(/grp=widgets\.gear(&|$)/);
+  await expect(page.getByTestId("layers-preset-skeleton")).toHaveAttribute("aria-pressed", "true");
+  await expect(gears).toHaveAttribute("aria-pressed", "false");
+  expect(errors).toEqual([]);
+});

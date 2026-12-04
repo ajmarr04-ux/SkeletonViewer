@@ -61,6 +61,13 @@ export type TierStep =
       order?: TierOrder;
       /** Leave out what these step names reach from the structure (with their parts). */
       exclude?: string | readonly string[];
+      /**
+       * Keep following the step names from what each round reached, until a
+       * round finds nothing new (M17 CU; a duct's whole branching tree). Each
+       * source's targets are listed round by round, each round in the step's
+       * order; cycles end the walk. Parts are expanded in the output only.
+       */
+      transitive?: true;
     }
   /** Another tier of the same kind, evaluated in full. */
   | { tier: string }
