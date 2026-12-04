@@ -1,22 +1,21 @@
-# Handoff — written 2026-12-04 at the end of M17 session CV
+# Handoff — written 2026-12-04 at the end of M17 session CW
 
 ## Next session
-**Session CW** ("begin session cw", plan step 3, design): the organs' relationships, authoring side:
-- the six edge types in `src/systems/organs/edges.ts` (labels must not collide with the musculoskeletal ones);
-- per kind in the layers' `content.ts`: the spec §7.1 schema (replacing `placeholderSchema`), `bodyWords`, the `edges` extractor;
-- the system content half: `assets/build/adjacency-organs.json` as a `source` of `adjacent_to` edges (as `located_in`);
-- `validate-content` checks targets and kinds; `docs:tables`.
-`validate-content` must pass with the content folders empty; the goldens stay unchanged.
+**Session CX** ("begin session cx", plan step 4, design): the organs' runtime descriptors:
+- tier rules and their wording per kind (spec §6.2; the transitive step for the duct tree exists since CU);
+- panel sections (spec §7.2: Parts / Part of, Organ system, Continuous with, Branches from / Gives off, Drains into / Receives, Covers / Covered by, Lies against grouped by layer, Hormones, Functions, Clinical note);
+- the tree by organ system (`byField` on `group`), the presets (Organs, Respiratory, Digestive, Urinary, Endocrine; preset `group` exists since CU), search fields, label priorities, the duct shade (decision 11);
+- `npm run regions` again (decision 9).
+CX ends green **except for golden differences, all on organ IDs** (decision 2); a musculoskeletal difference stops the session. List any musculoskeletal search change for DA's checkpoint.
 
 ## State
-- CV done: `npm run adjacency` (script, lib, report with the spec's sanity table, overrides file, `-- --check` in `npm run check`, `tests/adjacency.test.ts` on the fixture's boxes).
-- The organs' run: 818 pairs (`assets/build/adjacency-organs.json`, `assets/build/REPORT-adjacency.md`). Every spec sanity pair is found except kidney ↔ quadratus lumborum (QUESTIONS 154; nearest 15–22 mm, default: no edge) and stomach ↔ spleen (QUESTIONS 155; the spleen isn't built).
-- `npm run check` passes; goldens unchanged.
+- CW done: six edge types, the full schemas, extractors and checks per kind, `adjacent_to` from the measured file (820 pairs, incl. the two QUESTIONS 154 overrides), shipped in the organs chunks only.
+- `npm run check` passes (995 tests); goldens unchanged; main chunk unchanged; musculoskeletal chunks byte-identical.
 
 ## Things the next session must know
-- The edge file's pairs are undirected (`a` before `b` in ID order) and hold structures with a mesh only; `ways` gives each measured direction. `adjacent_to` is symmetric (spec §6.1), so CW emits one edge per pair; the wholes (lungs, liver) reach theirs through their parts in the tier rules.
-- Pairs reach musculoskeletal structures (bones, muscles, ligaments, cartilage) only as edges: no bone or muscle rule may name `adjacent_to` (decision 7), and the goldens prove it.
-- A structure and its own part are never paired (the stomach and its mucosa); sibling parts are.
-- Re-run `npm run adjacency` after any model or ID change; `--check` fails otherwise.
+- Step names are edge IDs and inverse labels: `part_of_organ` / `has organ part`, `branches_from` / `gives off`, `drains_into` / `receives`, `continuous_with`, `covers` / `covered by`, `adjacent_to`.
+- `part_of_organ` edges exist only once content files exist; the tier engine's parts expansion uses the ID table, so tiers can rely on that.
+- The organ part types are a constant in `src/systems/organs/schema.ts` (`ORGAN_PART_TYPES`); move them to the kind's `partTypes` if the panel needs them.
+- No content files exist yet; `contentPending` stays on both layers until DA.
 - The Vite **dev** server fails on `virtual:skeleton-graph`; use `npx vite build` + `npx vite preview`.
 - QUESTIONS: the next is 156.

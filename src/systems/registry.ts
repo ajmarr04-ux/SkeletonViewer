@@ -262,6 +262,14 @@ export const EDGE_TYPES: readonly EdgeTypeDescriptor[] = [
   ...SYSTEMS.flatMap((s): readonly EdgeTypeDescriptor[] => ("edgeTypes" in s ? s.edgeTypes : [])),
   REGIONS.edgeType,
 ];
+/**
+ * The lazy layers an edge type may ship in: its own system's, for a type with
+ * `shipsWithOwnSystem` (M17 CW, plan decision 7); undefined for any other type.
+ */
+export function edgeTypeShipLayers(type: string): ReadonlySet<LayerId> | undefined {
+  const s = SYSTEMS.find((x) => "edgeTypes" in x && (x.edgeTypes as readonly EdgeTypeDescriptor[]).some((t) => t.id === type && t.shipsWithOwnSystem));
+  return s ? new Set(layersOfSystem(s.id).filter((l) => l !== EAGER_LAYER)) : undefined;
+}
 /** The body regions' membership edge type's ID (`located_in`). */
 export const LOCATED_IN: string = REGIONS.edgeType.id;
 

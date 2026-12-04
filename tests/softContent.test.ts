@@ -269,6 +269,8 @@ describe("validateSoftContent: rules", () => {
 // --- Derived data (plan decision 9): the rule's fixture tests are in tests/graph.test.ts since M12 AZ ---
 /** The fixture's graph: two pair joints in one functional joint (elbow_left), flexion against extension. */
 const FIXTURE_JSON: Record<string, unknown> = {
+  // The organs system's measured neighbours (M17 CW): none in the fixture.
+  "assets/build/adjacency-organs.json": { pairs: [] },
   "content/articulations.json": [
     { a: "bone_a_left", b: "bone_b_left", joint: "hinge_left", name: "Hinge" },
     { a: "bone_a_left", b: "bone_c_left", joint: "pair2_left", name: "Pair 2" },

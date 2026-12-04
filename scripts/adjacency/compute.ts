@@ -161,7 +161,7 @@ function report(
         const best = probes.sort((p, q) => q.m.share - p.m.share || p.m.min - q.m.min)[0];
         text = best ? `none; nearest \`${best.y}\`: ${pct(best.m.share)} within ${opts.distance * 1000} mm, ${mm(best.m.min)} mm at the closest` : "none (nothing to measure)";
       }
-      lines.push(`| ${c.label} | \`${a}\` | ${text} | ${found.length ? "found" : `**missing**${c.question ? ` (QUESTIONS ${c.question})` : ""}`} |`);
+      lines.push(`| ${c.label} | \`${a}\` | ${text} | ${found.length ? (found.every((f) => f.p.override) ? "added by hand (override)" : "found") : `**missing**${c.question ? ` (QUESTIONS ${c.question})` : ""}`} |`);
     }
   }
 

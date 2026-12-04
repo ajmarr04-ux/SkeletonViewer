@@ -1,14 +1,16 @@
-// The organs system's authoring half: no sources, nodes or rules across layers
-// yet (M17 CW adds the adjacency edges as a source). `adjacency`: what
-// `npm run adjacency` measures (M17 CV, plan decision 6), with the spec §6.3
-// sanity checks.
-import { defineSystemContent } from "../contentTypes";
+// The organs system's authoring half. `adjacency`: what `npm run adjacency`
+// measures (M17 CV, plan decision 6), with the spec §6.3 sanity checks; the
+// rule `adjacentTo` turns its committed file into `adjacent_to` edges (M17 CW).
+//
+// `adjacent_to` is a derived type (spec §6.1: computed, never written by a
+// content file), so it comes from a rule that reads the measured file, not from
+// a source: the compiler then refuses it in any front matter.
+import type { Edge } from "../../graph/types";
+import { defineSystemContent, type AdjacencySpec, type GraphContext } from "../contentTypes";
 
 const ribs = (side: "left" | "right") => Array.from({ length: 12 }, (_, i) => `rib_${i + 1}_${side}`);
 
-export const organsContent = defineSystemContent({
-  id: "organs",
-  adjacency: {
+const ADJACENCY = {
     sources: ["organs", "membranes"],
     out: "assets/build/adjacency-organs.json",
     report: "assets/build/REPORT-adjacency.md",
@@ -28,5 +30,16 @@ export const organsContent = defineSystemContent({
       { label: "Stomach ↔ spleen", a: ["stomach"], b: [], absent: "the spleen is lymphoid and isn't built yet (spec §6.3)", question: 155 },
       { label: "Thyroid ↔ trachea", a: ["thyroid_gland"], b: ["trachea"] },
     ],
-  },
+} as const satisfies AdjacencySpec;
+
+/** Every measured (or hand-added) pair of the adjacency file, one symmetric `adjacent_to` edge each, in the file's order. */
+export function adjacentTo(_edges: readonly Edge[], ctx: GraphContext): Edge[] {
+  const file = ctx.readJson(ADJACENCY.out) as { pairs: { a: string; b: string }[] };
+  return file.pairs.map((p) => ({ from: p.a, type: "adjacent_to", to: p.b }));
+}
+
+export const organsContent = defineSystemContent({
+  id: "organs",
+  adjacency: ADJACENCY,
+  rules: [adjacentTo],
 });

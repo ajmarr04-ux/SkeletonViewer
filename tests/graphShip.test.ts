@@ -12,7 +12,7 @@ import { decodeEdges, encodeEdges } from "../src/graph/codec";
 import { shipEdges } from "../src/graph/ship";
 import type { Edge } from "../src/graph/types";
 import { relatedAt } from "../src/scene/isolation";
-import { EAGER_LAYER, EDGE_TYPES, LAZY_LAYERS, LAYER_IDS, layerOfKind, type LazyLayerId } from "../src/systems/registry";
+import { EAGER_LAYER, EDGE_TYPES, edgeTypeShipLayers, LAZY_LAYERS, LAYER_IDS, layerOfKind, type LazyLayerId } from "../src/systems/registry";
 
 type GoldenTiers = Record<string, { t1: string[]; t2: string[]; ant?: string[] }>;
 const golden = JSON.parse(readFileSync(new URL("./golden/tiers.json", import.meta.url), "utf8")) as GoldenTiers;
@@ -67,6 +67,29 @@ describe("shipping rule", () => {
     expect(names(out.muscles!)).toEqual(["m1-b1", "m1-l1", "l1-m1"]);
     expect(names(out.ligaments!)).toEqual(["m1-l1", "l1-j1", "l1-m1"]);
   });
+  it("ships a type with onlyIn in those chunks only (M17 CW: an organ lying against a bone)", () => {
+    const layerOf = (id: string) => ({ b1: "bones", m1: "muscles", o1: "organs", o2: "organs", p1: "membranes" })[id];
+    const out = shipEdges(
+      [
+        { from: "b1", type: "near", to: "o1" },
+        { from: "m1", type: "near", to: "o1" },
+        { from: "o1", type: "near", to: "p1" },
+        { from: "o1", type: "near", to: "o2" },
+      ],
+      { eager: "bones", lazy: ["muscles", "organs", "membranes"], layerOf, isSymmetric: () => true, onlyIn: (t) => (t === "near" ? new Set(["organs", "membranes"]) : undefined) },
+    );
+    const names = (es: Edge[]) => es.map((e) => `${e.from}-${e.to}`);
+    expect(names(out.bones!)).toEqual([]);
+    expect(names(out.muscles!)).toEqual([]);
+    expect(names(out.organs!)).toEqual(["b1-o1", "m1-o1", "o1-p1", "o1-o2"]);
+    expect(names(out.membranes!)).toEqual(["o1-p1"]);
+  });
+  it("on the real graph: every adjacent pair ships in the organs system's chunks, none in the main chunk", () => {
+    const shipped = shippedEdges(EDGES);
+    const near = EDGES.filter((e) => edgeTypeShipLayers(e.type));
+    expect(near.length).toBeGreaterThan(0);
+    for (const e of shipped[EAGER_LAYER]!) expect(edgeTypeShipLayers(e.type), key(e)).toBeUndefined();
+  });
   it("on the real graph: every edge ships with its from's layer, and with its to's lazy layer", () => {
     const shipped = shippedEdges(EDGES);
     const has = Object.fromEntries(Object.entries(shipped).map(([c, es]) => [c, new Set(es.map(key))]));
@@ -75,9 +98,13 @@ describe("shipping rule", () => {
       return l && l !== EAGER_LAYER ? l : EAGER_LAYER;
     };
     for (const e of EDGES) {
-      expect(has[home(e.from)]!.has(key(e)), key(e)).toBe(true);
+      const only = edgeTypeShipLayers(e.type) as ReadonlySet<string> | undefined;
+      const may = (c: string) => !only || only.has(c);
+      if (may(home(e.from))) expect(has[home(e.from)]!.has(key(e)), key(e)).toBe(true);
       const to = LAYER.get(e.to);
-      if (to && (to !== EAGER_LAYER || SYMMETRIC.has(e.type))) expect(has[to]!.has(key(e)), key(e)).toBe(true);
+      if (to && (to !== EAGER_LAYER || SYMMETRIC.has(e.type)) && may(to)) expect(has[to]!.has(key(e)), key(e)).toBe(true);
+      // A type that ships with its own system only (M17 CW, decision 7): in one of its chunks, never another.
+      if (only) for (const [c, set] of Object.entries(has)) expect(set.has(key(e)), `${key(e)} in ${c}`).toBe(only.has(c) && (c === home(e.from) || c === to));
     }
     // Nothing else: the eager chunk holds only edges from the eager layer or from a joint node.
     for (const e of shipped[EAGER_LAYER]!) expect([undefined, EAGER_LAYER]).toContain(LAYER.get(e.from));

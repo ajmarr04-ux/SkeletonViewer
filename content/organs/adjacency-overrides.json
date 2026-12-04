@@ -1,5 +1,16 @@
 {
  "$comment": "Hand overrides of the measured neighbours (SPEC-organs §6.3; M17 plan decision 6). Each entry: {a, b, reason}; the reason is one line; at least one of a and b is an organs-system structure. `npm run adjacency` applies them and fails on one that names an unknown ID or changes nothing. A missing expected neighbour goes to content/QUESTIONS.md, never here from memory.",
- "add": [],
+ "add": [
+  {
+   "a": "kidney_left",
+   "b": "quadratus_lumborum_left",
+   "reason": "Posterior relation across the renal fascia and perirenal fat, which aren't modelled (15.3 mm in the source; QUESTIONS 154, answered b)."
+  },
+  {
+   "a": "kidney_right",
+   "b": "quadratus_lumborum_right",
+   "reason": "Posterior relation across the renal fascia and perirenal fat, which aren't modelled (22.2 mm in the source; QUESTIONS 154, answered b)."
+  }
+ ],
  "remove": []
 }

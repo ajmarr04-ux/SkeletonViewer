@@ -24,6 +24,13 @@ export type EdgeTypeDescriptor = {
   symmetric: boolean;
   /** Computed by a rule from other edges (spec §4.4); never written by an authoring file. */
   derived?: boolean;
+  /**
+   * Ships only in the lazy chunks of the system that registers the type (M17
+   * plan decision 7): an edge that reaches another system's structures (an
+   * organ lying against a bone) rides in its own system's chunks, never in the
+   * other system's or the main chunk, so that system's views and chunks don't change.
+   */
+  shipsWithOwnSystem?: true;
 };
 
 /** A graph node that isn't a structure (a joint): named so the endpoint check passes and a panel can show it. */

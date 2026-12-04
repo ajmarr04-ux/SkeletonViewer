@@ -97,6 +97,7 @@ Types: `src/systems/types.ts` (runtime), `src/systems/contentTypes.ts` (authorin
 | `label`, `inverse` | Forward and backward names; a tier step or panel section may follow the inverse label backwards (`null`: never, or symmetric) | `byLabel`, in the tier engine and `src/panel/model.ts` |
 | `symmetric` | Stored once as `from < to`, read from either end | `compileGraph`, `createGraph`, `shipEdges` |
 | `derived` | Computed by a rule; a file that writes it is an error | `compileGraph` |
+| `shipsWithOwnSystem` | M17 CW: ships only in its own system's lazy chunks, never another system's or the main chunk (an organ lying against a bone; decision 7) | `edgeTypeShipLayers` (registry), `shipEdges` |
 
 ### `LayerDescriptor` (`layer.ts`)
 
@@ -164,7 +165,7 @@ Types: `src/systems/types.ts` (runtime), `src/systems/contentTypes.ts` (authorin
 | `listedKeys` | Side-free keys the layer's rules name; each must exist | `softValidate.ts` |
 | `patches` | The overlay's patches, shipped in the content chunk for the tints | `softCompile.ts`, `readLayerPatches` |
 
-`KindContent`: `schema` (zod, strict), `bodyWords` (`{ min, max }`), `edges` (front matter → edges), `validate` (one entry's cross-file checks, given an `EntryCheck`). `SystemContent`: `id`, `sources` (edges from JSON files, each with its `where`), `nodes` (non-structure graph nodes: the 404 joints), `rules` (run after every layer's rules), `adjacency` (M17 CV: what `npm run adjacency` measures for the system: source layers, files, thresholds, the report's sanity checks).
+`KindContent`: `schema` (zod, strict), `bodyWords` (`{ min, max }`), `edges` (front matter → edges), `validate` (one entry's cross-file checks, given an `EntryCheck`). `SystemContent`: `id`, `sources` (edges from JSON files, each with its `where`), `nodes` (non-structure graph nodes: the 404 joints), `rules` (run after every layer's rules), `adjacency` (M17 CV: what `npm run adjacency` measures for the system: source layers, files, thresholds, the report's sanity checks). The organs' system rule `adjacentTo` turns the measured file into `adjacent_to` edges (M17 CW).
 
 ### `build.json` (beside `layer.ts`; schema `src/systems/buildSchema.ts`)
 
@@ -205,8 +206,14 @@ Every relationship is a typed edge, compiled at build time from the authoring fi
 | `antagonist_of` | antagonist of | no | derived | 2,768 | muscle → muscle 1,960; muscle_part → muscle 640; muscle → muscle_part 104; muscle_part → muscle_part 64 | rule `synergistsAndAntagonists` (muscles) 2,768 |
 | `adjacent_tooth` | adjacent tooth | no | derived | 60 | tooth → tooth 60 | rule `adjacentToothEdges` (bones) 60 |
 | `shares_joint_with` | shares a joint with | yes | derived | 1,509 | ligament ↔ ligament 963; disc ↔ disc 253; disc ↔ ligament 165; ligament ↔ meniscus 102; cartilage ↔ ligament 22; meniscus ↔ meniscus 4 | rule `sharesJointEdges` (musculoskeletal) 1,509 |
+| `part_of_organ` | part of organ (has organ part) | no | authored | 0 | none | none |
+| `branches_from` | branches from (gives off) | no | authored | 0 | none | none |
+| `drains_into` | drains into (receives) | no | authored | 0 | none | none |
+| `continuous_with` | continuous with | yes | authored | 0 | none | none |
+| `covers` | covers (covered by) | no | authored | 0 | none | none |
+| `adjacent_to` | lies against | yes | derived | 820 | muscle ↔ organ_part 111; muscle ↔ organ 69; duct ↔ organ_part 68; duct ↔ muscle 56; duct ↔ duct 48; organ_part ↔ organ_part 47; gland ↔ muscle 38; bone ↔ organ 35; organ ↔ organ_part 35; bone ↔ organ_part 33; duct ↔ membrane 31; duct ↔ organ 29; organ ↔ tooth 24; organ ↔ organ 23; bone ↔ duct 21; muscle_part ↔ organ 21; membrane ↔ organ_part 20; membrane ↔ muscle 16; muscle_part ↔ organ_part 12; duct ↔ muscle_part 10; ligament ↔ organ 9; membrane ↔ organ 9; bone ↔ gland 8; ligament ↔ organ_part 7; disc ↔ gland 5; gland ↔ gland 5; gland ↔ organ 5; duct ↔ ligament 4; duct ↔ gland 3; gland ↔ ligament 3; gland ↔ organ_part 3; membrane ↔ muscle_part 3; organ_part ↔ tooth 3; duct ↔ tooth 2; gland ↔ muscle_part 2; disc ↔ organ_part 1; membrane ↔ membrane 1 | rule `adjacentTo` (organs) 820 |
 | `located_in` | located in (contains) | no | authored | 2,599 | muscle → region 1,096; ligament → region 478; bone → region 339; muscle_part → region 303; tooth → region 72; disc → region 60; organ → region 58; duct → region 54; organ_part → region 47; cartilage → region 44; meniscus → region 22; gland → region 17; membrane → region 9 | `assets/build/located-in.json` 2,599 |
-| **14 types** | | | | **20,239** | | |
+| **20 types** | | | | **21,059** | | |
 <!-- /generated:edge-types -->
 
 Notes:
