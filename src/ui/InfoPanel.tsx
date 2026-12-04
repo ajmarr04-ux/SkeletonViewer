@@ -539,6 +539,13 @@ function LinksSection({ s }: { s: Extract<SectionModel, { render: "links" }> }) 
         s.empty !== undefined && <Empty s={s} />
       ) : s.nameOnly ? (
         <p>{s.links.map((l) => l.label).join(", ")}</p>
+      ) : s.byLayer ? (
+        s.byLayer.map((g) => (
+          <div key={g.layer} data-testid={`${s.testId}-${g.layer}`}>
+            <h4>{g.title}</h4>
+            <LinkList links={g.links} />
+          </div>
+        ))
       ) : (
         <LinkList links={s.links} highlight={s.highlight} />
       )}

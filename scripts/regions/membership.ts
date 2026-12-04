@@ -107,15 +107,19 @@ const notAdmittedSet = new Set(notAdmitted);
 /**
  * Structures without a mesh left with no region, for a reason the regions can't
  * fix (M16 CQ): every part is itself not admitted (the liver while no region
- * admits the organs where its segments are), or it has no parts and its kind
- * has no tier-1 rule to inherit through (the organs until M17). Listed in the
- * report; any other no-mesh structure without a region is an error, as before.
+ * admits the organs where its segments are), or it has no parts and its tier 1
+ * reaches nothing (its kind has no tier-1 rule, as the organs until M17 CX, or
+ * its relationships aren't written yet: the ileum, rectum and anal canal until
+ * their files say what they're continuous with). Listed in the report (M17 plan
+ * decision 9: listed, not forced); any other no-mesh structure without a region
+ * is an error, as before.
  */
 const unplaced: { id: string; why: string }[] = [];
 for (const r of noMesh) {
   if (out.get(r.id)!.regions.length > 0) continue;
   if (r.parts?.length && r.parts.every((p) => notAdmittedSet.has(p) || (!layerOf.has(p) && unplaced.some((u) => u.id === p)))) unplaced.push({ id: r.id, why: "every part is not admitted" });
   else if (!r.parts?.length && !hasTier(r.kind, "t1")) unplaced.push({ id: r.id, why: "no parts, and its kind has no tier-1 rule to inherit through" });
+  else if (!r.parts?.length && (engine.evaluate(r.id, "t1") ?? []).length === 0) unplaced.push({ id: r.id, why: "no parts, and its tier 1 reaches nothing yet (no relationship written)" });
 }
 const unplacedSet = new Set(unplaced.map((u) => u.id));
 for (const id of allIds)

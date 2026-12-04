@@ -108,8 +108,9 @@ const FM: Record<string, unknown> = {
   pair2_only: M("pair2_only", { actions: [act("pair2", "flexion")] }),
 };
 const JSON_FILES: Record<string, unknown> = {
-  // The organs system's measured neighbours (M17 CW): none in the fixture.
+  // The organs system's measured neighbours (M17 CW) and ID table (CX, its parts): none in the fixture.
   "assets/build/adjacency-organs.json": { pairs: [] },
+  "content/organ-ids.json": [],
   "content/articulations.json": [
     { a: "bone_a", b: "bone_b", joint: "hinge", name: "Hinge" },
     { a: "bone_a", b: "bone_c", joint: "pair2", name: "Pair 2" },

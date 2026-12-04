@@ -297,7 +297,7 @@ export function systemMode(system: SystemId, modes: Readonly<Record<LayerId, Lay
 type RegisteredPreset = (typeof SYSTEMS)[number]["presets"][number];
 export type PresetId = RegisteredPreset["id"];
 /** Every system's presets, in order (the buttons above the groups). */
-export const PRESETS: readonly (PresetDescriptor & { id: PresetId })[] = SYSTEMS.flatMap((s) => s.presets);
+export const PRESETS: readonly (PresetDescriptor & { id: PresetId })[] = SYSTEMS.flatMap((s): readonly RegisteredPreset[] => s.presets);
 
 /** The modes a preset sets: the layers it names, every other layer Off. */
 export function presetModes(id: PresetId): Record<LayerId, LayerMode> {

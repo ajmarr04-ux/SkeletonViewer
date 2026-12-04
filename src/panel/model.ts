@@ -9,7 +9,7 @@ import ids from "../../content/ids.json";
 import type { Graph } from "../graph/graph";
 import { appGraph } from "../content/appGraph";
 import { indexNode, isEagerId, lazyEntry, layerOfId } from "../content/index";
-import { kindDescriptor, type KindId } from "../systems/registry";
+import { LAYER_IDS, kindDescriptor, layerLabel, type KindId } from "../systems/registry";
 import type { LinksOrder, PanelChrome, PanelContext, PanelSection } from "../systems/types";
 
 type Side = "left" | "right" | "midline";
@@ -55,7 +55,15 @@ export type SectionModel = Common &
   (
     | { render: "text"; format: "html" | "prose" | "line"; value: string | null; inherited: PanelLink | null }
     | { render: "list"; items: string[] | null; inline: boolean; count: number | null; toggle: string | null }
-    | { render: "links"; links: PanelLink[] | null; nameOnly: boolean; also: { title: string; links: PanelLink[] } | null; highlight: boolean }
+    | {
+        render: "links";
+        links: PanelLink[] | null;
+        nameOnly: boolean;
+        also: { title: string; links: PanelLink[] } | null;
+        highlight: boolean;
+        /** With `groupBy: "layer"`: the links under one heading per layer, in registry order (`links` holds them all in that order). */
+        byLayer?: { layer: string; title: string; links: PanelLink[] }[];
+      }
     | {
         render: "grouped-links";
         groups: { title: string; testId: string; role: string; links: PanelLink[] }[] | null;
@@ -192,6 +200,15 @@ function linksAlong(g: Graph, ctx: PanelContext, names: string | readonly string
   return out;
 }
 
+/** Links under one heading per layer (the layer's label), in registry order; each group keeps the links' order. */
+function groupByLayer(links: readonly PanelLink[]): { layer: string; title: string; links: PanelLink[] }[] {
+  const of = (l: PanelLink) => indexEntry(l.id)?.layer ?? layerOfId(l.id) ?? "";
+  return LAYER_IDS.flatMap((layer) => {
+    const mine = links.filter((l) => of(l) === layer);
+    return mine.length > 0 ? [{ layer, title: layerLabel(layer), links: mine }] : [];
+  });
+}
+
 function sectionModel(s: PanelSection, ctx: PanelContext, g: Graph): SectionModel | null {
   const common: Common = { title: s.title, testId: s.testId, empty: s.empty };
   const r = ctx.record;
@@ -208,7 +225,7 @@ function sectionModel(s: PanelSection, ctx: PanelContext, g: Graph): SectionMode
       return {
         ...common,
         render: "list",
-        items: r ? ((r[s.field] as string[] | null | undefined) ?? null) : null,
+        items: r ? (((r[s.field] as string[] | null | undefined) ?? null)?.map((v) => s.labels?.[v] ?? v) ?? null) : null,
         inline: s.inline ?? false,
         count: s.count ? ((r?.[s.count.field] as number | undefined) ?? 0) : null,
         toggle: s.count?.toggle ?? null,
@@ -222,10 +239,12 @@ function sectionModel(s: PanelSection, ctx: PanelContext, g: Graph): SectionMode
         s.order,
       );
       if (s.omitEmpty && links.length === 0) return null;
+      const byLayer = s.groupBy === "layer" ? groupByLayer(links) : undefined;
       return {
         ...common,
         render: "links",
-        links,
+        links: byLayer ? byLayer.flatMap((x) => x.links) : links,
+        ...(byLayer ? { byLayer } : {}),
         nameOnly: s.nameOnly ?? false,
         also: s.also && also.length > 0 ? { title: s.also.title, links: also } : null,
         highlight: s.highlight === "pair",
@@ -284,7 +303,8 @@ export function panelModel(id: string, inputs: PanelInputs): PanelModel | null {
     pair: opposite === null ? null : e.side === "left" ? { left: id, right: opposite } : { left: opposite, right: id },
     badges: [...chrome.badges(ctx)],
     draft: chrome.draft === "always" || !written || r.reviewed !== true,
-    note: chrome.noModelNote === undefined ? undefined : e.mesh ? null : chrome.noModelNote,
+    // A parent drawn as its parts (a lung, the liver) has a model; only a structure with neither gets the note.
+    note: chrome.noModelNote === undefined ? undefined : e.mesh || e.parts.length > 0 ? null : chrome.noModelNote,
     meshAvailable: e.mesh || e.parts.length > 0,
     sections: list.map((s) => sectionModel(s, ctx, g)).filter((s): s is SectionModel => s !== null),
     trail,

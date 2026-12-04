@@ -1,7 +1,10 @@
 // The membranes layer (SPEC-organs.md §3): the pleura, peritoneum and omenta
-// of collection 8. Registered minimally in M16 (plan decision 1).
+// of collection 8. Registered minimally in M16 (plan decision 1); the real
+// kind since M17 CX.
 import { defineLayer } from "../../types";
-import { placeholderKind } from "../placeholder";
+import { MEMBRANE_SECTIONS, organChrome } from "../panel";
+import { ORGAN_SEARCH } from "../search";
+import { MEMBRANE_TIERS } from "../tiers";
 
 const LABEL = "Membranes";
 
@@ -30,5 +33,16 @@ export const membranes = defineLayer({
     kinds: [{ kind: "membrane", label: "Membranes" }],
     nodeName: (kindLabel, organLabel) => `${kindLabel}: ${organLabel}`,
   },
-  kinds: [placeholderKind("membrane", "Membrane", { one: "membrane", many: "membranes" }, 7, LABEL)],
+  kinds: [
+    {
+      id: "membrane",
+      label: "Membrane",
+      noun: { one: "membrane", many: "membranes" },
+      labelPriority: 7,
+      searchFields: ORGAN_SEARCH,
+      tiers: MEMBRANE_TIERS,
+      panel: MEMBRANE_SECTIONS,
+      chrome: organChrome("Membrane", LABEL),
+    },
+  ],
 });

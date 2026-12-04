@@ -109,11 +109,11 @@ describe("fixture registry", () => {
     expect(formatLayers(DEFAULT_LAYER_SETTING)).toBe("b:on,c:off,l:off,m:off");
   });
 
-  it("defaults and presets: off by default; the musculoskeletal presets leave it off", () => {
+  it("defaults and presets: off by default; the other systems' presets leave it off", () => {
     expect(DEFAULT_MODES[W]).toBe("off");
     for (const p of PRESETS.filter((x) => (x.id as string) !== "gears")) expect(presetModes(p.id)[W]).toBe("off");
     expect(presetOf({ ...presetModes(PRESETS[0]!.id), [W]: "on" })).toBeNull();
-    expect(PRESETS.map((p) => p.id)).toEqual(["skeleton", "full", "gears"]);
+    expect(PRESETS.map((p) => p.id)).toEqual(["skeleton", "full", "organs", "respiratory", "digestive", "urinary", "endocrine", "gears"]);
   });
 
   it("a preset with a group (M17 CU): pressed only while its group is isolated; announced as one message", () => {

@@ -133,6 +133,8 @@ export type PanelSection = SectionBase &
         inline?: boolean;
         /** A count field shown with the list (the landmarks with a 3D position), and its toggle's label ("Show landmarks"), off while the count is 0. */
         count?: { field: string; toggle: string };
+        /** Display labels for the field's values (an organ's `organSystem` keys → "Respiratory"); a value without one is shown as written. */
+        labels?: Readonly<Record<string, string>>;
       }
     | {
         render: "links";
@@ -155,6 +157,8 @@ export type PanelSection = SectionBase &
         omitEmpty?: true;
         /** Empty ("Not written yet") while the structure's own file isn't written. */
         needsContent?: true;
+        /** Listed under one heading per layer, in registry order (an organ's neighbours: "Bones", "Muscles"…; M17 CX). */
+        groupBy?: "layer";
       }
     | {
         render: "grouped-links";

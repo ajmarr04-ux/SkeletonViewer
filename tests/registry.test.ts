@@ -59,11 +59,13 @@ describe("registry", () => {
   });
 
   // Session AU: the kind tables moved onto the kind descriptors. These pin M10's orders.
-  it("kinds: counted in M10's order (teeth as bones); labels' focus order; one layer with parts", () => {
+  it("kinds: counted in M10's order (teeth as bones); labels' focus order; the layers with parts", () => {
     expect(COUNT_ORDER).toEqual(["bone", "muscle", "muscle_part", "ligament", "cartilage", "disc", "meniscus", "membrane", "organ", "organ_part", "gland", "duct"]);
     expect(countKind("tooth")).toBe("bone");
     expect(LABEL_ORDER).toEqual(["muscles", "ligaments", "cartilage", "bones", "membranes", "organs"]);
-    expect(REGISTRY.filter((l) => hasNestedParts(l.id)).map((l) => l.id)).toEqual([NESTED_LAYER]);
+    // The organs' parts since M17 CX (a lung's lobes); the muscles stay the layer of attachments and antagonists.
+    expect(REGISTRY.filter((l) => hasNestedParts(l.id)).map((l) => l.id)).toEqual(["muscles", "organs"]);
+    expect(NESTED_LAYER).toBe("muscles");
     for (const l of REGISTRY)
       for (const k of l.kinds)
         if ("parentOf" in k) expect(layerOfKind(k.parentOf.childKind)).toBe(l.id);

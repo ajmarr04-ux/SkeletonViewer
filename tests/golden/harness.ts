@@ -20,13 +20,13 @@ const hash = (s: string | null | undefined): string | null => (s == null ? null 
 async function loadEverything() {
   const { loadContent } = await import("../../src/content/loader");
   const { loadSoftContent } = await import("../../src/content/softContentLoader");
+  const { LAZY_LAYERS } = await import("../../src/systems/registry");
   const bones = await loadContent();
   // The soft-tissue table is the always-loaded ID index since M12 BB (tests/setup.ts loads it).
-  const soft = {
-    cartilage: await loadSoftContent("cartilage"),
-    ligaments: await loadSoftContent("ligaments"),
-    muscles: await loadSoftContent("muscles"),
-  };
+  // Every lazy layer's chunk, from the registry (M17 CX: the organs' tiers and panels read their chunks' edges;
+  // until then the three musculoskeletal layers were named here, and the organs' entries recorded nothing).
+  const soft: Record<string, unknown> = {};
+  for (const l of LAZY_LAYERS) soft[l] = await loadSoftContent(l);
   return { bones, soft };
 }
 
@@ -90,6 +90,8 @@ function recordSection(s: SectionModel): Section {
         title,
         links: (s.links ?? []).map((l) => link(l, l.detail)),
         ...(s.also ? { text: [s.also.title, ...s.also.links.map((n) => link(n))] } : {}),
+        // Grouped by layer (M17 CX, the organs' neighbours): each heading with its count.
+        ...(s.byLayer ? { text: s.byLayer.map((g) => `${g.title}: ${g.links.length}`) } : {}),
       };
     case "grouped-links":
       return { title, ...(s.groups ? { text: s.groups.flatMap((g) => [g.title, ...g.links.map((l) => link(l))]) } : {}) };

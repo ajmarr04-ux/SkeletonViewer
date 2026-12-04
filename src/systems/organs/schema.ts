@@ -12,11 +12,12 @@ import { z } from "zod";
 import { side, snake, text } from "../../content/softFields";
 import type { Edge } from "../../graph/types";
 import type { EntryCheck } from "../contentTypes";
+import { ORGAN_PART_TYPE_LIST, ORGAN_SYSTEM_LIST } from "./systems";
 
 /** The organ systems (spec §7.1), the values of the ID table's `group`. */
-export const ORGAN_SYSTEMS = ["respiratory", "digestive", "urinary", "endocrine"] as const;
+export const ORGAN_SYSTEMS = ORGAN_SYSTEM_LIST.map((s) => s.value) as unknown as readonly ["respiratory", "digestive", "urinary", "endocrine"];
 /** The organ parts' `partType` values, as the mapping writes them (M16 CM; `band` for the taeniae, QUESTIONS 146). */
-export const ORGAN_PART_TYPES = ["lobe", "segment", "layer", "portion", "band"] as const;
+export const ORGAN_PART_TYPES = ORGAN_PART_TYPE_LIST.map((t) => t.id) as unknown as readonly ["lobe", "segment", "layer", "portion", "band"];
 
 const shared = {
   id: snake,

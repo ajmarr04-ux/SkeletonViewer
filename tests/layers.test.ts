@@ -51,6 +51,12 @@ describe("M11: presets and system groups from the registry (plan decision 5)", (
     expect(PRESETS.map((p) => [p.id, p.label, p.summary])).toEqual([
       ["skeleton", "Skeleton", "bones only"],
       ["full", "Full musculoskeletal", "all layers on"],
+      // The organs system's (M17 CX, SPEC-organs §7.2).
+      ["organs", "Organs", "organs only"],
+      ["respiratory", "Respiratory", "the respiratory system isolated"],
+      ["digestive", "Digestive", "the digestive system isolated"],
+      ["urinary", "Urinary", "the urinary system isolated"],
+      ["endocrine", "Endocrine", "the endocrine system isolated"],
     ]);
     // Skeleton = the default; Full = every layer On and the depth back to all.
     expect(presetModes("skeleton")).toEqual(DEFAULT_MODES);

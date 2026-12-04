@@ -51,10 +51,17 @@ function leafCounts(): Map<string, number> {
 }
 
 describe("soft tree (M9 plan decision 11)", () => {
-  it("lists every soft-tissue structure exactly once, under its layer's root", () => {
+  it("lists every soft-tissue structure exactly once (once per organ system for the organs: the pharynx), under its layer's root", () => {
     const counts = leafCounts();
     expect(counts.size).toBe(soft.length);
-    expect([...counts.values()].every((n) => n === 1)).toBe(true);
+    // The organs' tree is byField on `group` (M17 CX): a structure, and so its parts, under each of its organ systems.
+    const groups = (id: string): number => {
+      const e = byId.get(id) as { group?: unknown; parent?: string | null } | undefined;
+      const g = e?.parent ? (byId.get(e.parent) as { group?: unknown } | undefined)?.group : e?.group;
+      return byId.get(id)!.layer === "organs" && Array.isArray(g) ? g.length : 1;
+    };
+    for (const [id, n] of counts) expect(n, id).toBe(groups(id));
+    expect([...counts].filter(([, n]) => n > 1).map(([id]) => id).sort()).toEqual(["laryngopharynx", "nasopharynx", "oropharynx", "pharynx"]);
     tree.roots.forEach((r) => {
       for (const id of nodeMembers(r)) expect(byId.get(id)!.layer).toBe(r.key);
     });

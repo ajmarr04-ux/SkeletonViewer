@@ -1,6 +1,9 @@
 // The organs system's authoring half. `adjacency`: what `npm run adjacency`
 // measures (M17 CV, plan decision 6), with the spec §6.3 sanity checks; the
 // rule `adjacentTo` turns its committed file into `adjacent_to` edges (M17 CW).
+// `sources`: each part's `part_of_organ` from the ID table (M17 CX), so the
+// tiers and nested selection know an organ's parts before its file is written
+// (the files say the same; the compiler keeps one edge).
 //
 // `adjacent_to` is a derived type (spec §6.1: computed, never written by a
 // content file), so it comes from a rule that reads the measured file, not from
@@ -32,6 +35,14 @@ const ADJACENCY = {
     ],
 } as const satisfies AdjacencySpec;
 
+const ORGAN_IDS = "content/organ-ids.json";
+
+/** Each organ part → its organ, from the ID table's `parent` (the content's `parts`/`parent` must agree, CW's check). */
+function sources(ctx: GraphContext): { where: string; edges: Edge[] }[] {
+  const rows = ctx.readJson(ORGAN_IDS) as { id: string; parent?: string | null }[];
+  return [{ where: ORGAN_IDS, edges: rows.flatMap((r) => (r.parent ? [{ from: r.id, type: "part_of_organ", to: r.parent }] : [])) }];
+}
+
 /** Every measured (or hand-added) pair of the adjacency file, one symmetric `adjacent_to` edge each, in the file's order. */
 export function adjacentTo(_edges: readonly Edge[], ctx: GraphContext): Edge[] {
   const file = ctx.readJson(ADJACENCY.out) as { pairs: { a: string; b: string }[] };
@@ -41,5 +52,6 @@ export function adjacentTo(_edges: readonly Edge[], ctx: GraphContext): Edge[] {
 export const organsContent = defineSystemContent({
   id: "organs",
   adjacency: ADJACENCY,
+  sources,
   rules: [adjacentTo],
 });

@@ -4,6 +4,8 @@ Rewritten for the platform on 2026-11-29 (M15 session CI). It describes the buil
 
 **Specs.** `SPEC (2).md` is the bone spec (M1–M5; it calls itself `SPEC.md`). `SPEC-musculoskeletal.md` adds muscle, ligament and cartilage layers (M6–M10) and wins where they conflict. `SPEC-platform.md` (M11–M15) turns the app into a registry-driven platform and wins over both. `/m1/` to `/m16/` are live and frozen on GitHub Pages (`README.md` has the links); the main site, https://ajmarr04-ux.github.io/SkeletonViewer/, follows `main`. M15 (pipeline and curve spike, plan `docs/PLAN-milestone-15.md`) ended the platform phase.
 
+**M17 note (in progress).** CX replaced the organs' placeholder kinds with real descriptors (`src/systems/organs/{tiers,panel,systems,search}.ts`): tier rules for every kind ("Show connections" / "Show neighbours"), panels with a "Lies against" section grouped by layer, the tree by organ system (`byField` on `group`), five presets, nested parts (`parentOf` on the organ, a colon's 9 parts), and no duct shade (none passes as a shade; the note is in the organs' `layer.ts`). Content follows in CY–DA.
+
 **M16 note (2026-12-03, session CT; the full rewrite for the organs is M19's).** `SPEC-organs.md` (M16–M19) adds the first non-musculoskeletal system and wins over the three earlier specs. M16 (plan `docs/PLAN-milestone-16.md`) registered the **organs** system minimally (plan decision 1: two layers, `organs` and `membranes`, IDs and meshes but no content until M17): collection 8 audited (`assets/audit/organs.json`, `REPORT-organs.md`) and mapped (`content/organ-ids.json`: 112 IDs, 103 with a mesh; whole/part policies for the liver segments and the stomach mucosa), a generic curve stage in `build_layer.py` (`build.json` `curves`, 8 sides, `npm run test:blender`), both layers built and committed, region `admits` (which systems a fine region takes) and 7 cavity regions admitting the organs only (mediastinum, pleural cavities, upper and lower abdominal cavity, retroperitoneum, pelvic cavity; the perineum admits the musculoskeletal system only, by the user's choice), the organs' `located_in`, and the region picker's Surface / Inside switch. The goldens now cover 1,250 IDs. The sections below still describe the build as at M15 except where they name M16.
 
 **Contents.** 1 What the app is · 2 Systems, layers and kinds · 3 What a new system needs · 4 Descriptor reference · 5 Edge types · 6 Model source and pipeline · 7 Loading and rendering · 8 Content formats · 9 Selection, tiers, panels, search · 10 Colour · 11 Body regions · 12 Measured performance · 13 Where the build differs from the specs · 14 Known bugs and loose ends · 15 Folder layout
@@ -137,8 +139,8 @@ Types: `src/systems/types.ts` (runtime), `src/systems/contentTypes.ts` (authorin
 | `tiers` | `t1`, `t2`, `ant`: tier rules (§9) with their `wording` | `tierEngine` (`src/graph/query.ts`) via `tiers()` in `src/content/appGraph.ts`; `tierWording`, `hasTier`, `tierCountKind` |
 | `partTypes` | `{ id, label, shade? }` subtypes (head, belly, tendon, …) | `PART_TYPES`, `partTypeShade`, the panel badge |
 | `roles` | `RolesSpec`: origin/insertion tints from the graph and the patches | `rolesSpecOf` → `rolesOf` (`appGraph.ts`) → `src/scene/tints.ts` |
-| `panel` | `PanelSection[]` in render order: `text`, `list`, `links`, `grouped-links`, `actions-table`, `custom` | `src/panel/model.ts` → `Sections` in `src/ui/InfoPanel.tsx`; `panelEdgeTypes` |
-| `chrome` | `PanelChrome`: type line, badges, draft rule, breadcrumb `trail`, `noModelNote`, `partOf`, `common`, `unwritten` | `src/panel/model.ts`, `src/ui/Breadcrumb.tsx` |
+| `panel` | `PanelSection[]` in render order: `text`, `list` (M17 CX: `labels` for its values), `links` (M17 CX: `groupBy: "layer"`, one heading per layer), `grouped-links`, `actions-table`, `custom` | `src/panel/model.ts` → `Sections` in `src/ui/InfoPanel.tsx`; `panelEdgeTypes` |
+| `chrome` | `PanelChrome`: type line, badges, draft rule, breadcrumb `trail`, `noModelNote` (not for a parent drawn as its parts), `partOf`, `common`, `unwritten` | `src/panel/model.ts`, `src/ui/Breadcrumb.tsx` |
 
 ### `RegionsDescriptor` (`src/systems/regions.ts`)
 
@@ -165,7 +167,7 @@ Types: `src/systems/types.ts` (runtime), `src/systems/contentTypes.ts` (authorin
 | `listedKeys` | Side-free keys the layer's rules name; each must exist | `softValidate.ts` |
 | `patches` | The overlay's patches, shipped in the content chunk for the tints | `softCompile.ts`, `readLayerPatches` |
 
-`KindContent`: `schema` (zod, strict), `bodyWords` (`{ min, max }`), `edges` (front matter → edges), `validate` (one entry's cross-file checks, given an `EntryCheck`). `SystemContent`: `id`, `sources` (edges from JSON files, each with its `where`), `nodes` (non-structure graph nodes: the 404 joints), `rules` (run after every layer's rules), `adjacency` (M17 CV: what `npm run adjacency` measures for the system: source layers, files, thresholds, the report's sanity checks). The organs' system rule `adjacentTo` turns the measured file into `adjacent_to` edges (M17 CW).
+`KindContent`: `schema` (zod, strict), `bodyWords` (`{ min, max }`), `edges` (front matter → edges), `validate` (one entry's cross-file checks, given an `EntryCheck`). `SystemContent`: `id`, `sources` (edges from JSON files, each with its `where`), `nodes` (non-structure graph nodes: the 404 joints), `rules` (run after every layer's rules), `adjacency` (M17 CV: what `npm run adjacency` measures for the system: source layers, files, thresholds, the report's sanity checks). The organs' system rule `adjacentTo` turns the measured file into `adjacent_to` edges (M17 CW). Its `sources` give each organ part's `part_of_organ` from `content/organ-ids.json` (M17 CX), so the tiers and nested selection know an organ's parts before its file is written.
 
 ### `build.json` (beside `layer.ts`; schema `src/systems/buildSchema.ts`)
 
@@ -206,14 +208,14 @@ Every relationship is a typed edge, compiled at build time from the authoring fi
 | `antagonist_of` | antagonist of | no | derived | 2,768 | muscle → muscle 1,960; muscle_part → muscle 640; muscle → muscle_part 104; muscle_part → muscle_part 64 | rule `synergistsAndAntagonists` (muscles) 2,768 |
 | `adjacent_tooth` | adjacent tooth | no | derived | 60 | tooth → tooth 60 | rule `adjacentToothEdges` (bones) 60 |
 | `shares_joint_with` | shares a joint with | yes | derived | 1,509 | ligament ↔ ligament 963; disc ↔ disc 253; disc ↔ ligament 165; ligament ↔ meniscus 102; cartilage ↔ ligament 22; meniscus ↔ meniscus 4 | rule `sharesJointEdges` (musculoskeletal) 1,509 |
-| `part_of_organ` | part of organ (has organ part) | no | authored | 0 | none | none |
+| `part_of_organ` | part of organ (has organ part) | no | authored | 29 | organ_part → organ 29 | `content/organ-ids.json` 29 |
 | `branches_from` | branches from (gives off) | no | authored | 0 | none | none |
 | `drains_into` | drains into (receives) | no | authored | 0 | none | none |
 | `continuous_with` | continuous with | yes | authored | 0 | none | none |
 | `covers` | covers (covered by) | no | authored | 0 | none | none |
 | `adjacent_to` | lies against | yes | derived | 820 | muscle ↔ organ_part 111; muscle ↔ organ 69; duct ↔ organ_part 68; duct ↔ muscle 56; duct ↔ duct 48; organ_part ↔ organ_part 47; gland ↔ muscle 38; bone ↔ organ 35; organ ↔ organ_part 35; bone ↔ organ_part 33; duct ↔ membrane 31; duct ↔ organ 29; organ ↔ tooth 24; organ ↔ organ 23; bone ↔ duct 21; muscle_part ↔ organ 21; membrane ↔ organ_part 20; membrane ↔ muscle 16; muscle_part ↔ organ_part 12; duct ↔ muscle_part 10; ligament ↔ organ 9; membrane ↔ organ 9; bone ↔ gland 8; ligament ↔ organ_part 7; disc ↔ gland 5; gland ↔ gland 5; gland ↔ organ 5; duct ↔ ligament 4; duct ↔ gland 3; gland ↔ ligament 3; gland ↔ organ_part 3; membrane ↔ muscle_part 3; organ_part ↔ tooth 3; duct ↔ tooth 2; gland ↔ muscle_part 2; disc ↔ organ_part 1; membrane ↔ membrane 1 | rule `adjacentTo` (organs) 820 |
-| `located_in` | located in (contains) | no | authored | 2,599 | muscle → region 1,096; ligament → region 478; bone → region 339; muscle_part → region 303; tooth → region 72; disc → region 60; organ → region 58; duct → region 54; organ_part → region 47; cartilage → region 44; meniscus → region 22; gland → region 17; membrane → region 9 | `assets/build/located-in.json` 2,599 |
-| **20 types** | | | | **21,059** | | |
+| `located_in` | located in (contains) | no | authored | 2,601 | muscle → region 1,096; ligament → region 478; bone → region 339; muscle_part → region 303; tooth → region 72; disc → region 60; organ → region 58; duct → region 54; organ_part → region 49; cartilage → region 44; meniscus → region 22; gland → region 17; membrane → region 9 | `assets/build/located-in.json` 2,601 |
+| **20 types** | | | | **21,090** | | |
 <!-- /generated:edge-types -->
 
 Notes:
