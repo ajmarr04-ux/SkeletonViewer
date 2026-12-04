@@ -126,6 +126,36 @@ export type SystemContent = {
   nodes?: (ctx: GraphContext) => readonly GraphNode[];
   /** Run after every layer's rules. */
   rules?: readonly GraphRule[];
+  /** Neighbours from geometry (SPEC-organs §6.3, M17 CV): what `npm run adjacency` measures for this system. */
+  adjacency?: AdjacencySpec;
+};
+
+/**
+ * `npm run adjacency` for one system (M17 plan decision 6). Every structure
+ * with a mesh in a `sources` layer is measured against every structure with a
+ * mesh in every layer, on the committed high-LOD models.
+ */
+export type AdjacencySpec = {
+  /** The layers whose structures are measured (layer IDs of this system). */
+  sources: readonly string[];
+  /** The generated edge file, the report and the hand overrides (repository paths). */
+  out: string;
+  report: string;
+  overrides: string;
+  /** Within this distance (metres; default 0.004)… */
+  distance?: number;
+  /** …of at least this share of the samples (default 0.05)… */
+  share?: number;
+  /** …of at most this many evenly strided vertices per source structure (default 4,000). */
+  samples?: number;
+  /**
+   * The report's sanity checks: each ID of `a` (a structure without a mesh is
+   * read as its parts) should have a neighbour among `b`. `absent`: the pair
+   * can't be measured, with why (a structure that isn't built). A missing pair
+   * is reported, and goes to content/QUESTIONS.md (`question`), never to an
+   * override from memory.
+   */
+  checks?: readonly { label: string; a: readonly string[]; b: readonly string[]; absent?: string; question?: number }[];
 };
 
 export const defineLayerContent = <const D extends LayerContent>(d: D): D => d;

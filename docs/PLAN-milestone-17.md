@@ -52,7 +52,7 @@ Session kinds: **design** = strong model; **routine** = Sonnet is fine. **No sub
 | --- | --- | --- | --- | --- | --- | --- |
 | (handover) | design | Freeze `m16`, `current` 17, this plan (step 0) | none | `SPEC-organs.md` §6–7, §11 | `m16` frozen at `a239e9c`, plan written | **Done** (2026-12-03) |
 | CU | design | The three generic platform extensions: a transitive tier step, the `byField` tree builder, presets that isolate a group; each proven on the fixture (step 1) | none | decisions 3–5 | unit tests pass; all goldens unchanged | **Done** (2026-12-04). See "CU" notes |
-| CV | design | Generic `npm run adjacency`: script, lib, report with the spec's sanity checks, overrides file, `-- --check` in `npm run check`; run for the organs (step 2) | none | decision 6 | `assets/build/adjacency-organs.json` and `REPORT-adjacency.md` committed; missing expected neighbours in QUESTIONS; goldens unchanged | |
+| CV | design | Generic `npm run adjacency`: script, lib, report with the spec's sanity checks, overrides file, `-- --check` in `npm run check`; run for the organs (step 2) | none | decision 6 | `assets/build/adjacency-organs.json` and `REPORT-adjacency.md` committed; missing expected neighbours in QUESTIONS; goldens unchanged | **Done** (2026-12-04). See "CV" notes |
 | CW | design | The organs' relationships, authoring side: six edge types, full schemas and edge extractors per kind, the adjacency edges as a system source, `docs:tables` (step 3) | none | CV | `validate-content` passes with the content folders empty; goldens unchanged | |
 | CX | design | The organs' runtime descriptors: tier rules and wording, panel sections, tree, presets, search fields, label priorities, duct shade; `npm run regions` again (step 4) | none | CU, CW | colour test passes; goldens differ on organ IDs only (decision 2) | |
 | CY | routine | Content: the respiratory system, 30 files and the mirror (step 5) | none | CX | `validate-content` passes for them; goldens differ on organ IDs only | |
@@ -74,7 +74,7 @@ Triggers: "begin session CU" to "begin session DC". Every session follows `docs/
 ## Exit criteria (from `SPEC-organs.md` §11, M17)
 
 - [ ] System, edges, both layers' runtime and authoring halves, registry lines (CW, CX; the registry lines exist since M16 CQ).
-- [ ] Generic `npm run adjacency`, its report and its sanity checks (CV).
+- [x] Generic `npm run adjacency`, its report and its sanity checks (CV).
 - [ ] All content written and validated; synonyms (CY, CZ, DA).
 - [ ] Panels, tree, presets, search, labels (DB: the topmost visible structure); colours (membranes colour chosen and tested in M16 CQ; the colour-by-region pause in place since M16 CQ; the duct shade) (CX).
 - [ ] New goldens approved; existing goldens unchanged (DA).
@@ -207,3 +207,19 @@ Decision 10. The visibility rule in `src/scene/labels.ts` and `LabelProbe`, gene
 - **Docs:** `STATUS.md` §2 (the fixture), §4 (`presets`, `tree`) and §9 (tier steps); CLAUDE.md rows for the tree builders, the tier engine and the Layers panel.
 - **ADDING-A-SYSTEM finding:** a new system should know these three exist (step 5: tree builders and presets; tier rules' steps). M19 adds them to the doc.
 
+### CV (2026-12-04, design)
+- **The script** (decision 6): `scripts/adjacency/compute.ts` (`npm run adjacency`, `-- --check` in `npm run check`), lib `scripts/lib/adjacency.ts`, and `readNodeMeshes` in `scripts/lib/glb-points.ts` (world triangles per named node, as `readNodePoints` reads the vertices; fails on a non-triangle primitive).
+  - Generic: `SystemContent.adjacency` (`src/systems/contentTypes.ts`) names the source layers, the edge file, the report, the overrides file, the thresholds (4 mm, 5 %, 4,000 samples, each with that default) and the report's sanity `checks`. The script names no layer, kind or ID, and checks that each source layer is registered and belongs to its system.
+  - Measurement: as decided. A structure without a mesh is read as its parts in the checks (the lungs, the liver); the edge file holds structures with a mesh only (CW's tier rules reach a whole through its parts, spec §6.2).
+  - **One judgement call:** a structure and its own part (the stomach and its mucosa, a kidney and its renal pelvis, the soft palate and the uvula) are not measured: the mucosa lies 1 mm inside the stomach wall, so the pair would always pass and say nothing the `parts` relation doesn't. Sibling parts *are* measured (the lobes of a lung, the liver segments), since lying against each other is real.
+  - The edge file: one pair per line, `a` before `b` in ID order, `share` (the larger way), `minMm`, and `ways` (each measured way: [share, minMm], keyed by the structure whose samples were measured), so CW can read either direction; overrides marked `override: "add"`. `sourceHash` of the overrides file, so `--check` says which input changed.
+  - The report: settings, the sanity table (for a missing pair, the nearest miss measured whatever the thresholds: share within 4 mm and the closest distance), pairs per layer, source structures without a neighbour, overrides, every source structure's neighbours by layer.
+  - Overrides `content/organs/adjacency-overrides.json` (`{a, b, reason}` in `add`/`remove`): a pair needs a source structure, known IDs and a reason, and must change something; problems are listed and fail the run.
+- **The organs' run:** 103 source structures against 1,175 meshes, **818 pairs** (327 between organs-system structures; 126 to bones, 6 cartilage, 23 ligaments, 336 muscles), about 5 s. Left and right agree closely throughout (the source is mirrored).
+  - Sanity checks: lungs ↔ diaphragm (44 % left, 49 % right inferior lobes), lungs ↔ ribs (ribs 3–8 left, 2–8 right, 6–11 %), kidneys ↔ psoas major (23 %, 36 %), liver ↔ diaphragm (all eight segments, 10–50 %), thyroid ↔ trachea (15 %): **found**.
+  - **Missing:** kidney ↔ quadratus lumborum, both sides (nearest 15.3 mm left, 22.2 mm right: the source leaves the room for the renal fat and fascia) → **QUESTIONS 154**, default no edge. Stomach ↔ spleen: absent as the spec expects (not built) → **QUESTIONS 155**.
+  - `pineal_gland` has no neighbour (the brain isn't built). Not an expected pair, so no question; its tier 1 and 2 will hold no `adjacent_to` until the nervous system is built.
+- **Tests:** `tests/adjacency.test.ts` (10) on the fixture's widget boxes (`boxMesh` exported from `tests/fixtures/systems/demo/widgets/generate.ts`): 3 mm apart neighbours (share 50 %, the facing corners; min 3 mm), 10 mm apart not, a face offset sideways still 3 mm (surface, not vertices), two sources measured once each way, a pair kept when only one way passes, skipped pairs, the probe, sampling, overrides and their errors.
+- **Checks:** `npm run check` passes; goldens unchanged (nothing at run time reads the file until CW and CX).
+- **Docs:** CLAUDE.md key-file row; `STATUS.md` §4 (`SystemContent.adjacency`) and §6 (Adjacency).
+- **ADDING-A-SYSTEM finding (for M19):** a system that wants geometric neighbours sets `adjacency` in its content half and commits the edge file; its overrides file must exist (it may be empty).

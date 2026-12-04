@@ -32,6 +32,12 @@ export const boxPoints = (c: Vec3): Float64Array => {
   return Float64Array.from(g, (x, k) => x + c[k % 3]!);
 };
 
+/** A box's world triangles at a centre: what the adjacency lib measures (M17 CV, tests/adjacency.test.ts). */
+export const boxMesh = (c: Vec3): { positions: Float32Array; index: Uint32Array } => {
+  const g = box();
+  return { positions: Float32Array.from(g.pos, (x, k) => x + c[k % 3]!), index: Uint32Array.from(g.idx) };
+};
+
 /** A unit box's 24 vertices (flat normals) and 36 indices, scaled by HALF. */
 function box() {
   const faces: [number[], number[], number[]][] = [
