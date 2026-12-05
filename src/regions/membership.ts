@@ -220,6 +220,31 @@ export function inheritRegions(
   return { regions: regionOrder.filter(keep), home: null, inherited: via, from };
 }
 
+/**
+ * Every structure without a mesh inherits (`inheritRegions`), parents with parts first. One can inherit from another
+ * (M17 CZ: the anal canal from the rectum, which inherits from the sigmoid colon), so the pass repeats until nothing
+ * changes, whatever the rows' order; capped at one round per structure, so a cycle can't spin. Writes into `out`.
+ */
+export function inheritAll(
+  rows: readonly { id: string; parts?: readonly string[] | null }[],
+  neighbours: (id: string) => readonly string[],
+  out: Map<string, StructureMembership>,
+  regionOrder: readonly string[],
+  admitted: (id: string, region: string) => boolean = () => true,
+): void {
+  const order = [...rows.filter((r) => r.parts?.length), ...rows.filter((r) => !r.parts?.length)];
+  const regionsOf = (id: string) => out.get(id)?.regions;
+  for (let round = 0, changed = true; changed && round <= order.length; round++) {
+    changed = false;
+    for (const r of order) {
+      const before = out.get(r.id)?.regions.join(",");
+      const m = inheritRegions(r.parts ?? [], () => neighbours(r.id), regionsOf, regionOrder, (k) => admitted(r.id, k));
+      out.set(r.id, m);
+      if (m.regions.join(",") !== before) changed = true;
+    }
+  }
+}
+
 // ------------------------------------------------------------ checks (validate-content)
 
 export type MembershipCheckInput = {

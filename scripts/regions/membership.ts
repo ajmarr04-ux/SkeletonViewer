@@ -17,7 +17,7 @@ import {
   admitsSystem,
   applyOverrides,
   checkOverrides,
-  inheritRegions,
+  inheritAll,
   memberIndices,
   regionTester,
   round3,
@@ -99,9 +99,7 @@ graph.add("all", compileGraphFromDisk().edges);
 const kinds = new Map(rows.map((r) => [r.id, r.kind]));
 const engine = tierEngine(tierContext(graph, { kindOf: (id) => kinds.get(id), rank: indexRank(rows) }));
 const noMesh = rows.filter((r) => !layerOf.has(r.id));
-const regionsOf = (id: string) => out.get(id)?.regions;
-for (const r of [...noMesh.filter((x) => x.parts?.length), ...noMesh.filter((x) => !x.parts?.length)])
-  out.set(r.id, inheritRegions(r.parts ?? [], () => engine.evaluate(r.id, "t1") ?? [], regionsOf, regionOrder, (k) => admitted(r.id, k)));
+inheritAll(noMesh, (id) => engine.evaluate(id, "t1") ?? [], out, regionOrder, admitted);
 errors.push(...applyOverrides(out, overrides, regionOrder, (id) => !layerOf.has(id), admitted));
 const notAdmittedSet = new Set(notAdmitted);
 /**
