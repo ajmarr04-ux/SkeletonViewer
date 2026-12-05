@@ -193,6 +193,8 @@ export type ViewerDebugApi = {
   labelCandidates: () => number;
   /** Did the last label layout run the anchor visibility test (M17 DB)? False while moving or before the raycasting trees are built. */
   labelsAnchored: () => boolean;
+  /** The label layout durations (ms) recorded since the last call (outside `?bench`, capped at 2,000), then emptied: the at-rest cost (M17 DB). */
+  drainLabelTimes: () => number[];
 };
 declare global {
   interface Window {
@@ -946,6 +948,7 @@ export function CameraRig({ skeleton, debug, bench = null }: Props) {
         },
         labelCandidates: () => labelCandidates(),
         labelsAnchored: () => labelsAnchored(),
+        drainLabelTimes: () => labelLayoutMs.splice(0),
         state: () => {
           const s = useViewer.getState();
           return { sel: s.sel, tier: s.tier, grp: s.grp, reg: s.reg, hovered: s.hovered, cursor: s.keyCursor?.id ?? null };

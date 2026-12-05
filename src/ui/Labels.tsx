@@ -6,8 +6,8 @@ import { softEntry, softLayerOf } from "../content/softRegistry";
 import { subscribeGraph } from "../content/appGraph";
 import type { BatchedSkeleton } from "../scene/batchSkeleton";
 import { isPickableIn, relatedAt, viewOf, type SceneView } from "../scene/isolation";
-import { recordLabelCandidates, recordLabelLayout, recordLabelsAnchored } from "../scene/bench";
-import { focusLayerOf, LABEL, labelKey, labelPriority, layoutLabels, leaderEnd, MAX_LABEL_CANDIDATES, seenAtAnchor, thinCandidates, visibleCandidates, type AnchorHit, type LabelCandidate, type PlacedLabel, type Rankable, type Rect } from "../scene/labels";
+import { labelsAnchored, recordLabelCandidates, recordLabelLayout, recordLabelsAnchored } from "../scene/bench";
+import { focusLayerOf, LABEL, labelKey, labelOrder, labelPriority, layoutLabels, leaderEnd, MAX_LABEL_CANDIDATES, seenAtAnchor, thinCandidates, visibleCandidates, type AnchorHit, type LabelCandidate, type PlacedLabel, type Rankable, type Rect } from "../scene/labels";
 import { hasMesh } from "../state/selection";
 import { useLayerBatches } from "../scene/layerRegistry";
 import { type Layer } from "../state/url";
@@ -108,15 +108,30 @@ export function LabelProbe({ skeleton }: { skeleton: BatchedSkeleton | null }) {
     const moved = key !== last.current.key;
     // The camera just stopped: lay out at once, at rest (the anchor visibility test runs only then, M17 DB).
     if (moved || last.current.moving) last.current.dirty = true;
+    // An anchor test in progress (spread over frames, `ANCHOR_BUDGET_MS` each; the labels on screen stay meanwhile):
+    // dropped if anything changed, else stepped every frame, and laid out at once when it has answered.
+    let answered = false;
+    if (anchorJob !== null) {
+      if (last.current.dirty) anchorJob = null;
+      else if (stepAnchorJob(anchorJob)) {
+        anchorJob = null;
+        answered = true;
+      } else {
+        recordLabelLayout(performance.now() - now);
+        return;
+      }
+    }
     const since = now - last.current.at;
     // At rest: lay out at once; moving: throttled; nothing new: a slow refresh for panels and the legend.
-    if (last.current.dirty ? moved && since < MOVING_INTERVAL_MS : since < REST_INTERVAL_MS) {
+    if (!answered && (last.current.dirty ? moved && since < MOVING_INTERVAL_MS : since < REST_INTERVAL_MS)) {
       last.current.key = key;
       return;
     }
+    // The anchor test runs once per rest pose: when something changed, or the last layout at rest couldn't run it yet.
+    const anchors: AnchorMode = moved ? "moving" : last.current.dirty || !labelsAnchored() ? "test" : "reuse";
     last.current = { at: now, key, dirty: false, moving: moved };
-    const next = computeLayout(sources, camera, gl.domElement, !moved);
-    if (!sameLayout(st.labelLayout, next)) st.setLabelLayout(next);
+    const next = computeLayout(sources, camera, gl.domElement, anchors);
+    if (next !== null && !sameLayout(st.labelLayout, next)) st.setLabelLayout(next);
     recordLabelLayout(performance.now() - now); // for ?bench (plan step 12)
   });
   return null;
@@ -164,12 +179,42 @@ const parentOf = (id: string): string | null => softEntry(id)?.parent ?? null;
 type Group = { sphere: Sphere; layer: Layer; priority: number; layerRule: boolean };
 
 const _ray = new Raycaster();
+// Each instance's nearest hit only (three-mesh-bvh), as picking does.
+(_ray as Raycaster & { firstHitOnly?: boolean }).firstHitOnly = true;
+/** The anchor test (M17 DB): moving (not run, the last answers stand), test (run at this rest pose), reuse (already run at it). */
+type AnchorMode = "moving" | "test" | "reuse";
 const _dir = new Vector3();
 /**
  * The last at-rest answers of the anchor test (M17 DB, plan decision 10): label key → seen at its anchor. Replaced at
  * every layout at rest; read while the camera moves, when the test doesn't run.
  */
 const seenAtRest = new Map<string, boolean>();
+
+/** Time each frame may spend on the anchor test (ms): one frame's share, so stopping the camera never stutters. */
+const ANCHOR_BUDGET_MS = 2;
+type Ranked = Rankable & { sphere: Sphere; layerRule: boolean };
+/** An anchor test in progress at one rest pose: candidates in label order, tested until `max` are seen. */
+type AnchorJob = { order: Ranked[]; i: number; kept: number; max: number; batches: Source[]; view: SceneView; from: Vector3; keyOf: (id: string, layer: Layer) => string; answers: Map<string, boolean> };
+let anchorJob: AnchorJob | null = null;
+
+/** Runs the job for up to `ANCHOR_BUDGET_MS` (at least one test); true when it has answered, its answers then the current ones. */
+function stepAnchorJob(job: AnchorJob): boolean {
+  const end = performance.now() + ANCHOR_BUDGET_MS;
+  _camPos.copy(job.from);
+  do {
+    if (job.kept >= job.max || job.i >= job.order.length) {
+      seenAtRest.clear();
+      for (const [k, v] of job.answers) seenAtRest.set(k, v);
+      recordLabelsAnchored(true);
+      return true;
+    }
+    const r = job.order[job.i++]!;
+    const ok = r.priority === 0 || seenAtAnchor(r.id, job.from.distanceTo(r.sphere.center), firstSolid(job.batches, job.view, r.sphere.center, job.keyOf));
+    job.answers.set(r.id, ok);
+    if (ok) job.kept++;
+  } while (performance.now() < end);
+  return false;
+}
 
 /** Every drawn solid batch, if all have their raycasting trees (built in an idle callback after load); else null. */
 function solidBatches(sources: readonly Source[]): Source[] | null {
@@ -194,7 +239,8 @@ function firstSolid(batches: readonly Source[], view: SceneView, to: Vector3, ke
   return null;
 }
 
-function computeLayout(sources: readonly Source[], camera: PerspectiveCamera, canvas: HTMLCanvasElement, atRest: boolean): PlacedLabel[] {
+/** The layout, or null to keep the labels on screen while a new anchor test runs (`anchors` "test"). */
+function computeLayout(sources: readonly Source[], camera: PerspectiveCamera, canvas: HTMLCanvasElement, anchors: AnchorMode): PlacedLabel[] | null {
   const st = useViewer.getState();
   const view = viewOf(st, hasMesh);
   // M10 plan decision 1: the kind-aware tier sets, following the layers showing (as isolation does).
@@ -238,7 +284,7 @@ function computeLayout(sources: readonly Source[], camera: PerspectiveCamera, ca
   _frustum.setFromProjectionMatrix(_pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
   // Bones only over the whole body keeps every candidate (plan decision 12: today's set exactly); a region or a second layer drawn thins.
   const thinned = st.reg !== null || sources.some((src) => src.layer !== EAGER_LAYER && src.batch.mesh.visible);
-  const ranked: (Rankable & { sphere: Sphere; layerRule: boolean })[] = [];
+  const ranked: Ranked[] = [];
   for (const [id, { sphere, layer, priority, layerRule }] of groups) {
     if (!_frustum.containsPoint(sphere.center)) continue;
     const dist = _camPos.distanceTo(sphere.center);
@@ -247,16 +293,23 @@ function computeLayout(sources: readonly Source[], camera: PerspectiveCamera, ca
     ranked.push({ id, priority, layer, sphere, sizePx, layerRule });
   }
   // Plan decision 10 (M17 DB): only structures seen at their anchor, tested at rest once every drawn batch can be raycast.
-  const batches = atRest ? solidBatches(sources) : null;
-  // At rest without every tree built (a layer just loaded): forget the old answers, the fallback rule applies until they are.
-  if (atRest) seenAtRest.clear();
-  recordLabelsAnchored(batches !== null);
-  if (batches) {
-    for (const r of ranked) if (r.priority > 0) seenAtRest.set(r.id, seenAtAnchor(r.id, _camPos.distanceTo(r.sphere.center), firstSolid(batches, view, r.sphere.center, keyOf)));
-  }
+  const max = thinned ? maxCandidates : Infinity;
+  if (anchors === "test") {
+    const batches = solidBatches(sources);
+    recordLabelsAnchored(false);
+    if (batches) {
+      // Tested in label order until `max` are seen: thinning would drop the rest anyway, so the result is the same.
+      const job: AnchorJob = { order: labelOrder(ranked, focusLayer), i: 0, kept: 0, max, batches, view, from: _camPos.clone(), keyOf, answers: new Map() };
+      if (!stepAnchorJob(job)) {
+        anchorJob = job;
+        return null;
+      }
+    } else seenAtRest.clear(); // at rest without every tree built (a layer just loaded): M10's rule until they are
+  } else if (anchors === "moving") recordLabelsAnchored(false);
+  // Untested at this pose (moving, or past the cut): the last answer, else M10's layer rule.
   const seen = visibleCandidates(ranked, (id) => seenAtRest.get(id) ?? !groups.get(id)!.layerRule);
   const candidates: LabelCandidate[] = [];
-  for (const { id, sphere, layer, priority, sizePx } of thinCandidates(seen, thinned ? maxCandidates : Infinity, minSizePx, focusLayer)) {
+  for (const { id, sphere, layer, priority, sizePx } of thinCandidates(seen, max, minSizePx, focusLayer)) {
     _c.copy(sphere.center).project(camera);
     if (_c.z < -1 || _c.z > 1) continue;
     candidates.push({
