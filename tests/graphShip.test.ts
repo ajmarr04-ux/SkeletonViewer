@@ -113,7 +113,8 @@ describe("shipping rule", () => {
 
 describe("tiers whatever order the chunks load in", () => {
   const allOn = Object.fromEntries(LAYER_IDS.map((l) => [l, "on"])) as Parameters<typeof relatedAt>[2];
-  const orders: LazyLayerId[][] = [[...LAZY_LAYERS], [...LAZY_LAYERS].reverse(), [LAZY_LAYERS[1]!, LAZY_LAYERS[2]!, LAZY_LAYERS[0]!]];
+  // Every lazy layer each time (M17 DA: the mixed order named only the first three, so the organs never registered).
+  const orders: LazyLayerId[][] = [[...LAZY_LAYERS], [...LAZY_LAYERS].reverse(), [LAZY_LAYERS[1]!, LAZY_LAYERS[2]!, LAZY_LAYERS[0]!, ...LAZY_LAYERS.slice(3)]];
   for (const order of orders)
     it(`registered as ${order.join(", ")}`, () => {
       resetSoftContent();
