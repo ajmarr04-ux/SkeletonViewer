@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { focusLayerOf, labelKey, labelOrder, labelPriority, layoutLabels, leaderEnd, LABEL, MAX_LABEL_CANDIDATES, seenAtAnchor, thinCandidates, visibleCandidates, type LabelCandidate, type PlacedLabel } from "../src/scene/labels";
+import { focusLayerOf, labelKey, labelOrder, labelPriority, layoutLabels, leaderEnd, LABEL, MAX_LABEL_CANDIDATES, seenAtAnchor, extremeVertices, surfaceTries, SURFACE_TRIES, thinCandidates, visibleCandidates, type LabelCandidate, type PlacedLabel } from "../src/scene/labels";
 
 const AREA = { left: 0, top: 0, right: 800, bottom: 600 };
 
@@ -177,11 +177,22 @@ describe("thinCandidates (M13 plan decision 12)", () => {
 
 describe("the topmost visible structure wins (M17 DB, plan decision 10)", () => {
   // A thorax seen from the front: a lobe's anchor 0.40 m away, behind an intercostal muscle (0.30 m) and a rib (0.31 m).
-  it("a structure is seen when nothing solid is in front of its anchor, or the first solid surface is its own", () => {
-    expect(seenAtAnchor("lung_left", 0.4, null)).toBe(true); // muscles and ribs ghosted: nothing solid in front
-    expect(seenAtAnchor("lung_left", 0.4, { key: "lung_left", distance: 0.35 })).toBe(true); // its own surface first
-    expect(seenAtAnchor("lung_left", 0.4, { key: "innermost_intercostal_left", distance: 0.3 })).toBe(false); // a solid muscle in front
-    expect(seenAtAnchor("rib_4_left", 0.31, { key: "lung_left", distance: 0.35 })).toBe(true); // what's beyond the anchor doesn't cover it
+  it("a structure is seen at a point when the first solid surface towards it is its own", () => {
+    expect(seenAtAnchor("lung_left", { key: "lung_left", distance: 0.35 })).toBe(true); // its own surface first (muscles and ribs ghosted)
+    expect(seenAtAnchor("lung_left", { key: "innermost_intercostal_left", distance: 0.3 })).toBe(false); // a solid muscle in front
+    // Nothing solid up to the point: the point is in the air (a rib's centre inside the chest), not a place to anchor.
+    expect(seenAtAnchor("rib_4_left", null)).toBe(false);
+  });
+  it("surface points: the extremes along 26 directions, tried nearest the camera first", () => {
+    // A ring (a rib seen from above): its centre is empty; its extremes lie on the ring.
+    const ring = Array.from({ length: 64 }, (_, i) => [Math.cos((i / 64) * 2 * Math.PI), Math.sin((i / 64) * 2 * Math.PI), 0] as const);
+    const ext = extremeVertices(ring.length, (i) => ring[i]!);
+    expect(ext.length).toBeGreaterThanOrEqual(8);
+    for (const i of ext) expect(Math.hypot(ring[i]![0], ring[i]![1])).toBeCloseTo(1, 6);
+    expect(extremeVertices(0, () => [0, 0, 0])).toEqual([]);
+    const tries = surfaceTries([5, 1, 4, 2, 3, 0.5].map((distance, i) => ({ i, distance })));
+    expect(tries.map((t) => t.i)).toEqual([5, 1, 3]);
+    expect(tries.length).toBe(SURFACE_TRIES);
   });
   it("hidden candidates go before the layout; the focus and the untested stay", () => {
     const cands = [

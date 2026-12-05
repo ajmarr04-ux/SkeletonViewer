@@ -101,7 +101,7 @@ async function thorax(page: Page, muscles: "on" | "ghost") {
   await expect(report.locator("[data-layer=muscles]")).toHaveAttribute("data-nodes", String(MUSCLE_MESHES), { timeout: 120_000 });
   await expect(report.locator("[data-layer=organs]")).toHaveAttribute("data-nodes", String(ORGAN_MESHES), { timeout: 120_000 });
   await page.mouse.move(5, 400);
-  await page.waitForFunction(() => window.__viewer?.labelsAnchored() === true, undefined, { timeout: 60_000 });
+  await page.waitForFunction(() => window.__viewer?.labelsAnchored() === true, undefined, { timeout: 120_000 });
   return errors;
 }
 
@@ -124,5 +124,7 @@ test("thorax, muscles ghosted: the lungs are labelled", async ({ page }) => {
   // Ghosted muscles are drawn but not solid: the anchor test treats them as see-through, and ghosts get no label.
   expect((await labelIds(page)).filter((id) => MUSCLES.has(id))).toEqual([]);
   expect((await labelIds(page)).filter((id) => ORGANS.has(id)).length).toBeGreaterThan(0);
+  // Ribs 2–8 lie in front of the lungs but their centres are inside the chest: they are anchored on themselves.
+  expect((await labelIds(page)).filter((id) => /^rib_[2-8]_/.test(id)).length).toBeGreaterThanOrEqual(6);
   expect(errors).toEqual([]);
 });

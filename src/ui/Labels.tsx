@@ -7,7 +7,7 @@ import { subscribeGraph } from "../content/appGraph";
 import type { BatchedSkeleton } from "../scene/batchSkeleton";
 import { isPickableIn, relatedAt, viewOf, type SceneView } from "../scene/isolation";
 import { labelsAnchored, recordLabelCandidates, recordLabelLayout, recordLabelsAnchored } from "../scene/bench";
-import { focusLayerOf, LABEL, labelKey, labelOrder, labelPriority, layoutLabels, leaderEnd, MAX_LABEL_CANDIDATES, seenAtAnchor, thinCandidates, visibleCandidates, type AnchorHit, type LabelCandidate, type PlacedLabel, type Rankable, type Rect } from "../scene/labels";
+import { focusLayerOf, LABEL, labelKey, labelOrder, labelPriority, layoutLabels, leaderEnd, MAX_LABEL_CANDIDATES, extremeVertices, seenAtAnchor, surfaceTries, thinCandidates, visibleCandidates, type AnchorHit, type LabelCandidate, type PlacedLabel, type Rankable, type Rect } from "../scene/labels";
 import { hasMesh } from "../state/selection";
 import { useLayerBatches } from "../scene/layerRegistry";
 import { type Layer } from "../state/url";
@@ -157,7 +157,7 @@ function rectOf(el: Element): Rect {
  * Explode at 0 the world spheres are read once per batch (M13 BQ: most of the
  * layout's cost with every layer On was this pass, not the layout).
  */
-type Source = { layer: Layer; batch: BatchedSkeleton; spheres: Sphere[]; world?: Sphere[] };
+type Source = { layer: Layer; batch: BatchedSkeleton; spheres: Sphere[]; world?: Sphere[]; surface?: Map<number, Float32Array> };
 
 function worldSpheres(src: Source, cache: boolean): Sphere[] {
   if (cache && src.world) return src.world;
@@ -176,7 +176,9 @@ const parentOf = (id: string): string | null => softEntry(id)?.parent ?? null;
  * M10's stand-in for occlusion, used only until the anchor test (M17 DB) has answered for it: with the topmost
  * layer solid, a bone not kept solid by isolation is taken as covered.
  */
-type Group = { sphere: Sphere; layer: Layer; priority: number; layerRule: boolean };
+type Group = { sphere: Sphere; layer: Layer; priority: number; layerRule: boolean; members: Member[] };
+/** One drawn instance of a label's structure: its batch and instance index (a muscle's parts are several). */
+type Member = readonly [Source, number];
 
 const _ray = new Raycaster();
 // Each instance's nearest hit only (three-mesh-bvh), as picking does.
@@ -185,16 +187,23 @@ const _ray = new Raycaster();
 type AnchorMode = "moving" | "test" | "reuse";
 const _dir = new Vector3();
 /**
- * The last at-rest answers of the anchor test (M17 DB, plan decision 10): label key → seen at its anchor. Replaced at
- * every layout at rest; read while the camera moves, when the test doesn't run.
+ * The last at-rest answers of the anchor test (M17 DB, plan decision 10): label key → the world point the label is
+ * anchored on (its centre, or a surface point when the centre isn't seen), or null when the structure isn't seen.
+ * Replaced at every layout at rest; read while the camera moves, when the test doesn't run.
  */
-const seenAtRest = new Map<string, boolean>();
+const seenAtRest = new Map<string, Vector3 | null>();
+/** A surface point is aimed this far inside the structure (m, towards its box centre), so the ray meets its own surface. */
+const SURFACE_INSET = 0.0005;
+/** And the ray runs this far past it (m). */
+const SURFACE_REACH = 0.002;
+const _p = new Vector3();
+const _inst = new Matrix4();
 
-/** Time each frame may spend on the anchor test (ms): one frame's share, so stopping the camera never stutters. */
-const ANCHOR_BUDGET_MS = 2;
-type Ranked = Rankable & { sphere: Sphere; layerRule: boolean };
+/** Time each frame may spend on the anchor test (ms): with the layout, under the moving layout's worst frame (M13: 7.8 ms), so stopping the camera never stutters. */
+const ANCHOR_BUDGET_MS = 4;
+type Ranked = Rankable & { sphere: Sphere; layerRule: boolean; members: Member[] };
 /** An anchor test in progress at one rest pose: candidates in label order, tested until `max` are seen. */
-type AnchorJob = { order: Ranked[]; i: number; kept: number; max: number; batches: Source[]; view: SceneView; from: Vector3; keyOf: (id: string, layer: Layer) => string; answers: Map<string, boolean> };
+type AnchorJob = { order: Ranked[]; i: number; kept: number; max: number; batches: Source[]; view: SceneView; from: Vector3; keyOf: (id: string, layer: Layer) => string; answers: Map<string, Vector3 | null> };
 let anchorJob: AnchorJob | null = null;
 
 /** Runs the job for up to `ANCHOR_BUDGET_MS` (at least one test); true when it has answered, its answers then the current ones. */
@@ -209,11 +218,55 @@ function stepAnchorJob(job: AnchorJob): boolean {
       return true;
     }
     const r = job.order[job.i++]!;
-    const ok = r.priority === 0 || seenAtAnchor(r.id, job.from.distanceTo(r.sphere.center), firstSolid(job.batches, job.view, r.sphere.center, job.keyOf));
-    job.answers.set(r.id, ok);
-    if (ok) job.kept++;
+    const at = anchorOf(job, r);
+    // The focus is always labelled: at a seen point if it has one, else at its centre.
+    const anchor = at ?? (r.priority === 0 ? r.sphere.center.clone() : null);
+    job.answers.set(r.id, anchor);
+    if (anchor !== null) job.kept++;
   } while (performance.now() < end);
   return false;
+}
+
+/**
+ * Where a structure is seen (plan decision 10): its centre, if the first solid surface towards it is its own; else
+ * the first of its surface points (`extremeVertices`, nearest the camera first, `SURFACE_TRIES`) that is; else null.
+ * A rib's centre lies inside the chest, so a rib is anchored on itself rather than on the lung in front of its centre.
+ */
+function anchorOf(job: AnchorJob, r: Ranked): Vector3 | null {
+  if (seenAtAnchor(r.id, firstSolid(job.batches, job.view, r.sphere.center, job.keyOf))) return r.sphere.center.clone();
+  const points: { point: Vector3; distance: number }[] = [];
+  for (const [src, i] of r.members) {
+    const local = surfacePoints(src, src.batch.mesh.getGeometryIdAt(i));
+    src.batch.mesh.getMatrixAt(i, _inst);
+    _c.copy(src.spheres[i]!.center).applyMatrix4(_inst); // the instance's box centre, to aim just inside
+    for (let k = 0; k < local.length; k += 3) {
+      const point = new Vector3(local[k]!, local[k + 1]!, local[k + 2]!).applyMatrix4(_inst);
+      point.add(_p.subVectors(_c, point).setLength(Math.min(SURFACE_INSET, _p.length())));
+      points.push({ point, distance: job.from.distanceTo(point) });
+    }
+  }
+  for (const { point } of surfaceTries(points)) if (seenAtAnchor(r.id, firstSolid(job.batches, job.view, point, job.keyOf, SURFACE_REACH))) return point;
+  return null;
+}
+
+/** An instance geometry's surface points (local space, xyz triples): its extreme vertices, read once per geometry. */
+function surfacePoints(src: Source, geometryId: number): Float32Array {
+  const cached = (src.surface ??= new Map()).get(geometryId);
+  if (cached) return cached;
+  const range = src.batch.mesh.getGeometryRangeAt(geometryId);
+  const pos = src.batch.mesh.geometry.getAttribute("position");
+  const out: number[] = [];
+  if (range) {
+    const v = new Vector3();
+    const at = (i: number) => {
+      v.fromBufferAttribute(pos, range.vertexStart + i);
+      return [v.x, v.y, v.z] as const;
+    };
+    for (const i of extremeVertices(range.vertexCount, at)) out.push(...at(i));
+  }
+  const arr = new Float32Array(out);
+  src.surface.set(geometryId, arr);
+  return arr;
 }
 
 /** Every drawn solid batch, if all have their raycasting trees (built in an idle callback after load); else null. */
@@ -226,11 +279,11 @@ function solidBatches(sources: readonly Source[]): Source[] | null {
  * The first solid surface between the camera and a point (plan decision 10), as a label key: hits on ghosted,
  * hidden or out-of-region structures don't count (`isPickableIn`, as for picking). The ray stops at the point.
  */
-function firstSolid(batches: readonly Source[], view: SceneView, to: Vector3, keyOf: (id: string, layer: Layer) => string): AnchorHit {
+function firstSolid(batches: readonly Source[], view: SceneView, to: Vector3, keyOf: (id: string, layer: Layer) => string, reach = 0): AnchorHit {
   const dist = _dir.subVectors(to, _camPos).length();
   if (dist === 0) return null;
   _ray.set(_camPos, _dir.divideScalar(dist));
-  _ray.far = dist;
+  _ray.far = dist + reach;
   for (const hit of _ray.intersectObjects(batches.map((b) => b.batch.mesh), false)) {
     const src = batches.find((b) => b.batch.mesh === hit.object);
     const id = src && hit.batchId !== undefined ? src.batch.boneIds[hit.batchId] : undefined;
@@ -273,7 +326,8 @@ function computeLayout(sources: readonly Source[], camera: PerspectiveCamera, ca
       if (g) {
         g.sphere.union(_sphere);
         g.priority = Math.min(g.priority, priority);
-      } else groups.set(key, { sphere: _sphere.clone(), layer, priority, layerRule });
+        g.members.push([src, i]);
+      } else groups.set(key, { sphere: _sphere.clone(), layer, priority, layerRule, members: [[src, i]] });
     });
   }
   // M13 plan decision 12: thinned before projection: the structures in view (centre inside the frustum, as the layout's own area test),
@@ -285,12 +339,12 @@ function computeLayout(sources: readonly Source[], camera: PerspectiveCamera, ca
   // Bones only over the whole body keeps every candidate (plan decision 12: today's set exactly); a region or a second layer drawn thins.
   const thinned = st.reg !== null || sources.some((src) => src.layer !== EAGER_LAYER && src.batch.mesh.visible);
   const ranked: Ranked[] = [];
-  for (const [id, { sphere, layer, priority, layerRule }] of groups) {
+  for (const [id, { sphere, layer, priority, layerRule, members }] of groups) {
     if (!_frustum.containsPoint(sphere.center)) continue;
     const dist = _camPos.distanceTo(sphere.center);
     const sizePx = dist > 0 ? (sphere.radius / dist) * pxPerUnit : Infinity;
     if (priority === 3 && sizePx < minSizePx) continue; // the layout's own size cut, before the anchor test
-    ranked.push({ id, priority, layer, sphere, sizePx, layerRule });
+    ranked.push({ id, priority, layer, sphere, sizePx, layerRule, members });
   }
   // Plan decision 10 (M17 DB): only structures seen at their anchor, tested at rest once every drawn batch can be raycast.
   const max = thinned ? maxCandidates : Infinity;
@@ -307,10 +361,11 @@ function computeLayout(sources: readonly Source[], camera: PerspectiveCamera, ca
     } else seenAtRest.clear(); // at rest without every tree built (a layer just loaded): M10's rule until they are
   } else if (anchors === "moving") recordLabelsAnchored(false);
   // Untested at this pose (moving, or past the cut): the last answer, else M10's layer rule.
-  const seen = visibleCandidates(ranked, (id) => seenAtRest.get(id) ?? !groups.get(id)!.layerRule);
+  const seen = visibleCandidates(ranked, (id) => (seenAtRest.has(id) ? seenAtRest.get(id) !== null : !groups.get(id)!.layerRule));
   const candidates: LabelCandidate[] = [];
   for (const { id, sphere, layer, priority, sizePx } of thinCandidates(seen, max, minSizePx, focusLayer)) {
-    _c.copy(sphere.center).project(camera);
+    // Anchored where the test saw it (a surface point when its centre isn't seen), else at its centre.
+    _c.copy(seenAtRest.get(id) ?? sphere.center).project(camera);
     if (_c.z < -1 || _c.z > 1) continue;
     candidates.push({
       id,
