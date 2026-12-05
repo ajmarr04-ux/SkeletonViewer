@@ -320,6 +320,8 @@ export type ByFieldTreeSpec = {
   values: readonly { value: string; label: string; name: string }[];
   /** Where a structure without a value goes; without it, such a structure is an error. */
   other?: { key: string; label: string; name: string };
+  /** This root holds the group synonyms' own sets keyed `<layer>.sets.<name>` (M17 DA: the small intestine). */
+  sets?: true;
 };
 
 /** A kind's subtype (a muscle part's `partType`). */

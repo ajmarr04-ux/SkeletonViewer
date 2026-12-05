@@ -30,6 +30,13 @@ export function buildSoftTrees(inp: TreeInputs, sets: readonly SoftSet[] = [], r
         return byField(spec, layer.id, inp, l);
     }
   });
-  const setsRoot = layers.find((x) => x.tree.builder === "regionCompartment" && x.tree.sets)?.id;
-  return { roots, sets: setsRoot === undefined ? [] : sets.map((s) => ({ key: s.key, label: s.label, members: s.members.flatMap((m) => l.pair(m)), root: setsRoot })) };
+  // Each set joins the root of the layer its key names (`<layer>.sets.<name>`), if that layer's tree holds sets.
+  const setsRoot = (key: string) => layers.find((x) => "sets" in x.tree && x.tree.sets && key.startsWith(`${x.id}.sets.`))?.id;
+  return {
+    roots,
+    sets: sets.flatMap((s) => {
+      const root = setsRoot(s.key);
+      return root === undefined ? [] : [{ key: s.key, label: s.label, members: s.members.flatMap((m) => l.pair(m)), root }];
+    }),
+  };
 }

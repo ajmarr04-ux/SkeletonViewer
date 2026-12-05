@@ -182,12 +182,18 @@
   "extensor_hallucis_longus_left": ["EHL"],
   "flexor_digitorum_longus_left": ["FDL"],
   "flexor_hallucis_longus_left": ["FHL"],
+  "oesophagus": ["food pipe"],
+  "gallbladder": ["gall bladder"],
+  "suprarenal_gland_left": ["adrenal gland"],
   "groups": {
     "muscles.upper_limb.shoulder.rotator_cuff": {"terms": ["rotator cuff muscles", "SITS muscles"]},
     "muscles.back.erector_spinae": {"terms": ["sacrospinalis"]},
     "muscles.lower_limb.thigh.thigh_posterior": {"terms": ["hamstrings", "hamstring muscles"]},
     "muscles.lower_limb.thigh.thigh_medial": {"terms": ["adductors", "adductor group"]},
     "muscles.sets.quadriceps_femoris": {"label": "Quadriceps femoris", "members": ["rectus_femoris_left", "vastus_lateralis_left", "vastus_intermedius_left", "vastus_medialis_left"], "terms": ["quadriceps", "quads"]},
-    "muscles.sets.triceps_surae": {"label": "Triceps surae", "members": ["gastrocnemius_left", "soleus_left"], "terms": ["calf muscles"]}
+    "muscles.sets.triceps_surae": {"label": "Triceps surae", "members": ["gastrocnemius_left", "soleus_left"], "terms": ["calf muscles"]},
+    "organs.sets.small_intestine": {"label": "Small intestine", "members": ["duodenum", "jejunum", "ileum"], "terms": ["small intestine", "small bowel"]},
+    "organs.sets.large_intestine": {"label": "Large intestine", "members": ["colon", "rectum", "anal_canal"], "terms": ["large intestine", "large bowel"]},
+    "organs.sets.pituitary_gland": {"label": "Pituitary gland", "members": ["adenohypophysis", "neurohypophysis"], "terms": ["pituitary gland", "hypophysis"]}
   }
 }

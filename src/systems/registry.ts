@@ -160,15 +160,20 @@ export const looksLikeTreeGroup = (key: string): boolean => {
 };
 
 /**
- * The group synonyms' own sets (content/synonyms.json `groups` with `members`): they sit under the root whose
- * tree spec says `sets`, keyed `<root>.sets.<name>`, and their members are that layer's structures with parts.
+ * The group synonyms' own sets (content/synonyms.json `groups` with `members`): each sits under the root of the layer
+ * whose tree spec says `sets` and whose ID starts its key, `<layer>.sets.<name>` (M17 DA: more than one layer may
+ * hold sets). Its members are that layer's whole structures: any of its kinds that isn't another kind's part.
  */
-export const SYNONYM_SETS: { prefix: string; memberKind: string | undefined; noun: string } = (() => {
-  const l = REGISTRY.find((x) => ((x as LayerDescriptor).tree as { sets?: true } | undefined)?.sets);
-  if (!l) return { prefix: "", memberKind: undefined, noun: "structure" }; // no layer holds sets: every set is an error
-  const k = (l.kinds as readonly KindDescriptor[]).find((x) => x.parentOf) ?? l.kinds[0]!;
-  return { prefix: `${l.id}.sets.`, memberKind: k.id, noun: k.noun.one };
-})();
+export const SYNONYM_SETS: readonly { layer: string; prefix: string; memberKinds: readonly string[]; noun: string }[] = REGISTRY.flatMap((x) => {
+  const l = x as LayerDescriptor;
+  if (!(l.tree as { sets?: true } | undefined)?.sets) return [];
+  const kinds = l.kinds as readonly KindDescriptor[];
+  const children = new Set(kinds.flatMap((k) => (k.parentOf ? [k.parentOf.childKind] : [])));
+  const whole = kinds.filter((k) => !children.has(k.id));
+  return [{ layer: l.id, prefix: `${l.id}.sets.`, memberKinds: whole.map((k) => k.id), noun: whole.length === 1 ? whole[0]!.noun.one : "whole structure" }];
+});
+/** The layer whose sets a key names (`<layer>.sets.<name>`), if any. */
+export const synonymSetOf = (key: string) => SYNONYM_SETS.find((s) => key.startsWith(s.prefix));
 
 /** Every part type, in order (the content schema's enum). */
 export const PART_TYPES: readonly PartType[] = [...KIND.values()].flatMap((k) => (k.partTypes ?? []).map((t) => t.id as PartType));

@@ -6,7 +6,7 @@
 
 import type { ZodError } from "zod";
 import { synonymsSchema } from "./schema";
-import { SYNONYM_SETS, type EagerKind } from "../systems/registry";
+import { SYNONYM_SETS, synonymSetOf, type EagerKind } from "../systems/registry";
 
 export type IdEntry = { id: string; name: string; kind: EagerKind; side: "left" | "right" | "midline"; group: string[]; meshAvailable: boolean };
 
@@ -23,8 +23,8 @@ const SIDE_WORD = /\b(left|right)\b/i;
  * side words (the side comes from the object, and the left key's terms are
  * reused for the right). Since M9 (plan decision 12) the IDs may be soft-tissue
  * structures, and `groups` maps soft group keys to terms; an entry with `label`
- * and `members` defines its own set (a key under `muscles.sets.`, members left
- * or midline muscles).
+ * and `members` defines its own set (a key under `<layer>.sets.` for a layer whose
+ * tree holds sets, members that layer's left or midline whole structures).
  */
 export function validateSynonyms(raw: unknown, ids: IdEntry[], soft: SoftSynonymTargets = { ids: [], groupKeys: new Set() }): string[] {
   const res = synonymsSchema.safeParse(raw);
@@ -58,12 +58,13 @@ export function validateSynonyms(raw: unknown, ids: IdEntry[], soft: SoftSynonym
     const own = g.members !== undefined || g.label !== undefined;
     if (own) {
       if (!g.members || !g.label) errors.push(`${where}: a set needs both label and members`);
-      if (!SYNONYM_SETS.prefix || !key.startsWith(SYNONYM_SETS.prefix)) errors.push(`${where}: a set's key starts with ${SYNONYM_SETS.prefix}`);
+      const set = synonymSetOf(key);
+      if (!set) errors.push(`${where}: a set's key starts with ${SYNONYM_SETS.map((s) => s.prefix).join(" or ") || "the prefix of a layer whose tree holds sets"}`);
       if (soft.groupKeys.has(key)) errors.push(`${where}: already a group in the tree`);
-      for (const m of g.members ?? []) {
+      for (const m of set ? (g.members ?? []) : []) {
         const e = byId.get(m);
-        if (!e || e.kind !== SYNONYM_SETS.memberKind) errors.push(`${where}: ${m} is not a ${SYNONYM_SETS.noun} in content/soft-ids.json`);
-        else if (e.side === "right") errors.push(`${where}: ${m}: list the left ${SYNONYM_SETS.noun} (the right is added)`);
+        if (!e || !set!.memberKinds.includes(e.kind)) errors.push(`${where}: ${m} is not a ${set!.noun} of the ${set!.layer} layer`);
+        else if (e.side === "right") errors.push(`${where}: ${m}: list the left ${set!.noun} (the right is added)`);
       }
     } else if (!soft.groupKeys.has(key)) errors.push(`${where}: no such group in the soft tree`);
     checkTerms(where, g.terms);

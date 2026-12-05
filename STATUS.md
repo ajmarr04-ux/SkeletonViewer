@@ -210,13 +210,13 @@ Every relationship is a typed edge, compiled at build time from the authoring fi
 | `adjacent_tooth` | adjacent tooth | no | derived | 60 | tooth → tooth 60 | rule `adjacentToothEdges` (bones) 60 |
 | `shares_joint_with` | shares a joint with | yes | derived | 1,509 | ligament ↔ ligament 963; disc ↔ disc 253; disc ↔ ligament 165; ligament ↔ meniscus 102; cartilage ↔ ligament 22; meniscus ↔ meniscus 4 | rule `sharesJointEdges` (musculoskeletal) 1,509 |
 | `part_of_organ` | part of organ (has organ part) | no | authored | 29 | organ_part → organ 29 | `content/organ-ids.json` 29 |
-| `branches_from` | branches from (gives off) | no | authored | 34 | duct → duct 26; duct → organ 8 | `content/organs/` front matter 34 |
-| `drains_into` | drains into (receives) | no | authored | 5 | duct → organ 3; organ → duct 2 | `content/organs/` front matter 5 |
-| `continuous_with` | continuous with | yes | authored | 18 | organ_part ↔ organ_part 7; organ ↔ organ 5; organ ↔ organ_part 4; duct ↔ duct 2 | `content/organs/` front matter 18 |
-| `covers` | covers (covered by) | no | authored | 0 | none | none |
+| `branches_from` | branches from (gives off) | no | authored | 36 | duct → duct 26; duct → organ 10 | `content/organs/` front matter 36 |
+| `drains_into` | drains into (receives) | no | authored | 7 | duct → organ 5; organ → duct 2 | `content/organs/` front matter 7 |
+| `continuous_with` | continuous with | yes | authored | 20 | organ_part ↔ organ_part 7; organ ↔ organ 5; organ ↔ organ_part 4; duct ↔ duct 2; duct ↔ organ_part 2 | `content/organs/` front matter 20 |
+| `covers` | covers (covered by) | no | authored | 9 | membrane → organ 6; membrane → organ_part 3 | `content/membranes/` front matter 9 |
 | `adjacent_to` | lies against | yes | derived | 820 | muscle ↔ organ_part 111; muscle ↔ organ 69; duct ↔ organ_part 68; duct ↔ muscle 56; duct ↔ duct 48; organ_part ↔ organ_part 47; gland ↔ muscle 38; bone ↔ organ 35; organ ↔ organ_part 35; bone ↔ organ_part 33; duct ↔ membrane 31; duct ↔ organ 29; organ ↔ tooth 24; organ ↔ organ 23; bone ↔ duct 21; muscle_part ↔ organ 21; membrane ↔ organ_part 20; membrane ↔ muscle 16; muscle_part ↔ organ_part 12; duct ↔ muscle_part 10; ligament ↔ organ 9; membrane ↔ organ 9; bone ↔ gland 8; ligament ↔ organ_part 7; disc ↔ gland 5; gland ↔ gland 5; gland ↔ organ 5; duct ↔ ligament 4; duct ↔ gland 3; gland ↔ ligament 3; gland ↔ organ_part 3; membrane ↔ muscle_part 3; organ_part ↔ tooth 3; duct ↔ tooth 2; gland ↔ muscle_part 2; disc ↔ organ_part 1; membrane ↔ membrane 1 | rule `adjacentTo` (organs) 820 |
 | `located_in` | located in (contains) | no | authored | 2,607 | muscle → region 1,096; ligament → region 478; bone → region 339; muscle_part → region 303; tooth → region 72; organ → region 64; disc → region 60; duct → region 54; organ_part → region 49; cartilage → region 44; meniscus → region 22; gland → region 17; membrane → region 9 | `assets/build/located-in.json` 2,607 |
-| **20 types** | | | | **21,153** | | |
+| **20 types** | | | | **21,168** | | |
 <!-- /generated:edge-types -->
 
 Notes:

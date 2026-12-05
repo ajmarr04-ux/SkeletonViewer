@@ -38,6 +38,8 @@ export const organs = defineLayer({
     root: { label: LABEL, name: "All organs", order: 3 },
     field: "group",
     values: ORGAN_SYSTEM_LIST,
+    // The group synonyms' sets (content/synonyms.json): the small and large intestine, the pituitary gland.
+    sets: true,
   },
   // Labels: after the bones and the membranes that wrap them (lower labelPriority comes first); which labels win
   // over the muscles is M17 DB's (plan decision 10).
