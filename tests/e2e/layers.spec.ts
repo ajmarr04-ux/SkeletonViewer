@@ -379,17 +379,20 @@ test("Explode is off while a soft-tissue layer shows; labels come from every sol
   await expect(page.getByTestId("explode")).toBeDisabled();
   await expect(page.getByTestId("explode-note")).toHaveText("Turn off the soft-tissue layers to explode");
   await page.keyboard.press("Escape");
-  // Labels: with a bone isolated its bones are labelled; nothing selected and the muscles solid, only muscles are.
+  // Labels: with a bone isolated its bones are labelled; nothing selected and the muscles solid, the muscles are,
+  // and only the bones that show between them, labelled where they show (M17 DB, DC: the femur at the knee).
   await page.getByTestId("labels-toggle").click();
   const labels = page.getByTestId("labels").locator("[data-label]");
   await expect.poll(async () => labels.evaluateAll((els) => els.map((e) => e.getAttribute("data-label")))).toContain("femur_left");
   await page.evaluate(() => window.__viewer!.back());
   await page.evaluate(() => window.__viewer!.back());
   await expect(page.getByTestId("info-panel")).toHaveCount(0);
+  await page.waitForFunction(() => window.__viewer?.labelsAnchored() === true, undefined, { timeout: 120_000 });
   await expect
     .poll(async () => {
       const ids = await labels.evaluateAll((els) => els.map((e) => e.getAttribute("data-label") ?? ""));
-      return ids.length > 0 && ids.every((id) => softIds.some((e) => (e as { id: string }).id === id));
+      const soft = ids.filter((id) => softIds.some((e) => (e as { id: string }).id === id));
+      return ids.length > 0 && soft.length >= (2 * ids.length) / 3;
     })
     .toBe(true);
   // Turning the muscles off gives Explode back.

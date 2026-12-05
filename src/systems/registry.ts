@@ -160,15 +160,20 @@ export const looksLikeTreeGroup = (key: string): boolean => {
 };
 
 /**
- * The group synonyms' own sets (content/synonyms.json `groups` with `members`): they sit under the root whose
- * tree spec says `sets`, keyed `<root>.sets.<name>`, and their members are that layer's structures with parts.
+ * The group synonyms' own sets (content/synonyms.json `groups` with `members`): each sits under the root of the layer
+ * whose tree spec says `sets` and whose ID starts its key, `<layer>.sets.<name>` (M17 DA: more than one layer may
+ * hold sets). Its members are that layer's whole structures: any of its kinds that isn't another kind's part.
  */
-export const SYNONYM_SETS: { prefix: string; memberKind: string | undefined; noun: string } = (() => {
-  const l = REGISTRY.find((x) => ((x as LayerDescriptor).tree as { sets?: true } | undefined)?.sets);
-  if (!l) return { prefix: "", memberKind: undefined, noun: "structure" }; // no layer holds sets: every set is an error
-  const k = (l.kinds as readonly KindDescriptor[]).find((x) => x.parentOf) ?? l.kinds[0]!;
-  return { prefix: `${l.id}.sets.`, memberKind: k.id, noun: k.noun.one };
-})();
+export const SYNONYM_SETS: readonly { layer: string; prefix: string; memberKinds: readonly string[]; noun: string }[] = REGISTRY.flatMap((x) => {
+  const l = x as LayerDescriptor;
+  if (!(l.tree as { sets?: true } | undefined)?.sets) return [];
+  const kinds = l.kinds as readonly KindDescriptor[];
+  const children = new Set(kinds.flatMap((k) => (k.parentOf ? [k.parentOf.childKind] : [])));
+  const whole = kinds.filter((k) => !children.has(k.id));
+  return [{ layer: l.id, prefix: `${l.id}.sets.`, memberKinds: whole.map((k) => k.id), noun: whole.length === 1 ? whole[0]!.noun.one : "whole structure" }];
+});
+/** The layer whose sets a key names (`<layer>.sets.<name>`), if any. */
+export const synonymSetOf = (key: string) => SYNONYM_SETS.find((s) => key.startsWith(s.prefix));
 
 /** Every part type, in order (the content schema's enum). */
 export const PART_TYPES: readonly PartType[] = [...KIND.values()].flatMap((k) => (k.partTypes ?? []).map((t) => t.id as PartType));
@@ -262,6 +267,14 @@ export const EDGE_TYPES: readonly EdgeTypeDescriptor[] = [
   ...SYSTEMS.flatMap((s): readonly EdgeTypeDescriptor[] => ("edgeTypes" in s ? s.edgeTypes : [])),
   REGIONS.edgeType,
 ];
+/**
+ * The lazy layers an edge type may ship in: its own system's, for a type with
+ * `shipsWithOwnSystem` (M17 CW, plan decision 7); undefined for any other type.
+ */
+export function edgeTypeShipLayers(type: string): ReadonlySet<LayerId> | undefined {
+  const s = SYSTEMS.find((x) => "edgeTypes" in x && (x.edgeTypes as readonly EdgeTypeDescriptor[]).some((t) => t.id === type && t.shipsWithOwnSystem));
+  return s ? new Set(layersOfSystem(s.id).filter((l) => l !== EAGER_LAYER)) : undefined;
+}
 /** The body regions' membership edge type's ID (`located_in`). */
 export const LOCATED_IN: string = REGIONS.edgeType.id;
 
@@ -289,7 +302,7 @@ export function systemMode(system: SystemId, modes: Readonly<Record<LayerId, Lay
 type RegisteredPreset = (typeof SYSTEMS)[number]["presets"][number];
 export type PresetId = RegisteredPreset["id"];
 /** Every system's presets, in order (the buttons above the groups). */
-export const PRESETS: readonly (PresetDescriptor & { id: PresetId })[] = SYSTEMS.flatMap((s) => s.presets);
+export const PRESETS: readonly (PresetDescriptor & { id: PresetId })[] = SYSTEMS.flatMap((s): readonly RegisteredPreset[] => s.presets);
 
 /** The modes a preset sets: the layers it names, every other layer Off. */
 export function presetModes(id: PresetId): Record<LayerId, LayerMode> {
@@ -298,11 +311,17 @@ export function presetModes(id: PresetId): Record<LayerId, LayerMode> {
 }
 export const presetDescriptor = (id: PresetId): PresetDescriptor => PRESETS.find((x) => x.id === id)!;
 
-/** The first preset the layers match, if any. */
-export function presetOf(modes: Readonly<Record<LayerId, LayerMode>>): PresetId | null {
-  for (const p of PRESETS) {
+/**
+ * The preset the layers (and the isolated group) match, if any: a preset with
+ * a `group` while that group is isolated comes first; otherwise the first
+ * preset without one whose modes match (the isolation doesn't matter to it).
+ */
+export function presetOf(modes: Readonly<Record<LayerId, LayerMode>>, grp: string | null = null): PresetId | null {
+  const matches = (p: PresetDescriptor & { id: PresetId }) => {
     const want = presetModes(p.id);
-    if (LAYER_IDS.every((l) => modes[l] === want[l])) return p.id;
-  }
+    return LAYER_IDS.every((l) => modes[l] === want[l]);
+  };
+  if (grp !== null) for (const p of PRESETS) if (p.group === grp && matches(p)) return p.id;
+  for (const p of PRESETS) if (p.group === undefined && matches(p)) return p.id;
   return null;
 }

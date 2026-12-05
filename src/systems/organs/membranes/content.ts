@@ -1,6 +1,7 @@
-// The membranes layer's authoring half (M16 plan decision 1).
+// The membranes layer's authoring half (M17 CW): schema, summary length, the
+// `covers` edges and their check (`../schema.ts`, SPEC-organs.md §7.1).
 import { defineLayerContent } from "../../contentTypes";
-import { PLACEHOLDER_WORDS, placeholderSchema } from "../schema";
+import { checkMembrane, membraneEdges, membraneSchema, WORDS } from "../schema";
 
 export const membranesContent = defineLayerContent({
   folder: "membranes",
@@ -8,5 +9,5 @@ export const membranesContent = defineLayerContent({
   searchChunk: "virtual:skeleton-search-membranes",
   idsFile: "content/organ-ids.json",
   contentPending: "M17",
-  kinds: { membrane: { schema: placeholderSchema(["membrane"]), bodyWords: PLACEHOLDER_WORDS } },
+  kinds: { membrane: { schema: membraneSchema, bodyWords: WORDS.membrane, edges: membraneEdges, validate: checkMembrane } },
 });

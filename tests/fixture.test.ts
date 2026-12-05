@@ -16,7 +16,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 vi.mock("../src/systems/registered", () => import("./fixtures/systems/registry"));
 
-import { layersAnnouncement, layerModeAnnouncement, systemModeAnnouncement, countsPhrase } from "../src/content/announce";
+import { composeAnnouncement, layersAnnouncement, layerModeAnnouncement, systemModeAnnouncement, countsPhrase, type AnnounceState } from "../src/content/announce";
 import { DEBUG_LAYER_COLOURS, LAYER_FILES, parseDebugLayers } from "../src/scene/debugLayers";
 import { DEFAULT_LAYER_SETTING, formatLayers, parseLayers, type LayerModes } from "../src/state/url";
 import {
@@ -109,11 +109,28 @@ describe("fixture registry", () => {
     expect(formatLayers(DEFAULT_LAYER_SETTING)).toBe("b:on,c:off,l:off,m:off");
   });
 
-  it("defaults and presets: off by default; the musculoskeletal presets leave it off", () => {
+  it("defaults and presets: off by default; the other systems' presets leave it off", () => {
     expect(DEFAULT_MODES[W]).toBe("off");
-    for (const p of PRESETS) expect(presetModes(p.id)[W]).toBe("off");
+    for (const p of PRESETS.filter((x) => (x.id as string) !== "gears")) expect(presetModes(p.id)[W]).toBe("off");
     expect(presetOf({ ...presetModes(PRESETS[0]!.id), [W]: "on" })).toBeNull();
-    expect(PRESETS.map((p) => p.id)).toEqual(["skeleton", "full"]);
+    expect(PRESETS.map((p) => p.id)).toEqual(["skeleton", "full", "organs", "respiratory", "digestive", "urinary", "endocrine", "gears"]);
+  });
+
+  it("a preset with a group (M17 CU): pressed only while its group is isolated; announced as one message", () => {
+    // `PresetId` is typed from the real registry; the fixture's preset is only known at run time.
+    const modes = presetModes("gears" as Parameters<typeof presetModes>[0]);
+    expect([modes.bones, modes[W], modes.muscles]).toEqual(["on", "on", "off"]);
+    expect(presetOf(modes, "widgets.gear")).toBe("gears");
+    expect(presetOf(modes, "widgets.lever")).toBeNull();
+    expect(presetOf(modes)).toBeNull();
+    // A preset without a group keeps matching whatever is isolated.
+    expect(presetOf(presetModes("skeleton"), "widgets.gear")).toBe("skeleton");
+    const before: AnnounceState = { sel: null, tier: 0, grp: null, antagonists: false, layers: DEFAULT_MODES, depth: 0, load: {} };
+    const deps = { isolation: () => "Gears isolated.", antagonists: () => 0, peeled: () => null };
+    const now: AnnounceState = { ...before, grp: "widgets.gear", layers: modes, load: { [W]: { shown: true, status: "ready", attempt: 1 } } };
+    expect(composeAnnouncement(before, now, null, deps, new Set())).toBe("Gears: widgets on, gears isolated.");
+    // The same isolation without the layer change (the widgets already on): the isolation's own message.
+    expect(composeAnnouncement({ ...before, layers: modes }, now, null, deps, new Set())).toBe("Gears isolated.");
   });
 
   it("announcements: the layer's label, the system's group message, the kinds' nouns and count order", () => {
@@ -243,7 +260,9 @@ describe("the graph, tiers, panel and tree (M12 plan decision 14)", () => {
     it("tiers follow its rules: tier 1 = what it meshes with, drives or is driven by; tier 2 adds its gear train", () => {
       expect(tiers().evaluate("widget_gear_2", "t1")).toEqual(["widget_gear_1", "widget_gear_3", "widget_lever_2", "widget_spring_2"]);
       expect(tiers().evaluate("widget_gear_2", "t2")).toEqual(["widget_gear_1", "widget_gear_3", "widget_lever_2", "widget_spring_2", "widget_gear_4"]);
-      expect(tiers().evaluate("widget_spring_1", "t2")).toEqual(["widget_gear_1", "widget_gear_2"]);
+      // The train is followed as far as the meshing goes (the transitive step, M17 CU): a spring driving gear 1 reaches gear 4.
+      expect(tiers().evaluate("widget_spring_1", "t2")).toEqual(["widget_gear_1", "widget_gear_2", "widget_gear_3", "widget_gear_4"]);
+      expect(tiers().evaluate("widget_gear_1", "t2")).toEqual(["widget_gear_2", "widget_lever_1", "widget_spring_1", "widget_gear_3", "widget_gear_4"]);
       expect(tiers().evaluate("widget_lever_4", "t1")).toEqual([]);
       expect(tiers().evaluate("widget_lever_4", "ant")).toBeNull();
       // Filtered by the layers showing, as every layer's are.

@@ -8,7 +8,7 @@
 import type { KindTiers } from "../../../../../src/graph/types";
 import { defineLayer, type PanelChrome, type PanelSection } from "../../../../../src/systems/types";
 
-/** Tier 1: what it meshes with, drives or is driven by. Tier 2: tier 1, then everything meshing with any of those (its gear train). */
+/** Tier 1: what it meshes with, drives or is driven by. Tier 2: tier 1, then everything meshing with any of those, as far as the meshing goes (its whole gear train; the transitive step, M17 CU). */
 const TIERS = {
   t1: {
     steps: [{ follow: ["meshes_with", "drives", "driven by"] }],
@@ -16,7 +16,7 @@ const TIERS = {
     wording: { label: "linked widgets", button: { text: "Show linked", title: "Show the widgets it meshes with or drives", shown: "Shown" } },
   },
   t2: {
-    steps: [{ tier: "t1" }, { follow: "meshes_with", from: "result" }],
+    steps: [{ tier: "t1" }, { follow: "meshes_with", from: "result", transitive: true }],
     order: "id",
     wording: { label: "gear train", button: { text: "Show the train", title: "Show its whole gear train", shown: "Shown" } },
   },

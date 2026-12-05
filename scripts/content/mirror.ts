@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { mirrorFile } from "../../src/content/frontmatter";
 import { oppositeOf } from "../../src/content/placeholder";
 import { LAZY_LAYERS } from "../../src/systems/registry";
+import { layerContent } from "../../src/systems/registry.content";
 import { bonesDir, makeOpposite, readContentFiles, readIds, readSoftFiles, readSoftIds, softDir } from "../lib/content-files";
 
 let written = 0;
@@ -36,7 +37,8 @@ const opposite = makeOpposite(softIds);
 const softFiles = readSoftFiles();
 for (const layer of LAZY_LAYERS)
   mirrorAll(
-    softIds.filter((e) => e.layer === layer && e.side === "left").map((e) => e.id),
+    // Twins written by hand on both sides (M17 CY) aren't mirrored.
+    softIds.filter((e) => e.layer === layer && e.side === "left" && !(layerContent(layer).handWrittenTwins ?? []).includes(e.id.replace(/_left$/, ""))).map((e) => e.id),
     softFiles[layer],
     softDir(layer),
     opposite,

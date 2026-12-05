@@ -97,7 +97,15 @@ describe("synonyms.json validation", () => {
     expect(errors).toMatch(/muscles.sets.half: a set needs both label and members/);
     expect(errors).toMatch(/femur_left is not a muscle/);
     expect(errors).toMatch(/soleus_right: list the left muscle/);
-    expect(errors).toMatch(/quads.elsewhere: a set's key starts with muscles.sets./);
+    expect(errors).toMatch(/quads.elsewhere: a set's key starts with muscles.sets. or organs.sets./);
+    // Organ sets take whole structures of the organs layer (glands too), not their parts (M17 DA).
+    const organErrors = validateSynonyms(
+      { groups: { "organs.sets.ok": { terms: ["ok"], label: "Ok", members: ["adenohypophysis", "duodenum"] }, "organs.sets.part": { terms: ["p"], label: "P", members: ["caecum"] } } },
+      idList,
+      soft,
+    ).join("\n");
+    expect(organErrors).not.toMatch(/organs.sets.ok/);
+    expect(organErrors).toMatch(/organs.sets.part: caecum is not a whole structure of the organs layer/);
     expect(errors).toMatch(/"Cuff" is listed twice/);
     expect(validateSynonyms({ anterior_cruciate_ligament_left: ["ACL"] }, idList)).toEqual([
       "synonyms.json anterior_cruciate_ligament_left: no such ID in content/ids.json or content/soft-ids.json",

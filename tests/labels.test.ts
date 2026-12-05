@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { focusLayerOf, labelKey, labelOrder, labelPriority, layoutLabels, leaderEnd, LABEL, MAX_LABEL_CANDIDATES, thinCandidates, type LabelCandidate, type PlacedLabel } from "../src/scene/labels";
+import { focusLayerOf, labelKey, labelOrder, labelPriority, layoutLabels, leaderEnd, LABEL, MAX_LABEL_CANDIDATES, seenAtAnchor, extremeVertices, surfaceTries, SURFACE_TRIES, thinCandidates, visibleCandidates, type LabelCandidate, type PlacedLabel } from "../src/scene/labels";
 
 const AREA = { left: 0, top: 0, right: 800, bottom: 600 };
 
@@ -172,5 +172,50 @@ describe("thinCandidates (M13 plan decision 12)", () => {
     const kept = thinCandidates(all, 40, 0);
     expect(kept).toHaveLength(40);
     expect(labelOrder(kept)).toEqual(labelOrder(all).slice(0, 40));
+  });
+});
+
+describe("the topmost visible structure wins (M17 DB, plan decision 10)", () => {
+  // A thorax seen from the front: a lobe's anchor 0.40 m away, behind an intercostal muscle (0.30 m) and a rib (0.31 m).
+  it("a structure is seen at a point when the first solid surface towards it is its own", () => {
+    expect(seenAtAnchor("lung_left", { key: "lung_left", distance: 0.35 })).toBe(true); // its own surface first (muscles and ribs ghosted)
+    expect(seenAtAnchor("lung_left", { key: "innermost_intercostal_left", distance: 0.3 })).toBe(false); // a solid muscle in front
+    // Nothing solid up to the point: the point is in the air (a rib's centre inside the chest), not a place to anchor.
+    expect(seenAtAnchor("rib_4_left", null)).toBe(false);
+  });
+  it("surface points: the extremes along 26 directions, tried nearest the camera first", () => {
+    // A ring (a rib seen from above): its centre is empty; its extremes lie on the ring.
+    const ring = Array.from({ length: 64 }, (_, i) => [Math.cos((i / 64) * 2 * Math.PI), Math.sin((i / 64) * 2 * Math.PI), 0] as const);
+    const ext = extremeVertices(ring.length, (i) => ring[i]!);
+    expect(ext.length).toBeGreaterThanOrEqual(8);
+    for (const i of ext) expect(Math.hypot(ring[i]![0], ring[i]![1])).toBeCloseTo(1, 6);
+    expect(extremeVertices(0, () => [0, 0, 0])).toEqual([]);
+    const tries = surfaceTries([5, 1, 4, 2, 3, 0.5].map((distance, i) => ({ i, distance })));
+    expect(tries.map((t) => t.i)).toEqual([5, 1, 3]);
+    expect(tries.length).toBe(SURFACE_TRIES);
+  });
+  it("hidden candidates go before the layout; the focus and the untested stay", () => {
+    const cands = [
+      { id: "focus", priority: 0 },
+      { id: "covered", priority: 1 },
+      { id: "seen", priority: 3 },
+      { id: "untested", priority: 3 },
+    ];
+    const answers: Record<string, boolean> = { focus: false, covered: false, seen: true };
+    expect(visibleCandidates(cands, (id) => answers[id]).map((c) => c.id)).toEqual(["focus", "seen", "untested"]);
+  });
+  it("among the seen candidates the layout's priority and size rules are unchanged", () => {
+    const area = { left: 0, top: 0, right: 800, bottom: 600 };
+    const all: LabelCandidate[] = [
+      { id: "muscle", text: "Muscle", x: 400, y: 300, sizePx: 60, priority: 3, layer: "muscles" },
+      { id: "organ", text: "Organ", x: 402, y: 302, sizePx: 80, priority: 3, layer: "organs" },
+    ];
+    // Both drawn solid: the bigger organ would win the spot; it is covered by the muscle, so the muscle is labelled.
+    expect(layoutLabels(all, area)[0]!.id).toBe("organ");
+    const covered: Record<string, boolean> = { organ: false, muscle: true };
+    expect(layoutLabels(visibleCandidates(all, (id) => covered[id]), area).map((l) => l.id)).toEqual(["muscle"]);
+    // Muscles ghosted: the organ is seen, and labelled.
+    const ghosted: Record<string, boolean> = { organ: true };
+    expect(layoutLabels(visibleCandidates(all.filter((c) => c.id === "organ"), (id) => ghosted[id]), area).map((l) => l.id)).toEqual(["organ"]);
   });
 });

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import softIds from "../../content/soft-ids.json" with { type: "json" };
+import organIds from "../../content/organ-ids.json" with { type: "json" };
 
 // M10 session AK: labels for every kind (plan step 1, decisions 1 and 2).
 // With the muscles on, a muscle with parts gets one label (named by the
@@ -80,3 +81,50 @@ for (const where of [
     console.log(`bench, labels on, ${where.name}, 4× CPU (SwiftShader):`, text);
   });
 }
+
+// M17 DB (plan step 8, decision 10): labels for the topmost visible structure. A label is kept only when the ray
+// from the camera to its anchor meets the structure's own surface first, or nothing solid (ghosts don't count).
+// The thorax with bones, muscles and organs drawn: muscles solid over the organs label muscles and no organ;
+// muscles ghosted label the lungs.
+
+const ORGAN_MESHES = (organIds as { layer: string; meshAvailable: boolean }[]).filter((e) => e.layer === "organs" && e.meshAvailable).length;
+const ORGANS = new Set((organIds as { id: string; layer: string }[]).filter((e) => e.layer === "organs").map((e) => e.id));
+const MUSCLES = new Set((softIds as { id: string; layer: string }[]).filter((e) => e.layer === "muscles").map((e) => e.id));
+
+async function thorax(page: Page, muscles: "on" | "ghost") {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.addInitScript(() => window.localStorage.setItem("skeleton-viewer:labels", "1"));
+  await page.goto(`./?lod=low&debug&reg=thorax&layers=b:on,m:${muscles},o:on`);
+  await expect(page.getByTestId("debug")).toHaveAttribute("data-complete", "true", { timeout: 60_000 });
+  const report = page.getByTestId("layers-report");
+  await expect(report.locator("[data-layer=muscles]")).toHaveAttribute("data-nodes", String(MUSCLE_MESHES), { timeout: 120_000 });
+  await expect(report.locator("[data-layer=organs]")).toHaveAttribute("data-nodes", String(ORGAN_MESHES), { timeout: 120_000 });
+  await page.mouse.move(5, 400);
+  await page.waitForFunction(() => window.__viewer?.labelsAnchored() === true, undefined, { timeout: 120_000 });
+  return errors;
+}
+
+test("thorax, muscles solid over the organs: muscles are labelled, no organ is", async ({ page }) => {
+  test.setTimeout(240_000);
+  const errors = await thorax(page, "on");
+  await expect.poll(async () => (await labelIds(page)).filter((id) => MUSCLES.has(id)).length, { timeout: 30_000 }).toBeGreaterThan(3);
+  const ids = await labelIds(page);
+  expect(ids).toEqual(expect.arrayContaining(["pectoralis_major_left", "pectoralis_major_right"]));
+  expect(ids.filter((id) => id.startsWith("lung_"))).toEqual([]);
+  // Deep muscles under the superficial ones aren't labelled through them.
+  expect(ids.filter((id) => id.startsWith("rotatores_") || id === "diaphragm")).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test("thorax, muscles ghosted: the lungs are labelled", async ({ page }) => {
+  test.setTimeout(240_000);
+  const errors = await thorax(page, "ghost");
+  await expect.poll(async () => labelIds(page), { timeout: 30_000 }).toEqual(expect.arrayContaining(["lung_left", "lung_right"]));
+  // Ghosted muscles are drawn but not solid: the anchor test treats them as see-through, and ghosts get no label.
+  expect((await labelIds(page)).filter((id) => MUSCLES.has(id))).toEqual([]);
+  expect((await labelIds(page)).filter((id) => ORGANS.has(id)).length).toBeGreaterThan(0);
+  // Ribs 2–8 lie in front of the lungs but their centres are inside the chest: they are anchored on themselves.
+  expect((await labelIds(page)).filter((id) => /^rib_[2-8]_/.test(id)).length).toBeGreaterThanOrEqual(6);
+  expect(errors).toEqual([]);
+});

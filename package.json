@@ -20,7 +20,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "e2e": "playwright test",
-    "check": "tsc --noEmit && vitest run && npm run check-models && SKV_REGISTRY=fixture npm run check-models && npm run regions:volumes -- --check && npm run regions:membership -- --check && npm run validate-content && npm run content:migrate-attachments -- --check && npm run docs:tables -- --check",
+    "check": "tsc --noEmit && vitest run && npm run check-models && SKV_REGISTRY=fixture npm run check-models && npm run regions:volumes -- --check && npm run regions:membership -- --check && npm run adjacency -- --check && npm run validate-content && npm run content:migrate-attachments -- --check && npm run docs:tables -- --check",
     "build-pages": "bash scripts/build-pages.sh",
     "validate-content": "tsx scripts/validate-content.ts",
     "content:mirror": "tsx scripts/content/mirror.ts",
@@ -37,6 +37,7 @@
     "bench-container": "tsx scripts/bench-container.ts",
     "regions:volumes": "tsx scripts/regions/volumes.ts",
     "regions:membership": "tsx scripts/regions/membership.ts",
+    "adjacency": "tsx scripts/adjacency/compute.ts",
     "regions": "tsx scripts/regions/volumes.ts && tsx scripts/regions/membership.ts"
   },
   "devDependencies": {

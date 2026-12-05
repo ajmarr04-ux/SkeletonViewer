@@ -73,6 +73,12 @@ export function recordLabelCandidates(n: number): void {
   labelCandidatesNow = n;
 }
 export const labelCandidates = (): number => labelCandidatesNow;
+/** Did the last label layout run the anchor visibility test (M17 DB, plan decision 10; `__viewer.labelsAnchored`)? */
+let labelsAnchoredNow = false;
+export function recordLabelsAnchored(tested: boolean): void {
+  labelsAnchoredNow = tested;
+}
+export const labelsAnchored = (): boolean => labelsAnchoredNow;
 
 type BenchLayerLoad = { status: "loading" | "ready" | "error"; lod: "low" | "high" | null; fetching: "low" | "high" | null };
 

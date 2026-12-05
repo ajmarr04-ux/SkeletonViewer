@@ -13,6 +13,8 @@ export type TreeEntry = {
   parent?: string | null;
   parts?: string[];
   alsoServes?: string[];
+  /** The row's grouping (a muscle's region path; an organ's organ systems, primary first); read by `byField`. */
+  group?: string | readonly string[];
 };
 
 export type FunctionalJoint = { id: string; name: string; articulations: string[] };

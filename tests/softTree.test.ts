@@ -51,10 +51,17 @@ function leafCounts(): Map<string, number> {
 }
 
 describe("soft tree (M9 plan decision 11)", () => {
-  it("lists every soft-tissue structure exactly once, under its layer's root", () => {
+  it("lists every soft-tissue structure exactly once (once per organ system for the organs: the pharynx), under its layer's root", () => {
     const counts = leafCounts();
     expect(counts.size).toBe(soft.length);
-    expect([...counts.values()].every((n) => n === 1)).toBe(true);
+    // The organs' tree is byField on `group` (M17 CX): a structure, and so its parts, under each of its organ systems.
+    const groups = (id: string): number => {
+      const e = byId.get(id) as { group?: unknown; parent?: string | null } | undefined;
+      const g = e?.parent ? (byId.get(e.parent) as { group?: unknown } | undefined)?.group : e?.group;
+      return byId.get(id)!.layer === "organs" && Array.isArray(g) ? g.length : 1;
+    };
+    for (const [id, n] of counts) expect(n, id).toBe(groups(id));
+    expect([...counts].filter(([, n]) => n > 1).map(([id]) => id).sort()).toEqual(["laryngopharynx", "nasopharynx", "oropharynx", "pharynx"]);
     tree.roots.forEach((r) => {
       for (const id of nodeMembers(r)) expect(byId.get(id)!.layer).toBe(r.key);
     });
@@ -99,6 +106,11 @@ describe("soft tree (M9 plan decision 11)", () => {
     const quads = tree.sets.find((s) => s.key === "muscles.sets.quadriceps_femoris")!;
     expect(quads.members).toHaveLength(8);
     expect(quads.members).toContain("vastus_medialis_right");
+  });
+  it("each layer whose tree holds sets keeps its own (M17 DA: the organs' sets)", () => {
+    expect(tree.sets.find((s) => s.key === "organs.sets.small_intestine")).toEqual({ key: "organs.sets.small_intestine", label: "Small intestine", members: ["duodenum", "jejunum", "ileum"], root: "organs" });
+    expect(tree.sets.find((s) => s.key === "organs.sets.pituitary_gland")!.members).toEqual(["adenohypophysis", "neurohypophysis"]);
+    expect(tree.sets.filter((s) => s.key.startsWith("muscles.")).every((s) => s.root === "muscles")).toBe(true);
   });
 });
 
@@ -186,8 +198,9 @@ describe("soft groups, registered", () => {
     // Collapsed: the system rows alone.
     expect(sidebarRows(new Set(TOP_KEYS)).map((r) => r.key)).toEqual([sys, systemRowKey(TREE_SYSTEMS[1]!.id)]);
     // Each chunk holds its own system's lazy roots and sets (M16 CQ: two systems).
-    expect(systemTree(ms!.id, tree)).toEqual({ roots: tree.roots.slice(0, 3), sets: tree.sets });
+    expect(systemTree(ms!.id, tree)).toEqual({ roots: tree.roots.slice(0, 3), sets: tree.sets.filter((s) => s.root === "muscles") });
     expect(systemTree(TREE_SYSTEMS[1]!.id, tree).roots.map((r) => r.key)).toEqual(["organs", "membranes"]);
+    expect(systemTree(TREE_SYSTEMS[1]!.id, tree).sets.map((s) => s.key)).toEqual(["organs.sets.small_intestine", "organs.sets.large_intestine", "organs.sets.pituitary_gland"]);
     expect(systemTree("other", tree)).toEqual({ roots: [], sets: [] });
   });
   it("a soft group key round-trips through the URL", () => {
@@ -213,6 +226,9 @@ describe("soft-tissue search (M9 plan decision 12)", () => {
       "muscles.sets.quadriceps_femoris",
       "muscles.sets.triceps_surae",
       "muscles.upper_limb.shoulder.rotator_cuff",
+      "organs.sets.large_intestine",
+      "organs.sets.pituitary_gland",
+      "organs.sets.small_intestine",
     ]);
   });
   it("finds abbreviations, on both sides, and narrows by side", () => {
@@ -225,6 +241,11 @@ describe("soft-tissue search (M9 plan decision 12)", () => {
     expect(search("rotator cuff")[0]).toMatchObject({ id: "muscles.upper_limb.shoulder.rotator_cuff", group: true, label: "Rotator cuff" });
     expect(search("hamstrings")[0]).toMatchObject({ id: "muscles.lower_limb.thigh.thigh_posterior", group: true, match: "Hamstrings" });
     expect(ids("quadriceps")[0]).toBe("muscles.sets.quadriceps_femoris");
+    // The organs' sets (M17 DA), and the ID synonyms (both sides of the suprarenal gland).
+    expect(search("small intestine")[0]).toMatchObject({ id: "organs.sets.small_intestine", group: true, label: "Small intestine" });
+    expect(ids("pituitary gland")[0]).toBe("organs.sets.pituitary_gland");
+    expect(ids("adrenal gland").slice(0, 2).sort()).toEqual(["suprarenal_gland_left", "suprarenal_gland_right"]);
+    expect(ids("food pipe")[0]).toBe("oesophagus");
     expect(ids("erector spinae")[0]).toBe("muscles.back.erector_spinae");
     expect(ids("left rotator cuff")).not.toContain("muscles.upper_limb.shoulder.rotator_cuff");
   });

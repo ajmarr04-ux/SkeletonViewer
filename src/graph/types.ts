@@ -24,6 +24,13 @@ export type EdgeTypeDescriptor = {
   symmetric: boolean;
   /** Computed by a rule from other edges (spec §4.4); never written by an authoring file. */
   derived?: boolean;
+  /**
+   * Ships only in the lazy chunks of the system that registers the type (M17
+   * plan decision 7): an edge that reaches another system's structures (an
+   * organ lying against a bone) rides in its own system's chunks, never in the
+   * other system's or the main chunk, so that system's views and chunks don't change.
+   */
+  shipsWithOwnSystem?: true;
 };
 
 /** A graph node that isn't a structure (a joint): named so the endpoint check passes and a panel can show it. */
@@ -61,6 +68,13 @@ export type TierStep =
       order?: TierOrder;
       /** Leave out what these step names reach from the structure (with their parts). */
       exclude?: string | readonly string[];
+      /**
+       * Keep following the step names from what each round reached, until a
+       * round finds nothing new (M17 CU; a duct's whole branching tree). Each
+       * source's targets are listed round by round, each round in the step's
+       * order; cycles end the walk. Parts are expanded in the output only.
+       */
+      transitive?: true;
     }
   /** Another tier of the same kind, evaluated in full. */
   | { tier: string }

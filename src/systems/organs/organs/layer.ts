@@ -1,8 +1,12 @@
 // The organs layer (SPEC-organs.md §3): organs, their parts, ducts and glands
-// of collection 8. Registered minimally in M16 (plan decision 1): placeholder
-// panels, no tier rules, a flat tree by kind; M17 adds the content.
+// of collection 8. Registered minimally in M16 (plan decision 1); the real
+// kinds since M17 CX: tier rules (spec §6.2), panels (§7.2), the tree by organ
+// system, search.
 import { defineLayer } from "../../types";
-import { placeholderKind } from "../placeholder";
+import { DUCT_SECTIONS, GLAND_SECTIONS, ORGAN_SECTIONS, PART_SECTIONS, organChrome } from "../panel";
+import { ORGAN_SEARCH } from "../search";
+import { ORGAN_PART_TYPE_LIST, ORGAN_SYSTEM_LIST } from "../systems";
+import { DUCT_TIERS, GLAND_TIERS, ORGAN_PART_TIERS, ORGAN_TIERS } from "../tiers";
 
 const LABEL = "Organs";
 
@@ -13,6 +17,11 @@ export const organs = defineLayer({
   label: LABEL,
   ghostOrder: 4,
   // Spec §7.3 (M16 plan decision 4).
+  // No duct shade (M17 CX, plan decision 11): ducts are drawn in the organ colour. A sRGB grid search (step 4, within
+  // ΔE2000 25 of #bea5a5) against the colour-vision rule with the future colours in found 9 passing colours, none
+  // nearer than ΔE 23 to the organ colour (an orange #fcb064 or a cream #fcf0d4, not a shade of it), and each sits at
+  // ΔE 8.0–8.8 from the bones or the proposed nerves: it would become those colours' nearest neighbour and use up the
+  // room M14 BW kept for the future systems (tests/futureColours.test.ts).
   colour: { material: "#bea5a5", debug: "#bea5a5", dim: 0.4 },
   models: {
     file: "organs",
@@ -22,24 +31,61 @@ export const organs = defineLayer({
   },
   contentChunk: "virtual:skeleton-soft-content-organs",
   defaultSetting: "off",
-  // Flat by kind until M17 (no content, so no level under a kind).
+  // Organ system → structure → parts (spec §7.2, plan decision 4): the ID table's `group`, so the pharynx is under
+  // Respiratory and Digestive. Every row has a group, so there's no `other` node.
   tree: {
-    builder: "byKind",
+    builder: "byField",
     root: { label: LABEL, name: "All organs", order: 3 },
-    field: "organ",
-    kinds: [
-      // Parts open under their organ (every part's parent is an organ), as the muscles' parts do.
-      { kind: "organ", label: "Organs" },
-      { kind: "gland", label: "Glands" },
-      { kind: "duct", label: "Ducts" },
-    ],
-    nodeName: (kindLabel, organLabel) => `${kindLabel}: ${organLabel}`,
+    field: "group",
+    values: ORGAN_SYSTEM_LIST,
+    // The group synonyms' sets (content/synonyms.json): the small and large intestine, the pituitary gland.
+    sets: true,
   },
-  // Labels: after the bones and the membranes that wrap them (lower labelPriority comes first).
+  // Labels: after the bones and the membranes that wrap them (lower labelPriority comes first); which labels win
+  // over the muscles is M17 DB's (plan decision 10).
   kinds: [
-    placeholderKind("organ", "Organ", { one: "organ", many: "organs" }, 8, LABEL),
-    placeholderKind("organ_part", "Organ part", { one: "organ part", many: "organ parts" }, 9, LABEL),
-    placeholderKind("gland", "Gland", { one: "gland", many: "glands" }, 10, LABEL),
-    placeholderKind("duct", "Duct", { one: "duct", many: "ducts" }, 11, LABEL),
+    {
+      id: "organ",
+      label: "Organ",
+      noun: { one: "organ", many: "organs" },
+      labelPriority: 8,
+      searchFields: ORGAN_SEARCH,
+      // The colon has the most parts (6 portions with the appendix, 3 taeniae; checked in tests/organTiers.test.ts).
+      parentOf: { childKind: "organ_part", selection: "nested", maxParts: 9, via: { type: "part_of_organ" } },
+      tiers: ORGAN_TIERS,
+      panel: ORGAN_SECTIONS,
+      chrome: organChrome("Organ", LABEL),
+    },
+    {
+      id: "organ_part",
+      label: "Organ part",
+      noun: { one: "organ part", many: "organ parts" },
+      labelPriority: 9,
+      searchFields: ORGAN_SEARCH,
+      tiers: ORGAN_PART_TIERS,
+      panel: PART_SECTIONS,
+      chrome: organChrome("Organ part", LABEL, ORGAN_PART_TYPE_LIST),
+    },
+    {
+      id: "gland",
+      label: "Gland",
+      noun: { one: "gland", many: "glands" },
+      labelPriority: 10,
+      searchFields: ORGAN_SEARCH,
+      tiers: GLAND_TIERS,
+      panel: GLAND_SECTIONS,
+      chrome: organChrome("Gland", LABEL),
+    },
+    {
+      id: "duct",
+      // Spec §3: the bronchi and the trachea are airways.
+      label: "Duct or airway",
+      noun: { one: "duct", many: "ducts" },
+      labelPriority: 11,
+      searchFields: ORGAN_SEARCH,
+      tiers: DUCT_TIERS,
+      panel: DUCT_SECTIONS,
+      chrome: organChrome("Duct or airway", LABEL),
+    },
   ],
 });

@@ -12,8 +12,8 @@ import { compileGraphFromDisk } from "../scripts/lib/content-files";
 import { compileGraph, edgeCounts } from "../src/graph/compile";
 import { edgeTypeIndex } from "../src/graph/edgeTypes";
 import type { Edge, EdgeTypeDescriptor } from "../src/graph/types";
-import { EDGE_TYPES, REGIONS } from "../src/systems/registry";
-import { compileContentGraph } from "../src/systems/registry.content";
+import { EDGE_TYPES, layersOfSystem, REGIONS, SYSTEMS } from "../src/systems/registry";
+import { compileContentGraph, layerContent } from "../src/systems/registry.content";
 
 const TYPES: EdgeTypeDescriptor[] = [
   { id: "touches", label: "touches", inverse: null, symmetric: true },
@@ -108,6 +108,9 @@ const FM: Record<string, unknown> = {
   pair2_only: M("pair2_only", { actions: [act("pair2", "flexion")] }),
 };
 const JSON_FILES: Record<string, unknown> = {
+  // The organs system's measured neighbours (M17 CW) and ID table (CX, its parts): none in the fixture.
+  "assets/build/adjacency-organs.json": { pairs: [] },
+  "content/organ-ids.json": [],
   "content/articulations.json": [
     { a: "bone_a", b: "bone_b", joint: "hinge", name: "Hinge" },
     { a: "bone_a", b: "bone_c", joint: "pair2", name: "Pair 2" },
@@ -179,7 +182,14 @@ describe("the real content's graph", () => {
   it("compiles with no errors, every registered type has edges, and symmetric ones are stored once as from < to", () => {
     expect(g.errors).toEqual([]);
     // The body regions' located_in isn't compiled from the content (M13: generated, shipped with the index).
-    const contentTypes = EDGE_TYPES.filter((t) => t.id !== REGIONS.edgeType.id);
+    // A system whose content is still to be written (every layer `contentPending`, M17 CW) has its authored types empty; its derived ones are computed already.
+    const pending = new Set<string>(
+      SYSTEMS.filter((s) => layersOfSystem(s.id).every((l) => layerContent(l).contentPending))
+        .flatMap((s): readonly EdgeTypeDescriptor[] => ("edgeTypes" in s ? s.edgeTypes : []))
+        .filter((t) => !t.derived)
+        .map((t) => t.id),
+    );
+    const contentTypes = EDGE_TYPES.filter((t) => t.id !== REGIONS.edgeType.id && !pending.has(t.id));
     expect(edgeCounts(g.edges, contentTypes).map(([t]) => t)).toEqual(contentTypes.map((t) => t.id));
     for (const e of g.edges) if (edgeTypeIndex(EDGE_TYPES).isSymmetric(e.type)) expect(e.from < e.to, `${e.from} ${e.type} ${e.to}`).toBe(true);
   });

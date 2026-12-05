@@ -98,14 +98,16 @@ export function systemModeAnnouncement(system: SystemId, mode: LayerMode | "mixe
  * (`PresetDescriptor.summary`); otherwise each change in panel order.
  * `loading` lists the layers whose files are still to come.
  */
-export function layersAnnouncement(before: LayerModes, now: LayerModes, loading: readonly LazyLayerId[] = [], via: SystemId | null = null): string | null {
+export function layersAnnouncement(before: LayerModes, now: LayerModes, loading: readonly LazyLayerId[] = [], via: SystemId | null = null, grp: string | null = null): string | null {
   const changed = LAYER_IDS.filter((l) => before[l] !== now[l]);
   if (changed.length === 0) return null;
   const waiting = changed.filter((l): l is LazyLayerId => isLazyLayer(l) && now[l] !== "off" && loading.includes(l));
   const loadingSuffix = waiting.length ? ` Loading ${listLayers(waiting)}.` : "";
   const group = via === null ? "mixed" : systemMode(via, now);
   if (via !== null && group !== "mixed") return `${systemModeAnnouncement(via, group)}${loadingSuffix}`;
-  const preset = changed.length > 1 ? presetOf(now) : null;
+  // A group preset (M17 CU) is named whenever its group was isolated in the same action; `grp` is passed only then.
+  const found = presetOf(now, grp);
+  const preset = found !== null && (changed.length > 1 || (grp !== null && presetDescriptor(found).group === grp)) ? found : null;
   if (preset !== null) {
     const p = presetDescriptor(preset);
     return `${p.label}: ${p.summary}.${loadingSuffix}`;
@@ -350,18 +352,21 @@ export function composeAnnouncement(
   if (hushed) return said;
   const out: string[] = [];
   const iso = isolationChanged(before, now);
-  if (said !== null) out.push(said);
-  else if (iso) out.push(deps.isolation(now, before));
-  if (now.antagonists !== before.antagonists && (now.antagonists || !iso)) out.push(antagonistAnnouncement(now.antagonists, now.antagonists ? deps.antagonists(now) : 0));
   const loading = LAZY_LAYERS.filter((l) => !now.load[l]?.shown);
-  const layers = layersAnnouncement(before.layers, now.layers, loading, now.layersVia ?? null);
+  const grpChanged = now.grp !== before.grp ? now.grp : null;
+  const layers = layersAnnouncement(before.layers, now.layers, loading, now.layersVia ?? null, grpChanged);
+  // A preset that isolates a group (M17 CU) says the preset, not the isolation as well.
+  const preset = presetOf(now.layers, grpChanged);
+  const presetIsolated = layers !== null && grpChanged !== null && preset !== null && presetDescriptor(preset).group === grpChanged;
+  if (said !== null) out.push(said);
+  else if (iso && !presetIsolated) out.push(deps.isolation(now, before));
+  if (now.antagonists !== before.antagonists && (now.antagonists || !iso)) out.push(antagonistAnnouncement(now.antagonists, now.antagonists ? deps.antagonists(now) : 0));
   if (layers !== null) out.push(layers);
   for (const t of LAZY_LAYERS) {
     if (before.layers[t] === "off" && now.layers[t] !== "off" && loading.includes(t)) awaiting.add(t);
     if (now.layers[t] === "off") awaiting.delete(t);
   }
   // A preset that sets the depth says the preset only.
-  const preset = presetOf(now.layers);
   const presetDepth = layers !== null && preset !== null && presetDescriptor(preset).depth === now.depth;
   if (now.depth !== before.depth && !presetDepth) out.push(depthAnnouncement(now.depth, now.depth === 0 ? 0 : deps.peeled(now.depth)));
   for (const t of LAZY_LAYERS) {

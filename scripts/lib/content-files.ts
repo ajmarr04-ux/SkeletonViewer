@@ -12,7 +12,7 @@ import type { Edge } from "../../src/graph/types";
 import { compileSoftLayer, withShipped, type SoftCompileDeps, type SoftLayerContent } from "../../src/content/softCompile";
 import type { SoftIdEntry } from "../../src/content/softValidate";
 import type { IdEntry } from "../../src/content/validate";
-import { EAGER_LAYER, EDGE_TYPES, LAZY_LAYERS, layerOfKind, panelEdgeTypes, type LazyLayerId } from "../../src/systems/registry";
+import { EAGER_LAYER, EDGE_TYPES, edgeTypeShipLayers, LAZY_LAYERS, layerOfKind, panelEdgeTypes, type LazyLayerId } from "../../src/systems/registry";
 import { compileContentGraph, contentFolder, layerContent } from "../../src/systems/registry.content";
 import type { Patch } from "../../src/systems/types";
 
@@ -157,7 +157,7 @@ export const readPatches = (): Record<string, Patch> => Object.assign({}, ...Obj
 export function shippedEdges(edges: readonly Edge[]): Record<string, Edge[]> {
   const layers = new Map(readStructures().map((e) => [e.id, layerOfKind(e.kind)]));
   const symmetric = new Set(EDGE_TYPES.filter((t) => t.symmetric).map((t) => t.id));
-  return shipEdges(edges, { eager: EAGER_LAYER, lazy: LAZY_LAYERS, layerOf: (id) => layers.get(id), isSymmetric: (t) => symmetric.has(t) });
+  return shipEdges(edges, { eager: EAGER_LAYER, lazy: LAZY_LAYERS, layerOf: (id) => layers.get(id), isSymmetric: (t) => symmetric.has(t), onlyIn: edgeTypeShipLayers });
 }
 
 /** Every layer compiled, with what each lazy chunk ships besides its entries: edges, patches, joint names (M12 plan decisions 3 and 8). */

@@ -13,6 +13,7 @@ import {
   applyOverrides,
   checkMembership,
   checkOverrides,
+  inheritAll,
   inheritRegions,
   memberIndices,
   triangleTotals,
@@ -97,6 +98,17 @@ describe("overrides and inheritance", () => {
     // A wisdom tooth: its jaw is in three regions, its neighbouring tooth in one; both share "east".
     expect(inheritRegions([], () => ["j", "t", "unknown"], of, ORDER)).toEqual({ regions: ["east"], home: null, inherited: "neighbours", from: ["j", "t"] });
     expect(inheritRegions([], () => ["p", "t"], of, ORDER).regions).toEqual(["west", "east"]); // no majority: all of them
+  });
+  it("a structure without a mesh inherits from another, whatever the order (M17 CZ: anal canal ← rectum ← sigmoid colon)", () => {
+    const out = new Map([["s", { regions: ["east"], home: "east" }]]) as Map<string, ReturnType<typeof inheritRegions>>;
+    const links: Record<string, string[]> = { a: ["r"], r: ["a", "s"] };
+    inheritAll([{ id: "a" }, { id: "r" }], (id) => links[id] ?? [], out, ORDER);
+    expect(out.get("r")).toMatchObject({ regions: ["east"], from: ["a", "s"] });
+    expect(out.get("a")).toMatchObject({ regions: ["east"], from: ["r"] });
+    // A cycle with nothing to inherit ends with no regions, not a loop.
+    const lone = new Map() as Map<string, ReturnType<typeof inheritRegions>>;
+    inheritAll([{ id: "x" }, { id: "y" }], (id) => (id === "x" ? ["y"] : ["x"]), lone, ORDER);
+    expect(lone.get("x")!.regions).toEqual([]);
   });
 });
 

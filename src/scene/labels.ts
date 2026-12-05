@@ -159,6 +159,60 @@ export function layoutLabels(candidates: readonly LabelCandidate[], area: Rect, 
   return placed;
 }
 
+/**
+ * What the ray from the camera to a label's anchor meets first (M17 DB, plan decision 10): the first solid surface
+ * in front of the anchor, as the label key of its structure (a part counts as its muscle or organ), and its distance
+ * from the camera; null when nothing solid is in front.
+ */
+export type AnchorHit = { key: string; distance: number } | null;
+
+/**
+ * Is a structure seen at a point of it (plan decision 10)? Yes when the first solid surface along the ray from the
+ * camera to the point is the structure's own (ghosts aren't solid). The ray stops at the point, so a point in the air
+ * (a rib's centre, inside the chest) with nothing in front isn't seen: the label would point at nothing.
+ */
+export const seenAtAnchor = (key: string, first: AnchorHit): boolean => first !== null && first.key === key;
+
+/** How many surface points are tried, nearest the camera first, when a structure isn't seen at its centre. */
+export const SURFACE_TRIES = 3;
+
+/** The 26 directions of a cube's faces, edges and corners (unnormalised): a structure's extremes along them span its surface. */
+export const EXTREME_DIRECTIONS: readonly (readonly [number, number, number])[] = (() => {
+  const out: [number, number, number][] = [];
+  for (const x of [-1, 0, 1]) for (const y of [-1, 0, 1]) for (const z of [-1, 0, 1]) if (x || y || z) out.push([x, y, z]);
+  return out;
+})();
+
+/**
+ * Surface points to anchor a label on (M17 DB): the indices of the vertices furthest along each of the 26
+ * `EXTREME_DIRECTIONS`, without repeats, in direction order. `count` vertices, read by `at(i)`.
+ */
+export function extremeVertices(count: number, at: (i: number) => readonly [number, number, number]): number[] {
+  const best = EXTREME_DIRECTIONS.map(() => ({ i: -1, d: -Infinity }));
+  for (let i = 0; i < count; i++) {
+    const [x, y, z] = at(i);
+    EXTREME_DIRECTIONS.forEach(([dx, dy, dz], k) => {
+      const d = x * dx + y * dy + z * dz;
+      if (d > best[k]!.d) best[k] = { i, d };
+    });
+  }
+  return [...new Set(best.map((b) => b.i).filter((i) => i >= 0))];
+}
+
+/** The surface points to try, nearest the camera first, at most `SURFACE_TRIES`. */
+export function surfaceTries<P extends { distance: number }>(points: readonly P[]): P[] {
+  return [...points].sort((a, b) => a.distance - b.distance).slice(0, SURFACE_TRIES);
+}
+
+/**
+ * The candidates whose structure is seen at the anchor (plan decision 10), before the layout's priority and size
+ * rules. `seen` answers per candidate: true, false, or undefined when not tested yet (kept: the caller's fallback
+ * rule has already applied). The focus (priority 0) is always kept, as the layout always places it.
+ */
+export function visibleCandidates<C extends { id: string; priority: number }>(candidates: readonly C[], seen: (id: string) => boolean | undefined): C[] {
+  return candidates.filter((c) => c.priority === 0 || seen(c.id) !== false);
+}
+
 /** The point on a label's box nearest its anchor: where the leader line ends. */
 export function leaderEnd(p: PlacedLabel): { x: number; y: number } {
   return { x: Math.min(Math.max(p.ax, p.x), p.x + p.w), y: Math.min(Math.max(p.ay, p.y), p.y + p.h) };
