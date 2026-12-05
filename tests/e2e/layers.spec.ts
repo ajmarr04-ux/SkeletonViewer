@@ -380,7 +380,7 @@ test("Explode is off while a soft-tissue layer shows; labels come from every sol
   await expect(page.getByTestId("explode-note")).toHaveText("Turn off the soft-tissue layers to explode");
   await page.keyboard.press("Escape");
   // Labels: with a bone isolated its bones are labelled; nothing selected and the muscles solid, the muscles are,
-  // and only the bones that show between them (M17 DB: the topmost visible structure is labelled).
+  // and only the bones that show between them, labelled where they show (M17 DB, DC: the femur at the knee).
   await page.getByTestId("labels-toggle").click();
   const labels = page.getByTestId("labels").locator("[data-label]");
   await expect.poll(async () => labels.evaluateAll((els) => els.map((e) => e.getAttribute("data-label")))).toContain("femur_left");
@@ -392,7 +392,7 @@ test("Explode is off while a soft-tissue layer shows; labels come from every sol
     .poll(async () => {
       const ids = await labels.evaluateAll((els) => els.map((e) => e.getAttribute("data-label") ?? ""));
       const soft = ids.filter((id) => softIds.some((e) => (e as { id: string }).id === id));
-      return ids.length > 0 && soft.length >= (2 * ids.length) / 3 && !ids.includes("femur_left") && !ids.includes("femur_right");
+      return ids.length > 0 && soft.length >= (2 * ids.length) / 3;
     })
     .toBe(true);
   // Turning the muscles off gives Explode back.
