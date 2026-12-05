@@ -159,6 +159,29 @@ export function layoutLabels(candidates: readonly LabelCandidate[], area: Rect, 
   return placed;
 }
 
+/**
+ * What the ray from the camera to a label's anchor meets first (M17 DB, plan decision 10): the first solid surface
+ * in front of the anchor, as the label key of its structure (a part counts as its muscle or organ), and its distance
+ * from the camera; null when nothing solid is in front.
+ */
+export type AnchorHit = { key: string; distance: number } | null;
+
+/**
+ * Is a structure seen at its label's anchor (plan decision 10)? Yes when nothing solid lies in front of the anchor
+ * (ghosts aren't solid), or the first solid surface in front is the structure's own.
+ */
+export const seenAtAnchor = (key: string, anchorDistance: number, first: AnchorHit): boolean =>
+  first === null || first.distance >= anchorDistance || first.key === key;
+
+/**
+ * The candidates whose structure is seen at the anchor (plan decision 10), before the layout's priority and size
+ * rules. `seen` answers per candidate: true, false, or undefined when not tested yet (kept: the caller's fallback
+ * rule has already applied). The focus (priority 0) is always kept, as the layout always places it.
+ */
+export function visibleCandidates<C extends { id: string; priority: number }>(candidates: readonly C[], seen: (id: string) => boolean | undefined): C[] {
+  return candidates.filter((c) => c.priority === 0 || seen(c.id) !== false);
+}
+
 /** The point on a label's box nearest its anchor: where the leader line ends. */
 export function leaderEnd(p: PlacedLabel): { x: number; y: number } {
   return { x: Math.min(Math.max(p.ax, p.x), p.x + p.w), y: Math.min(Math.max(p.ay, p.y), p.y + p.h) };
