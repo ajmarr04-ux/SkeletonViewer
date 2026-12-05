@@ -10,6 +10,10 @@ export const organsContent = defineLayerContent({
   searchChunk: "virtual:skeleton-search-organs",
   idsFile: "content/organ-ids.json",
   contentPending: "M17",
+  // Twins whose anatomy differs, written by hand on both sides (M17 CY): the right lung has three lobes; the left
+  // superior lobe holds the lingula; the right main bronchus is shorter and steeper; the right inferior lobar bronchus
+  // comes off the intermediate bronchus; on the left the anterior and medial basal bronchi share the anteromedial trunk.
+  handWrittenTwins: ["lung", "superior_lobe_lung", "main_bronchus", "inferior_lobar_bronchus", "anterior_basal_segmental_bronchus", "medial_basal_segmental_bronchus"],
   kinds: {
     organ: { schema: organSchema, bodyWords: WORDS.organ, edges: organEdges, validate: checkOrgan },
     organ_part: { schema: organPartSchema, bodyWords: WORDS.organ_part, edges: organPartEdges, validate: checkOrganPart },

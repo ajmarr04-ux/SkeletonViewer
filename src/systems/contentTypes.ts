@@ -112,6 +112,12 @@ export type LayerContent = {
   derivedLists?: (edges: readonly Edge[], ids: readonly string[]) => unknown;
   /** Checks across the layer's entries (and its vocabulary files), as error lines; run after every file is parsed. */
   validate?: (ctx: LayerCheck) => readonly string[];
+  /**
+   * Side-free keys of left/right twins whose anatomy differs, so both files are written by hand (M17 CY: the right
+   * lung has three lobes, the right main bronchus is shorter and steeper). `content:mirror` skips them and the
+   * mirror check doesn't apply; both sides must exist in the ID table.
+   */
+  handWrittenTwins?: readonly string[];
   /** Side-free keys the layer's rules name (allow-lists); each must be in its ID table. */
   listedKeys?: readonly string[];
   /** The attachment patches its overlay draws (M9 plan decision 6), shipped in the layer's content chunk for the tints (M12 plan decision 8). */

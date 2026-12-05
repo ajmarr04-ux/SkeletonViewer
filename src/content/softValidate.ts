@@ -192,12 +192,17 @@ export function validateSoftContent(input: SoftContentInput, opts: SoftContentOp
     for (const [name, text] of files) {
       const e = soft.get(name);
       if (!e || e.side !== "right") continue;
+      // A twin written by hand on both sides (M17 CY): its left file must exist, but it isn't a mirror.
+      const handWritten = (layerContent(layer).handWrittenTwins ?? []).includes(name.replace(/_right$/, ""));
       const left = input.opposite(name);
-      const leftText = left ? files.get(left) : undefined;
-      if (!left || leftText === undefined) {
-        errors.push(`content/${contentFolder(layer)}/${name}.md: right-side file without its left-side file${left ? ` (${left}.md)` : ""}`);
+      // A right-side structure with no twin (the right lung's middle lobe and its airways, M17 CY) is written by hand.
+      if (!left) continue;
+      const leftText = files.get(left);
+      if (leftText === undefined) {
+        errors.push(`content/${contentFolder(layer)}/${name}.md: right-side file without its left-side file (${left}.md)`);
         continue;
       }
+      if (handWritten) continue;
       let want: string | null = null;
       try {
         want = mirrorFile(leftText, left, input.opposite);
@@ -238,12 +243,15 @@ export function validateSoftContent(input: SoftContentInput, opts: SoftContentOp
   return { errors, warnings, files: present, expected, parsed };
 }
 
-/** The keys the layers' rules list (the no-joint lists) name real structures (run on the real soft-ids.json only). */
+/** The keys the layers' rules list (the no-joint lists) name real structures (run on the real soft-ids.json only); a hand-written twin has both sides. */
 export function checkNoJointLists(softIds: readonly SoftIdEntry[]): string[] {
   const ids = new Set(softIds.map((e) => e.id));
-  return LAZY_LAYERS.flatMap((layer) =>
-    (layerContent(layer).listedKeys ?? [])
+  return LAZY_LAYERS.flatMap((layer) => [
+    ...(layerContent(layer).listedKeys ?? [])
       .filter((key) => !ids.has(key) && !ids.has(`${key}_left`))
       .map((key) => `content half of ${layer}: the no-joint list names ${key}, which isn't in content/soft-ids.json`),
-  );
+    ...(layerContent(layer).handWrittenTwins ?? [])
+      .filter((key) => !ids.has(`${key}_left`) || !ids.has(`${key}_right`))
+      .map((key) => `content half of ${layer}: handWrittenTwins names ${key}, which isn't a left/right pair in the ID tables`),
+  ]);
 }

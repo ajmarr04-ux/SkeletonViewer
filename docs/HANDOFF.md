@@ -1,17 +1,17 @@
-# Handoff — written 2026-12-04 at the end of M17 session CX
+# Handoff — written 2026-12-05 at the end of M17 session CY
 
 ## Next session
-**Session CY** ("begin session cy", plan step 5, routine): the respiratory system's content, 30 files (organ 4, part 6, duct 20) in `content/organs/`, then `npm run content:mirror`, `npm run validate-content`, a few panels read in `npx vite build` + `npx vite preview`, `npm run golden` (differences on organ IDs only; a musculoskeletal difference stops the session).
+**Session CZ** ("begin session cz", plan step 6, routine): the digestive system's content, 42 files in `content/organs/`, then `npm run content:mirror`, `npm run validate-content`, `npm run regions` (the ileum, rectum and anal canal get a region once their `continuousWith` is written), a few panels read in `npx vite build` + `npx vite preview`, `npm run golden` (differences on organ IDs only; a musculoskeletal difference stops the session).
 
 ## State
-- CX done: real tiers, panels, tree, presets and search for the organs and membranes; `part_of_organ` from the ID table; no duct shade (reason in `src/systems/organs/organs/layer.ts`).
+- CY done: 42 respiratory files (36 by hand, 6 mirrored), `handWrittenTwins` for asymmetric twins, QUESTIONS 156.
 - `npm run check` is green **except the golden comparisons** (decision 2): `golden.test.ts` tiers/panels/tree/regions, `graphTiers` all-On and `graphShip` two load orders, all on organ IDs. They stay red until the user approves at DA's checkpoint; never `golden --write --force` without that approval.
 - No musculoskeletal search change so far.
 
 ## Things the next session must know
-- Panels show every section while unwritten; a relationship written in a file says "Not written yet" until that file exists.
-- Tier 1 = every written relationship both ways; a duct's tier 2 walks up `branches_from` and down `gives off` separately. A duct may only branch from a duct or an organ (so a segmental bronchus names its lobar bronchus, never a lobe). The spec writes trachea ↔ main bronchi as `continuousWith`.
-- `organSystem` must equal the ID row's `group` (the pharynx and its parts: `[respiratory, digestive]`).
-- The ileum, rectum and anal canal get a region only once their `continuousWith` is written (CZ); re-run `npm run regions` then.
+- The pharynx, its three parts, the epiglottis and the nasal mucosa are already written (CY); the laryngopharynx is `continuousWith` the oesophagus, so the oesophagus file should say the same back.
+- An asymmetric left/right pair goes in `handWrittenTwins` (`src/systems/organs/organs/content.ts`); a right-side ID with no twin is simply written by hand.
+- `organSystem` must equal the ID row's `group`; a duct may only branch from a duct or an organ.
+- Drafting calls go in the CY-style note in QUESTIONS; the next question is 157.
 - The Vite **dev** server fails on `virtual:skeleton-graph`; use `npx vite build` + `npx vite preview`.
-- QUESTIONS: the next is 156.
+- `docs:tables -- --check` fails after any content change that alters edge counts: re-run `npm run docs:tables`.

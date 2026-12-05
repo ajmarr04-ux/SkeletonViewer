@@ -97,7 +97,8 @@ export function withShipped(
   const joints = (c: SoftLayerContent) => {
     const out: Record<string, string> = {};
     for (const { fm: f } of Object.values(c.entries)) {
-      const named = "joint" in f ? [f.joint] : f.actions.map((a) => a.joint);
+      // A structure names a joint by `joint` or its actions' joints; other systems' kinds name none (M17 CY: the organs).
+      const named = "joint" in f ? [f.joint] : "actions" in f && Array.isArray(f.actions) ? f.actions.map((a) => a.joint) : [];
       for (const j of named) if (j !== null && names[j] !== undefined) out[j] = names[j];
     }
     return out;

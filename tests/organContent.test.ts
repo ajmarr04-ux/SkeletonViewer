@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { stringify } from "yaml";
 import { compileGraphFromDisk, glbNodeNames, makeOpposite, readBoneLandmarks, readContentFiles, readIds, readJson, readSoftFiles, readSoftIds, root } from "../scripts/lib/content-files";
-import { validateSoftContent } from "../src/content/softValidate";
+import { checkNoJointLists, validateSoftContent } from "../src/content/softValidate";
 import { splitFrontMatter } from "../src/content/frontmatter";
 import { edgeTypeIndex } from "../src/graph/edgeTypes";
 import type { Edge } from "../src/graph/types";
@@ -92,6 +92,56 @@ describe("organ front matter (spec §7.1)", () => {
     expect(errorsFor("trachea", { ...VALID.trachea, functions: [] }).length).toBeGreaterThan(0);
     // The derived type can't be written by a file: there's no field for it.
     expect(errorsFor("stomach", { ...VALID.stomach, adjacentTo: ["pancreas"] }).length).toBeGreaterThan(0);
+  });
+});
+
+describe("twins (M17 CY): hand-written pairs and right-side structures with no twin", () => {
+  const files = () => readSoftFiles();
+  const run = (edit: (f: ReturnType<typeof readSoftFiles>) => void) => {
+    const f = files();
+    edit(f);
+    const softIds = readSoftIds();
+    return validateSoftContent(
+      {
+        softIds,
+        boneIds: readIds().map((e) => e.id),
+        boneLandmarks: readBoneLandmarks(readContentFiles()),
+        files: f,
+        meshes: Object.fromEntries(
+          LAZY_LAYERS.flatMap((l) => (["high", "low"] as const).map((lod) => [`${l}-${lod}`, glbNodeNames(join(root, `public/models/${layerDescriptor(l).models.file}-${lod}.glb`))])),
+        ),
+        articulations: readJson("content/articulations.json") as { joint: string }[],
+        joints: readJson("content/joints.json"),
+        movements: readJson("content/movements.json"),
+        muscleHierarchy: readJson("content/muscle-hierarchy.json"),
+        opposite: makeOpposite(softIds),
+        questions: readFileSync(join(root, "content/QUESTIONS.md"), "utf8"),
+      },
+      { allowMissingSoft: true },
+    ).errors;
+  };
+  const organs = "organs" as LazyLayerId;
+
+  it("the real content passes: hand-written twins differ from the mirror, twinless right-side files stand alone", () => {
+    expect(run(() => {})).toEqual([]);
+    const f = files()[organs]!;
+    expect(f.get("lung_right")).not.toMatch(/Generated from/);
+    expect(f.has("middle_lobe_lung_right")).toBe(true);
+  });
+
+  it("a twin that isn't listed must still be the mirror of its left file", () => {
+    const errs = run((f) => f[organs]!.set("superior_segmental_bronchus_right", f[organs]!.get("superior_segmental_bronchus_right")!.replace("first branch", "second branch")));
+    expect(errs.join("\n")).toMatch(/superior_segmental_bronchus_right.md: differs from the mirror/);
+  });
+
+  it("a right-side file whose twin has no left file is still an error; a twinless one isn't", () => {
+    const errs = run((f) => f[organs]!.delete("superior_segmental_bronchus_left"));
+    expect(errs.join("\n")).toMatch(/superior_segmental_bronchus_right.md: right-side file without its left-side file \(superior_segmental_bronchus_left.md\)/);
+    expect(errs.join("\n")).not.toMatch(/middle_lobe_lung_right/);
+  });
+
+  it("every hand-written twin key names a left/right pair", () => {
+    expect(checkNoJointLists(readSoftIds())).toEqual([]);
   });
 });
 
