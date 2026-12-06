@@ -1,0 +1,116 @@
+# Milestone 18 Plan: Cross-sections (Organs spec, M18)
+
+Source of truth: `SPEC-organs.md` §2 (hard rules: sections are a generic platform extension, proven on the existing layers or the fixture, §2.2), §8 (cross-sections), §9 (budgets: draw calls), §10 (tests), §11 (M18) and §13 (working rules). The earlier specs, `CLAUDE.md`'s ground rules and `docs/WORKFLOW_NEW.md` still apply. QUESTIONS continue at **158**.
+
+## Goal
+
+A **cutting plane through every layer**, built into the platform so later systems get it for free:
+- a toolbar **Section** control (also in "More"): Off · Transverse · Sagittal · Coronal · Match view, a slider through the region's or the body's bounds, Flip, Lock to region;
+- **clipping on every batch** (solid, ghost, outline, patch), **filled cuts** (v1: back faces drawn in a cap colour, a darker shade of the layer's), triplanar role patterns that still line up on the caps;
+- **picking** that ignores the removed side, **labels** hidden when their anchor is clipped, **screenshots** with the cut and a "Section" entry in the legend;
+- the URL (`cut=`), the keys (`C`, `,`, `.`, `Shift+C`) and the announcements;
+- `REPORT-sections.md`: the structures that show holes in a cut;
+- the **"Thorax in section"** preset.
+
+**Nothing else changes.** With the section Off the app is pixel-for-pixel what M17 drew: every golden stays identical (sections aren't in the goldens' URLs, so a URL golden that changes is a bug), the draw calls and the bench match M17, and the main chunk stays at or under 509.5 kB (M17: 499.4 kB). Sections name no layer, kind or system outside `src/systems/**`.
+
+Out of scope (M19): stencil capping (decided after the M19 bench and this milestone's hole report), the device benches with a section on, axe and keyboard passes on the new UI, and the `STATUS.md` and `ADDING-A-SYSTEM.md` rewrites.
+
+## What exists already (M1 to M17)
+
+- **Materials.** One shared solid material per batch (`createBoneMaterial`, `src/scene/material.ts`: AO remap, tint, the pattern GLSL) and a ghost material (`createGhostMaterial`); inverted-hull outlines (`src/scene/outline.ts`, `BackSide`) sharing the batch's buffers; the patch batches (`PatchScene`, `src/layers/LayerScenes.tsx`). No material sets `clippingPlanes` and the renderer doesn't enable local clipping. The M16 organ shots page (`src/systems/organs/mapping/shots/page.tsx`) already clips with three.js local clipping, which shows the mechanism works with our materials.
+- **Patterns** (M14 CA) are triplanar in world space from the instance origin (`PATTERN_VERTEX`), so a fragment's pattern depends only on its world position.
+- **Picking** is three-mesh-bvh over the batches (`nearestPickable`, `CameraRig.tsx`) plus the screen-space proxies for tiny objects (`pickWithProxies`, `src/scene/pick.ts`).
+- **Labels** (M17 DB, DC) test each anchor by a raycast at rest (`firstSolid`, `Labels.tsx`) and re-test whenever the view changes.
+- **Regions.** Region focus (`reg=`), volumes with bounds (`assets/build/region-volumes.json`), framing by region.
+- **Presets** set modes, a depth and (since M17 CU) isolate a group. They can't set a region or a section yet.
+- **Keys.** `C`, `,`, `.` are free (`keyAction`, `src/camera/input.ts`).
+- **Non-manifold data.** Every manifest row has `nonManifoldEdges` (`assets/build/manifest*.json`), so the hole report can be generated without Blender.
+- **Draw calls.** M17's everything-on view: see the M17 DC notes. A section must add none.
+
+## Progress
+
+Session kinds: **design** = strong model; **routine** = Sonnet is fine. **No subagents** (no batch of 100+ judgement items). Session IDs continue from M17 (DD onwards).
+
+| Session | Kind | Serial task (one sentence) | Fan-out | Inputs | Done when | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| (handover) | design | Freeze `m17`, `current` 18, this plan (step 0) | none | `SPEC-organs.md` §8, §11 | `m17` frozen at `179c62e`, plan written | **Done** (2026-12-06) |
+| DD | design | Section state: the pure model (modes, plane from bounds, position, flip, lock, Match view), the store, the URL, the keys and the announcements, with no rendering (step 1) | none | decisions 1–5 | unit tests pass; goldens unchanged; `cut=` round-trips | Not started |
+| DE | design | Rendering: local clipping on every batch material and the back-face caps in the shared material, patterns on the caps, the `?debug` pixel check (step 2) | none | DD, decisions 6–8 | a cut is drawn on bones and the fixture; pixel check passes; draw calls unchanged | Not started |
+| DF | design | Interaction: the toolbar Section control and slider, picking on the kept side, labels with clipped anchors hidden, screenshot and legend (step 3) | none | DD, DE, decisions 9–10 | the section UI works by mouse and keys; pick and label tests pass | Not started |
+| DG | routine | `REPORT-sections.md`, the "Thorax in section" preset (presets gain a region and a section) and the section e2e (step 4) | none | DF, decisions 11–12 | report committed; preset tested on the fixture and the app; liver e2e passes | Not started |
+| DH | routine | Wrap-up: full checks in a fresh clone, Playwright, `perf-load`, bench with a section on, draw calls, main chunk, notes, `/m18/` (step 5) | none | everything above | exit criteria ticked; `/m18/` live | Not started |
+
+## Exit criteria (spec §11 M18)
+
+- [ ] Section modes, slider, flip, lock to region, URL, keyboard, announcements.
+- [ ] Clipping on every batch; back-face caps; picking; labels; screenshots; legend.
+- [ ] `REPORT-sections.md` (structures with holes in the cut).
+- [ ] The "Thorax in section" preset.
+- [ ] Section tests (spec §10): picking respects the plane; the URL round-trips; a capped cut is visible on a closed mesh (pixel check under `?debug`); the e2e "transverse through the abdomen → click the cut liver → a liver segment is selected".
+- [ ] Generic: proven on the fixture's widgets as well as the real layers; the registry isolation test passes with no new allowlist entry.
+- [ ] Everything on, a muscle at tier 2 and a section on: under 20 draw calls (spec §9).
+- [ ] All goldens unchanged; with the section Off, bench and `perf-load` match M17; main chunk ≤ 509.5 kB.
+- [ ] **Hosted copy is live and linked below** (an extra requirement for every milestone). `/m18/`: https://ajmarr04-ux.github.io/SkeletonViewer/m18/
+
+## Decisions made in this plan (say if any should change)
+
+1. **The section is view state, outside the isolation history** (spec §8.1: "Back doesn't step through section moves").
+   - Store `section: { mode: "t" | "s" | "c" | "v"; at: number; flip: boolean; normal?: [x, y, z] } | null` plus `sectionLock: boolean`; setters in `src/state/selection.ts` replace the URL (`history.replaceState`) and never push.
+   - Back and Forward keep the section as it is; a page opened from a URL with `cut=` restores it.
+2. **The URL** is `cut=<t|s|c|v>:<at>[:f]`, `at` from 0 to 1 with 3 decimals; Match view adds the plane normal: `cut=v:<at>[:f]:<nx>,<ny>,<nz>` (3 decimals, normalised on parse). It goes after `reg` in the serialised order. A malformed `cut=` is dropped, like any bad parameter. Lock to region is `cutlock=0` only when turned off with a region focused (its default is on).
+3. **Planes and positions** (glTF axes: +Y superior, +Z anterior, +X the patient's left):
+   - Transverse: normal along Y, `at` 0 = the top of the bounds. Sagittal: along X, 0 = the patient's right. Coronal: along Z, 0 = the front. Match view: the camera's view direction when chosen, through the bounds along that normal, 0 = the side nearest the camera.
+   - **The removed side** is the one between 0 and the plane (above, to the right, in front, nearer the camera), so with the default camera the cut face is seen. Flip removes the other side.
+   - Each mode opens at 0.5. Changing mode keeps `at`.
+   - **Bounds:** the focused region's volume bounds when Lock to region is on and a region is focused; otherwise the whole body's (the union of every layer's manifest bounds, from the index). The plane is world-fixed: it doesn't move with Explode or the camera.
+4. **Keys:** `C` cycles Off → Transverse → Sagittal → Coronal → Match view → Off; `Shift+C` flips; `,` and `.` move the plane by 2 % (`Shift` for 10 %). They do nothing while the section is Off, except `C`. Added to `keyAction` (`src/camera/input.ts`).
+5. **Announcements** (`src/content/announce.ts`): "Section: transverse, 42 % from the top." / "… from the right" / "… from the front" / Match view "… from the near side"; "Section off."; "Section flipped." Slider moves are announced once at rest (the existing composer), not per step.
+6. **Clipping** uses three.js local clipping: `localClippingEnabled` on the renderer, and one shared `Plane` object put in `clippingPlanes` of **every** batch material: solid, ghost, outline, patch, the fixture's, and the debug layer view. With the section Off the array is empty, so the shader is M17's exactly (three.js compiles a separate programme only while planes are set).
+7. **Caps, v1: back faces in a cap colour, only while a section is on.**
+   - Solid materials switch to `DoubleSide` while a section is on (front faces only when Off, so M17's cost and pixels are kept). In the shader, `!gl_FrontFacing` takes the cap branch: the layer's colour darkened (lightness × 0.6, checked against the layer colour and the background in `tests/colourVision.test.ts`), lit flat with the plane's normal turned to the camera, no AO.
+   - **Patterns on caps:** the cap fragment is moved along the view ray onto the plane before the pattern and the lighting are computed, so a tinted structure's stripes or dots continue across the cut as they would on a real cut face. Depth stays the back face's (writing `gl_FragDepth` would cost early-z); a structure inside another (the stomach's mucosa, a segment inside the liver) is still drawn in front of the outer cap, as it should be.
+   - **Ghosts are clipped without caps** (a transparent back face would read as a darker ghost, not as a cut). Outlines are clipped.
+   - Open and non-manifold meshes show holes in v1: that is what `REPORT-sections.md` lists and what M19's stencil decision weighs.
+8. **No extra draw calls:** caps come from the same draw call (double-sided), so the section adds none; DE counts them on the everything-on view.
+9. **Picking** discards hits on the removed side: the BVH raycast takes the plane and keeps the first intersection on the kept side (a ray through the cap hits the far back face of the cut structure, which is what's seen there, so a click on a cap picks the structure it belongs to). Proxies for tiny objects are kept only if their centre is on the kept side. Hovering and the labels' anchor raycast use the same filter.
+10. **Labels:** an anchor on the removed side hides its label (spec §8.1); a section change marks the label view dirty, so anchors are re-tested at rest. Screenshots draw the cut as on screen; the legend (and the screenshot's key) gains a "Section" row naming the plane ("Section: transverse").
+11. **The "Thorax in section" preset** (spec §7.2: "organs, bones and muscles Ghost, a coronal cut"), read as **organs On, bones and muscles Ghost, membranes Off, the Thorax region focused, coronal at 0.5, locked to the region**. Generic: `PresetDescriptor` gains optional `region` (a coarse or fine region key) and `section` (`{ mode, at, flip? }`); the preset applies modes, then the group or region, then the section, announced as one action. Pressed only while all of them still hold. Proven on the fixture.
+12. **The e2e** (spec §10): organs On, transverse through the abdomen at the liver, click the cut liver: the first click selects the liver (nested selection, M9: a part's organ first) and the second the segment. The liver has no mesh of its own, so the e2e checks the panel and the URL, not `solidNow("liver")`.
+13. **`REPORT-sections.md`** is generated by a generic script (`npm run sections:report`, writing `assets/build/REPORT-sections.md`): every structure on every registered layer whose manifest row has `nonManifoldEdges > 0`, by layer, with the count and the high-LOD triangles, plus a note that a cut shows a hole only where it crosses the open edges. `-- --check` joins `npm run check`.
+
+---
+
+## Step 0 (handover): freeze `m17`, plan M18
+
+`deploy/pages.json`: `m17` frozen at `179c62e` (the merge of ajmarr04-ux/SkeletonViewer#38), `current` 18. `/m17/` confirmed live by the user; ticked in the M17 plan, README row 17 updated, row 18 added. This plan.
+
+## Step 1 (DD): section state
+
+Decisions 1–5. A pure module (`src/scene/section.ts` or `src/state/section.ts`): the plane from a mode, `at`, flip and bounds; the cycle; the step; the announcement text. The store slice, the URL parse and serialise (`src/state/url.ts`), the keys, the setters (replace, never push). Unit tests: URL round trip for every mode and the malformed cases; the plane for each mode at 0, 0.5, 1 and flipped; bounds with and without a region and lock; Back keeps the section. Goldens unchanged.
+
+## Step 2 (DE): clipping and caps
+
+Decisions 6–8. The shared plane, `localClippingEnabled`, the clipping planes on every batch material (solid, ghost, outline, patch, fixture, debug), the `DoubleSide` switch, the cap branch in `src/scene/material.ts` with the pattern on the plane. `?debug` hook: `__viewer.sectionPixel(id)` or a pixel probe at a structure's projected centre, used by an e2e that cuts a closed bone (the femur) and checks the cap colour. Draw calls on the everything-on view with and without a section. Before-and-after screenshots for the user (a transverse cut through the thorax and the abdomen with everything solid).
+
+## Step 3 (DF): interaction
+
+Decisions 9–10. The toolbar "Section" control (popover: the five modes as a radio group, the labelled slider, Flip, Lock to region), its place in `toolbarFit` and "More"; picking, hover and the label anchor raycast on the kept side; labels hidden for clipped anchors; the legend row and the screenshot's key. Tests: pick respects the plane (unit on the filter, e2e on a cut bone), labels hide a clipped anchor, the keys and announcements.
+
+## Step 4 (DG): report, preset, e2e
+
+Decisions 11–13. The report script and `--check`; the preset fields in `src/systems/types.ts` and the preset code, proven on the fixture; the "Thorax in section" preset in `src/systems/organs/system.ts`; the liver e2e. QUESTIONS from 158 for anything uncertain (for example a structure whose holes make its cut misleading).
+
+## Step 5 (DH): wrap-up
+
+- **Checks:** `npm run check` in a fresh clone (`node_modules` symlinked); Playwright, both projects, in the background with a log grep; `perf-load` and `bench-container` against M17 (section Off for parity; a section on, with `EVERY=1`, reported); draw calls with everything on, a muscle at tier 2 and a section on; the main-chunk size.
+- **Notes:** the ADDING-A-SYSTEM findings (for M19) collected in these notes; a short M18 note in `STATUS.md`.
+- **Hosting:** the `/m18/` snapshot and the README link.
+
+---
+
+## Session notes
+
+### Handover (2026-12-06, design)
+- M17 merged as `179c62e` (ajmarr04-ux/SkeletonViewer#38); `/m17/` live (the user confirmed). Frozen in `deploy/pages.json`, `current` 18; README rows 17 and 18 updated.
+- This plan written from `SPEC-organs.md` §8–§11. The decisions above are the plan's proposals; the user may change any of them before DD.
