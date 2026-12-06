@@ -1,6 +1,8 @@
 // Pure input helpers (spec §6 input table): the wheel classifier, the key map
 // and double-tap detection. No DOM or three.js here, so Vitest covers them.
 
+import { SECTION_BIG_STEP, SECTION_STEP } from "../state/section";
+
 // --- wheel: mouse wheel, trackpad pinch or trackpad two-finger drag ------------
 
 export type WheelSample = {
@@ -88,7 +90,14 @@ export type KeyAction =
   /** Show every hidden structure: the toolbar's "Show all" chip (Shift + X, M10 decision 5). */
   | { kind: "showAll" }
   /** The next tier: R "Show related" / "Show attachments" (tier 1), E "Expand region" / "Show functional group" (tier 2) (M10 decision 5). */
-  | { kind: "tier"; tier: 1 | 2 };
+  | { kind: "tier"; tier: 1 | 2 }
+  /**
+   * The cross-section (SPEC-organs §8.1, M18 plan decision 4): C cycles the
+   * modes, Shift + C flips, , and . move the plane (with Shift, < and >, ten times as far).
+   */
+  | { kind: "section"; op: "cycle" }
+  | { kind: "section"; op: "flip" }
+  | { kind: "section"; op: "step"; by: number };
 
 export type KeyInput = { key: string; shiftKey: boolean; ctrlKey?: boolean; metaKey?: boolean; altKey?: boolean };
 
@@ -100,7 +109,7 @@ export const DOLLY_STEP = 0.9;
  * The keyboard map (spec §6): arrows orbit by 5°, Shift + arrows pan by 2% of
  * the distance, + and - dolly by 10%, H resets, F frames and X hides the
  * selection (M7); Shift + X shows every hidden structure, R and E step to tier
- * 1 and 2 (M10). Anything with
+ * 1 and 2 (M10); C, Shift + C, `,` and `.` drive the section (M18). Anything with
  * Ctrl, Alt or Meta held is left to the browser.
  */
 export function keyAction(e: KeyInput): KeyAction | null {
@@ -134,6 +143,17 @@ export function keyAction(e: KeyInput): KeyAction | null {
     case "e":
     case "E":
       return { kind: "tier", tier: 2 };
+    case "c":
+    case "C":
+      return e.shiftKey ? { kind: "section", op: "flip" } : { kind: "section", op: "cycle" };
+    case ",":
+      return { kind: "section", op: "step", by: e.shiftKey ? -SECTION_BIG_STEP : -SECTION_STEP };
+    case ".":
+      return { kind: "section", op: "step", by: e.shiftKey ? SECTION_BIG_STEP : SECTION_STEP };
+    case "<":
+      return { kind: "section", op: "step", by: -SECTION_BIG_STEP };
+    case ">":
+      return { kind: "section", op: "step", by: SECTION_BIG_STEP };
     default:
       return null;
   }

@@ -365,6 +365,22 @@ export function boxCorners(b: OBox): Vec3[] {
   return out;
 }
 
+/** A shape's world axis-aligned bounds, `[min, max]` (M18 DD: the section slider's range). */
+export function shapeBounds(s: Shape): [Vec3, Vec3] {
+  if (s.type === "capsule") {
+    const r = s.radius;
+    return [
+      [Math.min(s.a[0], s.b[0]) - r, Math.min(s.a[1], s.b[1]) - r, Math.min(s.a[2], s.b[2]) - r],
+      [Math.max(s.a[0], s.b[0]) + r, Math.max(s.a[1], s.b[1]) + r, Math.max(s.a[2], s.b[2]) + r],
+    ];
+  }
+  const ext = [0, 1, 2].map((k) => s.axes.reduce((sum, axis, i) => sum + Math.abs(axis[k]!) * s.half[i]!, 0));
+  return [
+    [s.center[0] - ext[0]!, s.center[1] - ext[1]!, s.center[2] - ext[2]!],
+    [s.center[0] + ext[0]!, s.center[1] + ext[1]!, s.center[2] + ext[2]!],
+  ];
+}
+
 // ---------------------------------------------------------------- authoring file
 
 const SIDES: Side[] = ["left", "right"];

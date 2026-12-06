@@ -1,18 +1,16 @@
-# Handoff — written 2026-12-06 at the M18 handover
+# Handoff — written 2026-12-06 at the end of M18 session DD
 
 ## Next session
-**M18 session DD** (design): the section state with no rendering: the pure model (modes, the plane from bounds, position, flip, lock to region, Match view), the store slice, the `cut=` URL, the keys (`C`, `Shift+C`, `,`, `.`) and the announcements. Plan `docs/PLAN-milestone-18.md`, step 1, decisions 1–5. Trigger: "begin session dd". If the user changed any plan decision, edit the plan first.
+**M18 session DE** (design): rendering. Three.js local clipping on every batch material (solid, ghost, outline, patch, the fixture's, the debug layer view) with one shared `Plane` from `sectionPlaneOf(useViewer.getState())`; `DoubleSide` on the solid materials only while a section is on; the back-face cap branch in `src/scene/material.ts` (the layer colour darkened, lit flat with the plane's normal, the pattern computed on the plane); a `?debug` pixel probe and an e2e that cuts a closed bone; draw calls unchanged. Plan `docs/PLAN-milestone-18.md`, step 2, decisions 6–8. Trigger: "begin session de".
 
 ## State
-- M17 merged as `179c62e` (ajmarr04-ux/SkeletonViewer#38) and live; frozen in `deploy/pages.json`, `current` 18. README rows 17 and 18 updated.
-- The branch `claude/keen-clarke-32a10a` was reset to `origin/main` at the handover.
-- `npm run check` passes.
+- DD done: `src/state/section.ts`, the store slice, `cut=`/`cutlock=` in the URL, the keys, the announcements, region boxes in the index (`regionBounds`). Nothing is drawn yet: a section is state only.
+- `npm run check` passes; goldens unchanged; main chunk 501.1 kB (budget 509.5).
 
 ## Things the next session must know
-- Sections must change nothing while Off: goldens identical, bench and draw calls as M17. The section is outside the isolation history (replace, never push).
-- `C`, `,` and `.` are free in `keyAction` (`src/camera/input.ts`).
-- Every manifest row has `nonManifoldEdges` (for `REPORT-sections.md`, DG).
-- The M16 organ shots page (`src/systems/organs/mapping/shots/page.tsx`) already uses three.js local clipping.
+- Plan decision 3 changed in DD: the whole-body bounds are the union of the fine region volumes (the DD notes say why).
+- With the section Off, nothing may change: keep `clippingPlanes` empty and the solid materials `FrontSide` then (three.js compiles a separate programme only while planes are set).
+- The section keys are handled in `CameraRig`'s `onKeyDown`, not `runKey`.
 - Label e2e tests that check which labels show must wait for `window.__viewer.labelsAnchored()` (needs `?debug`).
 - The Vite **dev** server fails on `virtual:skeleton-graph`; use `npx vite build` + `npx vite preview`.
 - QUESTIONS: the next is 158.

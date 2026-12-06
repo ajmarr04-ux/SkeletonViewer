@@ -7,9 +7,9 @@
 
 import type { Edge } from "../graph/types";
 import type { Lod } from "../systems/types";
-import type { RegionIndexData, RegionInfo } from "./codec";
+import type { Bounds, RegionIndexData, RegionInfo } from "./codec";
 
-let data: RegionIndexData = { regions: [], located: new Map(), tris: new Map() };
+let data: RegionIndexData = { regions: [], located: new Map(), tris: new Map(), boxes: new Map() };
 let byKey = new Map<string, RegionInfo>();
 let members = new Map<string, readonly string[]>();
 let memberSets = new Map<string, ReadonlySet<string>>();
@@ -57,6 +57,9 @@ export const isInRegion = (id: string, key: string): boolean => {
   return info.fine ? rs.includes(key) : rs.some((r) => byKey.get(r)?.coarse === key);
 };
 /** Triangles of a layer's members of a region (each structure once) at one LOD; `null` = the whole layer. 0 for an unknown layer or key. */
+/** A region's volume bounds (a coarse region's: its fine regions' union); null for the whole body, the union of every fine region (M18 DD). */
+export const regionBounds = (key: string | null): Bounds | undefined => data.boxes.get(key ?? "");
+
 export const regionTriangles = (layer: string, lod: Lod, key: string | null): number => data.tris.get(layer)?.[lod].get(key ?? "") ?? 0;
 
 /** Every membership edge (`type`: the regions descriptor's edge type), structure → fine region, for the app's graph. */

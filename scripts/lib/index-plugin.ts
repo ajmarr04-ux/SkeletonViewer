@@ -20,11 +20,11 @@ import type { Plugin } from "vite";
 import { trimSoftIds, type RawSoftId } from "../../src/layers/softIds";
 import type { LayerContent } from "../../src/systems/contentTypes";
 import { EAGER_SYSTEM, REGIONS, REGISTRY } from "../../src/systems/registry";
-import { encodeRegions, type PackedRegions } from "../../src/regions/codec";
+import { encodeRegions, type Bounds, type PackedRegions } from "../../src/regions/codec";
 import { layerChunks, type ChunkTable } from "../../src/regions/chunks";
 import { mergeMembership, type LocatedInFile } from "../../src/regions/membership";
 import { buildBodyMap, notAdmitting } from "../../src/regions/bodyMap";
-import type { RegionVolumes } from "../../src/regions/volume";
+import { shapeBounds, type RegionVolumes, type Shape, type Vec3 } from "../../src/regions/volume";
 import { CONTENT_REGISTRY, DEPTH_FILE, SYSTEM_CONTENT } from "../../src/systems/registry.content";
 import type { LayerDescriptor } from "../../src/systems/types";
 import type { IndexData } from "../../src/content/index";
@@ -85,10 +85,22 @@ export function readIndexData(reg: RegistryOption = REAL, read: (rel: string) =>
  */
 export function readRegionData(data: IndexData, read: (rel: string) => unknown = readJsonFile, reg: RegistryOption = REAL): PackedRegions {
   const file = readMembership(reg, read);
-  const volumes = read(REGIONS.volumesFile) as { coarse: { key: string; name: string }[]; regions: { key: string; name: string }[] };
+  const volumes = read(REGIONS.volumesFile) as Pick<RegionVolumes, "coarse" | "regions">;
   const names = Object.fromEntries([...volumes.regions, ...volumes.coarse].map((r) => [r.key, r.name]));
   const ids = [...(read("content/ids.json") as { id: string }[]).map((e) => e.id), ...data.entries.map((e) => e.id)];
-  return encodeRegions(file, names, ids);
+  return encodeRegions(file, names, ids, regionBounds(volumes.regions));
+}
+
+/** Each fine region's volume bounds: the union of its shapes' (M18 DD, the section slider). */
+export function regionBounds(regions: readonly { key: string; shapes: Shape[] }[]): Record<string, Bounds> {
+  return Object.fromEntries(
+    regions.map((r) => {
+      const all = r.shapes.map(shapeBounds);
+      const min = [0, 1, 2].map((k) => Math.min(...all.map((b) => b[0][k]!))) as Vec3;
+      const max = [0, 1, 2].map((k) => Math.max(...all.map((b) => b[1][k]!))) as Vec3;
+      return [r.key, { min, max }];
+    }),
+  );
 }
 
 /** The regions descriptor's membership file, with the registry option's extra files merged in. */

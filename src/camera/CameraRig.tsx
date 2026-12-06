@@ -19,7 +19,7 @@ import { patternOfAlpha, type Pattern } from "../scene/patterns";
 import { nearestPickable, PROXY_RADIUS_PX, pickWithProxies, tinyObjects, type Proxy, type RealHit } from "../scene/pick";
 import ids from "../../content/ids.json";
 import { displayName } from "../content/names";
-import { clickObject, drawnIds, expandRegion, focusRegion, goBack, leaveRegion, hasMesh, hideSelected, hideStructure, layerOfId, parentOf, selectObject, showAllHidden, showRelated } from "../state/selection";
+import { clickObject, cycleSectionMode, drawnIds, expandRegion, flipSectionSide, stepSectionBy, focusRegion, goBack, leaveRegion, hasMesh, hideSelected, hideStructure, layerOfId, parentOf, selectObject, showAllHidden, showRelated } from "../state/selection";
 import { isolationView, isPickableIn, shownIn, viewOf } from "../scene/isolation";
 import { memberSet, membersOf } from "../regions/index";
 import { useLayerBatches } from "../scene/layerRegistry";
@@ -581,6 +581,8 @@ export function CameraRig({ skeleton, debug, bench = null }: Props) {
           if (a.tier === 1 && useViewer.getState().tier === 0) showRelated();
           else if (a.tier === 2 && useViewer.getState().tier === 1) expandRegion();
           break;
+        case "section":
+          break; // not a camera move: handled in onKeyDown
       }
     };
     // --- Tab through the visible objects (spec §10, plan decision 6) ---------------
@@ -728,6 +730,13 @@ export function CameraRig({ skeleton, debug, bench = null }: Props) {
       const a = keyAction(e);
       if (!a) return;
       e.preventDefault();
+      if (a.kind === "section") {
+        // The cross-section (M18 plan decision 4): view state, not a camera move.
+        if (a.op === "cycle") cycleSectionMode();
+        else if (a.op === "flip") flipSectionSide();
+        else stepSectionBy(a.by);
+        return;
+      }
       runKey(a);
     };
     window.addEventListener("keydown", onKeyDown);

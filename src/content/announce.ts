@@ -17,6 +17,7 @@ import { announcement as boneAnnouncement } from "./placeholder";
 import { softEntry } from "./softRegistry";
 import { layerOfId } from "./index";
 import { memberSet, membersOf, regionInfo } from "../regions/index";
+import { sectionAnnouncement, type Section } from "../state/section";
 
 // ---------------------------------------------------------------------------
 // Names and counts
@@ -317,6 +318,9 @@ export type AnnounceState = Isolated & {
   load: Partial<Record<LazyLayerId, { shown: boolean; status: "loading" | "ready" | "error"; attempt: number }>>;
   /** The budget prompt's view key while it is shown (M13 decision 10; store `budgetPrompt`). */
   prompt?: string | null;
+  /** The cross-section and its lock to the region (M18 plan decision 5; store `section`, `sectionLock`). */
+  section?: Section | null;
+  sectionLock?: boolean;
 };
 
 export type AnnounceDeps = {
@@ -334,7 +338,8 @@ const isolationChanged = (a: Isolated, b: Isolated): boolean => a.sel !== b.sel 
  * Fold everything one user action changed into one message (M10 risk 3):
  * an explicit message (`say`: Hide, the Tab cursor, a toast) or the isolation
  * change comes first, then the antagonists, then the layers ("… Muscles on,
- * loading."), then the depth stop, then the layers' files ("Muscles loaded.").
+ * loading."), then the depth stop, then the section ("Section: transverse, 42 %
+ * from the top."), then the layers' files ("Muscles loaded.").
  * `awaiting` holds the layers announced as loading, so "loaded" is said only
  * after a change the user made (no announcement on page load); it is updated
  * in place. `hushed`: the changes are part of opening the page, so only an
@@ -369,6 +374,8 @@ export function composeAnnouncement(
   // A preset that sets the depth says the preset only.
   const presetDepth = layers !== null && preset !== null && presetDescriptor(preset).depth === now.depth;
   if (now.depth !== before.depth && !presetDepth) out.push(depthAnnouncement(now.depth, now.depth === 0 ? 0 : deps.peeled(now.depth)));
+  const section = sectionAnnouncement({ section: before.section ?? null, lock: before.sectionLock ?? true }, { section: now.section ?? null, lock: now.sectionLock ?? true });
+  if (section !== null) out.push(section);
   for (const t of LAZY_LAYERS) {
     const a = before.load[t];
     const b = now.load[t];

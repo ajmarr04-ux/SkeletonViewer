@@ -22,6 +22,8 @@ import { FULL_SKELETON, isolationStep, resolveClick, type HistoryStep, type Isol
 import { COLOUR_MODE_KEY, type ColourMode } from "../scene/regionColours";
 import { LAYERS_KEY, storedFlag, useViewer, type CameraCommand } from "./store";
 import type { Box } from "../camera/math";
+import { cycleSection, flipSection, sectionBoundsKey, sectionPlane, stepSection, withMode, type Plane, type Section, type SectionMode, type Vec3 } from "./section";
+import { regionBounds } from "../regions/index";
 import { DEFAULT_LAYER_SETTING, formatLayers, isDefaultLayers, isUserLayersValue, HIDDEN_URL_CAP, parseHidden, parseLayers, parseUrlState, serialiseUrlState, type GhostMode, type Layer, type LayerMode, type LayerSetting, type MuscleDepth, type UrlState } from "./url";
 import { EAGER_LAYER, isLazyLayer, LAZY_LAYERS, layersOfSystem, looksLikeTreeGroup, NESTED_LAYER, presetDescriptor, presetModes, type LazyLayerId, type PresetId, type SystemId } from "../systems/registry";
 
@@ -330,6 +332,67 @@ export function setColourMode(mode: ColourMode): void {
   window.history.replaceState(window.history.state, "", urlWith({ color: mode === "region" ? "region" : null }));
 }
 
+// ---------------------------------------------------------------------------
+// Cross-sections (SPEC-organs §8, M18 plan decisions 1–4): view state, written
+// to the URL's `cut=` (and `cutlock=0`) without a history entry, so Back and
+// Forward don't step through section moves.
+
+/** The camera's view direction now (Match view), or null before the camera has a pose. */
+function viewDirection(): Vec3 | null {
+  const cam = useViewer.getState().camera;
+  if (!cam) return null;
+  return [cam.target[0] - cam.position[0], cam.target[1] - cam.position[1], cam.target[2] - cam.position[2]];
+}
+
+/** Set the section (null = Off) and, if given, the lock to the region; store and URL. */
+export function setSection(next: Section | null, lock?: boolean): void {
+  const st = useViewer.getState();
+  st.setSection(next, lock);
+  const now = useViewer.getState();
+  window.history.replaceState(window.history.state, "", urlWith({ cut: now.section, cutLock: now.sectionLock }));
+}
+
+/** The toolbar's mode buttons: a mode (Match view takes the camera's direction now), or Off. */
+export function chooseSectionMode(mode: SectionMode | null): void {
+  const s = useViewer.getState().section;
+  if (mode === null) setSection(null);
+  else if (s?.mode !== mode || mode === "v") setSection(withMode(s, mode, viewDirection() ?? undefined));
+}
+
+/** `C`: the next mode, Off after Match view. */
+export const cycleSectionMode = (): void => setSection(cycleSection(useViewer.getState().section, viewDirection() ?? undefined));
+
+/** `,` and `.` (and the slider's steps): move the plane; nothing while Off. */
+export function stepSectionBy(by: number): void {
+  const s = useViewer.getState().section;
+  if (s) setSection(stepSection(s, by));
+}
+
+/** The slider: the plane at `at` (0 to 1). */
+export function setSectionAt(at: number): void {
+  const s = useViewer.getState().section;
+  if (s) setSection(stepSection({ ...s, at: 0 }, at));
+}
+
+/** `Shift+C` and the Flip button; nothing while Off. */
+export function flipSectionSide(): void {
+  const s = useViewer.getState().section;
+  if (s) setSection(flipSection(s));
+}
+
+/**
+ * The cutting plane now (M18 plan decision 3): through the focused region's
+ * volume while locked to it, else through the whole body's. Null while Off.
+ */
+export function sectionPlaneOf(st: { section: Section | null; sectionLock: boolean; reg: string | null }): Plane | null {
+  if (st.section === null) return null;
+  const bounds = regionBounds(sectionBoundsKey(st.reg, st.sectionLock)) ?? regionBounds(null);
+  return bounds ? sectionPlane(st.section, bounds) : null;
+}
+
+/** The Lock to region toggle. */
+export const setSectionLock = (lock: boolean): void => setSection(useViewer.getState().section, lock);
+
 /** The layer setting in the store. */
 function currentLayers(): LayerSetting {
   const st = useViewer.getState();
@@ -443,6 +506,7 @@ export function initSelectionFromUrl(): UrlState {
     window.history.replaceState(window.history.state, "", urlWith({ layers }));
   }
   st.setHidden(url.hid);
+  st.setSection(url.cut, url.cutLock);
   if (url.grp !== null && attachedBoneOf(url.grp) !== null) {
     showLayerForGroup(url.grp);
     if (url.cam === null) void frameWhenMusclesReady(url.grp);
@@ -537,6 +601,10 @@ export function onPopState(): void {
     const have = url.layers && !isDefaultLayers(url.layers) ? formatLayers(url.layers) : null;
     if (want !== have) window.history.replaceState(window.history.state, "", urlWith({ layers }));
   }
+  // Nor is the section (M18 plan decision 1): the entry's `cut=` is brought up to date.
+  if (formatCut(url.cut, url.cutLock, url.reg) !== formatCut(st.section, st.sectionLock, url.reg)) {
+    window.history.replaceState(window.history.state, "", urlWith({ cut: st.section, cutLock: st.sectionLock }));
+  }
   // Hidden structures belong to the history entry (spec §5.5: Back un-hides).
   st.setHidden(url.hid);
   const isolationChanged =
@@ -552,6 +620,10 @@ export function onPopState(): void {
   if (st.camera) window.history.replaceState(window.history.state, "", urlWith({ cam: st.camera }));
   if (newSel !== null && isDrawn(newSel)) st.requestCamera({ kind: "repivot", id: newSel });
 }
+
+/** The section's URL text, for comparing an entry's with the store's. */
+const formatCut = (cut: Section | null, lock: boolean, reg: string | null): string =>
+  serialiseUrlState({ cut, cutLock: lock, reg, sel: null, grp: null, ghost: "ghost", color: null, hid: [], cam: null }, "");
 
 /** Start listening to Back / Forward. Returns an unsubscribe function. */
 export function watchHistory(): () => void {
