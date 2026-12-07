@@ -16,6 +16,7 @@
 import { BackSide, BufferGeometry, Color, Matrix4, Mesh, ShaderMaterial, Vector2 } from "three";
 import type { BatchedSkeleton } from "./batchSkeleton";
 import { SELECTION_OUTLINE_COLOUR } from "./material";
+import { clipWithSection } from "./sectionClip";
 
 /** Outline widths in CSS pixels and colours (sRGB). */
 export const OUTLINE = {
@@ -26,10 +27,13 @@ export const OUTLINE = {
 } as const;
 
 const VERTEX = /* glsl */ `
+#include <clipping_planes_pars_vertex>
 uniform vec2 uPixel;   // clip-space units per device pixel, x and y
 uniform float uWidth;  // device pixels
 void main() {
   vec4 mv = modelViewMatrix * vec4( position, 1.0 );
+  vec4 mvPosition = mv;
+  #include <clipping_planes_vertex>
   vec4 clip = projectionMatrix * mv;
   // Screen direction of the normal: project a point a little way along it.
   vec3 n = normalize( normalMatrix * normal );
@@ -42,8 +46,10 @@ void main() {
 `;
 
 const FRAGMENT = /* glsl */ `
+#include <clipping_planes_pars_fragment>
 uniform vec3 uColor;
 void main() {
+  #include <clipping_planes_fragment>
   gl_FragColor = vec4( uColor, 1.0 );
   #include <colorspace_fragment>
 }
@@ -63,7 +69,7 @@ export function createOutlineMaterial(colour: string, widthPx: number): ShaderMa
     depthTest: true,
     depthWrite: true,
   });
-  return m;
+  return clipWithSection(m, "outline");
 }
 
 export type Outline = {

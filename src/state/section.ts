@@ -208,3 +208,27 @@ export function sectionAnnouncement(
 export function sectionBoundsKey(reg: string | null, lock: boolean): string | null {
   return lock && reg !== null ? reg : null;
 }
+
+/**
+ * The mean of the points where the triangles' edges cross the plane: a point
+ * on the cut face of a closed, roughly convex section (the `?debug` cap pixel
+ * check, M18 DE). Null when nothing crosses it.
+ */
+export function cutCentroid(triangles: Iterable<readonly [Vec3, Vec3, Vec3]>, plane: Plane): Vec3 | null {
+  const d = (p: Vec3) => plane.normal[0] * p[0] + plane.normal[1] * p[1] + plane.normal[2] * p[2] + plane.constant;
+  const sum: Vec3 = [0, 0, 0];
+  let n = 0;
+  for (const tri of triangles) {
+    for (let i = 0; i < 3; i++) {
+      const a = tri[i]!;
+      const b = tri[(i + 1) % 3]!;
+      const da = d(a);
+      const db = d(b);
+      if ((da < 0 && db < 0) || (da > 0 && db > 0) || da === db) continue;
+      const t = da / (da - db);
+      for (let k = 0; k < 3; k++) sum[k] = sum[k]! + a[k]! + t * (b[k]! - a[k]!);
+      n++;
+    }
+  }
+  return n === 0 ? null : [sum[0] / n, sum[1] / n, sum[2] / n];
+}

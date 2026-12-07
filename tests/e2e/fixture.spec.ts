@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import ids from "../fixtures/systems/demo/widgets/ids.json" with { type: "json" };
+import { cutThrough, expectCap } from "./sectionCheck";
 
 // M11 session AX (plan decision 8): the app built with the test registry
 // (`vite build --mode fixture`: the real layers plus the fixture layer
@@ -400,5 +401,19 @@ test("a preset that isolates a group: modes, the group in the URL, pressed state
   await expect(page).toHaveURL(/grp=widgets\.gear(&|$)/);
   await expect(page.getByTestId("layers-preset-skeleton")).toHaveAttribute("aria-pressed", "true");
   await expect(gears).toHaveAttribute("aria-pressed", "false");
+  expect(errors).toEqual([]);
+});
+
+test("cross-sections are generic (M18 DE): a coronal cut through a widget shows its cap, which takes the selection tint", async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  // Bones off: the widgets sit side by side at the front of their regions, so nothing lies beyond a cut one.
+  await page.goto("./?lod=low&debug&layers=b:off,w:on");
+  await bonesShown(page);
+  await expect(page.getByTestId("layers-report").locator("[data-layer=widgets]")).toHaveAttribute("data-nodes", String(WIDGETS.length), { timeout: 60_000 });
+  const at = await cutThrough(page, WIDGETS[0]!, "c", "anterior");
+  await expectCap(page, WIDGETS[0]!, at);
+  expect(page.url()).toMatch(/cut=c:0\.\d+/);
   expect(errors).toEqual([]);
 });

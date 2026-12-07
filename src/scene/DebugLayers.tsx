@@ -5,6 +5,7 @@
 
 import { useEffect, useState } from "react";
 import { Box3, Group, Mesh, MeshStandardMaterial, type Object3D } from "three";
+import { clipWithSection } from "./sectionClip";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "meshoptimizer";
 import { create } from "zustand";
@@ -76,14 +77,14 @@ export function DebugLayersScene({ layers, lod }: { layers: LayerFile[]; lod: Lo
   const [materials] = useState(() => {
     const out = {} as Record<LayerFile, MeshStandardMaterial>;
     for (const [layer, colour] of Object.entries(DEBUG_LAYER_COLOURS) as [LayerFile, string][]) {
-      out[layer] = new MeshStandardMaterial({
+      out[layer] = clipWithSection(new MeshStandardMaterial({
         name: `debug-${layer}`,
         color: colour,
         vertexColors: true, // the baked AO in COLOR_0
         roughness: 0.7,
         // Patches lie on the bone surface: draw them just in front of it.
         ...(OVERLAYS.some((o) => o.id === layer) ? { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 } : {}),
-      });
+      }), "clip"); // cut by the section too (M18), no caps: a debug view
     }
     return out;
   });
