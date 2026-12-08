@@ -38,7 +38,7 @@ describe("the rules on fixtures", () => {
     { id: "inguinal_ligament_left", kind: "ligament" },
   ];
   it("reports a muscle (or a part without a muscle) with no depth", () => {
-    expect(validateMuscleDepth({ deltoid: 1 }, entries)).toEqual(["muscle-depth.json: part linea_alba has no depth"]);
+    expect(validateMuscleDepth({ deltoid: 1 }, entries)).toEqual(["muscle-depth.json: muscle part linea_alba has no depth"]);
     expect(validateMuscleDepth({ linea_alba: 1 }, entries)).toContain("muscle-depth.json: muscle deltoid has no depth");
   });
   it("rejects sided keys, unknown keys, non-muscles, redundant part entries and bad values", () => {

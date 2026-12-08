@@ -346,4 +346,133 @@ test.describe("keyboard only", () => {
     await expect(page.getByTestId("announcer")).toHaveText("All hidden structures shown.");
     expect(errors).toEqual([]);
   });
+
+  // M19 DK (plan decision 7): the organs and sections by keys only, each stop with a visible focus ring.
+  const testIdOfFocus = (page: Page) => page.evaluate(() => (document.activeElement as HTMLElement | null)?.dataset.testid ?? "");
+  /** Tab (inside an open dialog or popover) until the focused element's test ID is `id`; it must show a ring. */
+  async function tabToTestId(page: Page, id: string, max = 30) {
+    for (let i = 0; i < max && (await testIdOfFocus(page)) !== id; i++) await page.keyboard.press("Tab");
+    expect(await testIdOfFocus(page)).toBe(id);
+    expect((await focused(page))?.ring, `focus ring on ${id}`).toBe(true);
+  }
+  const cut = (page: Page) => new URL(page.url()).searchParams.get("cut");
+
+  test("M19: the section by keys: C, Shift+C, , and . from the canvas; the Section dialog (mode, slider, Flip, Lock)", async ({ page }) => {
+    test.setTimeout(180_000);
+    const errors = await open(page, "&reg=thorax");
+    await page.locator("body").focus();
+    // From the canvas: C opens a transverse cut at the middle, . and , move it, Shift+C flips it, C goes on to sagittal.
+    await tabTo(page, /^3D skeleton/);
+    await page.keyboard.press("c");
+    await expect.poll(() => cut(page)).toBe("t:0.5");
+    await page.keyboard.press(".");
+    await expect.poll(() => cut(page)).toBe("t:0.52");
+    await page.keyboard.press(",");
+    await page.keyboard.press(",");
+    await expect.poll(() => cut(page)).toBe("t:0.48");
+    await page.keyboard.press("Shift+C");
+    await expect.poll(() => cut(page)).toBe("t:0.48:f");
+    await page.keyboard.press("c");
+    await expect.poll(() => cut(page)).toBe("s:0.48:f");
+    await expect(page.getByTestId("announcer")).toHaveText(/sagittal/i);
+
+    // The Section dialog: Enter opens it; the checked mode's radio; the arrows choose coronal.
+    await page.locator("body").focus();
+    await tabTo(page, "Section");
+    await page.keyboard.press("Enter");
+    await expect(page.getByTestId("section-panel")).toBeVisible();
+    await tabToTestId(page, "section-mode-s");
+    await page.keyboard.press("ArrowDown");
+    await expect.poll(() => cut(page)).toBe("c:0.48:f");
+    // The slider: Right moves the plane by a slider step.
+    await tabToTestId(page, "section-at");
+    await page.keyboard.press("ArrowRight");
+    await expect.poll(() => Number(cut(page)!.split(":")[1])).toBeGreaterThan(0.48);
+    // Flip, by Enter: the cut keeps the other side again.
+    await tabToTestId(page, "section-flip");
+    await page.keyboard.press("Enter");
+    await expect(page.getByTestId("section-flip")).toHaveAttribute("aria-pressed", "false");
+    await expect.poll(() => cut(page)).not.toMatch(/:f/);
+    // Lock to the Thorax, by Space: unlocked writes cutlock=0, locked again removes it.
+    await tabToTestId(page, "section-lock");
+    await page.keyboard.press("Space");
+    await expect(page).toHaveURL(/cutlock=0/);
+    await page.keyboard.press("Space");
+    await expect(page).not.toHaveURL(/cutlock=/);
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("section-panel")).toHaveCount(0);
+    expect((await focused(page))?.name).toBe("Section");
+    expect(errors).toEqual([]);
+  });
+
+  test("M19: an organs preset from the Layers panel; an organ from the tree and its tiers; the region picker's Inside view", async ({ page }) => {
+    test.setTimeout(300_000);
+    const errors = await open(page);
+    await page.locator("body").focus();
+    // The Respiratory preset, by Tab and Enter: the organs On and the respiratory system isolated.
+    await tabTo(page, "Layers");
+    await page.keyboard.press("Enter");
+    await expect(page.getByTestId("layers-panel")).toBeVisible();
+    await tabToTestId(page, "layers-preset-respiratory");
+    await page.keyboard.press("Enter");
+    await expect(page.getByTestId("layers-preset-respiratory")).toHaveAttribute("aria-pressed", "true");
+    await expect(page).toHaveURL(/grp=organs\.respiratory/);
+    await expect(page).toHaveURL(/o:on/);
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("layers-panel")).toHaveCount(0);
+
+    // The tree: / opens the sidebar, Tab moves into the tree, End reaches the organs system's last root;
+    // up to the organs root, open it, into the respiratory system, down to the trachea, Enter selects it.
+    await page.keyboard.press("/");
+    await page.keyboard.press("Tab");
+    const keyOfFocus = () => page.evaluate(() => (document.activeElement as HTMLElement | null)?.dataset.key ?? "");
+    await page.keyboard.press("End");
+    await expect.poll(keyOfFocus).toBe("membranes");
+    // (The preset's group may have opened the organs root already: walk up to it either way.)
+    for (let i = 0; i < 20 && (await keyOfFocus()) !== "organs"; i++) await page.keyboard.press("ArrowUp");
+    expect(await keyOfFocus()).toBe("organs");
+    expect((await focused(page))?.ring, "focus ring on the organs root").toBe(true);
+    const organsRow = page.getByTestId("tree").locator('[data-key="organs"]');
+    if ((await organsRow.getAttribute("aria-expanded")) !== "true") await page.keyboard.press("ArrowRight"); // opens (and loads the organs system's tree)
+    await expect(page.getByTestId("tree").locator('[data-key="organs.respiratory"]')).toBeVisible({ timeout: 60_000 });
+    await page.keyboard.press("ArrowRight"); // into the first child
+    for (let i = 0; i < 10 && (await keyOfFocus()) !== "organs.respiratory"; i++) await page.keyboard.press("ArrowDown");
+    expect(await keyOfFocus()).toBe("organs.respiratory");
+    await page.keyboard.press("ArrowRight");
+    for (let i = 0; i < 60 && (await keyOfFocus()) !== "trachea"; i++) await page.keyboard.press("ArrowDown");
+    expect(await keyOfFocus()).toBe("trachea");
+    expect((await focused(page))?.ring, "focus ring on the trachea's row").toBe(true);
+    await page.keyboard.press("Enter");
+    await expect.poll(async () => (await state(page)).sel).toBe("trachea");
+
+    // Its tiers from the canvas: R "Show connections", E "Show neighbours".
+    await expect(page.getByTestId("show-related")).toBeEnabled({ timeout: 120_000 });
+    await expect(page.getByTestId("show-related")).toHaveText("Show connections");
+    await tabTo(page, /^3D skeleton/);
+    await page.keyboard.press("r");
+    await expect.poll(async () => (await state(page)).tier).toBe(1);
+    await page.keyboard.press("e");
+    await expect.poll(async () => (await state(page)).tier).toBe(2);
+    await page.locator("body").focus();
+    // Close the sidebar (by its Close button), so the toolbar has room for the region tool again.
+    await tabTo(page, "Close search and browse");
+    await page.keyboard.press("Enter");
+    await expect(page.getByTestId("sidebar")).toHaveCount(0);
+    await page.locator("body").focus();
+
+    // The region picker: Enter opens it; Tab reaches the map's Inside button; Enter shows the inside views.
+    await tabTo(page, "Body region");
+    await page.keyboard.press("Enter");
+    const picker = page.getByRole("dialog", { name: "Body region" });
+    await expect(picker).toBeVisible();
+    for (let i = 0; i < 40 && (await focused(page))?.name !== "Inside"; i++) await page.keyboard.press("Tab");
+    expect((await focused(page))?.name).toBe("Inside");
+    expect((await focused(page))?.ring, "focus ring on Inside").toBe(true);
+    await page.keyboard.press("Enter");
+    await expect(picker.getByTestId("region-map-inside-front")).toBeVisible();
+    await expect(picker.getByTestId("region-map-sets").locator("[data-set=inside]")).toHaveAttribute("aria-pressed", "true");
+    await page.keyboard.press("Escape");
+    await expect(picker).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
 });

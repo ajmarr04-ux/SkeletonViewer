@@ -334,3 +334,72 @@ test.describe("axe: M13 session BN (plan decision 8)", () => {
     expect(errors).toEqual([]);
   });
 });
+
+test.describe("axe: M19 session DK (plan decision 6): the organs and sections", () => {
+  // One structure of each organ kind, with the organs and membranes On (so every "Lies against" layer heading has rows).
+  const PANELS: [string, string][] = [
+    ["lung_left", "an organ (its lobes as parts; Lies against grouped by layer)"],
+    ["trachea", "a duct"],
+    ["thyroid_gland", "a gland (Hormones)"],
+    ["pleura", "a membrane (Covers)"],
+  ];
+  test("an organ's, a duct's, a gland's and a membrane's panel", async ({ page }) => {
+    test.setTimeout(240_000);
+    const errors = await open(page, "&layers=b:on,o:on,p:on");
+    for (const [id, what] of PANELS) {
+      await page.evaluate((x) => window.__viewer!.select(x), id);
+      await expect(page.getByTestId("info-panel")).toHaveAttribute("data-id", id, { timeout: 120_000 });
+      await expect(page.getByTestId("info-panel").getByTestId("section-lies-against")).toBeVisible({ timeout: 60_000 });
+      await axe(page, `panel: ${what}`);
+    }
+    expect(errors).toEqual([]);
+  });
+
+  test("the sidebar's Organs system row with its tree open", async ({ page }) => {
+    const errors = await open(page);
+    await page.getByTestId("sidebar-toggle").click();
+    const tree = page.getByTestId("tree");
+    await expect(tree.locator('[data-key="organs"]')).toBeVisible();
+    await tree.locator('[data-key="organs"]').click(); // opens the organs root (loads the organs system's tree)
+    await expect(tree.locator('[data-key="organs.respiratory"]')).toBeVisible({ timeout: 60_000 });
+    await tree.locator('[data-key="organs.respiratory"]').click();
+    await expect(tree.locator('[data-key="trachea"]')).toBeVisible();
+    await axe(page, "sidebar, the Organs system open to the respiratory system");
+    expect(errors).toEqual([]);
+  });
+
+  test("an organs preset pressed; the region picker's Inside view", async ({ page }) => {
+    test.setTimeout(180_000);
+    const errors = await open(page);
+    await page.getByRole("button", { name: "Layers", exact: true }).click();
+    const preset = page.getByTestId("layers-preset-respiratory");
+    await preset.click();
+    await expect(preset).toHaveAttribute("aria-pressed", "true");
+    await axe(page, "Layers panel, the Respiratory preset pressed");
+    await page.keyboard.press("Escape");
+
+    await page.getByTestId("region-tool").click();
+    const picker = page.getByRole("dialog", { name: "Body region" });
+    await picker.getByTestId("region-map-sets").locator("[data-set=inside]").click();
+    await expect(picker.getByTestId("region-map-inside-front")).toBeVisible();
+    await axe(page, "region picker, Inside view");
+    expect(errors).toEqual([]);
+  });
+
+  test('"Thorax in section" on, with the Section dialog and the legend row', async ({ page }) => {
+    test.setTimeout(180_000);
+    const errors = await open(page);
+    await page.getByRole("button", { name: "Layers", exact: true }).click();
+    await page.getByTestId("layers-preset-thorax-section").click();
+    await expect(page.getByTestId("layers-preset-thorax-section")).toHaveAttribute("aria-pressed", "true");
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("layers-report").locator("[data-layer=organs]")).toHaveAttribute("data-nodes", /\d+/, { timeout: 120_000 });
+    await page.getByRole("button", { name: "Section", exact: true }).click();
+    await expect(page.getByTestId("section-lock")).toBeEnabled();
+    await axe(page, "Thorax in section, the Section dialog");
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("legend-key").locator("[data-key=section]")).toHaveText("Section: coronal");
+    await axe(page, "Thorax in section, the legend's Section row");
+    expect(errors).toEqual([]);
+  });
+});
