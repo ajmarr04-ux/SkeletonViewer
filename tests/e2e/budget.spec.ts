@@ -29,7 +29,7 @@ test("parity: all four layers on, at the real budget, cap nothing and prompt not
   await capableGpu(page);
   await page.goto(`./?debug&${ALL_ON}`);
   await expect(page.getByTestId("debug")).toHaveAttribute("data-plan", "low,high");
-  await expect(budget(page)).toHaveAttribute("data-budget", "1500000");
+  await expect(budget(page)).toHaveAttribute("data-budget", "2000000");
   await expect(budget(page)).toHaveAttribute("data-drawn", "1499634");
   await expect(budget(page)).toHaveAttribute("data-caps", "");
   await expect(budget(page)).toHaveAttribute("data-over", "false");

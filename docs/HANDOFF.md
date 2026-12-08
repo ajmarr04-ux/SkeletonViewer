@@ -1,16 +1,12 @@
-# Handoff: written 2026-12-08 at the end of M19 (DJ skipped by the user)
+# Handoff: written 2026-12-08 at the end of M19 DJ
 
-## Next: the M20 handover
-M19 is finished: DI, DK, DL and DM are done. The user skipped DJ along with the device bench, so the desktop budget stays 1.5 M and there's no stencil capping (the reasons are in the plan's DJ notes). The handover (CLAUDE.md, "Milestone handover") needs three things first:
+## Next: a new spec
+M19 is finished: DI to DM are done, and DJ ran on the user's bench figures (every link at the display's rate). The desktop budget is now **2.0 M**, so every layer On draws 1,809,608 triangles uncapped on desktop. Stencil capping wasn't built, because QUESTIONS 158 is unanswered. The figures and the reasons are in `docs/PLAN-milestone-19.md` (DJ notes) and STATUS §12.
 
-1. **M19 merged to `main`.** The branch `claude/keen-clarke-32a10a` holds sessions DI to DM; `origin/main` is still at M18's merge (`9de3f6c`). Freeze `m19` in `deploy/pages.json` at **the merge commit** of that PR (from `git log origin/main`), and set `current` to 20.
-2. **`/m19/` confirmed live** by the user (or the Deploy run checked). Then tick "Hosted copy is live" in `docs/PLAN-milestone-19.md` and set README row 19 to "Live (frozen at …)".
-3. **A spec for M20.** `SPEC-organs.md` ends at M19 and no later spec is in the repo. The organs spec's scope notes point to vessels and nerves as a later spec (the M15 curve spike measured them; the curve stage exists). Write `docs/PLAN-milestone-20.md` from that spec's §11 phase, and add README row 20.
+There's no M20 spec. `docs/HANDOVER-M19.md` is the input for whoever writes the next one (heart and vessels, nervous system, lymphoid).
 
 ## State
-- QUESTIONS: 1–159; the next is 160.
-- Still open from M19, for whichever milestone takes them:
-  - the device bench (the six links are in the M19 DI notes; `DEVICE=m19 npm run bench-container`);
-  - QUESTIONS 158 (holes in cuts) and 159 (a group preset that does nothing);
-  - the content review (every organ file is `reviewed: false`).
-- Before any merge, run `npm run check` in a fresh clone (DM did this, and it passes).
+- `main` has M19 up to DM (#40, #41). The DJ commit and `docs/HANDOVER-M19.md` are on `claude/keen-clarke-32a10a` and still need to be merged.
+- `deploy/pages.json`: `current` 19, `m19` not frozen (`/m19/` follows `main`). Freeze `m19` at the next milestone's handover, from that merge commit.
+- `/m19/` is live (the user ran the bench on it): the plan's box is ticked and README row 19 says "Live".
+- QUESTIONS: 1–159; the next is 160. Open: 140, 156–159, and the content review (every organ file is `reviewed: false`).

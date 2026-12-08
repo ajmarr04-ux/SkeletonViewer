@@ -31,21 +31,21 @@ Session kinds: **design** = strong model; **routine** = Sonnet is fine. **No sub
 | --- | --- | --- | --- | --- | --- | --- |
 | (handover) | design | Freeze `m18`, `current` 19, this plan (step 0) | none | `SPEC-organs.md` §9, §11 | `m18` frozen at `9de3f6c`, plan written | **Done** (2026-12-08) |
 | DI | routine | Bench preparation: the device links, the phone Thorax check from the region totals, the container figures, and a short page of instructions for the user (step 1) | none | decisions 1–3 | links and instructions ready; Thorax-at-low total reported | **Done** (2026-12-08). See DI notes |
-| (user) | — | **User bench gate**: the user runs the links on the PC and the iPhone on the live `/m19/` copy and reports the figures, and answers QUESTIONS 158 if they wish | — | DI | figures reported | **Skipped** (2026-12-08): the user couldn't run the links |
-| DJ | design | The budget decision (2.0 M or 1.5 M) from the figures, and the stencil-capping decision; build stencil capping only if decision 5 says so (step 2) | none | the user's figures, decisions 4–5 | budget set and tested; stencil built or the reason not recorded | **Skipped** (2026-12-08), by the user's decision. See DJ notes |
+| (user) | — | **User bench gate**: the user runs the links on the PC and the iPhone on the live `/m19/` copy and reports the figures, and answers QUESTIONS 158 if they wish | — | DI | figures reported | **Done** (2026-12-08), after DM; figures in the DJ notes |
+| DJ | design | The budget decision (2.0 M or 1.5 M) from the figures, and the stencil-capping decision; build stencil capping only if decision 5 says so (step 2) | none | the user's figures, decisions 4–5 | budget set and tested; stencil built or the reason not recorded | **Done** (2026-12-08): 2.0 M; no stencil. See DJ notes |
 | DK | routine | Accessibility: axe on every new UI state, the keyboard pass extended to the organs and sections, the announcements checked and tested (step 3) | none | decisions 6–8 | the new tests pass; any violation fixed | **Done** (2026-12-08), before DJ (the user can't run the bench yet). See DK notes |
 | DL | design | The documents: `STATUS.md` §2–§5 for the organs system, sections and regions, §12 with the device figures; `docs/ADDING-A-SYSTEM.md` with every finding (step 4) | none | decision 9, the CT/DC/DH notes | both rewritten; `tests/docsPaths.test.ts` passes | **Done** (2026-12-08), before DJ; §12's device rows wait for DJ. See DL notes |
 | DM | routine | Wrap-up: full checks in a fresh clone, Playwright, `perf-load`, bench, main chunk, notes, `/m19/` (step 5) | none | everything above | exit criteria ticked; `/m19/` live | **Done** (2026-12-08), before DJ (the gate is still open). See DM notes |
 
 ## Exit criteria (spec §11 M19)
 
-- [ ] *(skipped)* **User bench gate:** PC with everything solid (decides the 2.0 M budget); iPhone with Thorax at low; a section on, on both. Low Power Mode off on the iPhone if possible (STATUS §12).
+- [x] **User bench gate** (DJ: every link at the display rate): PC with everything solid (decides the 2.0 M budget); iPhone with Thorax at low; a section on, on both. Low Power Mode off on the iPhone if possible (STATUS §12).
 - [x] Stencil capping, only if the bench and the hole report justify it (built, or the reason it wasn't recorded): not built, the reason in the DJ notes.
 - [x] axe-core on every new UI state; the keyboard pass extended; announcements for organs and sections (DK).
-- [x] `STATUS.md`: the organs system in §2–§5, sections, the new regions; `ADDING-A-SYSTEM.md` updated with everything this phase found missing (the curve stage, `admits`, adjacency) (DL; STATUS §12's device rows are DJ's).
+- [x] `STATUS.md`: the organs system in §2–§5, sections, the new regions; `ADDING-A-SYSTEM.md` updated with everything this phase found missing (the curve stage, `admits`, adjacency) (DL; STATUS §12's device rows DJ).
 - [x] Phone: the Thorax with every layer at low stays under 450 k (spec §9), from the region totals (DI: 172,167; pinned in `tests/budget.test.ts`).
 - [x] All goldens unchanged; bench and `perf-load` match M18; main chunk ≤ 509.5 kB; the registry isolation test passes with no new allowlist entry (DM: 504.7 kB).
-- [ ] **Hosted copy is live and linked below** (an extra requirement for every milestone). `/m19/`: https://ajmarr04-ux.github.io/SkeletonViewer/m19/
+- [x] **Hosted copy is live and linked below** (the user ran DJ's bench on it) (an extra requirement for every milestone). `/m19/`: https://ajmarr04-ux.github.io/SkeletonViewer/m19/
 
 ## Decisions made in this plan (say if any should change)
 
@@ -166,12 +166,23 @@ What the figures decide (decisions 2, 4, 5): PC 1 at ≥ 71.3 fps median with th
 #### Closing note: the organs phase (M16–M19)
 
 - **Delivered.** The first non-musculoskeletal system, added through the platform without touching generic code by name: collection 8 audited and mapped (112 IDs, 103 meshes), the organs and membranes layers built by the generic Blender build with a new curve stage; body regions with `admits` and seven cavities, the Inside views; six edge types (`adjacent_to` measured from geometry), tier rules, panels, tree, presets and content for every organ; labels anchored on what is visible; cross-sections over every layer (caps, picking and labels on the kept side, section presets); accessibility tests on all of it; `STATUS.md` and `docs/ADDING-A-SYSTEM.md` rewritten for a second system.
-- **Still open.** The **device bench gate** and **DJ**: whether the desktop budget rises to 2.0 M and whether cuts are stencil-capped (QUESTIONS 158). The content review of `content/QUESTIONS.md` (1–159, every organ file `reviewed: false`). Known limits recorded in STATUS §14: holes seen in a cut, the group-preset no-op (QUESTIONS 159), `PART_TYPES` shared across systems. Out of the phase's scope: vessels and nerves (the M15 curve spike measured them; a later spec).
+- **Measured.** Every layer solid, with or without a section, at the display's rate on the PC (high, 1.81 M) and the iPhone (the Thorax at low); the desktop budget rose to 2.0 M (DJ).
+- **Still open.** Stencil capping waits on QUESTIONS 158. The content review of `content/QUESTIONS.md` (1–159, every organ file `reviewed: false`). Known limits recorded in STATUS §14: holes seen in a cut, the group-preset no-op (QUESTIONS 159), `PART_TYPES` shared across systems. Out of the phase's scope: vessels and nerves (the M15 curve spike measured them; a later spec).
 
-### DJ (2026-12-08): skipped
+### DJ (2026-12-08, design): budget and stencil
 
-- **The user's decision:** the device figures can't come in this milestone, so DJ is skipped and M19 goes to the M20 handover without them.
-- **The budget (decision 4):** with no PC figure, the "otherwise" branch holds: `DESKTOP_BUDGET` stays **1.5 M**, so with every layer On the governor caps the heaviest layers to low (1,239,658 drawn), as in M16–M18. Nothing changed in the code.
-- **Stencil capping (decision 5):** not built. Neither condition holds: QUESTIONS 158 is unanswered (its default, (a), leaves the holes), and there are no section figures to show room for a second pass. The M18 caps stay.
-- **Still ready for later:** the six links (DI notes) and `DEVICE=m19 npm run bench-container`; `?bench&budget=` works on any build after this branch's merge. A later milestone can run the bench and revisit both decisions; the list of what would change with a 2.0 M budget is in the DM handoff (STATUS §3, §7, §11; `tests/budget.test.ts`, `tests/e2e/budget.spec.ts`).
-- **STATUS §12:** the M19 device row reads "not run"; "Not measured" lists the organs and sections on devices.
+- **The figures** (the user, on the live `/m19/`; `?bench`, median / 5th percentile fps):
+
+  | Link | Device | fps | Frame time (median / p95 / max ms) | Frames | Draw calls | Triangles | LOD |
+  | --- | --- | --- | --- | ---: | ---: | ---: | --- |
+  | PC 1: every layer solid | PC, 75 Hz, pixel ratio 1 | 75.2 / 74.6 | 13.3 / 13.4 / 168.2 | 731 | 6 | 1,809,608 | high |
+  | PC 2: the same, transverse section | PC | 75.2 / 74.1 | — / — / 1,129.9 | 649 | 6 | 1,809,608 | high |
+  | PC 3: `flexor_carpi_radialis_left` tier 2, antagonists, section | PC | 75.2 / 74.6 | | 729 | 11 | 1,713,714 | high |
+  | iPhone 1: every layer in the Thorax | iPhone, 60 Hz | 58.8 / 58.8 | | | 6 | 172,167 | low |
+  | iPhone 2: the same, section | iPhone | 58.8 / 58.8 | | | 6 | 172,167 | low |
+  | iPhone 3: "Thorax in section" | iPhone | 58.8 / 58.8 | | | 3 | 132,239 | low |
+
+  Every link ran at the display's rate. The two long maximum frames (168 ms, 1.1 s) are single stalls (shader compilation on the first frames, most likely, since PC 2 turns the solid batches double-sided); the 5th percentiles show no sustained drop.
+- **The budget (decision 4):** PC 1 holds (75.2 ≥ 71.3, and 74.6 ≥ 90 % of 75.2). `DESKTOP_BUDGET` is now **2.0 M** (`src/scene/budget.ts`), so with every layer On nothing caps on desktop (1,809,608 drawn). `tests/budget.test.ts` pins the new figure and that the old 1.5 M capped; `tests/e2e/budget.spec.ts` checks the shown `data-budget`. The phone budget is unchanged (450 k): the Thorax at low is 172,167.
+- **Stencil capping (decision 5):** not built. The section links show room (PC 2 and iPhone 2 at the display rate), but QUESTIONS 158 is unanswered, and its default, (a), leaves the holes. The M18 caps stay. If the user answers (c), stencil capping can be built without a new bench.
+- **Docs:** STATUS §1, §7, §11, §12 (the six rows), §13; `CLAUDE.md`; `docs/ADDING-A-SYSTEM.md` (the budget in step 11); `docs/HANDOVER-M19.md` §1, §3, §7, §8.

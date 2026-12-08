@@ -31,7 +31,7 @@ const LIGAMENTS = L("ligaments", 119_938, 39_934);
 const CARTILAGE = L("cartilage", 79_965, 29_976);
 // Registry order (inside out): the musculoskeletal layers, whose totals these tests were written for.
 const ALL = [BONES, CARTILAGE, LIGAMENTS, MUSCLES];
-// M16 CQ: the organs system's layers (SPEC-organs §9: everything on is 1.81 M, over the desktop budget by design).
+// M16 CQ: the organs system's layers (everything on is 1.81 M: over the old 1.5 M desktop budget, under M19 DJ's 2.0 M).
 const ORGANS = L("organs", 249_974, 75_230);
 const MEMBRANES = L("membranes", 60_000, 17_996);
 /** The musculoskeletal layers On, every other system's Off (the store slice's tests). */
@@ -40,7 +40,7 @@ const auto = { planLod: "high" as const, source: "auto" as const };
 
 describe("govern (step 1 and step 2)", () => {
   it("caps nothing when the view fits", () => {
-    expect(govern({ ...auto, layers: ALL, budget: DESKTOP_BUDGET, caps: [] })).toEqual({ caps: [], drawn: 1_499_634, over: false });
+    expect(govern({ ...auto, layers: ALL, budget: 1_500_000, caps: [] })).toEqual({ caps: [], drawn: 1_499_634, over: false });
   });
   it("caps the heaviest layer first, one at a time, until the total fits", () => {
     expect(govern({ ...auto, layers: ALL, budget: 1_000_000, caps: [] })).toEqual({ caps: ["muscles"], drawn: 929_684, over: false });
@@ -110,9 +110,11 @@ describe("parity: today's content never triggers the governor", () => {
   it("the index's whole-layer totals are the manifests'", () => {
     expect(real).toEqual([...ALL, ORGANS, MEMBRANES]);
   });
-  it("everything on is over the desktop budget (SPEC-organs §9): the governor caps", () => {
+  it("everything on fits the 2.0 M desktop budget (M19 DJ), and was over the old 1.5 M one", () => {
+    expect(DESKTOP_BUDGET).toBe(2_000_000);
     expect(real.reduce((a, l) => a + l.high, 0)).toBe(1_809_608);
-    expect(govern({ ...auto, layers: real, budget: DESKTOP_BUDGET, caps: [] }).caps.length).toBeGreaterThan(0);
+    expect(govern({ ...auto, layers: real, budget: DESKTOP_BUDGET, caps: [] })).toEqual({ caps: [], drawn: 1_809_608, over: false });
+    expect(govern({ ...auto, layers: real, budget: 1_500_000, caps: [] }).caps.length).toBeGreaterThan(0);
   });
   it("all four musculoskeletal layers fit both budgets", () => {
     const real4 = real.filter((l) => systemOfLayer(l.id as never) === EAGER_SYSTEM);
