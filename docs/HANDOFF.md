@@ -1,16 +1,15 @@
-# Handoff — written 2026-12-08 at the end of M19 session DI
+# Handoff — written 2026-12-08 at the end of M19 session DK
 
 ## Next session
-**The user bench gate** (not a Claude session): merge this branch to `main` (the PC links need DI's `?bench&budget=`), wait for the Deploy run, then run the six links in `docs/PLAN-milestone-19.md` (DI notes, "Instructions for the user") on the PC and the iPhone (Low Power Mode off) and paste the figures back; optionally answer QUESTIONS 158.
+**M19 session DL** (design): the documents (plan `docs/PLAN-milestone-19.md`, step 4, decision 9): `STATUS.md` §2–§5 for the organs system, sections and the new regions (fold in and remove the M16–M18 notes at the top), and `docs/ADDING-A-SYSTEM.md` with every finding from the M16 CT, M17 DC and M18 DH notes (each step naming the fixture file); `tests/docsPaths.test.ts` must pass. Leave STATUS §12's device rows for DJ. Trigger: "begin session dl".
 
-Then **M19 session DJ** (design): record the figures in the plan's DJ notes and STATUS §12, decide the desktop budget (decision 4: 2.0 M if PC 1 holds ≥ 71.3 fps median, 5th pct ≥ 90 % of it) and stencil capping (decision 5). Trigger: "begin session dj" with the figures.
+**The user bench gate is still open** (the user can't run it yet): merge this branch to `main` first (the PC links need DI's `?bench&budget=`), then the six links in the plan's DI notes. DJ (budget and stencil) runs once the figures are in.
 
 ## State
-- `deviceBudget` reads `?budget=` with `?debug` or `?bench` (`src/scene/budget.ts`, tested).
-- `DEVICE=m19 npm run bench-container` runs the six links in the container; `DEVICE=m19 DEVICE_BASE=<url> npx tsx scripts/bench-container.ts` prints them. (Not `DEVICE=organs`: the registry isolation test refuses a system ID in `scripts/`.)
-- Thorax with every layer at low: 172,167 triangles (pinned in `tests/budget.test.ts`); exit criterion ticked.
-- Container figures for the six links are in the DI notes.
+- DI done: `?bench&budget=`, `DEVICE=m19` bench links, the Thorax at low 172,167 (ticked).
+- DK done (before DJ, the order change is in the plan): axe, keyboard and announcement tests for the organs and sections, all passing; no violation found. A muscle part's noun is now "muscle part" (`src/systems/musculoskeletal/muscles/layer.ts`).
+- QUESTIONS 159 (new): "Organs" pressed after "Respiratory" changes nothing and says nothing. Default (a) leave it. The next question is 160.
 
 ## Things the next session must know
 - If DJ raises `DESKTOP_BUDGET` to 2.0 M, `tests/budget.test.ts` ("everything on is over the desktop budget: the governor caps") and `tests/e2e/budget.spec.ts` change with it.
-- QUESTIONS: the next is 159.
+- The section keys (`C`, `,`, `.`) act only with the canvas focused (M18 design).
