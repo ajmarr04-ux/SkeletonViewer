@@ -37,14 +37,14 @@ Session kinds: **design** = strong model; **routine** = Sonnet is fine. **No sub
 | (handover) | design | Freeze `m17`, `current` 18, this plan (step 0) | none | `SPEC-organs.md` §8, §11 | `m17` frozen at `179c62e`, plan written | **Done** (2026-12-06) |
 | DD | design | Section state: the pure model (modes, plane from bounds, position, flip, lock, Match view), the store, the URL, the keys and the announcements, with no rendering (step 1) | none | decisions 1–5 | unit tests pass; goldens unchanged; `cut=` round-trips | **Done** (2026-12-06). See "DD" notes |
 | DE | design | Rendering: local clipping on every batch material and the back-face caps in the shared material, patterns on the caps, the `?debug` pixel check (step 2) | none | DD, decisions 6–8 | a cut is drawn on bones and the fixture; pixel check passes; draw calls unchanged | **Done** (2026-12-07). See "DE" notes |
-| DF | design | Interaction: the toolbar Section control and slider, picking on the kept side, labels with clipped anchors hidden, screenshot and legend (step 3) | none | DD, DE, decisions 9–10 | the section UI works by mouse and keys; pick and label tests pass | Not started |
+| DF | design | Interaction: the toolbar Section control and slider, picking on the kept side, labels with clipped anchors hidden, screenshot and legend (step 3) | none | DD, DE, decisions 9–10 | the section UI works by mouse and keys; pick and label tests pass | **Done** (2026-12-07). See "DF" notes |
 | DG | routine | `REPORT-sections.md`, the "Thorax in section" preset (presets gain a region and a section) and the section e2e (step 4) | none | DF, decisions 11–12 | report committed; preset tested on the fixture and the app; liver e2e passes | Not started |
 | DH | routine | Wrap-up: full checks in a fresh clone, Playwright, `perf-load`, bench with a section on, draw calls, main chunk, notes, `/m18/` (step 5) | none | everything above | exit criteria ticked; `/m18/` live | Not started |
 
 ## Exit criteria (spec §11 M18)
 
-- [ ] Section modes, slider, flip, lock to region, URL, keyboard, announcements.
-- [ ] Clipping on every batch; back-face caps; picking; labels; screenshots; legend.
+- [x] Section modes, slider, flip, lock to region, URL, keyboard, announcements.
+- [x] Clipping on every batch; back-face caps; picking; labels; screenshots; legend.
 - [ ] `REPORT-sections.md` (structures with holes in the cut).
 - [ ] The "Thorax in section" preset.
 - [ ] Section tests (spec §10): picking respects the plane; the URL round-trips; a capped cut is visible on a closed mesh (pixel check under `?debug`); the e2e "transverse through the abdomen → click the cut liver → a liver segment is selected".
@@ -136,3 +136,32 @@ Decisions 11–13. The report script and `--check`; the preset fields in `src/sy
 - **Checks:** tsc, vitest (1,047 passed, 1 skipped), `validate-content`, `npm run golden` (all unchanged), `npm run check`; Playwright `section`, `fixture`, `tints`, `smoke`, `layers` (47 of 47). Main chunk (`gzip -9` over `index` and its modulepreloads): **503.1 kB** (+2.0 kB on DD: the clip registry, `Section.tsx` and the cap GLSL), under 509.5 kB.
 - **Screenshots for the user** (not committed): transverse cuts at T7 and L1, everything solid, high LOD, the same front-oblique camera with and without the cut.
 - **For DF:** picking and labels read `sectionPlaneNow()` with `keptBy`; the cap pixel helpers in `tests/e2e/sectionCheck.ts` can be reused.
+
+### DF (2026-12-07, design): interaction
+- **Picking and hover on the kept side** (decision 9): `keptStretch(plane, origin, dir)` in `src/state/section.ts` (pure: the stretch of a ray on the kept side, `{start, end}` or null) and `clipRayToSection(raycaster)` in `src/scene/sectionClip.ts`, which moves the ray's origin to where it enters the kept side and cuts `far` to where it leaves it. The raycast keeps `firstHitOnly`, so its first hit is the first surface seen on the kept side: through a cap it meets the cut structure's far wall (double-sided while on), so a click on a cap picks the structure it belongs to. No hit filtering after the fact, and no extra cost. Used by `surfaceAt` in `CameraRig.tsx`, which serves clicks, taps, hover, zoom towards the cursor and the pan's surface. Tiny-structure proxies are kept only if their box centre is kept (`keptBySection`).
+- **Labels** (decision 10): the anchor test's ray (`firstSolid` in `Labels.tsx`) is clipped the same way, so cut-away surfaces hide nothing. A structure's centre and its surface points are tried only on the kept side (`anchorOf`), and the focus's centre fallback applies only if that centre is kept. A label still untested at this pose (moving, or the section just moved) is dropped if its anchor is removed. A change of `section` or `sectionLock` marks the label view dirty, so the anchors are re-tested at rest. A structure cut through keeps its label, anchored on its kept part.
+- **The toolbar "Section"** (`src/ui/SectionPanel.tsx`, `SectionIcon`): a dialog popover in the overflow group, so it goes into "More" when the bar is full and always on phones. It holds:
+  - the modes as a radio group (Off, Transverse, Sagittal, Coronal, Match view), plus "Face the camera again" while in Match view (a checked radio can't be chosen again);
+  - the Position slider (step 1 %, `aria-valuetext` and the visible value "42 % from the top", hushing the composer so a drag isn't read out step by step);
+  - Flip (`aria-pressed`, Shift+C);
+  - "Lock to <region>" (enabled only with a region focused, with a note otherwise).
+  It is generic and names no layer. The keys (DD) are unchanged.
+- **Legend and screenshot:** `keyItems` ends with a Section row while a section is on: "Section: transverse", with the eager layer's cap colour as its swatch (`capColour` in `material.ts`; 3:1 against the legend, added to `tests/colourVision.test.ts`). The screenshot's key draws the same rows, and its frame is rendered with the clipped materials, so the cut is in the PNG (e2e: the cap pixel in the PNG matches the screen's).
+- **Debug hook** `__viewer.box(id)`: a structure's world box (for the label test).
+- **Tests:**
+  - `tests/sectionClip.test.ts` (+10: `keptStretch` in every case, `clipRayToSection` and `keptBySection` On and Off, the swatch colour, the key's Section row).
+  - `tests/e2e/section.spec.ts` (+6):
+    - picking and hover with the upper half cut away, then flipped;
+    - labels: cut at the hips, no label for a structure wholly above, labels remain;
+    - the toolbar control: modes, slider value text and replace-only URL, Flip, Match view, keys, announcements, the legend row;
+    - Lock to region;
+    - the phone's "More";
+    - the screenshot.
+    The femur test also picks the cap. The fixture's section test picks the widget's cap and checks the legend row. `a11y.spec.ts`: the Section popover in the popover sweep, and the panel in Match view, flipped and locked, plus the legend row.
+  - **Checked against the bug:** with `clipRayToSection` and `keptBySection` made no-ops, the picking and label tests both fail.
+- **Checks:** tsc, vitest (1,057 passed, 1 skipped), `validate-content`, `npm run golden` (unchanged), `npm run check`; the full Playwright suite (219 of 219, app and fixture).
+- **The colour key rises above the toolbar when they would meet.** The Section button made the labelled bar wide enough at 1280 px to cover the colour key's bottom row (`polish.spec`: "Lower limbs" not clickable). Reserving the key's width in the fit pushed the bar into "More" whenever the key showed, hiding Colour and Share. Instead the bar's fit is unchanged; the toolbar reports its left edge (store `toolbarLeft`, after every layout) and the key takes `legend-raised` (`bottom: 100px`, desktop only, as below 1100 px already) when its right edge plus 8 px reaches it.
+- **A pre-existing test race fixed:** `polish.spec` "copies the URL…" failed from DD on. The app is unchanged: traced on M17's build and DF's, the preset after the tier's framing comes to rest twice (0.83 s with the framing's panel offset, then 1.33 s), and the URL is written at each rest. The test copied between the two; it now shares once the URL has stopped changing.
+- **Main chunk:** 504.3 kB (+1.1 kB on DE; under 509.5 kB).
+- **Not changed:** the section stays out of the isolation history; Explode still turns picking off.
+

@@ -232,3 +232,21 @@ export function cutCentroid(triangles: Iterable<readonly [Vec3, Vec3, Vec3]>, pl
   }
   return n === 0 ? null : [sum[0] / n, sum[1] / n, sum[2] / n];
 }
+
+/**
+ * The stretch of a ray on the plane's kept side (M18 plan decision 9), as
+ * distances along `dir` (unit length) from `origin`: `start` is where it enters
+ * the kept side (0 if it starts there), `end` where it leaves it (Infinity if it
+ * never does). Null when the ray never reaches the kept side. Picking, hover and
+ * the labels' anchor test start their rays at `start` and stop them at `end`, so
+ * the first hit they find is the first surface seen on the kept side.
+ */
+export function keptStretch(plane: Plane | null, origin: readonly number[], dir: readonly number[]): { start: number; end: number } | null {
+  if (plane === null) return { start: 0, end: Infinity };
+  const n = plane.normal;
+  const d0 = n[0] * origin[0]! + n[1] * origin[1]! + n[2] * origin[2]! + plane.constant;
+  const dn = n[0] * dir[0]! + n[1] * dir[1]! + n[2] * dir[2]!;
+  if (d0 >= 0) return { start: 0, end: dn < 0 ? -d0 / dn : Infinity };
+  if (dn <= 0) return null;
+  return { start: -d0 / dn, end: Infinity };
+}

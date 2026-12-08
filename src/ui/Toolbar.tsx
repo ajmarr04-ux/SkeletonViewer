@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { PRESETS, type Preset } from "../camera/math";
 import { explodeMovers } from "../scene/Explode";
 import { isolationView } from "../scene/isolation";
@@ -21,11 +21,13 @@ import {
   RegionIcon,
   RelatedIcon,
   SearchIcon,
+  SectionIcon,
   SettingsIcon,
   ShareIcon,
   ViewsIcon,
 } from "./icons";
 import { LayersPanel } from "./LayersPanel";
+import { SectionPanel } from "./SectionPanel";
 import { openRegionPicker } from "./RegionPickerHost";
 import { regionInfo } from "../regions/index";
 import { Popover } from "./Popover";
@@ -68,7 +70,7 @@ type Tool = ToolItem & { key: string; bar: ReactNode; more?: (close: () => void)
 /**
  * Floating toolbar, bottom centre (spec §7). Search, Home, Views, the isolation
  * button (Related / Region) and Ghosts always stay in the bar; Ghost opacity,
- * Explode, Body region (M13), Labels, Colour by region, Screenshot, Share, Layers (M7) and Settings move into a
+ * Explode, Body region (M13), Section (M18), Labels, Colour by region, Screenshot, Share, Layers (M7) and Settings move into a
  * "More" menu when the bar wouldn't fit (always on phones, plan decision 12).
  * With room to spare the buttons show their labels; else icons only.
  */
@@ -324,6 +326,18 @@ export function Toolbar() {
   }
   tools.push(
     { key: "bodyRegion", label: "Body region", overflow: true, bar: regionButton(false, none), more: (c) => regionButton(true, c) },
+    {
+      // Cross-sections (M18, SPEC-organs.md §8.1): a dialog, in "More" when the bar is full.
+      key: "section",
+      label: "Section",
+      overflow: true,
+      bar: (
+        <Popover label="Section" icon={<SectionIcon />} kind="dialog">
+          {() => <SectionPanel />}
+        </Popover>
+      ),
+      more: () => <SectionPanel />,
+    },
     { key: "labels", label: "Labels", overflow: true, bar: labelsButton(false), more: () => labelsButton(true) },
     { key: "colour", label: "Colour", overflow: true, bar: colourButton(false), more: () => colourButton(true) },
     { key: "screenshot", label: "Screenshot", overflow: true, bar: actionButton(false, none, "screenshot"), more: (c) => actionButton(true, c, "screenshot") },
@@ -357,9 +371,16 @@ export function Toolbar() {
   const inBar = fit === "more" ? tools.filter((t) => !t.overflow) : tools;
   const inMore = fit === "more" ? tools.filter((t) => t.overflow) : [];
 
+  // Where the bar starts on screen, after every layout: the colour key rises above it when they would meet (M18 DF).
+  const nav = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const left = nav.current?.getBoundingClientRect().left;
+    if (left !== undefined) useViewer.getState().setToolbarLeft(Math.round(left));
+  });
+
   return (
     <>
-      <nav className="toolbar" aria-label="View controls" data-fit={fit}>
+      <nav ref={nav} className="toolbar" aria-label="View controls" data-fit={fit}>
         {inBar.map((t) => (
           <Fragment key={t.key}>{t.bar}</Fragment>
         ))}

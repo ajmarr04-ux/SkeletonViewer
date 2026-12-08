@@ -404,7 +404,7 @@ test("a preset that isolates a group: modes, the group in the URL, pressed state
   expect(errors).toEqual([]);
 });
 
-test("cross-sections are generic (M18 DE): a coronal cut through a widget shows its cap, which takes the selection tint", async ({ page }) => {
+test("cross-sections are generic (M18 DE, DF): a coronal cut through a widget shows its cap, which picks the widget and takes the selection tint", async ({ page }) => {
   test.setTimeout(120_000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -413,7 +413,11 @@ test("cross-sections are generic (M18 DE): a coronal cut through a widget shows 
   await bonesShown(page);
   await expect(page.getByTestId("layers-report").locator("[data-layer=widgets]")).toHaveAttribute("data-nodes", String(WIDGETS.length), { timeout: 60_000 });
   const at = await cutThrough(page, WIDGETS[0]!, "c", "anterior");
+  // M18 DF: a click on the cap picks the widget (the ray starts on the kept side and meets its far wall).
+  expect(await page.evaluate(({ x, y }) => window.__viewer!.pick(x, y), at)).toBe(WIDGETS[0]);
   await expectCap(page, WIDGETS[0]!, at);
   expect(page.url()).toMatch(/cut=c:0\.\d+/);
+  // And the legend names the plane.
+  await expect(page.getByTestId("legend-key").locator("[data-key=section]")).toHaveText("Section: coronal");
   expect(errors).toEqual([]);
 });

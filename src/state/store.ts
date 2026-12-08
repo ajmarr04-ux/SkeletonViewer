@@ -141,6 +141,9 @@ export type ViewerState = {
   /** Width of the left sidebar on desktop (CSS px), 0 when closed, for framing. */
   sidebarLeft: number;
   setSidebarLeft: (px: number) => void;
+  /** The toolbar's left edge on screen (CSS px; Infinity before it is laid out): the colour key rises above the bar when it would reach it (M18 DF). */
+  toolbarLeft: number;
+  setToolbarLeft: (px: number) => void;
   /** Object under the mouse pointer (desktop hover), or null. */
   hovered: string | null;
   /**
@@ -298,6 +301,8 @@ export const useViewer = create<ViewerState>()((set, get) => ({
   regionFrame: null,
   setRegionFrame: (f) => set({ regionFrame: f }),
   setSidebarLeft: (sidebarLeft) => set((s) => (s.sidebarLeft === sidebarLeft ? s : { sidebarLeft })),
+  toolbarLeft: Infinity,
+  setToolbarLeft: (toolbarLeft) => set((s) => (s.toolbarLeft === toolbarLeft ? s : { toolbarLeft })),
   joint: null,
   section: null,
   sectionLock: true,

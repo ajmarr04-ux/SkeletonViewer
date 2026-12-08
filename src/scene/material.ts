@@ -62,6 +62,9 @@ export const SELECTION_OUTLINE_COLOUR = "#3d8bfd";
  */
 export const CAP_SHADE = 0.4;
 
+/** A colour (sRGB hex) as a cap draws it, lighting aside: `#rrggbb` (the legend's Section swatch, the tests). */
+export const capColour = (hex: string): string => `#${new Color(hex).multiplyScalar(CAP_SHADE).getHexString()}`;
+
 /**
  * GLSL at the start of the colour chunk: is this fragment a cap (a back face
  * seen through the cut, M18 plan decision 7), and where is the point of the

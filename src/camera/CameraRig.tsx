@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
-import { clippedMaterials, sectionPlaneNow, type ClipRole } from "../scene/sectionClip";
+import { clippedMaterials, clipRayToSection, keptBySection, sectionPlaneNow, type ClipRole } from "../scene/sectionClip";
 import { cutCentroid, parseSection, type Plane as SectionPlane } from "../state/section";
 import CameraControls from "camera-controls";
 import {
@@ -205,6 +205,8 @@ export type ViewerDebugApi = {
   setSection: (cut: string | null) => void;
   /** A point on a structure's cut face (the mean of its edges' crossings with the plane, world), or null (M18 DE). */
   cutPoint: (id: string) => Vec3 | null;
+  /** A structure's world box at rest (bones and loaded layers), or null (M18 DF: which labels a cut removes). */
+  box: (id: string) => Box | null;
 };
 declare global {
   interface Window {
@@ -377,6 +379,9 @@ export function CameraRig({ skeleton, debug, bench = null }: Props) {
       const batches = pickable(needBvh);
       if (batches.length === 0) return null;
       raycaster.setFromCamera(ndc(clientX, clientY), cam);
+      raycaster.far = Infinity;
+      // M18 plan decision 9: only the kept side of a section is hit.
+      if (!clipRayToSection(raycaster)) return null;
       const hits = raycaster.intersectObjects(
         batches.map((b) => b.mesh),
         false,
@@ -858,6 +863,7 @@ export function CameraRig({ skeleton, debug, bench = null }: Props) {
         const radius = box ? boxRadius(box) : undefined;
         if (!box || radius === undefined) continue;
         const centre = boxCentre(box);
+        if (!keptBySection(centre)) continue; // a tiny structure cut away by the section has no hit area
         const depth = depthOf(now, centre);
         if (!(depth > 0)) continue;
         const p = v(centre).project(camera);
@@ -971,6 +977,7 @@ export function CameraRig({ skeleton, debug, bench = null }: Props) {
         drainLabelTimes: () => labelLayoutMs.splice(0),
         section: () => ({ plane: sectionPlaneNow(), clipped: clippedMaterials() }),
         setSection: (cut) => setSection(cut === null ? null : parseSection(cut)),
+        box: (id) => boxOfRef.current(id) ?? null,
         cutPoint: (id) => {
           const plane = sectionPlaneNow();
           const sk = [live.current.skeleton, ...live.current.layerGeoms.map((g) => g.batch)].find((b) => b?.instanceOf.has(id));

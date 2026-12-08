@@ -13,8 +13,8 @@
 // M17's programs (its clipping define is the plane count, 0) and the solid
 // materials are front-sided as before.
 
-import { DoubleSide, FrontSide, Plane, Vector3, type Material, type ShaderMaterial } from "three";
-import type { Plane as SectionPlane } from "../state/section";
+import { DoubleSide, FrontSide, Plane, Vector3, type Material, type Raycaster, type ShaderMaterial } from "three";
+import { keptBy, keptStretch, type Plane as SectionPlane } from "../state/section";
 
 export type ClipRole = "cap" | "clip" | "outline";
 
@@ -80,3 +80,22 @@ export function clippedMaterials(): Record<ClipRole, number> {
   for (const role of registered.values()) out[role]++;
   return out;
 }
+
+/**
+ * Puts a raycaster's ray on the kept side of the section (M18 plan decision 9):
+ * its origin moved to where the ray enters the kept side, its `far` cut to where
+ * it leaves it, so the first hit is the first surface seen there (a ray through
+ * a cap meets the cut structure's far wall, which is what the cap shows). Set the
+ * ray and `far` first. False when the ray never reaches the kept side (then
+ * nothing is hit). Does nothing while the section is Off.
+ */
+export function clipRayToSection(raycaster: Raycaster): boolean {
+  const s = keptStretch(current, raycaster.ray.origin.toArray(), raycaster.ray.direction.toArray());
+  if (s === null) return false;
+  if (s.start > 0) raycaster.ray.origin.addScaledVector(raycaster.ray.direction, s.start);
+  raycaster.far = Math.min(raycaster.far, s.end) - s.start;
+  return raycaster.far > raycaster.near;
+}
+
+/** Is a world point kept by the section (true while Off)? Proxies of tiny structures and label anchors. */
+export const keptBySection = (p: readonly number[]): boolean => current === null || keptBy(current, p);
