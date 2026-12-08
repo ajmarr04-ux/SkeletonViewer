@@ -17,6 +17,10 @@
 //
 // EVERY=1 adds a link with every registered layer On (M16 CT: the organs
 // too), its `layers=` written from the registry.
+//
+// SECTION=1 adds the same links with a section on (M18 DH): a transverse cut
+// halfway down the body (`cut=t:0.5`), and every layer On with a muscle at
+// tier 2 and that cut (the spec §9 draw-call view).
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize } from "node:path";
@@ -30,6 +34,8 @@ const LABELMAX = process.env.LABELMAX;
 const DEVICE = process.env.DEVICE === "1";
 const EVERY = process.env.EVERY === "1" ? `layers=${LAYER_IDS.map((id) => `${layerDescriptor(id).code}:on`).join(",")}` : null;
 const ALL = "layers=b:on,c:on,l:on,m:on";
+const SECTION = process.env.SECTION === "1";
+const EVERY_ON = `layers=${LAYER_IDS.map((id) => `${layerDescriptor(id).code}:on`).join(",")}`;
 const DEVICE_LINKS = [
   { name: "1. all four layers on", query: `?bench&${ALL}` },
   { name: "2. all four layers on, left forearm", query: `?bench&${ALL}&reg=forearm_left` },
@@ -40,6 +46,13 @@ const LINKS = (DEVICE ? DEVICE_LINKS.map((l) => ({ ...l, query: l.query.replace(
   { name: "all four layers on", query: "?debug&bench&layers=b:on,c:on,l:on,m:on" },
   ...(EVERY ? [{ name: "every layer on", query: `?debug&bench&${EVERY}` }] : []),
   ...(LABELS ? [{ name: "all four layers on, thorax", query: "?debug&bench&layers=b:on,c:on,l:on,m:on&reg=thorax" }] : []),
+  ...(SECTION
+    ? [
+        { name: "bones only, section", query: "?debug&bench&cut=t:0.5" },
+        { name: "all four layers on, section", query: "?debug&bench&layers=b:on,c:on,l:on,m:on&cut=t:0.5" },
+        { name: "every layer on, a muscle at tier 2, section", query: `?debug&bench&${EVERY_ON}&sel=flexor_carpi_radialis_left&tier=2&cut=t:0.5` },
+      ]
+    : []),
 ]).map((l) => ({ ...l, query: LABELMAX === undefined ? l.query : `${l.query}&labelmax=${LABELMAX}` }));
 const TYPES: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".glb": "model/gltf-binary", ".md": "text/markdown", ".svg": "image/svg+xml", ".wasm": "application/wasm" };
 

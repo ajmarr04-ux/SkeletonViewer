@@ -274,6 +274,12 @@ test.describe("axe: M10 session AN (plan decision 5)", () => {
     const errors = await open(page);
     await page.getByRole("button", { name: "Layers", exact: true }).click();
     await expect(page.getByTestId("layers-panel")).toBeVisible();
+    // Hold the muscles' first file back a moment, so the loading state is still there to check (M18 DH: it
+    // sometimes loaded before the progress bar was seen).
+    await page.route(/muscles-[^/]*\.glb/, async (route) => {
+      await new Promise((r) => setTimeout(r, 3000));
+      await route.continue();
+    });
     await page.getByTestId("layer-muscles-on").check();
     await expect(page.getByTestId("layer-muscles-progress")).toBeVisible({ timeout: 30_000 });
     await axe(page, "Layers panel, muscles loading");
