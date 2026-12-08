@@ -30,8 +30,8 @@ Session kinds: **design** = strong model; **routine** = Sonnet is fine. **No sub
 | Session | Kind | Serial task (one sentence) | Fan-out | Inputs | Done when | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | (handover) | design | Freeze `m18`, `current` 19, this plan (step 0) | none | `SPEC-organs.md` §9, §11 | `m18` frozen at `9de3f6c`, plan written | **Done** (2026-12-08) |
-| DI | routine | Bench preparation: the device links, the phone Thorax check from the region totals, the container figures, and a short page of instructions for the user (step 1) | none | decisions 1–3 | links and instructions ready; Thorax-at-low total reported | Not started |
-| (user) | — | **User bench gate**: the user runs the links on the PC and the iPhone on the live `/m19/` copy and reports the figures, and answers QUESTIONS 158 if they wish | — | DI | figures reported | Waiting for DI |
+| DI | routine | Bench preparation: the device links, the phone Thorax check from the region totals, the container figures, and a short page of instructions for the user (step 1) | none | decisions 1–3 | links and instructions ready; Thorax-at-low total reported | **Done** (2026-12-08). See DI notes |
+| (user) | — | **User bench gate**: the user runs the links on the PC and the iPhone on the live `/m19/` copy and reports the figures, and answers QUESTIONS 158 if they wish | — | DI | figures reported | **Open** (merge DI first for the PC links) |
 | DJ | design | The budget decision (2.0 M or 1.5 M) from the figures, and the stencil-capping decision; build stencil capping only if decision 5 says so (step 2) | none | the user's figures, decisions 4–5 | budget set and tested; stencil built or the reason not recorded | Not started |
 | DK | routine | Accessibility: axe on every new UI state, the keyboard pass extended to the organs and sections, the announcements checked and tested (step 3) | none | decisions 6–8 | the new tests pass; any violation fixed | Not started |
 | DL | design | The documents: `STATUS.md` §2–§5 for the organs system, sections and regions, §12 with the device figures; `docs/ADDING-A-SYSTEM.md` with every finding (step 4) | none | decision 9, the CT/DC/DH notes | both rewritten; `tests/docsPaths.test.ts` passes | Not started |
@@ -43,13 +43,13 @@ Session kinds: **design** = strong model; **routine** = Sonnet is fine. **No sub
 - [ ] Stencil capping, only if the bench and the hole report justify it (built, or the reason it wasn't recorded).
 - [ ] axe-core on every new UI state; the keyboard pass extended; announcements for organs and sections.
 - [ ] `STATUS.md`: the organs system in §2–§5, sections, the new regions; `ADDING-A-SYSTEM.md` updated with everything this phase found missing (the curve stage, `admits`, adjacency).
-- [ ] Phone: the Thorax with every layer at low stays under 450 k (spec §9), from the region totals.
+- [x] Phone: the Thorax with every layer at low stays under 450 k (spec §9), from the region totals (DI: 172,167; pinned in `tests/budget.test.ts`).
 - [ ] All goldens unchanged; bench and `perf-load` match M18; main chunk ≤ 509.5 kB; the registry isolation test passes with no new allowlist entry.
 - [ ] **Hosted copy is live and linked below** (an extra requirement for every milestone). `/m19/`: https://ajmarr04-ux.github.io/SkeletonViewer/m19/
 
 ## Decisions made in this plan (say if any should change)
 
-1. **The bench links** (DI) are printed by `bench-container` (a new `DEVICE=organs` list beside M14's `DEVICE=1`) and listed in the instructions with the live `/m19/` base URL. They are `?bench` links, so the figures come from the same page as every earlier row of STATUS §12:
+1. **The bench links** (DI) are printed by `bench-container` (a new `DEVICE=m19` list beside M14's `DEVICE=1`) and listed in the instructions with the live `/m19/` base URL. They are `?bench` links, so the figures come from the same page as every earlier row of STATUS §12:
    - PC: every layer On, solid, high LOD, with a `?budget=` override above 1.81 M so the governor doesn't cap anything (the question is whether the PC holds its frame rate *uncapped*); the same with a transverse section on; the same with a muscle at tier 2, antagonists and a section (the draw-call view).
    - iPhone: every layer On at low in the Thorax (`reg=thorax&lod=low`); the same with a section on; "Thorax in section" itself.
    The user runs each once (two if the first is noisy) and reports median and 5th-percentile FPS, draw calls and triangles. DI checks first that the override exists for a bench link, and adds it generically if it doesn't (no layer named).
@@ -70,7 +70,7 @@ Session kinds: **design** = strong model; **routine** = Sonnet is fine. **No sub
 
 ## Step 1 (DI): bench preparation
 
-Decisions 1–3. The `DEVICE=organs` links, the budget override check, the Thorax-at-low total, the container figures for the same links (for comparison only), and a short instructions page for the user (in the plan's DI notes, with the links in full). Then hand over to the user.
+Decisions 1–3. The `DEVICE=m19` links, the budget override check, the Thorax-at-low total, the container figures for the same links (for comparison only), and a short instructions page for the user (in the plan's DI notes, with the links in full). Then hand over to the user.
 
 ## Step 2 (DJ): budget and stencil
 
@@ -102,4 +102,34 @@ Decision 9.
 
 - **The budget override on a bench link.** `?budget=` was read only with `?debug` (M13 BP), so a plain `?bench` link couldn't lift the governor. `deviceBudget` (`src/scene/budget.ts`) now reads it with `?debug` **or** `?bench` (generic, no layer named): the PC links measure the candidate budget itself (2.0 M, spec §12) without the debug overlay. Test: `tests/budget.test.ts` (`?bench&budget=2000000` → 2.0 M from the URL; a bare `?budget=` still ignored). Every layer On at high is 1,809,608 triangles, so at 2.0 M the governor caps nothing and shows no prompt.
 - **The phone Thorax check (decision 3):** every layer at low in `thorax`, from `regionTriangles` (the governor's own count): bones 27,303, cartilage 23,072, ligaments 9,026, muscles 83,536, organs 21,400, membranes 7,830, **total 172,167**, well under 450 k (38 %). Pinned in `tests/budget.test.ts` (the exit criterion "Phone: the Thorax … under 450 k").
-- **`DEVICE=organs npm run bench-container`** runs the six links below in the container (with `?debug` added for the figures); `DEVICE=organs DEVICE_BASE=<url> npx tsx scripts/bench-container.ts` prints them on a base and runs nothing. Every `layers=` is written from the registry; the iPhone's preset link from each preset that sets a section (`presetModes`, its region and `formatSection`), so a new section preset adds a link.
+- **`DEVICE=m19 npm run bench-container`** runs the six links below in the container (with `?debug` added for the figures); `DEVICE=m19 DEVICE_BASE=<url> npx tsx scripts/bench-container.ts` prints them on a base and runs nothing. Every `layers=` is written from the registry; the iPhone's preset link from each preset that sets a section (`presetModes`, its region and `formatSection`), so a new section preset adds a link.
+- **Container reference** (SwiftShader, 1280 × 800, labels off, medians of 3; for comparison only, real devices decide):
+
+| Link | Median / 5th pct FPS | Draw calls | Triangles | LOD |
+| --- | --- | --- | --- | --- |
+| PC 1. every layer solid, budget 2.0 M | 1.9 / 1.1 | 6 | 1,809,608 | high (uncapped) |
+| PC 2. the same, `cut=t:0.5` | 0.8 / 0.7 | 6 | 1,809,608 | high |
+| PC 3. the same, FCR (left) tier 2, antagonists, section | 0.9 / 0.7 | 11 | 1,652,357 | high |
+| iPhone 1. every layer, `reg=thorax`, low | 4.7 / 3.3 | 6 | 172,167 | low |
+| iPhone 2. the same, `cut=t:0.5` | 1.2 / 0.9 | 6 | 172,167 | low |
+| iPhone 3. "Thorax in section", low | 2.2 / 2.0 | 3 | 132,239 | low |
+
+  PC 1 draws the whole 1,809,608 (the governor capped it to 1.24 M at M16/M18), so the override works; iPhone 1 draws exactly the index's Thorax total. Draw calls stay under 20 everywhere. A section costs the container 55–75 % of its frame rate here (more than M18's "about half" on bones only: more fragments, double-sided).
+- **Hosting.** The live `/m19/` is built from `main`. Links iPhone 1–3 work there now; links PC 1–3 need this session's `?bench&budget=` (before it, `budget=` is ignored without `?debug` and the governor caps the PC to 1.24 M), so **merge DI to `main` before the PC runs** (as M14 BZ did). Until then the PC links work with `?debug&bench&…` instead (the debug overlay draws on top; figures comparable but not identical).
+- **Checks.** `npm run check`: pass (1,062 tests, 1 skipped). `tests/e2e/budget.spec.ts`: 7 passed. (The env value is `m19`, not the system's ID: the registry isolation test refuses a quoted system ID in `scripts/`.)
+
+#### Instructions for the user (the bench gate)
+
+On each device, open each link, wait for the orbit to finish (about 10 s after the models load), and copy the bench panel's figures: **median FPS, 5th percentile FPS, draw calls, triangles, LOD** (a screenshot of the panel is fine). Run each once; run it again if the first looks noisy (a stutter while loading). Leave labels off.
+
+**PC** (Chrome, the 75 Hz display; after DI is merged):
+1. Every layer solid, uncapped: https://ajmarr04-ux.github.io/SkeletonViewer/m19/?bench&budget=2000000&layers=b:on,c:on,l:on,m:on,o:on,p:on
+2. The same with a transverse section: https://ajmarr04-ux.github.io/SkeletonViewer/m19/?bench&budget=2000000&layers=b:on,c:on,l:on,m:on,o:on,p:on&cut=t:0.5
+3. The same with a muscle at tier 2, antagonists and the section: https://ajmarr04-ux.github.io/SkeletonViewer/m19/?bench&budget=2000000&layers=b:on,c:on,l:on,m:on,o:on,p:on&sel=flexor_carpi_radialis_left&tier=2&ant=1&cut=t:0.5
+
+**iPhone** (Safari; **turn Low Power Mode off** first, Settings › Battery, or it caps Safari at 30 fps as at M14):
+1. Every layer in the Thorax at low: https://ajmarr04-ux.github.io/SkeletonViewer/m19/?bench&layers=b:on,c:on,l:on,m:on,o:on,p:on&reg=thorax&lod=low
+2. The same with a transverse section: https://ajmarr04-ux.github.io/SkeletonViewer/m19/?bench&layers=b:on,c:on,l:on,m:on,o:on,p:on&reg=thorax&lod=low&cut=t:0.5
+3. "Thorax in section": https://ajmarr04-ux.github.io/SkeletonViewer/m19/?bench&layers=b:ghost,c:off,l:off,m:ghost,o:on,p:off&reg=thorax&cut=c:0.5&lod=low
+
+What the figures decide (decisions 2, 4, 5): PC 1 at ≥ 71.3 fps median with the 5th percentile ≥ 90 % of it → the desktop budget rises to 2.0 M in DJ, otherwise it stays 1.5 M. The section links are reported, not gated, but they decide whether stencil capping has room (decision 5). Optionally answer **QUESTIONS 158** (the holes seen in a cut: leave them, or ask for solid cuts, option (c)); stencil capping is built only with (c) and room in the section figures.

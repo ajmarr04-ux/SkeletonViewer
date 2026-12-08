@@ -1,13 +1,16 @@
-# Handoff — written 2026-12-08 at the M19 handover
+# Handoff — written 2026-12-08 at the end of M19 session DI
 
 ## Next session
-**M19 session DI** (routine): bench preparation (plan `docs/PLAN-milestone-19.md`, step 1, decisions 1–3). Add a `DEVICE=organs` link list to `scripts/bench-container.ts` (PC: every layer solid and uncapped via a budget override, with a section, with a muscle at tier 2 + antagonists + a section; iPhone: every layer at low in `reg=thorax`, with a section, "Thorax in section"); check that a budget override works on a `?bench` link and add one generically if not; compute the Thorax total at low from `regionTriangles` (must be under 450 k); run the links in the container for reference; write the user's instructions with the full `/m19/` links in the DI notes. Then the user runs the bench gate. Trigger: "begin session di".
+**The user bench gate** (not a Claude session): merge this branch to `main` (the PC links need DI's `?bench&budget=`), wait for the Deploy run, then run the six links in `docs/PLAN-milestone-19.md` (DI notes, "Instructions for the user") on the PC and the iPhone (Low Power Mode off) and paste the figures back; optionally answer QUESTIONS 158.
+
+Then **M19 session DJ** (design): record the figures in the plan's DJ notes and STATUS §12, decide the desktop budget (decision 4: 2.0 M if PC 1 holds ≥ 71.3 fps median, 5th pct ≥ 90 % of it) and stencil capping (decision 5). Trigger: "begin session dj" with the figures.
 
 ## State
-- `m18` frozen at `9de3f6c`, `current` 19; README rows 18 (live) and 19 (in progress); the M19 plan written.
-- `/m19/` deploys from `main` after each merge, so the bench links work once DI's branch is merged (or on the live site for links that need no new code).
+- `deviceBudget` reads `?budget=` with `?debug` or `?bench` (`src/scene/budget.ts`, tested).
+- `DEVICE=m19 npm run bench-container` runs the six links in the container; `DEVICE=m19 DEVICE_BASE=<url> npx tsx scripts/bench-container.ts` prints them. (Not `DEVICE=organs`: the registry isolation test refuses a system ID in `scripts/`.)
+- Thorax with every layer at low: 172,167 triangles (pinned in `tests/budget.test.ts`); exit criterion ticked.
+- Container figures for the six links are in the DI notes.
 
 ## Things the next session must know
-- The governor's budgets are `DESKTOP_BUDGET` / `PHONE_BUDGET` in `src/scene/budget.ts`; `?debug&budget=<n>` overrides it.
-- In the container a section roughly halves the frame rate; only real devices decide (decision 5).
-- QUESTIONS 158 (holes left open in the organs, seen in a cut) is the user's input to the stencil decision; the next question is 159.
+- If DJ raises `DESKTOP_BUDGET` to 2.0 M, `tests/budget.test.ts` ("everything on is over the desktop budget: the governor caps") and `tests/e2e/budget.spec.ts` change with it.
+- QUESTIONS: the next is 159.
