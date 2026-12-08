@@ -63,7 +63,8 @@ function validate(fms: Record<string, Record<string, unknown>>): string[] {
 }
 const errorsFor = (id: string, fm: Record<string, unknown>) => validate({ [id]: fm }).filter((e) => e.includes(`/${id}.md`));
 
-describe("organ front matter (spec §7.1)", () => {
+// Each validate() runs the whole content validation (about 1 s here, more on CI runners; the M19 deploy timed out at 5 s).
+describe("organ front matter (spec §7.1)", { timeout: 30_000 }, () => {
   it("accepts one valid file of every kind, with the real content unchanged", () => {
     expect(validate(VALID)).toEqual([]);
   });
@@ -95,7 +96,8 @@ describe("organ front matter (spec §7.1)", () => {
   });
 });
 
-describe("twins (M17 CY): hand-written pairs and right-side structures with no twin", () => {
+// Each validate() runs the whole content validation (about 1 s here, more on CI runners; the M19 deploy timed out at 5 s).
+describe("twins (M17 CY): hand-written pairs and right-side structures with no twin", { timeout: 30_000 }, () => {
   const files = () => readSoftFiles();
   const run = (edit: (f: ReturnType<typeof readSoftFiles>) => void) => {
     const f = files();
