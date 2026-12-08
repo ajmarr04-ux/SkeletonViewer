@@ -91,10 +91,14 @@ export function cappedLods(lods: readonly Lod[], capped: boolean): Lod[] {
   return low.length ? low : ["low"];
 }
 
-/** The device budget: the phone's for the small-screen class, else the desktop's; `?budget=` (with `?debug` only) overrides it. */
+/**
+ * The device budget: the phone's for the small-screen class, else the
+ * desktop's; `?budget=` overrides it, with `?debug` or `?bench` only (M19 DI:
+ * the device bench links measure a candidate budget without the debug overlay).
+ */
 export function deviceBudget(phone: boolean, search: string): { budget: number; source: "device" | "url" } {
   const p = new URLSearchParams(search);
-  const raw = p.has("debug") ? p.get("budget") : null;
+  const raw = p.has("debug") || p.has("bench") ? p.get("budget") : null;
   const n = raw !== null && /^\d+$/.test(raw) ? Number(raw) : NaN;
   if (Number.isSafeInteger(n) && n > 0) return { budget: n, source: "url" };
   return { budget: phone ? PHONE_BUDGET : DESKTOP_BUDGET, source: "device" };

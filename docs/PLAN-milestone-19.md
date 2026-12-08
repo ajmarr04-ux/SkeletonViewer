@@ -97,3 +97,9 @@ Decision 9.
 ### Handover (2026-12-08, design)
 - M18 merged as `9de3f6c` (ajmarr04-ux/SkeletonViewer#39); the Deploy run succeeded and the user confirmed `/m18/` is live. Frozen in `deploy/pages.json`, `current` 19; README rows 18 and 19 updated.
 - This plan written from `SPEC-organs.md` §9–§13. The decisions above are the plan's proposals; the user may change any of them before DI.
+
+### DI (2026-12-08, routine): bench preparation (the gate is open)
+
+- **The budget override on a bench link.** `?budget=` was read only with `?debug` (M13 BP), so a plain `?bench` link couldn't lift the governor. `deviceBudget` (`src/scene/budget.ts`) now reads it with `?debug` **or** `?bench` (generic, no layer named): the PC links measure the candidate budget itself (2.0 M, spec §12) without the debug overlay. Test: `tests/budget.test.ts` (`?bench&budget=2000000` → 2.0 M from the URL; a bare `?budget=` still ignored). Every layer On at high is 1,809,608 triangles, so at 2.0 M the governor caps nothing and shows no prompt.
+- **The phone Thorax check (decision 3):** every layer at low in `thorax`, from `regionTriangles` (the governor's own count): bones 27,303, cartilage 23,072, ligaments 9,026, muscles 83,536, organs 21,400, membranes 7,830, **total 172,167**, well under 450 k (38 %). Pinned in `tests/budget.test.ts` (the exit criterion "Phone: the Thorax … under 450 k").
+- **`DEVICE=organs npm run bench-container`** runs the six links below in the container (with `?debug` added for the figures); `DEVICE=organs DEVICE_BASE=<url> npx tsx scripts/bench-container.ts` prints them on a base and runs nothing. Every `layers=` is written from the registry; the iPhone's preset link from each preset that sets a section (`presetModes`, its region and `formatSection`), so a new section preset adds a link.

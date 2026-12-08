@@ -58,7 +58,7 @@ let config: { phone: boolean; limit: { budget: number; source: "device" | "url" 
 /**
  * Start the governor (the Viewer, once, before the first render of the
  * layers). `phone` is the small-screen class; `search` gives
- * `?debug&budget=`. With no body region on a phone and the requested layers
+ * `?debug&budget=` (or `?bench&budget=`). With no body region on a phone and the requested layers
  * over budget on Auto, the layers that don't fit are held back and the picker opens;
  * closing it any way (a region, "Whole body", Esc) lets them draw.
  */

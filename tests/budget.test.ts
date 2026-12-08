@@ -81,11 +81,13 @@ describe("helpers", () => {
     expect(cappedLods(["low", "high"], true)).toEqual(["low"]);
     expect(cappedLods(["high"], true)).toEqual(["low"]);
   });
-  it("deviceBudget: the device class, `?budget=` only with `?debug`", () => {
+  it("deviceBudget: the device class, `?budget=` only with `?debug` or `?bench`", () => {
     expect(deviceBudget(false, "")).toEqual({ budget: DESKTOP_BUDGET, source: "device" });
     expect(deviceBudget(true, "")).toEqual({ budget: PHONE_BUDGET, source: "device" });
     expect(deviceBudget(false, "?budget=900000")).toEqual({ budget: DESKTOP_BUDGET, source: "device" });
     expect(deviceBudget(true, "?debug&budget=900000")).toEqual({ budget: 900_000, source: "url" });
+    // M19 DI: the device bench links lift the budget without the debug overlay.
+    expect(deviceBudget(false, "?bench&budget=2000000")).toEqual({ budget: 2_000_000, source: "url" });
     expect(deviceBudget(false, "?debug&budget=-5")).toEqual({ budget: DESKTOP_BUDGET, source: "device" });
     expect(deviceBudget(false, "?debug&budget=abc")).toEqual({ budget: DESKTOP_BUDGET, source: "device" });
   });
@@ -120,6 +122,12 @@ describe("parity: today's content never triggers the governor", () => {
     expect(govern({ ...auto, layers: real4, budget: DESKTOP_BUDGET, caps: [] })).toMatchObject({ caps: [], over: false });
     expect(govern({ layers: real4, planLod: "low", source: "auto", budget: PHONE_BUDGET, caps: [] })).toMatchObject({ caps: [], over: false });
     expect(heldLayers(real4, "low", PHONE_BUDGET)).toEqual([]);
+  });
+  it("the phone's Thorax: every layer at low stays under the phone budget (SPEC-organs §9, M19 decision 3)", () => {
+    const thorax = LAYER_IDS.map((id) => ({ id, low: regionTriangles(id, "low", "thorax") }));
+    // M19 DI: bones 27,303, cartilage 23,072, ligaments 9,026, muscles 83,536, organs 21,400, membranes 7,830.
+    expect(thorax.reduce((a, t) => a + t.low, 0)).toBe(172_167);
+    expect(thorax.reduce((a, t) => a + t.low, 0)).toBeLessThan(PHONE_BUDGET);
   });
   it("a region's totals are the members' (smaller than the whole layer)", () => {
     const t = viewTotals({ ...DEFAULT_MODES, muscles: "on" }, "forearm_left");
