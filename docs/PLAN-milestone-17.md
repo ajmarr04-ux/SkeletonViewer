@@ -59,7 +59,7 @@ Session kinds: **design** = strong model; **routine** = Sonnet is fine. **No sub
 | CZ | routine | Content: the digestive system, 42 files (step 6) | none | CX | the same | **Done** (2026-12-05). See "CZ" notes |
 | DA | routine | Content: the urinary and endocrine systems and the membranes (16 files), the synonyms (step 7) | none | CX | every organ ID has a file; `validate-content` warns no more; **checkpoint: every new golden entry and any musculoskeletal search change** (decision 2) | **Done** (2026-12-05): approved. See "DA" notes |
 | DB | design | Labels: the topmost visible structure wins, generically (step 8) | none | decision 10, CX | layout tests pass; label layout cost within today's; **checkpoint: before-and-after screenshots** || ✅ 2026-12-05 |
-| DC | routine | Wrap-up: the organ e2e, full checks in a fresh clone, Playwright, `perf-load`, bench, main chunk, notes, `/m17/` (step 9) | none | everything above | exit criteria ticked; `/m17/` live | **Done** (2026-12-05) except `/m17/` live (on merge). See "DC" notes |
+| DC | routine | Wrap-up: the organ e2e, full checks in a fresh clone, Playwright, `perf-load`, bench, main chunk, notes, `/m17/` (step 9) | none | everything above | exit criteria ticked; `/m17/` live | **Done** (2026-12-05; `/m17/` live, confirmed 2026-12-06). See "DC" notes |
 
 Triggers: "begin session CU" to "begin session DC". Every session follows `docs/WORKFLOW_NEW.md` §7: read `docs/HANDOFF.md` and this file, do the one serial task, end with `npm run check`, commit, push to the session branch, tick the row, write `docs/HANDOFF.md`, and stop. None of them needs Blender (the adjacency reads the committed models).
 
@@ -80,7 +80,7 @@ Triggers: "begin session CU" to "begin session DC". Every session follows `docs/
 - [x] New goldens approved; existing goldens unchanged (DA).
 - [x] No regression with the organ layers Off: unit and e2e tests, `perf-load`, bench parity, main chunk ≤ 509.5 kB (DC).
 - [x] `tests/registryIsolation.test.ts` passes with an empty file allowlist; nothing organ-specific outside `src/systems/organs/**`, `content/organs/`, `content/membranes/` and the build files (spec §2.1).
-- [ ] **Hosted copy is live and linked below** (an extra requirement for every milestone). `/m17/`: https://ajmarr04-ux.github.io/SkeletonViewer/m17/
+- [x] **Hosted copy is live and linked below** (an extra requirement for every milestone). `/m17/`: https://ajmarr04-ux.github.io/SkeletonViewer/m17/
 
 ## Decisions made in this plan (say if any should change)
 
@@ -339,3 +339,5 @@ Decision 10. The visibility rule in `src/scene/labels.ts` and `LabelProbe`, gene
 - **Checks:** `npm run check` in a fresh clone (`node_modules` symlinked) passes (see below); tsc, vitest, `validate-content` pass here.
 - **Hosting:** the README row says the `/m17/` copy goes live when the M17 branch is merged (`deploy/pages.json` `current` is 17); the "Hosted copy is live" tick waits for the user's confirmation at the M18 handover.
 
+### M18 handover (2026-12-06)
+- Merged as `179c62e` (ajmarr04-ux/SkeletonViewer#38); `/m17/` live (the user confirmed). Frozen in `deploy/pages.json`, `current` 18; "Hosted copy is live" ticked.

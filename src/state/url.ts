@@ -3,6 +3,7 @@
 
 import { DEFAULT_MODES, isLayerId, LAYER_IDS, layerByCode, layerDescriptor, REGISTRY, type LayerId } from "../systems/registry";
 import type { LayerMode as RegistryLayerMode } from "../systems/types";
+import { formatSection, parseSection, type Section } from "./section";
 
 export type Vec3 = [number, number, number];
 /**
@@ -170,9 +171,13 @@ export type UrlState = {
   ant: boolean;
   /** Body region in focus (`reg=`, M13 plan decision 7), or null. Combines with `sel` or `grp`. */
   reg: string | null;
+  /** The cross-section (`cut=`, M18 plan decision 2), or null when Off. Not history: Back keeps it. */
+  cut: Section | null;
+  /** The section locked to the focused region (default); `cutlock=0` only with a section and a region. */
+  cutLock: boolean;
 };
 
-const MANAGED = ["sel", "tier", "ant", "grp", "reg", "ghost", "color", "hid", "cam"] as const;
+const MANAGED = ["sel", "tier", "ant", "grp", "reg", "cut", "cutlock", "ghost", "color", "hid", "cam"] as const;
 
 /**
  * Read the app's parameters. `isId` says which IDs exist: an unknown `sel` is
@@ -199,14 +204,16 @@ export function parseUrlState(
   const ant = tier === 2 && q.get("ant") === "1";
   const rawReg = q.get("reg");
   const reg = rawReg && KEY_PATTERN.test(rawReg) && isRegion(rawReg) ? rawReg : null;
-  return { cam: parseCam(q.get("cam")), sel, tier, grp, ghost, color, layers, hid, ant, reg };
+  const cut = parseSection(q.get("cut"));
+  const cutLock = q.get("cutlock") !== "0";
+  return { cam: parseCam(q.get("cam")), sel, tier, grp, ghost, color, layers, hid, ant, reg, cut, cutLock };
 }
 
 /**
  * Write the given parts of the state into `search`. Parts not given keep their
  * value from `search`; every other parameter is kept verbatim (including bare
  * flags such as `?debug`). The app's own parameters go last, in the order
- * sel, tier, ant (or grp), reg, ghost, color, layers, hid, cam, and only when they differ from the defaults.
+ * sel, tier, ant (or grp), reg, cut, cutlock, ghost, color, layers, hid, cam, and only when they differ from the defaults.
  * `layers` in M6's debug format (`layers=all`) is kept verbatim unless `state` sets the layers.
  * Returns "" or a string starting with "?".
  */
@@ -224,6 +231,10 @@ export function serialiseUrlState(state: Partial<UrlState>, search: string): str
     if (merged.tier === 2 && merged.ant) kept.push("ant=1");
   } else if (merged.grp !== null) kept.push(`grp=${encodeURIComponent(merged.grp).replace(/%3A/g, ":")}`); // `grp=attached:femur_left` (M9)
   if (merged.reg !== null) kept.push(`reg=${merged.reg}`);
+  if (merged.cut !== null) {
+    kept.push(`cut=${formatSection(merged.cut)}`);
+    if (!merged.cutLock && merged.reg !== null) kept.push("cutlock=0");
+  }
   if (merged.ghost === "hide") kept.push("ghost=0");
   if (merged.color === "region") kept.push("color=region");
   if (ownLayers && merged.layers && !isDefaultLayers(merged.layers)) kept.push(`layers=${formatLayers(merged.layers)}`);

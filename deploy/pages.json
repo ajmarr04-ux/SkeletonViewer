@@ -1,6 +1,6 @@
 {
   "repo": "SkeletonViewer",
-  "current": 17,
+  "current": 18,
   "frozen": {
     "m1": "b1392fa5c58c16debe20696c288822ad8a4bb167",
     "m2": "eb3e8ff58b3b5b4a4b71d419c82707fa456782e9",
@@ -17,6 +17,7 @@
     "m13": "dc5568630b5a7f61d64e4edc4519d4cbb1af5c2d",
     "m14": "85c43d3f1fb10822e4b748bd25ef350776445d5d",
     "m15": "c978fb8567058b5fee9debdd52ff7daa90fede43",
-    "m16": "a239e9cbda3e2c8534cf6b072989fb8a3be6bc0d"
+    "m16": "a239e9cbda3e2c8534cf6b072989fb8a3be6bc0d",
+    "m17": "179c62e7b613be811076d02c88e1c40f5e8d94e0"
   }
 }

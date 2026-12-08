@@ -7,7 +7,7 @@ import type { Graph } from "../graph/graph";
 import type { TierContext } from "../graph/query";
 import { edgeTypeIndex } from "../graph/edgeTypes";
 import type { EdgeTypeDescriptor, TierWording } from "../graph/types";
-import type { ColourSpec, HierarchyTreeSpec, KindDescriptor, LayerDescriptor, LayerMode, OverlaySpec, PresetDescriptor, RolesSpec, SystemDescriptor, TreeSpec } from "./types";
+import type { ColourSpec, HierarchyTreeSpec, KindDescriptor, LayerDescriptor, LayerMode, OverlaySpec, PresetDescriptor, PresetView, RolesSpec, SystemDescriptor, TreeSpec } from "./types";
 
 export { REGIONS, REGISTRY, SYSTEMS };
 
@@ -311,17 +311,34 @@ export function presetModes(id: PresetId): Record<LayerId, LayerMode> {
 }
 export const presetDescriptor = (id: PresetId): PresetDescriptor => PRESETS.find((x) => x.id === id)!;
 
+/** Does the view hold a preset's group, region and section (each only if the preset has one)? */
+export function presetViewHolds(p: PresetDescriptor, view: PresetView): boolean {
+  if (p.group !== undefined && p.group !== (view.grp ?? null)) return false;
+  if (p.region !== undefined && p.region !== (view.reg ?? null)) return false;
+  if (p.section !== undefined) {
+    const s = view.section ?? null;
+    if (s === null || view.sectionLock === false || s.mode !== p.section.mode || Math.abs(s.at - p.section.at) > 1e-9 || s.flip !== (p.section.flip ?? false)) return false;
+  }
+  return true;
+}
+
+/** A preset that sets more than the modes: a group, a region or a section. */
+export const presetIsSpecific = (p: PresetDescriptor): boolean => p.group !== undefined || p.region !== undefined || p.section !== undefined;
+
 /**
- * The preset the layers (and the isolated group) match, if any: a preset with
- * a `group` while that group is isolated comes first; otherwise the first
- * preset without one whose modes match (the isolation doesn't matter to it).
+ * The preset the layers (and the view: the isolated group, the focused
+ * region, the section) match, if any: a preset with a group, region or
+ * section that all still hold comes first (M17 CU, M18 DG); otherwise the
+ * first preset with none of them whose modes match (the isolation, region
+ * and section don't matter to it). A bare string is the group (`grp`).
  */
-export function presetOf(modes: Readonly<Record<LayerId, LayerMode>>, grp: string | null = null): PresetId | null {
+export function presetOf(modes: Readonly<Record<LayerId, LayerMode>>, view: PresetView | string | null = null): PresetId | null {
+  const v: PresetView = typeof view === "string" || view === null ? { grp: view } : view;
   const matches = (p: PresetDescriptor & { id: PresetId }) => {
     const want = presetModes(p.id);
     return LAYER_IDS.every((l) => modes[l] === want[l]);
   };
-  if (grp !== null) for (const p of PRESETS) if (p.group === grp && matches(p)) return p.id;
-  for (const p of PRESETS) if (p.group === undefined && matches(p)) return p.id;
+  for (const p of PRESETS) if (presetIsSpecific(p) && presetViewHolds(p, v) && matches(p)) return p.id;
+  for (const p of PRESETS) if (!presetIsSpecific(p) && matches(p)) return p.id;
   return null;
 }

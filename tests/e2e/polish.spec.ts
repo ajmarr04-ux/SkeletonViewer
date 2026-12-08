@@ -207,6 +207,19 @@ test.describe("share link", () => {
     await expect.poll(async () => (await state(page)).tier).toBe(1);
     await page.evaluate(() => window.__viewer!.command({ kind: "preset", preset: "left" }));
     await expect(page).toHaveURL(/cam=/, { timeout: 10_000 });
+    // The preset after the tier's framing comes to rest twice (the camera's URL is written at each rest, mid-way
+    // with the framing's panel offset, since M17 at least): share once the URL has stopped changing.
+    let last = "";
+    await expect
+      .poll(
+        () => {
+          const same = page.url() === last;
+          last = page.url();
+          return same;
+        },
+        { intervals: [700], timeout: 10_000 },
+      )
+      .toBe(true);
     await page.getByTestId("share").click();
     await expect(page.getByTestId("toast")).toHaveText("Link copied");
     await expect(page.getByTestId("announcer")).toHaveText("Link copied");

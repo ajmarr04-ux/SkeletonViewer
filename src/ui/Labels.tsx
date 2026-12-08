@@ -13,6 +13,7 @@ import { useLayerBatches } from "../scene/layerRegistry";
 import { type Layer } from "../state/url";
 import { EAGER_LAYER, hasNestedParts, LABEL_ORDER, LAZY_LAYERS } from "../systems/registry";
 import { useViewer } from "../state/store";
+import { clipRayToSection, keptBySection } from "../scene/sectionClip";
 
 /** Re-layout at most this often while the camera moves (plan decision 7). */
 const MOVING_INTERVAL_MS = 100;
@@ -85,7 +86,7 @@ export function LabelProbe({ skeleton }: { skeleton: BatchedSkeleton | null }) {
   useEffect(
     () =>
       useViewer.subscribe((s, p) => {
-        if (s.sel !== p.sel || s.tier !== p.tier || s.grp !== p.grp || s.reg !== p.reg || s.ghostMode !== p.ghostMode || s.explode !== p.explode || s.panelInset !== p.panelInset || s.sidebarLeft !== p.sidebarLeft || s.colourMode !== p.colourMode || s.layers !== p.layers || s.hidden !== p.hidden || s.muscleDepth !== p.muscleDepth) last.current.dirty = true;
+        if (s.sel !== p.sel || s.tier !== p.tier || s.grp !== p.grp || s.reg !== p.reg || s.ghostMode !== p.ghostMode || s.explode !== p.explode || s.panelInset !== p.panelInset || s.sidebarLeft !== p.sidebarLeft || s.colourMode !== p.colourMode || s.layers !== p.layers || s.hidden !== p.hidden || s.muscleDepth !== p.muscleDepth || s.section !== p.section || s.sectionLock !== p.sectionLock) last.current.dirty = true;
       }),
     [],
   );
@@ -220,7 +221,7 @@ function stepAnchorJob(job: AnchorJob): boolean {
     const r = job.order[job.i++]!;
     const at = anchorOf(job, r);
     // The focus is always labelled: at a seen point if it has one, else at its centre.
-    const anchor = at ?? (r.priority === 0 ? r.sphere.center.clone() : null);
+    const anchor = at ?? (r.priority === 0 && keptBySection(r.sphere.center.toArray()) ? r.sphere.center.clone() : null);
     job.answers.set(r.id, anchor);
     if (anchor !== null) job.kept++;
   } while (performance.now() < end);
@@ -233,7 +234,8 @@ function stepAnchorJob(job: AnchorJob): boolean {
  * A rib's centre lies inside the chest, so a rib is anchored on itself rather than on the lung in front of its centre.
  */
 function anchorOf(job: AnchorJob, r: Ranked): Vector3 | null {
-  if (seenAtAnchor(r.id, firstSolid(job.batches, job.view, r.sphere.center, job.keyOf))) return r.sphere.center.clone();
+  // M18 plan decision 10: an anchor on the side a section removes is never used.
+  if (keptBySection(r.sphere.center.toArray()) && seenAtAnchor(r.id, firstSolid(job.batches, job.view, r.sphere.center, job.keyOf))) return r.sphere.center.clone();
   const points: { point: Vector3; distance: number }[] = [];
   for (const [src, i] of r.members) {
     const local = surfacePoints(src, src.batch.mesh.getGeometryIdAt(i));
@@ -242,6 +244,7 @@ function anchorOf(job: AnchorJob, r: Ranked): Vector3 | null {
     for (let k = 0; k < local.length; k += 3) {
       const point = new Vector3(local[k]!, local[k + 1]!, local[k + 2]!).applyMatrix4(_inst);
       point.add(_p.subVectors(_c, point).setLength(Math.min(SURFACE_INSET, _p.length())));
+      if (!keptBySection(point.toArray())) continue;
       points.push({ point, distance: job.from.distanceTo(point) });
     }
   }
@@ -284,6 +287,8 @@ function firstSolid(batches: readonly Source[], view: SceneView, to: Vector3, ke
   if (dist === 0) return null;
   _ray.set(_camPos, _dir.divideScalar(dist));
   _ray.far = dist + reach;
+  // M18 plan decision 10: surfaces cut away by the section don't hide anything.
+  if (!clipRayToSection(_ray)) return null;
   for (const hit of _ray.intersectObjects(batches.map((b) => b.batch.mesh), false)) {
     const src = batches.find((b) => b.batch.mesh === hit.object);
     const id = src && hit.batchId !== undefined ? src.batch.boneIds[hit.batchId] : undefined;
@@ -365,7 +370,10 @@ function computeLayout(sources: readonly Source[], camera: PerspectiveCamera, ca
   const candidates: LabelCandidate[] = [];
   for (const { id, sphere, layer, priority, sizePx } of thinCandidates(seen, max, minSizePx, focusLayer)) {
     // Anchored where the test saw it (a surface point when its centre isn't seen), else at its centre.
-    _c.copy(seenAtRest.get(id) ?? sphere.center).project(camera);
+    _c.copy(seenAtRest.get(id) ?? sphere.center);
+    // Untested at this pose (moving, or a section just moved): an anchor the section removes hides its label.
+    if (!keptBySection(_c.toArray())) continue;
+    _c.project(camera);
     if (_c.z < -1 || _c.z > 1) continue;
     candidates.push({
       id,

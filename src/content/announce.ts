@@ -10,13 +10,14 @@ import ids from "../../content/ids.json";
 import { EAGER_ONLY, isolationView, relatedAt, withTints } from "../scene/isolation";
 import type { Tier } from "../state/isolation";
 import { type Layer, type LayerMode, type LayerModes, type MuscleDepth } from "../state/url";
-import { COUNT_ORDER, countKind, DEPTH_LAYER, depthKind, isLazyLayer, kindNoun, LAYER_IDS, LAZY_LAYERS, layerLabel, presetDescriptor, presetOf, systemDescriptor, systemMode, tierCountKind, tierWording, type KindId, type LazyLayerId, type SystemId } from "../systems/registry";
+import { COUNT_ORDER, countKind, DEPTH_LAYER, depthKind, isLazyLayer, kindNoun, LAYER_IDS, LAZY_LAYERS, layerLabel, presetDescriptor, presetOf, systemDescriptor, systemMode, tierCountKind, tierWording, type KindId, type LazyLayerId, type PresetId, type SystemId } from "../systems/registry";
 import { groupAnnouncement, groupOf } from "./groups";
 import { displayName } from "./names";
 import { announcement as boneAnnouncement } from "./placeholder";
 import { softEntry } from "./softRegistry";
 import { layerOfId } from "./index";
 import { memberSet, membersOf, regionInfo } from "../regions/index";
+import { sectionAnnouncement, type Section } from "../state/section";
 
 // ---------------------------------------------------------------------------
 // Names and counts
@@ -113,6 +114,29 @@ export function layersAnnouncement(before: LayerModes, now: LayerModes, loading:
     return `${p.label}: ${p.summary}.${loadingSuffix}`;
   }
   return changed.map((l) => layerModeAnnouncement(l, now[l], waiting.includes(l as LazyLayerId))).join(" ");
+}
+
+/** "<label>: <summary>." and the layers still loading, for a preset named without a layer change of its own. */
+export function presetAnnouncement(preset: PresetId, before: LayerModes, now: LayerModes, loading: readonly LazyLayerId[] = []): string {
+  const p = presetDescriptor(preset);
+  const waiting = LAYER_IDS.filter((l): l is LazyLayerId => before[l] !== now[l] && isLazyLayer(l) && now[l] !== "off" && loading.includes(l));
+  return `${p.label}: ${p.summary}.${waiting.length ? ` Loading ${listLayers(waiting)}.` : ""}`;
+}
+
+/**
+ * The preset with a region or a section (M18 DG) that `now` holds, if two or
+ * more of its parts (the modes, the region, the section) changed in this
+ * action: a preset pressed, not the last step of reaching its view by hand.
+ */
+function regionOrSectionPreset(before: AnnounceState, now: AnnounceState, sectionChanged: boolean, grp: string | null): PresetId | null {
+  const id = presetOf(now.layers, { grp: grp ?? now.grp, reg: now.reg ?? null, section: now.section ?? null, sectionLock: now.sectionLock ?? true });
+  if (id === null) return null;
+  const p = presetDescriptor(id);
+  if (p.region === undefined && p.section === undefined) return null;
+  const layersChanged = LAYER_IDS.some((l) => before.layers[l] !== now.layers[l]);
+  const regChanged = p.region !== undefined && (before.reg ?? null) !== (now.reg ?? null);
+  const cut = p.section !== undefined && sectionChanged;
+  return [layersChanged, regChanged, cut].filter(Boolean).length >= 2 ? id : null;
 }
 
 /**
@@ -317,6 +341,9 @@ export type AnnounceState = Isolated & {
   load: Partial<Record<LazyLayerId, { shown: boolean; status: "loading" | "ready" | "error"; attempt: number }>>;
   /** The budget prompt's view key while it is shown (M13 decision 10; store `budgetPrompt`). */
   prompt?: string | null;
+  /** The cross-section and its lock to the region (M18 plan decision 5; store `section`, `sectionLock`). */
+  section?: Section | null;
+  sectionLock?: boolean;
 };
 
 export type AnnounceDeps = {
@@ -334,7 +361,8 @@ const isolationChanged = (a: Isolated, b: Isolated): boolean => a.sel !== b.sel 
  * Fold everything one user action changed into one message (M10 risk 3):
  * an explicit message (`say`: Hide, the Tab cursor, a toast) or the isolation
  * change comes first, then the antagonists, then the layers ("… Muscles on,
- * loading."), then the depth stop, then the layers' files ("Muscles loaded.").
+ * loading."), then the depth stop, then the section ("Section: transverse, 42 %
+ * from the top."), then the layers' files ("Muscles loaded.").
  * `awaiting` holds the layers announced as loading, so "loaded" is said only
  * after a change the user made (no announcement on page load); it is updated
  * in place. `hushed`: the changes are part of opening the page, so only an
@@ -354,10 +382,16 @@ export function composeAnnouncement(
   const iso = isolationChanged(before, now);
   const loading = LAZY_LAYERS.filter((l) => !now.load[l]?.shown);
   const grpChanged = now.grp !== before.grp ? now.grp : null;
-  const layers = layersAnnouncement(before.layers, now.layers, loading, now.layersVia ?? null, grpChanged);
+  const sectionWas = { section: before.section ?? null, lock: before.sectionLock ?? true };
+  const sectionNow = { section: now.section ?? null, lock: now.sectionLock ?? true };
+  const sectionMsg = sectionAnnouncement(sectionWas, sectionNow);
+  // A preset that focuses a region or sets a section (M18 DG) is named when two or more of its parts changed together.
+  const viewPreset = regionOrSectionPreset(before, now, sectionMsg !== null, grpChanged);
+  const layersMsg = layersAnnouncement(before.layers, now.layers, loading, now.layersVia ?? null, grpChanged);
+  const layers = viewPreset === null ? layersMsg : presetAnnouncement(viewPreset, before.layers, now.layers, loading);
   // A preset that isolates a group (M17 CU) says the preset, not the isolation as well.
-  const preset = presetOf(now.layers, grpChanged);
-  const presetIsolated = layers !== null && grpChanged !== null && preset !== null && presetDescriptor(preset).group === grpChanged;
+  const preset = viewPreset ?? presetOf(now.layers, grpChanged);
+  const presetIsolated = layers !== null && preset !== null && ((grpChanged !== null && presetDescriptor(preset).group === grpChanged) || viewPreset !== null);
   if (said !== null) out.push(said);
   else if (iso && !presetIsolated) out.push(deps.isolation(now, before));
   if (now.antagonists !== before.antagonists && (now.antagonists || !iso)) out.push(antagonistAnnouncement(now.antagonists, now.antagonists ? deps.antagonists(now) : 0));
@@ -369,6 +403,7 @@ export function composeAnnouncement(
   // A preset that sets the depth says the preset only.
   const presetDepth = layers !== null && preset !== null && presetDescriptor(preset).depth === now.depth;
   if (now.depth !== before.depth && !presetDepth) out.push(depthAnnouncement(now.depth, now.depth === 0 ? 0 : deps.peeled(now.depth)));
+  if (sectionMsg !== null && (viewPreset === null || presetDescriptor(viewPreset).section === undefined)) out.push(sectionMsg);
   for (const t of LAZY_LAYERS) {
     const a = before.load[t];
     const b = now.load[t];

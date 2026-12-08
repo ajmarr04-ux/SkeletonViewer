@@ -23,7 +23,10 @@ export function LayersPanel() {
   const collapsed = useViewer((s) => s.collapsedSystems);
   const toggle = useViewer((s) => s.toggleSystem);
   const grp = useViewer((s) => s.grp);
-  const preset = presetOf(layers, grp);
+  const reg = useViewer((s) => s.reg);
+  const section = useViewer((s) => s.section);
+  const sectionLock = useViewer((s) => s.sectionLock);
+  const preset = presetOf(layers, { grp, reg, section, sectionLock });
   return (
     <div className="layers-panel" data-testid="layers-panel">
       {debugView && (

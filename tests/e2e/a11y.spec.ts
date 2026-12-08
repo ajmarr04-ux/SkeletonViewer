@@ -82,7 +82,7 @@ test.describe("axe: desktop", () => {
     await open(page, "&sel=femur_left&tier=1");
     const bar = page.getByRole("navigation", { name: "View controls" });
     const checked: string[] = [];
-    for (const name of ["Views", "Ghost opacity", "Explode", "Layers", "Settings", "More"]) {
+    for (const name of ["Views", "Ghost opacity", "Explode", "Section", "Layers", "Settings", "More"]) {
       const button = bar.getByRole("button", { name, exact: true });
       if ((await button.count()) === 0) continue; // in "More" at this width, or "More" isn't needed
       await button.click();
@@ -94,13 +94,24 @@ test.describe("axe: desktop", () => {
     }
     // Every popover was seen, either on its own or inside "More".
     expect(checked).toContain("Views");
-    if (!checked.includes("More")) expect(checked).toEqual(["Views", "Ghost opacity", "Explode", "Layers", "Settings"]);
+    if (!checked.includes("More")) expect(checked).toEqual(["Views", "Ghost opacity", "Explode", "Section", "Layers", "Settings"]);
 
     await page.getByTestId("labels-toggle").click();
     await page.getByTestId("colour-toggle").click();
     await expect(page.getByTestId("legend")).toBeVisible();
     await expect.poll(() => page.locator("[data-label]").count()).toBeGreaterThan(0);
     await axe(page, "labels and colour by region");
+  });
+
+  test("the Section control with a section on in a region (M18 DF), and its legend row", async ({ page }) => {
+    await open(page, "&reg=thorax&cut=v:0.4:f:0.6,0,-0.8");
+    await page.getByRole("button", { name: "Section", exact: true }).click();
+    await expect(page.getByTestId("section-lock")).toBeEnabled();
+    await expect(page.getByTestId("section-match")).toBeVisible();
+    await axe(page, "Section control, Match view, flipped, locked to a region");
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("legend-key").locator("[data-key=section]")).toHaveText("Section: match view");
+    await axe(page, "the legend's Section row");
   });
 
   test("the attribution dialog", async ({ page }) => {
@@ -263,6 +274,12 @@ test.describe("axe: M10 session AN (plan decision 5)", () => {
     const errors = await open(page);
     await page.getByRole("button", { name: "Layers", exact: true }).click();
     await expect(page.getByTestId("layers-panel")).toBeVisible();
+    // Hold the muscles' first file back a moment, so the loading state is still there to check (M18 DH: it
+    // sometimes loaded before the progress bar was seen).
+    await page.route(/muscles-[^/]*\.glb/, async (route) => {
+      await new Promise((r) => setTimeout(r, 3000));
+      await route.continue();
+    });
     await page.getByTestId("layer-muscles-on").check();
     await expect(page.getByTestId("layer-muscles-progress")).toBeVisible({ timeout: 30_000 });
     await axe(page, "Layers panel, muscles loading");

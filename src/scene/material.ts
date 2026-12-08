@@ -1,6 +1,7 @@
 import { Color, MeshStandardMaterial } from "three";
 import { EAGER_LAYER, layerColour } from "../systems/registry";
 import { PATTERN_FRAGMENT, PATTERN_FRAGMENT_PARS, PATTERN_MIN_PX_UNIFORM, PATTERN_VERTEX, PATTERN_VERTEX_PARS } from "./patterns";
+import { clipWithSection } from "./sectionClip";
 
 /**
  * Baked AO (COLOR_0, 1 = unoccluded) is remapped to [AO_FLOOR, 1] before it
@@ -54,11 +55,60 @@ export const SELECTION_OUTLINE_COLOUR = "#3d8bfd";
  * through the AO remap; `TINT_VERTEX` keeps them apart (`vTint`). The tint's
  * alpha carries the role pattern (M14 BX, `patterns.ts`).
  */
-export const AO_COLOR_FRAGMENT = /* glsl */ `
+/**
+ * The cut face's shade (M18 plan decision 7): a cap is drawn in its layer's
+ * colour (and tint) times this, in linear light: about 0.68 of the colour's
+ * CIE lightness, so a cut organ reads as a solid, darker face.
+ */
+export const CAP_SHADE = 0.4;
+
+/** A colour (sRGB hex) as a cap draws it, lighting aside: `#rrggbb` (the legend's Section swatch, the tests). */
+export const capColour = (hex: string): string => `#${new Color(hex).multiplyScalar(CAP_SHADE).getHexString()}`;
+
+/**
+ * GLSL at the start of the colour chunk: is this fragment a cap (a back face
+ * seen through the cut, M18 plan decision 7), and where is the point of the
+ * cut plane it stands for? A back face only reaches the screen where the
+ * section has removed what was in front of it, and only while a section is on
+ * (the solid materials are double-sided then, `sectionClip.ts`). The view ray
+ * through the fragment meets the plane at `t` along it; the pattern's position
+ * and normal are moved there, so the role marks run on across the cut as on a
+ * real cut face. Without a plane, or on a front face, nothing changes.
+ */
+export const CAP_FRAGMENT = /* glsl */ `
+  vec3 skvPos = vPatPos;
+  vec3 skvNrm = vPatNrm;
+  bool skvCap = false;
+#if defined( DOUBLE_SIDED ) && NUM_CLIPPING_PLANES > 0
+  if ( ! gl_FrontFacing ) {
+    skvCap = true;
+    vec4 skvPlane = clippingPlanes[ 0 ];
+    vec3 skvQ = - vClipPosition;
+    float skvDn = dot( skvQ, skvPlane.xyz );
+    float skvT = abs( skvDn ) > 1e-9 ? - skvPlane.w / skvDn : 1.0;
+    mat3 skvToWorld = transpose( mat3( viewMatrix ) );
+    skvPos += skvToWorld * ( ( skvT - 1.0 ) * skvQ );
+    skvNrm = skvToWorld * skvPlane.xyz;
+  }
+#endif
+`;
+
+/** GLSL after the normal chunks: a cap is lit flat, with the plane's normal turned to the camera. */
+export const CAP_NORMAL = /* glsl */ `
+#if defined( DOUBLE_SIDED ) && NUM_CLIPPING_PLANES > 0
+  if ( skvCap ) {
+    normal = normalize( clippingPlanes[ 0 ].xyz );
+    if ( dot( normal, vViewPosition ) < 0.0 ) normal = - normal;
+  }
+#endif
+`;
+
+export const AO_COLOR_FRAGMENT = /* glsl */ `${CAP_FRAGMENT}
 #if defined( USE_COLOR_ALPHA ) || defined( USE_COLOR )
-  diffuseColor.rgb *= mix( vec3( ${AO_FLOOR.toFixed(3)} ), vec3( 1.0 ), vColor.rgb );
+  if ( ! skvCap ) diffuseColor.rgb *= mix( vec3( ${AO_FLOOR.toFixed(3)} ), vec3( 1.0 ), vColor.rgb );
 #endif
   diffuseColor.rgb *= vTint.rgb;
+  if ( skvCap ) diffuseColor.rgb *= ${CAP_SHADE.toFixed(3)};
 ${PATTERN_FRAGMENT}`;
 
 export const TINT_VERTEX = /* glsl */ `
@@ -92,7 +142,7 @@ function replaceChunk(source: string, chunk: string, by: string, where: string):
  * accent on the selection). The soft-tissue layers (M7) use the same material
  * in their own colour, so they share its shader program and AO remap.
  */
-export function createBoneMaterial(colour: string = BONE_COLOUR, name = "bone"): MeshStandardMaterial {
+export function createBoneMaterial(colour: string = BONE_COLOUR, name = "bone", section: "cap" | "clip" = "cap"): MeshStandardMaterial {
   const m = new MeshStandardMaterial({
     color: new Color(colour),
     roughness: 0.6,
@@ -107,10 +157,12 @@ export function createBoneMaterial(colour: string = BONE_COLOUR, name = "bone"):
     shader.vertexShader = replaceChunk(shader.vertexShader, "color_vertex", TINT_VERTEX, "vertex");
     shader.vertexShader = replaceChunk(shader.vertexShader, "project_vertex", `${PATTERN_VERTEX}#include <project_vertex>`, "vertex");
     shader.vertexShader = replaceChunk(shader.vertexShader, "common", `#include <common>${VARYING}${PATTERN_VERTEX_PARS}`, "vertex");
+    shader.fragmentShader = replaceChunk(shader.fragmentShader, "normal_fragment_maps", `#include <normal_fragment_maps>${CAP_NORMAL}`, "fragment");
   };
   // Every material compiled with this hook shares one program.
-  m.customProgramCacheKey = () => `bone-ao-tint-pattern-surface-${AO_FLOOR}`;
-  return m;
+  m.customProgramCacheKey = () => `bone-ao-tint-pattern-surface-cap-${AO_FLOOR}`;
+  // Cut by the section (M18): solid batches show caps, the role patches are only clipped.
+  return clipWithSection(m, section);
 }
 
 /**
@@ -140,5 +192,5 @@ export function createGhostMaterial(opacity: number, colour: string = BONE_COLOU
     vertexColors: false,
   });
   m.name = name;
-  return m;
+  return clipWithSection(m, "clip");
 }

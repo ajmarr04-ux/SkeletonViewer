@@ -158,12 +158,12 @@ export const PATTERN_FRAGMENT = /* glsl */ `
   {
     float pat = floor( vTint.a + 0.5 ) - 1.0;
     // Derivatives outside the branch: periods per device pixel.
-    vec3 pp = vPatPos / ${f3(PATTERN_PERIOD_M)};
+    vec3 pp = skvPos / ${f3(PATTERN_PERIOD_M)};
     float px = max( length( fwidth( pp ) ), 1e-6 );
     if ( pat > 0.5 ) {
       float lod = clamp( log2( uPatternMinPx * px ), 0.0, ${PATTERN_MAX_OCTAVES.toFixed(1)} );
       float lo = floor( lod );
-      vec3 w = pow( abs( normalize( vPatNrm ) ), vec3( ${TRIPLANAR_SHARPNESS.toFixed(1)} ) );
+      vec3 w = pow( abs( normalize( skvNrm ) ), vec3( ${TRIPLANAR_SHARPNESS.toFixed(1)} ) );
       w /= w.x + w.y + w.z;
       float k0 = exp2( -lo );
       float mark = mix( skvTriplanar( pat, pp * k0, px * k0, w ), skvTriplanar( pat, pp * k0 * 0.5, px * k0 * 0.5, w ), lod - lo );

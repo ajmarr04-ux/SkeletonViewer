@@ -116,3 +116,10 @@ export const LayersIcon = svg(
     <path d="m2 17 10 5 10-5" />
   </>,
 );
+/** Cross-section (M18): a box cut by a plane. */
+export const SectionIcon = svg(
+  <>
+    <path d="M6 4h12v16H6z" />
+    <path d="M3 13 21 9" strokeDasharray="3 2" />
+  </>,
+);

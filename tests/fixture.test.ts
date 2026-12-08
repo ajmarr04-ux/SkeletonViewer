@@ -111,9 +111,9 @@ describe("fixture registry", () => {
 
   it("defaults and presets: off by default; the other systems' presets leave it off", () => {
     expect(DEFAULT_MODES[W]).toBe("off");
-    for (const p of PRESETS.filter((x) => (x.id as string) !== "gears")) expect(presetModes(p.id)[W]).toBe("off");
+    for (const p of PRESETS.filter((x) => !["gears", "springs-section"].includes(x.id as string))) expect(presetModes(p.id)[W]).toBe("off");
     expect(presetOf({ ...presetModes(PRESETS[0]!.id), [W]: "on" })).toBeNull();
-    expect(PRESETS.map((p) => p.id)).toEqual(["skeleton", "full", "organs", "respiratory", "digestive", "urinary", "endocrine", "gears"]);
+    expect(PRESETS.map((p) => p.id)).toEqual(["skeleton", "full", "organs", "respiratory", "digestive", "urinary", "endocrine", "thorax-section", "gears", "springs-section"]);
   });
 
   it("a preset with a group (M17 CU): pressed only while its group is isolated; announced as one message", () => {
@@ -131,6 +131,38 @@ describe("fixture registry", () => {
     expect(composeAnnouncement(before, now, null, deps, new Set())).toBe("Gears: widgets on, gears isolated.");
     // The same isolation without the layer change (the widgets already on): the isolation's own message.
     expect(composeAnnouncement({ ...before, layers: modes }, now, null, deps, new Set())).toBe("Gears isolated.");
+  });
+
+  it("a preset with a region and a section (M18 DG): pressed only while both hold; announced as one message", () => {
+    const id = "springs-section" as Parameters<typeof presetModes>[0];
+    const modes = presetModes(id);
+    expect([modes.bones, modes[W], modes.organs]).toEqual(["ghost", "on", "off"]);
+    const cut = { mode: "t" as const, at: 0.4, flip: true };
+    const view = { grp: null, reg: "thorax", section: cut, sectionLock: true };
+    expect(presetOf(modes, view)).toBe(id);
+    // Each part must still hold: the region, the section (mode, position, side) and its lock.
+    expect(presetOf(modes, { ...view, reg: null })).toBeNull();
+    expect(presetOf(modes, { ...view, reg: "abdomen" })).toBeNull();
+    expect(presetOf(modes, { ...view, section: null })).toBeNull();
+    expect(presetOf(modes, { ...view, section: { ...cut, at: 0.42 } })).toBeNull();
+    expect(presetOf(modes, { ...view, section: { ...cut, flip: false } })).toBeNull();
+    expect(presetOf(modes, { ...view, section: { ...cut, mode: "c" } })).toBeNull();
+    expect(presetOf(modes, { ...view, sectionLock: false })).toBeNull();
+    expect(presetOf({ ...modes, bones: "on" }, view)).toBeNull();
+    // A preset without a region or a section keeps matching whatever the view.
+    expect(presetOf(presetModes("skeleton"), view)).toBe("skeleton");
+    // One message for the modes, the region and the section together.
+    const deps = { isolation: () => "Thorax.", antagonists: () => 0, peeled: () => null };
+    const before: AnnounceState = { sel: null, tier: 0, grp: null, reg: null, antagonists: false, layers: DEFAULT_MODES, depth: 0, load: {}, section: null, sectionLock: true };
+    const now: AnnounceState = { ...before, reg: "thorax", layers: modes, section: cut, load: { [W]: { shown: true, status: "ready", attempt: 1 } } };
+    expect(composeAnnouncement(before, now, null, deps, new Set())).toBe("Springs in section: widgets on, bones ghosted, the thorax cut transversely.");
+    // The widgets still loading are said after it.
+    expect(composeAnnouncement(before, { ...now, load: {} }, null, deps, new Set())).toBe("Springs in section: widgets on, bones ghosted, the thorax cut transversely. Loading widgets.");
+    // Already in its modes and region: two parts changed is enough (the region and the section).
+    expect(composeAnnouncement({ ...before, layers: modes }, now, null, deps, new Set())).toBe("Springs in section: widgets on, bones ghosted, the thorax cut transversely.");
+    // Reaching its view one step at a time: only the last step is said, as itself.
+    expect(composeAnnouncement({ ...now, section: null }, now, null, deps, new Set())).toBe("Section: transverse, 40 % from the top.");
+    expect(composeAnnouncement({ ...now, reg: null }, now, null, deps, new Set())).toBe("Thorax.");
   });
 
   it("announcements: the layer's label, the system's group message, the kinds' nouns and count order", () => {

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { EAGER_LAYER, LAYER_IDS } from "../src/systems/registry";
-import { ACCENT_COLOUR, BONE_COLOUR, SCENE_BACKGROUND } from "../src/scene/material";
+import { EAGER_LAYER, LAYER_IDS, layerDescriptor } from "../src/systems/registry";
+import { ACCENT_COLOUR, BONE_COLOUR, capColour, SCENE_BACKGROUND } from "../src/scene/material";
 import { OUTLINE } from "../src/scene/outline";
 import { contrastRatio, parseHex, type Rgb } from "../src/scene/regionColours";
 import { colourTable, drawnColourMode, hex, lowPairs, over, pairsOf, registryLayers, VISIONS } from "./lib/colourTable";
@@ -96,7 +96,8 @@ describe("legend chips and label boxes (M10 decision 3)", () => {
   const legend = over(legendBg, legendAlpha, SCENE_BACKGROUND);
 
   it("every legend swatch keeps 3:1 against the legend background (WCAG 1.4.11)", () => {
-    const swatches: Record<string, string> = { ...ofRole("solid"), ...TINTS, ...REGION };
+    // The Section row (M18 DF) shows the eager layer's cap colour.
+    const swatches: Record<string, string> = { ...ofRole("solid"), ...TINTS, ...REGION, section: capColour(layerDescriptor(EAGER_LAYER).colour.material) };
     const low = Object.entries(swatches)
       .map(([n, c]) => ({ n, r: Math.round(contrastRatio(parseHex(c), parseHex(legend)) * 100) / 100 }))
       .filter((x) => x.r < 3);

@@ -129,7 +129,7 @@ function PatchScene({ lods, ready }: { lods: Lod[]; ready: boolean }) {
   const [shown, setShown] = useState<PatchBatch | null>(null);
   const lod = lods[lods.length - 1] ?? "low";
   const [material] = useState(() => {
-    const m = createBoneMaterial("#ffffff", "patches");
+    const m = createBoneMaterial("#ffffff", "patches", "clip");
     m.polygonOffset = true;
     m.polygonOffsetFactor = -1;
     m.polygonOffsetUnits = -4;

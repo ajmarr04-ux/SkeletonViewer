@@ -3,6 +3,7 @@ import type { BenchResult, LayoutTimes } from "../scene/bench";
 import type { Lod, LodSetting } from "../scene/lod";
 import { NO_PANEL, type Box, type PanelInset, type Preset } from "../camera/math";
 import type { Tier } from "./isolation";
+import { sameSection, type Section } from "./section";
 import { DEFAULT_LAYER_SETTING, type CameraState, type GhostMode, type Layer, type LayerMode, type LayerModes, type MuscleDepth } from "./url";
 import { LAZY_LAYERS, type LayerId, type LazyLayerId, type SystemId } from "../systems/registry";
 import type { LodSource } from "../scene/budget";
@@ -140,6 +141,9 @@ export type ViewerState = {
   /** Width of the left sidebar on desktop (CSS px), 0 when closed, for framing. */
   sidebarLeft: number;
   setSidebarLeft: (px: number) => void;
+  /** The toolbar's left edge on screen (CSS px; Infinity before it is laid out): the colour key rises above the bar when it would reach it (M18 DF). */
+  toolbarLeft: number;
+  setToolbarLeft: (px: number) => void;
   /** Object under the mouse pointer (desktop hover), or null. */
   hovered: string | null;
   /**
@@ -155,6 +159,15 @@ export type ViewerState = {
    */
   explode: number;
   setExplode: (value: number) => void;
+  /**
+   * The cross-section (SPEC-organs §8, M18 plan decision 1), null when Off.
+   * View state, outside the isolation history: setters in `src/state/selection.ts`
+   * write the URL's `cut=` without a history entry.
+   */
+  section: Section | null;
+  /** Lock the section to the focused region (default on; `cutlock=0`). */
+  sectionLock: boolean;
+  setSection: (section: Section | null, lock?: boolean) => void;
   /** Canvas area covered by the info panel (CSS px), for framing (`F`, double-click). */
   panelInset: PanelInset;
   setPanelInset: (inset: PanelInset) => void;
@@ -288,7 +301,16 @@ export const useViewer = create<ViewerState>()((set, get) => ({
   regionFrame: null,
   setRegionFrame: (f) => set({ regionFrame: f }),
   setSidebarLeft: (sidebarLeft) => set((s) => (s.sidebarLeft === sidebarLeft ? s : { sidebarLeft })),
+  toolbarLeft: Infinity,
+  setToolbarLeft: (toolbarLeft) => set((s) => (s.toolbarLeft === toolbarLeft ? s : { toolbarLeft })),
   joint: null,
+  section: null,
+  sectionLock: true,
+  setSection: (section, lock) =>
+    set((s) => {
+      const sectionLock = lock ?? s.sectionLock;
+      return sameSection(s.section, section) && s.sectionLock === sectionLock ? s : { section, sectionLock };
+    }),
   explode: 0,
   setExplode: (v) => set((s) => {
     const explode = Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0;

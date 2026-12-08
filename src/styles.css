@@ -331,6 +331,8 @@ dialog.manual-share form { margin-top: 12px; text-align: right; }
   padding: 6px 6px 4px; border-radius: 10px; background: rgb(32 35 40 / 0.9); border: 1px solid #3c4043;
   font-size: 13px;
 }
+/* Above the toolbar's row when the bar would reach it (M18 DF; below 1100 px always, see the media rule). */
+@media (min-width: 600px) { .legend.legend-raised { bottom: 100px; } }
 .legend-title { margin: 0 6px 2px; font-size: 13px; font-weight: 600; color: #bdc1c6; }
 .legend ul { margin: 0; padding: 0; list-style: none; }
 .legend-item {

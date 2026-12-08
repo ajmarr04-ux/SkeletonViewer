@@ -1,4 +1,7 @@
-import { useMemo } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
+
+/** Space kept between the colour key and the toolbar (CSS px). */
+const LEGEND_GAP_PX = 8;
 import { useGraphVersion } from "../content/appGraph";
 import { viewOf } from "../scene/isolation";
 import { usePatchBatch } from "../scene/layerRegistry";
@@ -8,7 +11,9 @@ import { TINT_COLOURS, TINT_NAMES, TINT_ROLES, type TintRole } from "../scene/ti
 import { hasMesh, isMuscleKind, isolateGroup } from "../state/selection";
 import { useViewer, type ViewerState } from "../state/store";
 import { type Layer } from "../state/url";
-import { LAYER_IDS, layerDescriptor, pausesRegionColours } from "../systems/registry";
+import { EAGER_LAYER, LAYER_IDS, layerDescriptor, pausesRegionColours } from "../systems/registry";
+import { capColour } from "../scene/material";
+import { SECTION_WORDS } from "../state/section";
 
 /** A layer's colour-key entry: its descriptor's colour, named by `keyLabel` or its label. */
 const layerKey = (l: Layer): { name: string; colour: string } => {
@@ -37,15 +42,25 @@ export function tintsInUse(s: Pick<ViewerState, "sel" | "tier" | "antagonists" |
 /** One colour-key chip: a layer or a tint (with its pattern, M14 BX). */
 export type KeyItem = { key: string; name: string; colour: string; pattern: Pattern };
 
-type KeyState = Parameters<typeof tintsInUse>[0] & Pick<ViewerState, "layers">;
+type KeyState = Parameters<typeof tintsInUse>[0] & Pick<ViewerState, "layers" | "section">;
 
-/** The colour key's chips: the layers when more than one is showing, then the tints in use. The legend and the screenshot both draw these. */
+/**
+ * The Section row (M18 plan decision 10): the plane's name, its swatch the cut face's colour on the eager layer
+ * (each layer's caps are its own colour darkened; the swatch stands for them all).
+ */
+export const sectionKeyItem = (mode: keyof typeof SECTION_WORDS): KeyItem => {
+  const name = SECTION_WORDS[mode].name;
+  return { key: "section", name: `Section: ${name}`, colour: capColour(layerDescriptor(EAGER_LAYER).colour.material), pattern: "none" };
+};
+
+/** The colour key's chips: the layers when more than one is showing, then the tints in use, then the section. The legend and the screenshot both draw these. */
 export function keyItems(s: KeyState, version: number, failed: boolean): KeyItem[] {
   const shown = LAYER_IDS.filter((l) => s.layers[l] !== "off");
   const tints = tintsInUse(s, version, failed);
   return [
     ...(shown.length > 1 ? shown.map((l) => ({ key: `layer-${l}`, ...layerKey(l), pattern: "none" as const })) : []),
     ...((tints ? tints.split(",") : []) as TintRole[]).map((r) => ({ key: `tint-${r}`, name: TINT_NAMES[r], colour: TINT_COLOURS[r], pattern: PATTERN_OF[r] })),
+    ...(s.section ? [sectionKeyItem(s.section.mode)] : []),
   ];
 }
 
@@ -83,10 +98,27 @@ export function Legend() {
   const tintRoles = (tints ? tints.split(",") : []) as TintRole[];
   const systemPaused = useViewer((s) => pausesRegionColours(s.layers));
   const paused = tintRoles.length > 0 || systemPaused;
-  const items = useMemo(() => keyItems(useViewer.getState(), version, failed), [tints, layers, version, failed]);
-  if (!regions && items.length === 0) return null;
+  const sectionMode = useViewer((s) => s.section?.mode ?? null);
+  const items = useMemo(() => keyItems(useViewer.getState(), version, failed), [tints, layers, version, failed, sectionMode]);
+  const shown = regions || items.length > 0;
+  const box = useRef<HTMLElement>(null);
+  const toolbarLeft = useViewer((s) => s.toolbarLeft);
+  const [raised, setRaised] = useState(false);
+  // The key sits at the bottom left, level with the toolbar: when the bar reaches it (a wide bar, a narrow window)
+  // it rises above the bar, as it always does below 1100 px (M18 DF: the Section button made the bar reach it at 1280 px).
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!shown || !el) return;
+    const check = () => setRaised(el.getBoundingClientRect().right + LEGEND_GAP_PX > useViewer.getState().toolbarLeft);
+    check();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [shown, toolbarLeft]);
+  if (!shown) return null;
   return (
-    <section className="legend" aria-label={regions ? "Colour key: regions" : "Colour key"} data-testid="legend">
+    <section ref={box} className={raised ? "legend legend-raised" : "legend"} aria-label={regions ? "Colour key: regions" : "Colour key"} data-testid="legend">
       {regions && paused && (
         // Colour-by-region pauses while tints, or another system's layers, are drawn (drawnColourMode, M10 session AL, M16 CQ): say so rather than key colours not on screen.
         <p className="legend-note" data-testid="legend-paused">

@@ -28,6 +28,7 @@ import { initBudget, layerLods, setBudgetPlan, watchBudget } from "../state/budg
 import { BudgetPrompt } from "../ui/BudgetPrompt";
 import { BudgetDebug } from "../ui/BudgetDebug";
 import { createBoneMaterial, createGhostMaterial, SCENE_BACKGROUND } from "./material";
+import { Section } from "./Section";
 import { Explode } from "./Explode";
 import { Isolation, type IsolationStats, type SkeletonScene } from "./Isolation";
 import { createOutline, disposeOutline, OUTLINE } from "./outline";
@@ -248,6 +249,7 @@ export function Viewer() {
         />
         <LabelProbe skeleton={shown?.skeleton ?? null} />
         <ScreenshotService />
+        <Section />
         {tissueWanted && (
           <Suspense fallback={null}>
             <LayerScenes lods={plan.lods} ready={shown !== null} debug={debug} />

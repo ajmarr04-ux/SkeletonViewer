@@ -415,6 +415,30 @@ export type PresetDescriptor = {
    * without one leaves the isolation as it is.
    */
   group?: string;
+  /**
+   * A body region (a coarse or fine key) the preset focuses after the modes
+   * and the group (M18 DG, plan decision 11). Pressed only while that region
+   * is focused; a preset without one leaves the region focus as it is.
+   */
+  region?: string;
+  /**
+   * The cross-section the preset sets last, locked to the region (M18 DG;
+   * the URL's `cut=` letters; Match view has no fixed direction, so it can't
+   * be a preset's). Pressed only while that section, locked, still holds; a
+   * preset without one leaves the section as it is.
+   */
+  section?: PresetSection;
+};
+
+/** A preset's cross-section: transverse, sagittal or coronal, at 0–1 from the mode's 0 end. */
+export type PresetSection = { mode: "t" | "s" | "c"; at: number; flip?: boolean };
+
+/** What a preset's group, region and section are compared with (the store's `grp`, `reg`, `section`, `sectionLock`). */
+export type PresetView = {
+  grp?: string | null;
+  reg?: string | null;
+  section?: { mode: string; at: number; flip: boolean } | null;
+  sectionLock?: boolean;
 };
 
 export type SystemDescriptor = {

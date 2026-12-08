@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { shadeOf, meshIdsOf, trimSoftIds, type RawSoftId } from "../src/layers/softIds";
+import { isRegionKey } from "../src/regions/index";
 import { DEFAULT_MODES, LAYER_IDS, LAZY_LAYERS, layersOfSystem, presetDescriptor, presetModes, presetOf, PRESETS, REGISTRY, SYSTEMS, systemMode } from "../src/systems/registry";
 import { formatCollapsed, parseCollapsed, toggleCollapsed } from "../src/ui/systemGroups";
 import { modelSizes } from "../scripts/lib/model-versions-plugin";
@@ -57,15 +58,31 @@ describe("M11: presets and system groups from the registry (plan decision 5)", (
       ["digestive", "Digestive", "the digestive system isolated"],
       ["urinary", "Urinary", "the urinary system isolated"],
       ["endocrine", "Endocrine", "the endocrine system isolated"],
+      // M18 DG (plan decision 11).
+      ["thorax-section", "Thorax in section", "organs on, bones and muscles ghosted, the thorax cut coronally"],
     ]);
+    expect(presetModes("thorax-section")).toEqual({ bones: "ghost", cartilage: "off", ligaments: "off", muscles: "ghost", organs: "on", membranes: "off" });
+    expect(presetDescriptor("thorax-section").region).toBe("thorax");
+    expect(presetDescriptor("thorax-section").section).toEqual({ mode: "c", at: 0.5 });
     // Skeleton = the default; Full = every layer On and the depth back to all.
     expect(presetModes("skeleton")).toEqual(DEFAULT_MODES);
     expect(Object.entries(presetModes("full")).every(([l, m]) => m === (layersOfSystem("musculoskeletal").includes(l as never) ? "on" : "off"))).toBe(true);
     expect(presetDescriptor("full").depth).toBe(0);
     expect(presetDescriptor("skeleton").depth).toBeUndefined();
   });
-  it("every preset names only layers of its own system", () => {
-    for (const s of SYSTEMS) for (const p of s.presets) for (const l of Object.keys(p.modes)) expect(layersOfSystem(s.id)).toContain(l);
+  it("every preset names registered layers and turns one of its own system's on", () => {
+    // Since M18 DG a preset may set another system's layers as context ("Thorax in section" ghosts the bones and muscles).
+    for (const s of SYSTEMS)
+      for (const p of s.presets) {
+        for (const l of Object.keys(p.modes)) expect(LAYER_IDS).toContain(l);
+        expect(layersOfSystem(s.id).some((l) => (p.modes as Record<string, string>)[l] === "on")).toBe(true);
+      }
+  });
+  it("a preset's region is a body region and its section a valid cut (M18 DG)", () => {
+    for (const p of PRESETS) {
+      if (p.region !== undefined) expect(isRegionKey(p.region)).toBe(true);
+      if (p.section !== undefined) expect(p.section.at >= 0 && p.section.at <= 1).toBe(true);
+    }
   });
   it("every layer belongs to exactly one registered system; groups in registry order", () => {
     expect(SYSTEMS.flatMap((s) => layersOfSystem(s.id))).toEqual([...LAYER_IDS]);

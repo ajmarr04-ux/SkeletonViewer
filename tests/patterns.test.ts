@@ -139,7 +139,7 @@ describe("the shader", () => {
   it("is part of the bone and layer material, after the tint, with the shared period uniform", () => {
     const m = createBoneMaterial();
     const shader = {
-      fragmentShader: "#include <common>\nvoid main() {\n#include <color_fragment>\n}",
+      fragmentShader: "#include <common>\nvoid main() {\n#include <color_fragment>\n#include <normal_fragment_maps>\n}",
       vertexShader: "#include <common>\nvoid main() {\n#include <color_vertex>\n#include <project_vertex>\n}",
       uniforms: {} as Record<string, unknown>,
     };

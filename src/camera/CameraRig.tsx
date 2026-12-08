@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
+import { clippedMaterials, clipRayToSection, keptBySection, sectionPlaneNow, type ClipRole } from "../scene/sectionClip";
+import { cutCentroid, parseSection, type Plane as SectionPlane } from "../state/section";
 import CameraControls from "camera-controls";
 import {
   Box3,
@@ -19,7 +21,7 @@ import { patternOfAlpha, type Pattern } from "../scene/patterns";
 import { nearestPickable, PROXY_RADIUS_PX, pickWithProxies, tinyObjects, type Proxy, type RealHit } from "../scene/pick";
 import ids from "../../content/ids.json";
 import { displayName } from "../content/names";
-import { clickObject, drawnIds, expandRegion, focusRegion, goBack, leaveRegion, hasMesh, hideSelected, hideStructure, layerOfId, parentOf, selectObject, showAllHidden, showRelated } from "../state/selection";
+import { clickObject, cycleSectionMode, drawnIds, expandRegion, flipSectionSide, stepSectionBy, focusRegion, goBack, leaveRegion, hasMesh, hideSelected, hideStructure, layerOfId, parentOf, selectObject, setSection, showAllHidden, showRelated } from "../state/selection";
 import { isolationView, isPickableIn, shownIn, viewOf } from "../scene/isolation";
 import { memberSet, membersOf } from "../regions/index";
 import { useLayerBatches } from "../scene/layerRegistry";
@@ -195,6 +197,16 @@ export type ViewerDebugApi = {
   labelsAnchored: () => boolean;
   /** The label layout durations (ms) recorded since the last call (outside `?bench`, capped at 2,000), then emptied: the at-rest cost (M17 DB). */
   drainLabelTimes: () => number[];
+  /** The section plane in force (null = Off) and how many materials are clipped, by role (M18 DE). */
+  section: () => { plane: SectionPlane | null; clipped: Record<ClipRole, number> };
+  /** Render a frame now and read the pixel at these client coordinates (sRGB, 0–255): the cap pixel check (M18 DE). */
+  pixel: (x: number, y: number) => [number, number, number];
+  /** Set the section from its URL form (`"t:0.4"`), or turn it off (M18 DE; the UI comes in DF). */
+  setSection: (cut: string | null) => void;
+  /** A point on a structure's cut face (the mean of its edges' crossings with the plane, world), or null (M18 DE). */
+  cutPoint: (id: string) => Vec3 | null;
+  /** A structure's world box at rest (bones and loaded layers), or null (M18 DF: which labels a cut removes). */
+  box: (id: string) => Box | null;
 };
 declare global {
   interface Window {
@@ -227,6 +239,7 @@ const PAN_BUTTONS = new Set([1, 2]);
 export function CameraRig({ skeleton, debug, bench = null }: Props) {
   const camera = useThree((s) => s.camera) as PerspectiveCamera;
   const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
   const size = useThree((s) => s.size);
   const reducedMotion = useViewer((s) => s.reducedMotion);
   const geometry = useMemo(() => (skeleton ? skeletonGeometry(skeleton) : null), [skeleton]);
@@ -366,6 +379,9 @@ export function CameraRig({ skeleton, debug, bench = null }: Props) {
       const batches = pickable(needBvh);
       if (batches.length === 0) return null;
       raycaster.setFromCamera(ndc(clientX, clientY), cam);
+      raycaster.far = Infinity;
+      // M18 plan decision 9: only the kept side of a section is hit.
+      if (!clipRayToSection(raycaster)) return null;
       const hits = raycaster.intersectObjects(
         batches.map((b) => b.mesh),
         false,
@@ -581,6 +597,8 @@ export function CameraRig({ skeleton, debug, bench = null }: Props) {
           if (a.tier === 1 && useViewer.getState().tier === 0) showRelated();
           else if (a.tier === 2 && useViewer.getState().tier === 1) expandRegion();
           break;
+        case "section":
+          break; // not a camera move: handled in onKeyDown
       }
     };
     // --- Tab through the visible objects (spec §10, plan decision 6) ---------------
@@ -728,6 +746,13 @@ export function CameraRig({ skeleton, debug, bench = null }: Props) {
       const a = keyAction(e);
       if (!a) return;
       e.preventDefault();
+      if (a.kind === "section") {
+        // The cross-section (M18 plan decision 4): view state, not a camera move.
+        if (a.op === "cycle") cycleSectionMode();
+        else if (a.op === "flip") flipSectionSide();
+        else stepSectionBy(a.by);
+        return;
+      }
       runKey(a);
     };
     window.addEventListener("keydown", onKeyDown);
@@ -838,6 +863,7 @@ export function CameraRig({ skeleton, debug, bench = null }: Props) {
         const radius = box ? boxRadius(box) : undefined;
         if (!box || radius === undefined) continue;
         const centre = boxCentre(box);
+        if (!keptBySection(centre)) continue; // a tiny structure cut away by the section has no hit area
         const depth = depthOf(now, centre);
         if (!(depth > 0)) continue;
         const p = v(centre).project(camera);
@@ -949,6 +975,36 @@ export function CameraRig({ skeleton, debug, bench = null }: Props) {
         labelCandidates: () => labelCandidates(),
         labelsAnchored: () => labelsAnchored(),
         drainLabelTimes: () => labelLayoutMs.splice(0),
+        section: () => ({ plane: sectionPlaneNow(), clipped: clippedMaterials() }),
+        setSection: (cut) => setSection(cut === null ? null : parseSection(cut)),
+        box: (id) => boxOfRef.current(id) ?? null,
+        cutPoint: (id) => {
+          const plane = sectionPlaneNow();
+          const sk = [live.current.skeleton, ...live.current.layerGeoms.map((g) => g.batch)].find((b) => b?.instanceOf.has(id));
+          const i = sk?.instanceOf.get(id);
+          if (!plane || !sk || i === undefined) return null;
+          const mesh = sk.mesh;
+          const range = mesh.getGeometryRangeAt(mesh.getGeometryIdAt(i));
+          const pos = mesh.geometry.getAttribute("position");
+          const index = mesh.geometry.index!;
+          const m = mesh.getMatrixAt(i, new Matrix4()).premultiply(mesh.matrixWorld);
+          const p = new Vector3();
+          const at = (k: number): Vec3 => arr(p.fromBufferAttribute(pos, index.getX(k)).applyMatrix4(m));
+          const tris = function* () {
+            for (let k = range.indexStart; k < range.indexStart + range.indexCount; k += 3) yield [at(k), at(k + 1), at(k + 2)] as const;
+          };
+          return cutCentroid(tris(), plane);
+        },
+        pixel: (x, y) => {
+          // preserveDrawingBuffer is off: render and read in the same task.
+          const r = el.getBoundingClientRect();
+          const px = gl.getPixelRatio();
+          gl.render(scene, camera);
+          const ctx = gl.getContext();
+          const out = new Uint8Array(4);
+          ctx.readPixels(Math.round((x - r.left) * px), Math.round((r.bottom - y) * px), 1, 1, ctx.RGBA, ctx.UNSIGNED_BYTE, out);
+          return [out[0]!, out[1]!, out[2]!];
+        },
         state: () => {
           const s = useViewer.getState();
           return { sel: s.sel, tier: s.tier, grp: s.grp, reg: s.reg, hovered: s.hovered, cursor: s.keyCursor?.id ?? null };
