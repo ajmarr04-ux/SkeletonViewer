@@ -21,8 +21,8 @@ STATUS §13 ("The organs spec") has the full table. This version adds who decide
 | `adjacent_to` from geometry | 4 mm, 5 % of samples, plus 2 pairs added by hand (kidney ↔ quadratus lumborum) | User, QUESTIONS 154 (b) |
 | A segmental bronchus reaches its lobe through `branches_from` | It arrives through the lobe's measured neighbours at tier 2 | Session M17 CX: a duct may branch only from a duct or an organ |
 | "Thorax in section": organs Ghost | Organs On (a ghost has no cap), bones and muscles Ghost, membranes Off | Session M18 DG (plan decision 11) |
-| Stencil caps if the bench justifies them | Not built: back faces are drawn darker on the plane | User skipped M19 DJ; QUESTIONS 158 unanswered |
-| Desktop budget 2.0 M if the PC holds its frame rate | Stays 1.5 M; the device bench was never run | User skipped the bench and DJ |
+| Stencil caps if the bench justifies them | Not built: back faces are drawn darker on the plane | M19 DJ: the bench showed room, but QUESTIONS 158 is unanswered (default (a)) |
+| Desktop budget 2.0 M if the PC holds its frame rate | Raised to 2.0 M | M19 DJ: the PC held 75.2 / 74.6 fps with every layer solid |
 | The perineum admits every system | It admits the musculoskeletal system only | User, M16 CS |
 | The organs registered in M17 | Registered in M16, with golden approvals in M16 and M17 | User accepted M16 plan decision 1 |
 
@@ -113,8 +113,19 @@ The organs' own entries were approved again in M17 DA. Nothing changed in M18 or
 
 ## 3. The M19 bench gate and performance
 
-- **User's PC and iPhone results:** **unmeasured.** The user couldn't run the bench and skipped DJ. The six links are in `docs/PLAN-milestone-19.md` (DI notes) and work on the live `/m19/`.
-- **Desktop budget:** **not raised**; it stays 1.5 M. With every layer On, the governor caps the heaviest layers to low (1,239,658 triangles drawn).
+- **User's PC and iPhone results** (M19 DJ, `docs/PLAN-milestone-19.md` DJ notes; median / 5th percentile fps; STATUS §12):
+
+  | Link | Device | fps | Draw calls | Triangles |
+  | --- | --- | --- | ---: | ---: |
+  | 1: every layer solid, high, uncapped | PC (75 Hz) | 75.2 / 74.6 | 6 | 1,809,608 |
+  | 2: the same with a section | PC | 75.2 / 74.1 | 6 | 1,809,608 |
+  | 3: a muscle at tier 2, antagonists, a section | PC | 75.2 / 74.6 | 11 | 1,713,714 |
+  | 1: every layer in the Thorax, low | iPhone (60 Hz) | 58.8 / 58.8 | 6 | 172,167 |
+  | 2: the same with a section | iPhone | 58.8 / 58.8 | 6 | 172,167 |
+  | 3: "Thorax in section" | iPhone | 58.8 / 58.8 | 3 | 132,239 |
+
+  Every link ran at the display's rate, so the ceiling on either device is **unmeasured**.
+- **Desktop budget:** **raised to 2.0 M** (M19 DJ). With every layer On nothing caps on desktop (1,809,608 triangles drawn, 190 k under the budget).
 - **Container reference** (SwiftShader software renderer; not a device). Median fps, M19 DI:
 
   | View | No section | Transverse section |
@@ -136,7 +147,7 @@ The organs' own entries were approved again in M17 DA. Nothing changed in M18 or
   | Bones only | 8.0 fps | 4.9 fps | −39 % |
   | The four musculoskeletal layers | 2.6 fps | 1.2 fps | −54 % |
 
-  The solid batches turn double-sided and every fragment runs the clip test. **With stencil capping: unmeasured** (not built). **On devices: unmeasured.**
+  The solid batches turn double-sided and every fragment runs the clip test. **With stencil capping: unmeasured** (not built). **On devices:** no cost visible at the display's rate (above).
 - **Holes in a cut** (`assets/build/REPORT-sections.md`): 73 structures have non-manifold edges, 45 of them open edges.
 
   | Layer | Structures with open edges |
@@ -440,7 +451,6 @@ Also open: **140** (regions fitted round bones), from M15.
   - the M19 deploy's CI timeout in `tests/organContent.test.ts` (ajmarr04-ux/SkeletonViewer#41).
 
 **Waiting on the user:**
-- The device bench, and with it the 2.0 M desktop budget and stencil capping.
 - QUESTIONS 140 and 156–159.
 - The content review: all 1,250 files are `reviewed: false`, the 112 organ files included.
 - Confirming that `/m19/` is live, so the M19 plan's last box can be ticked. Since there's no M20 handover, `m19` isn't frozen in `deploy/pages.json`, and `/m19/` follows `main`.
@@ -452,7 +462,7 @@ Also open: **140** (regions fitted round bones), from M15.
 - **Two specs, lymphoid first:**
   1. **Lymphoid + heart + vessels**, about 4 milestones. Lymphoid is small (164 meshes, 128 k triangles, no curves) and makes a cheap first milestone: it proves a third system and closes QUESTIONS 155.
   2. **Nervous system**, two halves: the peripheral nerves first (curves through the same stage as the vessels, plus the `innervated_by` links), then the CNS, eye and ear.
-- **Settle the triangle budget first.** Every layer today is 1.81 M at high. Adding vessel rule B at 8 sides (0.74 M), nerves (0.30 M) and brain meshes at the proposed targets (≈ 0.33 M) gives about 3.2 M. Run the M19 device bench (links ready) before the spec fixes budgets. Plan region chunking for real layers (only the fixture is chunked today) and 6-sided curves.
+- **Settle the triangle budget first.** Every layer today is 1.81 M at high, against the 2.0 M desktop budget (M19 DJ). Adding vessel rule B at 8 sides (0.74 M), nerves (0.30 M) and brain meshes at the proposed targets (≈ 0.33 M) gives about 3.2 M. The PC's headroom above 1.81 M is unmeasured (it ran at its 75 Hz cap): bench a heavier view before the spec fixes budgets. Plan region chunking for real layers (only the fixture is chunked today) and 6-sided curves.
 - **Choose the vessel cut by name, not by radius.** Rule B plus a keep-list; the source radii aren't anatomical. Exclude the male-genital vessels, as the organs did.
 - **Regions are the biggest structural risk.** Vessels and nerves run through walls, limbs and cavities. Decide QUESTIONS 140 in the spec: trim the shoulder boxes, add cavity precedence, or use centreline membership for curves.
 - **Adjacency for thin structures needs a new rule, or none.** 78 % of today's duct pairs pass from the thin side alone. Prefer written `supplies`, `drains` and `innervated_by` edges, which the content already half-names (136 muscles, 139 vessel names).

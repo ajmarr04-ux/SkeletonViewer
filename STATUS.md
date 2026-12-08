@@ -4,7 +4,7 @@ Rewritten for the platform on 2026-11-29 (M15 session CI) and brought up to date
 
 **Specs.** `SPEC (2).md` is the bone spec (M1–M5; it calls itself `SPEC.md`). `SPEC-musculoskeletal.md` adds muscle, ligament and cartilage layers (M6–M10) and wins where they conflict. `SPEC-platform.md` (M11–M15) turns the app into a registry-driven platform and wins over both. `SPEC-organs.md` (M16–M19) adds the first non-musculoskeletal system, the **organs**, and cross-sections, and wins over all three. `/m1/` to `/m18/` are live and frozen on GitHub Pages (`README.md` has the links); the main site, https://ajmarr04-ux.github.io/SkeletonViewer/, follows `main`.
 
-**The organs phase in one paragraph.** M16 audited and mapped Z-Anatomy's collection 8, built the organs and membranes layers (with a generic curve stage in the Blender build), gave body regions an `admits` list and seven cavity regions, and placed the organs in them. M17 gave the organs their relationships (five authored edge types and `adjacent_to`, measured from geometry), tier rules, panels, tree, presets and content for all 112 IDs, and made the labels follow what is visible. M18 added cross-sections over every layer. M19 prepared a device bench (the links in its plan; the user couldn't run it, so the desktop budget stays 1.5 M and the caps stay as M18 drew them), extended the accessibility tests to the new UI, and rewrites this file and `docs/ADDING-A-SYSTEM.md`.
+**The organs phase in one paragraph.** M16 audited and mapped Z-Anatomy's collection 8, built the organs and membranes layers (with a generic curve stage in the Blender build), gave body regions an `admits` list and seven cavity regions, and placed the organs in them. M17 gave the organs their relationships (five authored edge types and `adjacent_to`, measured from geometry), tier rules, panels, tree, presets and content for all 112 IDs, and made the labels follow what is visible. M18 added cross-sections over every layer. M19 ran a device bench (every layer solid held the PC's 75 Hz, so the desktop budget rose from 1.5 M to 2.0 M; stencil capping was not built, as QUESTIONS 158 is unanswered), extended the accessibility tests to the new UI, and rewrote this file and `docs/ADDING-A-SYSTEM.md`.
 
 **Contents.** 1 What the app is · 2 Systems, layers and kinds · 3 What a new system needs · 4 Descriptor reference · 5 Edge types · 6 Model source and pipeline · 7 Loading and rendering · 8 Content formats · 9 Selection, tiers, panels, search · 10 Colour · 11 Body regions · 12 Measured performance · 13 Where the build differs from the specs · 14 Known bugs and loose ends · 15 Folder layout
 
@@ -14,7 +14,7 @@ Rewritten for the platform on 2026-11-29 (M15 session CI) and brought up to date
 
 A static browser app (Vite, React, three.js, zustand) showing a 3D atlas of the adult human body: **1,250 structures** in two systems. The **musculoskeletal** system has 1,138 (206 bones, 32 teeth, 408 muscles, 129 muscle parts, 302 ligaments, 61 cartilages, discs and menisci), 1,072 of them with a mesh, plus 697 origin/insertion patches. The **organs** system has 112 (30 organs, 29 organ parts, 38 ducts, 10 glands, 5 membranes: the respiratory, digestive, urinary and endocrine organs and the peritoneal and pleural membranes), 103 with a mesh. Every structure has a content file (front matter plus a summary, all `reviewed: false`).
 
-You can select a structure, show its related structures in two tiers, isolate groups and body regions, turn layers On, Ghost or Off, peel muscles by depth, hide structures, cut the body with a section plane, search, read the info panel, colour bones by region, show labels, explode joints, take screenshots and share links. Everything is in the URL. It works by keyboard and touch and passes axe-core (WCAG 2.2 A/AA) on every UI state, the organs' and sections' included (M19 DK). The musculoskeletal layers run on a PC and an iPhone at the display's frame rate (M14); the organs and sections on devices are not measured (M19's bench was skipped, §12).
+You can select a structure, show its related structures in two tiers, isolate groups and body regions, turn layers On, Ghost or Off, peel muscles by depth, hide structures, cut the body with a section plane, search, read the info panel, colour bones by region, show labels, explode joints, take screenshots and share links. Everything is in the URL. It works by keyboard and touch and passes axe-core (WCAG 2.2 A/AA) on every UI state, the organs' and sections' included (M19 DK). Every layer, the organs' included, with or without a section, runs on a PC (high, uncapped) and an iPhone (the Thorax at low) at the display's frame rate (M19, §12).
 
 The geometry is Z-Anatomy's `Startup.blend` (commit `71919ee`), built offline in Blender (`bpy` as a Python module) into compressed glTF files that are committed to `public/models/`. Nothing runs on a server: GitHub Pages serves `dist/`.
 
@@ -254,10 +254,10 @@ Notes:
 | muscles | 477 | 799,750 | 229,800 | 4.62 MB | 1.61 MB | 0.285 mm (low) |
 | ligaments | 300 | 119,938 | 39,934 | 0.85 MB | 0.44 MB | 0.019 mm |
 | cartilage | 61 | 79,965 | 29,976 | 0.44 MB | 0.20 MB | 0.004 mm |
-| **four musculoskeletal layers** | 1,072 | **1,499,634** (budget 1.5 M) | **449,623** (budget 450 k) | 8.50 MB | 3.16 MB | |
+| **four musculoskeletal layers** | 1,072 | **1,499,634** (desktop budget 2.0 M since M19 DJ) | **449,623** (budget 450 k) | 8.50 MB | 3.16 MB | |
 | organs | 98 | 249,974 | 75,230 | 1.28 MB | 0.46 MB | 0.009 mm |
 | membranes | 5 | 60,000 | 17,996 | 0.28 MB | 0.09 MB | 0.009 mm |
-| **every layer** | 1,175 | **1,809,608** (over 1.5 M: the governor caps on desktop, §11) | **542,849** (over 450 k: a phone holds layers until a region is chosen) | 10.06 MB | 3.71 MB | |
+| **every layer** | 1,175 | **1,809,608** (under the 2.0 M desktop budget since M19 DJ: nothing caps) | **542,849** (over 450 k: a phone holds layers until a region is chosen) | 10.06 MB | 3.71 MB | |
 | attachments (patches) | 697 | 149,676 | 49,772 | 1.29 MB | 0.79 MB | 0.010 mm |
 
 Each node is named by its ID, with one unnamed child holding the quantised mesh. `npm run check-models` checks every file (real and fixture): names exactly the `meshAvailable` IDs (and the patch keys), size and triangle budgets from `build.json` (±15 %), and every node's world bounds against its manifest within 1 mm. Patches load only while a muscle is at tier 1 or 2.
@@ -405,7 +405,7 @@ Each cue has one job: **hue** says which layer, a **pattern** says which relatio
 | Focus: `reg=`; everything outside is hidden on every layer; isolations are cut to the region; a section locked to it cuts across the region's box | `src/state/isolation.ts`, `memberSet` in `src/scene/isolation.ts`, `regionBounds` |
 | The picker: toolbar "Body region" → a modal with "Whole body", an ARIA tree with counts, front and back maps; with a region the eager system isn't admitted to, a Surface / Inside switch: the cavities on their own front and back views over a dashed outline of their walls (M16 CR) | `src/ui/RegionPicker.tsx` (lazy; imports only React and its map data), `RegionPickerHost.tsx`, `src/regions/bodyMap.ts` (`notAdmitting`) |
 | Chunking: a layer may ship one file per coarse region per LOD; only the fixture's widgets do | `scripts/models/split-regions.ts`, `src/regions/chunks.ts` |
-| Budget governor: drawn triangles (the index's totals for the view) against 1.5 M desktop / 450 k phone; caps the heaviest layers to low on Auto, then offers the picker; a phone opening over budget holds layers until the picker closes. **With every layer On it triggers** (1.81 M at high on desktop, 543 k at low on a phone); the Thorax with every layer at low is 172,167 (M19 DI). `?debug&budget=<n>` and `?bench&budget=<n>` override the budget. Whether the desktop budget rises to 2.0 M is M19 DJ's decision, from the device bench (§12) | `src/scene/budget.ts`, `src/state/budget.ts`, `src/ui/BudgetPrompt.tsx` |
+| Budget governor: drawn triangles (the index's totals for the view) against 2.0 M desktop (1.5 M until M19 DJ) / 450 k phone; caps the heaviest layers to low on Auto, then offers the picker; a phone opening over budget holds layers until the picker closes. **With every layer On it triggers on a phone only** (543 k at low; 1.81 M at high fits the desktop budget); the Thorax with every layer at low is 172,167 (M19 DI). `?debug&budget=<n>` and `?bench&budget=<n>` override the budget. The desktop budget rose to 2.0 M in M19 DJ, from the device bench (§12) | `src/scene/budget.ts`, `src/state/budget.ts`, `src/ui/BudgetPrompt.tsx` |
 
 ---
 
@@ -422,7 +422,11 @@ Each cue has one job: **hue** says which layer, a **pattern** says which relatio
 | M14, all layers solid | PC / iPhone | 75.2 / 30.3 | 74.6 / 29.4 | 4 | iPhone in Low Power Mode (Safari capped at 30 fps): a floor |
 | M14, all layers in `reg=forearm_left` | PC / iPhone | 75.2 / 30.3 | 74.6 / 29.4 | 3 | |
 | M14, `sel=flexor_carpi_radialis_left&tier=2&ant=1`, all layers | PC / iPhone | 75.2 / 30.3 | 74.1 / 29.4 | 10 / 9 | before the surface-locked patterns |
-| M19, the organs and sections | PC / iPhone | *not run* | | | the bench was skipped (the user couldn't run it); the six links stay ready: `DEVICE=m19` (`docs/PLAN-milestone-19.md`, DI notes) |
+| M19, every layer solid, high, uncapped | PC | 75.2 | 74.6 | 6 | 1,809,608 triangles; frame time median 13.3 ms, p95 13.4 (`docs/PLAN-milestone-19.md`, DJ notes) |
+| M19, the same with a section | PC | 75.2 | 74.1 | 6 | |
+| M19, `flexor_carpi_radialis_left` at tier 2, antagonists, a section | PC | 75.2 | 74.6 | 11 | 1,713,714 triangles |
+| M19, every layer in the Thorax, low (with and without a section) | iPhone | 58.8 | 58.8 | 6 | 172,167 triangles; the display's 60 Hz |
+| M19, "Thorax in section" | iPhone | 58.8 | 58.8 | 3 | 132,239 triangles |
 
 **Click → highlight** (bones, M3): PC 10 ms, iPhone 55 ms (budgets 50 / 100 ms). Soft structures: *unmeasured*.
 
@@ -445,7 +449,7 @@ The musculoskeletal programme added +19.1 kB over M5, against the spec's +150 kB
 
 **Label layout** (container): bones only, median 2.4 ms; every layer on, median 7.6 ms, max 27.8 ms.
 
-**Not measured:** the organs and sections on devices (M19's bench, skipped: the links are in its plan's DI notes); Firefox, Edge, Safari on the Mac and Chrome on Android (`docs/PLAN-milestone-5.md` step 12); the iPhone without Low Power Mode since M7; layer load and soft click → highlight on a real device; the surface-locked pattern shader on devices (15–25 % slower in the container with no pattern drawn).
+**Not measured:** Firefox, Edge, Safari on the Mac and Chrome on Android (`docs/PLAN-milestone-5.md` step 12); layer load and soft click → highlight on a real device; the surface-locked pattern shader on devices (15–25 % slower in the container with no pattern drawn).
 
 ---
 
@@ -528,7 +532,7 @@ The musculoskeletal programme added +19.1 kB over M5, against the spec's +150 kB
 | Ducts in a shade of the organ colour | Ducts drawn in the organ colour | No shade passed the colour-vision rule without crowding the future systems' colours (M17 CX) |
 | Neighbours (`adjacent_to`) from geometry | 4 mm, 5 % of samples; the kidney ↔ quadratus lumborum pairs added by hand | QUESTIONS 154 (user: add, with a reason) |
 | "Thorax in section": organs, bones and muscles Ghost, a coronal cut | Organs On (solid, so the cut shows caps), bones and muscles Ghost, membranes Off, the Thorax focused, coronal at 0.5, locked | A ghosted organ has no cap to show (M18 decision 11) |
-| Caps on a cut | Back faces drawn flat and darker on the plane; no stencil | Stencil capping is M19 DJ's decision (QUESTIONS 158) |
+| Caps on a cut | Back faces drawn flat and darker on the plane; no stencil | Not built in M19 DJ: QUESTIONS 158 is unanswered (default (a)), though the device bench showed room |
 | The perineum | Admits the musculoskeletal system only; the anal canal sits in the pelvis | The user's choice (M16 CS); QUESTIONS 157 |
 
 ---
