@@ -4,7 +4,7 @@ Rewritten for the platform on 2026-11-29 (M15 session CI) and brought up to date
 
 **Specs.** `SPEC (2).md` is the bone spec (M1–M5; it calls itself `SPEC.md`). `SPEC-musculoskeletal.md` adds muscle, ligament and cartilage layers (M6–M10) and wins where they conflict. `SPEC-platform.md` (M11–M15) turns the app into a registry-driven platform and wins over both. `SPEC-organs.md` (M16–M19) adds the first non-musculoskeletal system, the **organs**, and cross-sections, and wins over all three. `/m1/` to `/m18/` are live and frozen on GitHub Pages (`README.md` has the links); the main site, https://ajmarr04-ux.github.io/SkeletonViewer/, follows `main`.
 
-**The organs phase in one paragraph.** M16 audited and mapped Z-Anatomy's collection 8, built the organs and membranes layers (with a generic curve stage in the Blender build), gave body regions an `admits` list and seven cavity regions, and placed the organs in them. M17 gave the organs their relationships (five authored edge types and `adjacent_to`, measured from geometry), tier rules, panels, tree, presets and content for all 112 IDs, and made the labels follow what is visible. M18 added cross-sections over every layer. M19 measures it on real devices (the bench gate, §12), decides the desktop budget and stencil capping, extends the accessibility tests to the new UI, and rewrites this file and `docs/ADDING-A-SYSTEM.md`.
+**The organs phase in one paragraph.** M16 audited and mapped Z-Anatomy's collection 8, built the organs and membranes layers (with a generic curve stage in the Blender build), gave body regions an `admits` list and seven cavity regions, and placed the organs in them. M17 gave the organs their relationships (five authored edge types and `adjacent_to`, measured from geometry), tier rules, panels, tree, presets and content for all 112 IDs, and made the labels follow what is visible. M18 added cross-sections over every layer. M19 prepared a device bench (the links in its plan; the user couldn't run it, so the desktop budget stays 1.5 M and the caps stay as M18 drew them), extended the accessibility tests to the new UI, and rewrites this file and `docs/ADDING-A-SYSTEM.md`.
 
 **Contents.** 1 What the app is · 2 Systems, layers and kinds · 3 What a new system needs · 4 Descriptor reference · 5 Edge types · 6 Model source and pipeline · 7 Loading and rendering · 8 Content formats · 9 Selection, tiers, panels, search · 10 Colour · 11 Body regions · 12 Measured performance · 13 Where the build differs from the specs · 14 Known bugs and loose ends · 15 Folder layout
 
@@ -14,7 +14,7 @@ Rewritten for the platform on 2026-11-29 (M15 session CI) and brought up to date
 
 A static browser app (Vite, React, three.js, zustand) showing a 3D atlas of the adult human body: **1,250 structures** in two systems. The **musculoskeletal** system has 1,138 (206 bones, 32 teeth, 408 muscles, 129 muscle parts, 302 ligaments, 61 cartilages, discs and menisci), 1,072 of them with a mesh, plus 697 origin/insertion patches. The **organs** system has 112 (30 organs, 29 organ parts, 38 ducts, 10 glands, 5 membranes: the respiratory, digestive, urinary and endocrine organs and the peritoneal and pleural membranes), 103 with a mesh. Every structure has a content file (front matter plus a summary, all `reviewed: false`).
 
-You can select a structure, show its related structures in two tiers, isolate groups and body regions, turn layers On, Ghost or Off, peel muscles by depth, hide structures, cut the body with a section plane, search, read the info panel, colour bones by region, show labels, explode joints, take screenshots and share links. Everything is in the URL. It works by keyboard and touch and passes axe-core (WCAG 2.2 A/AA) on every UI state, the organs' and sections' included (M19 DK). The musculoskeletal layers run on a PC and an iPhone at the display's frame rate (M14); the organs and sections on devices are the M19 bench gate (§12).
+You can select a structure, show its related structures in two tiers, isolate groups and body regions, turn layers On, Ghost or Off, peel muscles by depth, hide structures, cut the body with a section plane, search, read the info panel, colour bones by region, show labels, explode joints, take screenshots and share links. Everything is in the URL. It works by keyboard and touch and passes axe-core (WCAG 2.2 A/AA) on every UI state, the organs' and sections' included (M19 DK). The musculoskeletal layers run on a PC and an iPhone at the display's frame rate (M14); the organs and sections on devices are not measured (M19's bench was skipped, §12).
 
 The geometry is Z-Anatomy's `Startup.blend` (commit `71919ee`), built offline in Blender (`bpy` as a Python module) into compressed glTF files that are committed to `public/models/`. Nothing runs on a server: GitHub Pages serves `dist/`.
 
@@ -422,7 +422,7 @@ Each cue has one job: **hue** says which layer, a **pattern** says which relatio
 | M14, all layers solid | PC / iPhone | 75.2 / 30.3 | 74.6 / 29.4 | 4 | iPhone in Low Power Mode (Safari capped at 30 fps): a floor |
 | M14, all layers in `reg=forearm_left` | PC / iPhone | 75.2 / 30.3 | 74.6 / 29.4 | 3 | |
 | M14, `sel=flexor_carpi_radialis_left&tier=2&ant=1`, all layers | PC / iPhone | 75.2 / 30.3 | 74.1 / 29.4 | 10 / 9 | before the surface-locked patterns |
-| M19, the organs and sections | PC / iPhone | *pending* | | | the bench gate: six links, `DEVICE=m19` (`docs/PLAN-milestone-19.md`, DI notes); DJ adds the rows |
+| M19, the organs and sections | PC / iPhone | *not run* | | | the bench was skipped (the user couldn't run it); the six links stay ready: `DEVICE=m19` (`docs/PLAN-milestone-19.md`, DI notes) |
 
 **Click → highlight** (bones, M3): PC 10 ms, iPhone 55 ms (budgets 50 / 100 ms). Soft structures: *unmeasured*.
 
@@ -445,7 +445,7 @@ The musculoskeletal programme added +19.1 kB over M5, against the spec's +150 kB
 
 **Label layout** (container): bones only, median 2.4 ms; every layer on, median 7.6 ms, max 27.8 ms.
 
-**Not measured:** the organs and sections on devices (the M19 gate); Firefox, Edge, Safari on the Mac and Chrome on Android (`docs/PLAN-milestone-5.md` step 12); the iPhone without Low Power Mode since M7; layer load and soft click → highlight on a real device; the surface-locked pattern shader on devices (15–25 % slower in the container with no pattern drawn).
+**Not measured:** the organs and sections on devices (M19's bench, skipped: the links are in its plan's DI notes); Firefox, Edge, Safari on the Mac and Chrome on Android (`docs/PLAN-milestone-5.md` step 12); the iPhone without Low Power Mode since M7; layer load and soft click → highlight on a real device; the surface-locked pattern shader on devices (15–25 % slower in the container with no pattern drawn).
 
 ---
 
