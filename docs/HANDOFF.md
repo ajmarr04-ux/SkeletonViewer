@@ -1,17 +1,15 @@
-# Handoff — written 2026-12-07 at the end of M18 session DF
+# Handoff — written 2026-12-08 at the end of M18 session DG
 
 ## Next session
-**M18 session DG** (routine): `REPORT-sections.md` (decision 13: `npm run sections:report`, a generic script listing every structure on every registered layer whose manifest row has `nonManifoldEdges > 0`, by layer, with the count and high-LOD triangles; `-- --check` in `npm run check`), the "Thorax in section" preset (decision 11: `PresetDescriptor` gains optional `region` and `section`; organs On, bones and muscles Ghost, membranes Off, Thorax focused, coronal at 0.5, locked; applied as one announced action; proven on the fixture), and the e2e of decision 12 (organs On, transverse through the abdomen at the liver, click the cut liver: first the liver, then a segment). Plan `docs/PLAN-milestone-18.md`, step 4. Trigger: "begin session dg".
+**M18 session DH** (routine, the wrap-up): `npm run check` in a fresh clone (`node_modules` symlinked); Playwright, both projects, in the background with a log grep; `perf-load` and `bench-container` against M17 (section Off for parity; a section on, with `EVERY=1`, reported); draw calls with everything on, a muscle at tier 2 and a section on (under 20); the main-chunk size (≤ 509.5 kB); the ADDING-A-SYSTEM findings for M19 collected in the plan's notes; a short M18 note in `STATUS.md`; the exit criteria; then the PR when the user asks, and the `/m18/` snapshot and README link after the merge. Plan `docs/PLAN-milestone-18.md`, step 5. Trigger: "begin session dh".
 
 ## State
-- DD: section state, URL, keys, announcements. DE: clipping and caps. DF: the toolbar Section control, picking/hover/labels on the kept side, the legend and screenshot rows.
+- DD: section state, URL, keys, announcements. DE: clipping and caps. DF: the toolbar Section control, picking/hover/labels on the kept side, the legend and screenshot rows. DG: `REPORT-sections.md`, presets with a region and a section ("Thorax in section", the fixture's "Springs in section"), the liver e2e.
 - `npm run check` passes; goldens unchanged.
 
 ## Things the next session must know
-- Rays that must ignore the removed side go through `clipRayToSection(raycaster)` after setting the ray and `far`; points go through `keptBySection(p)` (`src/scene/sectionClip.ts`). A click on a cap picks the structure it belongs to.
-- For the liver e2e (decision 12): `?debug` hooks `setSection(cut)`, `cutPoint(id)`, `pick(x, y)`, `box(id)`, `project(p)`; `tests/e2e/section.spec.ts` has `transverseAt(page, y)` (the `t` position for a height) and `tests/e2e/sectionCheck.ts` has `cutThrough`.
-- A cap pixel check must look at a structure with nothing behind its hollow (focus a region where it is alone).
-- From Off, `C` (and choosing a mode) opens a new section at 0.5; the position and flip carry over only between modes.
-- Label e2e tests that check which labels show must wait for `window.__viewer.labelsAnchored()` (needs `?debug`).
+- ADDING-A-SYSTEM findings so far (for M19): a preset may now set another system's layers as context, and may carry `region` and `section` (DG notes); the hole report needs nothing from a new system beyond its manifest's `cleanup` rows.
+- `presetOf(modes, view)` takes the store's `grp`, `reg`, `section` and `sectionLock`; a bare string is still the group.
+- In e2e tests, keys like `,` and `.` don't reach the canvas while a popover (Layers) has focus; use `__viewer.setSection(cut)`.
 - The Vite **dev** server fails on `virtual:skeleton-graph`; use `npx vite build` + `npx vite preview`. The Playwright webServer rebuilds `dist/` at its start.
-- QUESTIONS: the next is 158.
+- QUESTIONS: 158 is new (holes left open in the organs, seen in a cut); the next is 159.

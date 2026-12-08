@@ -404,6 +404,50 @@ test("a preset that isolates a group: modes, the group in the URL, pressed state
   expect(errors).toEqual([]);
 });
 
+test("a preset with a region and a section (M18 DG): modes, region and cut in one action, one message, pressed while all hold", async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("./?lod=low&debug");
+  await bonesShown(page);
+  await openPanel(page);
+  const springs = page.getByTestId("layers-preset-springs-section");
+  await expect(springs).toHaveText("Springs in section");
+  await expect(springs).toHaveAttribute("aria-pressed", "false");
+  await springs.click();
+  await expect(page).toHaveURL(/layers=b:ghost,c:off,l:off,m:off,w:on(&|$)/);
+  await expect(page).toHaveURL(/reg=thorax(&|$)/);
+  await expect(page).toHaveURL(/cut=t:0\.4:f(&|$)/);
+  await expect(springs).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("announcer")).toHaveText(/^Springs in section: widgets on, bones ghosted, the thorax cut transversely\./);
+  await expect.poll(() => page.evaluate(() => window.__viewer!.state().reg)).toBe("thorax");
+  expect(await page.evaluate(() => window.__viewer!.section().plane !== null)).toBe(true);
+  // The springs (in the thorax) are drawn; the gears (in the head) are outside the region.
+  await expect
+    .poll(() => page.evaluate(() => ["widget_spring_1", "widget_gear_1"].map((id) => window.__viewer!.solidNow(id) === true)), { timeout: 60_000 })
+    .toEqual([true, false]);
+  // Moving the plane: the section no longer matches, so the preset isn't pressed; the step is said as itself.
+  await page.evaluate(() => window.__viewer!.setSection("t:0.42:f"));
+  await expect(page).toHaveURL(/cut=t:0\.42:f(&|$)/);
+  await expect(springs).toHaveAttribute("aria-pressed", "false");
+  await expect(page.getByTestId("announcer")).toHaveText("Section: transverse, 42 % from the top.");
+  // Pressed again: back to its cut; the modes and region already hold, so only the section changes and is said as itself.
+  await springs.click();
+  await expect(page).toHaveURL(/cut=t:0\.4:f(&|$)/);
+  await expect(springs).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("announcer")).toHaveText("Section: transverse, 40 % from the top.");
+  // The same view from a link is pressed; unlocked from the region (`cutlock=0`) it isn't.
+  await page.goto("./?lod=low&debug&layers=b:ghost,w:on&reg=thorax&cut=t:0.4:f");
+  await bonesShown(page);
+  await openPanel(page);
+  await expect(springs).toHaveAttribute("aria-pressed", "true");
+  await page.goto("./?lod=low&debug&layers=b:ghost,w:on&reg=thorax&cut=t:0.4:f&cutlock=0");
+  await bonesShown(page);
+  await openPanel(page);
+  await expect(springs).toHaveAttribute("aria-pressed", "false");
+  expect(errors).toEqual([]);
+});
+
 test("cross-sections are generic (M18 DE, DF): a coronal cut through a widget shows its cap, which picks the widget and takes the selection tint", async ({ page }) => {
   test.setTimeout(120_000);
   const errors: string[] = [];

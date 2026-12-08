@@ -238,3 +238,61 @@ test("a screenshot draws the cut as on screen (M18 DF, plan decision 10)", async
   expect(Math.hypot(shot[0] - onScreen[0], shot[1] - onScreen[1], shot[2] - onScreen[2]), `screenshot ${shot} vs screen ${onScreen}`).toBeLessThan(12);
   expect(Math.hypot(shot[0] - 0x1d, shot[1] - 0x21, shot[2] - 0x26)).toBeGreaterThan(40);
 });
+
+// M18 DG (plan decisions 11 and 12).
+
+test("the Thorax in section preset: organs on, bones and muscles ghosted, the thorax focused and cut coronally, as one action (M18 DG)", async ({ page }) => {
+  test.setTimeout(180_000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await ready(page, "./?lod=low&debug");
+  const direct = page.getByRole("button", { name: "Layers", exact: true });
+  if (await direct.isVisible()) await direct.click();
+  else await page.getByRole("button", { name: "More", exact: true }).click();
+  const preset = page.getByTestId("layers-preset-thorax-section");
+  await expect(preset).toHaveText("Thorax in section");
+  await expect(preset).toHaveAttribute("aria-pressed", "false");
+  await preset.click();
+  await expect(page).toHaveURL(/layers=b:ghost,c:off,l:off,m:ghost/);
+  await expect(page).toHaveURL(/o:on/);
+  await expect(page).toHaveURL(/reg=thorax&cut=c:0\.5(&|$)/);
+  await expect(preset).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("announcer")).toHaveText(/^Thorax in section: organs on, bones and muscles ghosted, the thorax cut coronally\./);
+  await expect.poll(() => page.evaluate(() => window.__viewer!.state().reg)).toBe("thorax");
+  expect(await page.evaluate(() => window.__viewer!.section().plane !== null)).toBe(true);
+  // The organs load and a lobe of the left lung is drawn solid among the ghosted bones and muscles.
+  await expect.poll(() => page.evaluate(() => window.__viewer!.solidNow("inferior_lobe_lung_left")), { timeout: 120_000 }).toBe(true);
+  // Back leaves the region (the section stays): the preset no longer holds.
+  await page.goBack();
+  await expect.poll(() => page.evaluate(() => window.__viewer!.state().reg)).toBeNull();
+  await expect(page).toHaveURL(/cut=c:0\.5/);
+  await expect(preset).toHaveAttribute("aria-pressed", "false");
+  expect(errors).toEqual([]);
+});
+
+test("a transverse cut through the abdomen at the liver: the first click on the cut liver selects the liver, the second its segment (M18 DG, spec §10)", async ({ page }) => {
+  test.setTimeout(180_000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await ready(page, "./?lod=low&debug&layers=b:on,o:on");
+  await expect(page.getByTestId("layers-report").locator("[data-layer=organs]")).toHaveAttribute("data-nodes", /\d+/, { timeout: 120_000 });
+  // Transverse through the middle of segment VII, looked at from above: the liver's cut face. The point is the
+  // mean of the segment's cut edges, which may fall on a neighbouring segment's face: the segment is the one picked there.
+  const at = await cutThrough(page, "liver_segment_vii", "t", "superior");
+  expect(page.url()).toMatch(/cut=t:0\.\d+/);
+  const SEGMENT = (await page.evaluate(({ x, y }) => window.__viewer!.pick(x, y), at)) ?? "";
+  expect(SEGMENT).toMatch(/^liver_segment_[iv]+$/);
+  const panel = page.getByTestId("info-panel");
+  // Nested selection (M9): the organ first. The liver has no mesh of its own, so the panel and the URL say it.
+  await page.mouse.click(at.x, at.y);
+  await expect(panel).toHaveAttribute("data-id", "liver");
+  await expect(page).toHaveURL(/sel=liver(&|$)/);
+  // Then the segment (past the double-tap window, which would re-centre instead).
+  await page.waitForTimeout(500);
+  await page.mouse.click(at.x, at.y);
+  await expect(panel).toHaveAttribute("data-id", SEGMENT);
+  await expect(page).toHaveURL(new RegExp(`sel=${SEGMENT}(&|$)`));
+  // The section held throughout.
+  expect(page.url()).toMatch(/cut=t:0\.\d+/);
+  expect(errors).toEqual([]);
+});
