@@ -15,6 +15,15 @@
 // 11), with labels on: all four layers On; the same in a dense fine region;
 // a forearm muscle at tier 2 with antagonists (and so the role patterns).
 //
+// DEVICE=m19 runs instead the M19 bench gate's six links (M19 DI, plan
+// decisions 1–3), every one with every registered layer On: on the PC, solid
+// at the desktop's candidate budget (`budget=2000000`, so the governor caps
+// nothing), the same with a transverse section, and the same with a muscle at
+// tier 2, antagonists and the section; on the iPhone, the Thorax at low, the
+// same with a section, and each preset that sets a section (today "Thorax in
+// section"), its URL written from the descriptor. `DEVICE_BASE=<url>` prints
+// the links on that base (the live `/m19/`) and runs nothing.
+//
 // EVERY=1 adds a link with every registered layer On (M16 CT: the organs
 // too), its `layers=` written from the registry.
 //
@@ -25,13 +34,15 @@ import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize } from "node:path";
 import { chromium } from "playwright";
-import { layerDescriptor, LAYER_IDS } from "../src/systems/registry";
+import { layerDescriptor, LAYER_IDS, PRESETS, presetModes } from "../src/systems/registry";
+import { formatSection } from "../src/state/section";
 
 const RUNS = Number(process.argv[2] ?? 3);
 const ROOT = join(process.cwd(), process.argv[3] ?? "dist");
 const LABELS = process.env.LABELS === "1" || process.env.DEVICE === "1";
 const LABELMAX = process.env.LABELMAX;
 const DEVICE = process.env.DEVICE === "1";
+const M19 = process.env.DEVICE === "m19";
 const EVERY = process.env.EVERY === "1" ? `layers=${LAYER_IDS.map((id) => `${layerDescriptor(id).code}:on`).join(",")}` : null;
 const ALL = "layers=b:on,c:on,l:on,m:on";
 const SECTION = process.env.SECTION === "1";
@@ -41,7 +52,22 @@ const DEVICE_LINKS = [
   { name: "2. all four layers on, left forearm", query: `?bench&${ALL}&reg=forearm_left` },
   { name: "3. flexor carpi radialis (left), tier 2, antagonists", query: `?bench&${ALL}&sel=flexor_carpi_radialis_left&tier=2&ant=1` },
 ];
-const LINKS = (DEVICE ? DEVICE_LINKS.map((l) => ({ ...l, query: l.query.replace("?bench", "?debug&bench") })) : [
+const SECTION_PRESETS = PRESETS.filter((p) => p.section !== undefined).map((p) => {
+  const modes = presetModes(p.id);
+  const q = [`layers=${LAYER_IDS.map((id) => `${layerDescriptor(id).code}:${modes[id]}`).join(",")}`];
+  if (p.region !== undefined) q.push(`reg=${p.region}`);
+  q.push(`cut=${formatSection({ mode: p.section!.mode, at: p.section!.at, flip: p.section!.flip ?? false })}`);
+  return { name: `iPhone: "${p.label}", low`, query: `?bench&${q.join("&")}&lod=low` };
+});
+const M19_LINKS = [
+  { name: "PC 1: every layer solid, budget 2.0 M", query: `?bench&budget=2000000&${EVERY_ON}` },
+  { name: "PC 2: the same, transverse section", query: `?bench&budget=2000000&${EVERY_ON}&cut=t:0.5` },
+  { name: "PC 3: the same, a muscle at tier 2, antagonists, section", query: `?bench&budget=2000000&${EVERY_ON}&sel=flexor_carpi_radialis_left&tier=2&ant=1&cut=t:0.5` },
+  { name: "iPhone 1: every layer in the Thorax, low", query: `?bench&${EVERY_ON}&reg=thorax&lod=low` },
+  { name: "iPhone 2: the same, transverse section", query: `?bench&${EVERY_ON}&reg=thorax&lod=low&cut=t:0.5` },
+  ...SECTION_PRESETS.map((l, i) => ({ ...l, name: `iPhone ${3 + i}: ${l.name.replace(/^iPhone: /, "")}` })),
+];
+const LINKS = (M19 ? M19_LINKS.map((l) => ({ ...l, query: l.query.replace("?bench", "?debug&bench") })) : DEVICE ? DEVICE_LINKS.map((l) => ({ ...l, query: l.query.replace("?bench", "?debug&bench") })) : [
   { name: "bones only", query: "?debug&bench" },
   { name: "all four layers on", query: "?debug&bench&layers=b:on,c:on,l:on,m:on" },
   ...(EVERY ? [{ name: "every layer on", query: `?debug&bench&${EVERY}` }] : []),
@@ -76,6 +102,10 @@ function serve(): Promise<{ url: string; close: () => void }> {
 const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]!;
 
 async function main() {
+  if (M19 && process.env.DEVICE_BASE) {
+    for (const l of M19_LINKS) console.log(`${l.name}\n  ${process.env.DEVICE_BASE}${l.query}`);
+    return;
+  }
   const { url, close } = await serve();
   const browser = await chromium.launch();
   try {

@@ -52,7 +52,7 @@ describe("counts by kind", () => {
   it("phrases: one, two, several kinds, singular and irregular plurals", () => {
     expect(countsPhrase({})).toBe("");
     expect(countsPhrase({ bone: 1 })).toBe("1 bone");
-    expect(countsPhrase({ muscle_part: 3, bone: 2 })).toBe("2 bones and 3 parts");
+    expect(countsPhrase({ muscle_part: 3, bone: 2 })).toBe("2 bones and 3 muscle parts");
     expect(countsPhrase({ ligament: 5, meniscus: 2, bone: 2 })).toBe("2 bones, 5 ligaments and 2 menisci");
     expect(countsPhrase({ meniscus: 1, disc: 1, cartilage: 2 })).toBe("2 cartilages, 1 disc and 1 meniscus");
   });
@@ -140,13 +140,13 @@ describe("selections and tiers (rows 5–11)", () => {
   });
   it("muscle tier 1: attachments, counted by kind, its own parts as parts", () => {
     const text = say(iso("triceps_brachii_left", 1), iso("triceps_brachii_left"), MUSCLES_ON);
-    expect(text).toMatch(/^Triceps brachii, left: attachments shown, \d+ bones? and 3 parts\.$/);
+    expect(text).toMatch(/^Triceps brachii, left: attachments shown, \d+ bones? and 3 muscle parts\.$/);
     const solid = isolationView("triceps_brachii_left", 1, "ghost", hasMesh, null, undefined, undefined, MUSCLES_ON).solid!;
     const bones = [...solid].filter((x) => BONE_MESH.has(x)).length;
     expect(text).toContain(`${bones} bone`);
   });
   it("a part's tier 1 counts its siblings as parts", () => {
-    expect(say(iso("triceps_brachii_long_head_left", 1), null, MUSCLES_ON)).toMatch(/^Long head of triceps brachii, left: attachments shown, .*2 parts/);
+    expect(say(iso("triceps_brachii_long_head_left", 1), null, MUSCLES_ON)).toMatch(/^Long head of triceps brachii, left: attachments shown, .*2 muscle parts/);
   });
   it("muscle tier 2: functional group, other muscles counted once each", () => {
     const text = say(iso("triceps_brachii_left", 2), iso("triceps_brachii_left", 1), MUSCLES_ON);
@@ -168,7 +168,7 @@ describe("selections and tiers (rows 5–11)", () => {
   it("Show attached muscles", () => {
     expect(attachedAnnouncement("femur_left", ["femur_left"], true)).toBe("Femur, left: attached muscles loading.");
     expect(attachedAnnouncement("femur_left", ["femur_left", "gluteus_maximus_left", "biceps_femoris_long_head_left"], false)).toBe(
-      "Femur, left: attached muscles shown, 1 muscle and 1 part.",
+      "Femur, left: attached muscles shown, 1 muscle and 1 muscle part.",
     );
     expect(attachedAnnouncement("femur_left", ["femur_left"], false, true)).toBe("Back to Femur, left: no muscles attach here.");
     const g = groupOf("attached:femur_left")!;

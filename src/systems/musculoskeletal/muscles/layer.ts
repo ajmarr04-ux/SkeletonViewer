@@ -105,7 +105,8 @@ export const muscles = defineLayer({
     {
       id: "muscle_part",
       label: "Muscle part",
-      noun: { one: "part", many: "parts" },
+      // "muscle part", not "part" (M19 DK): with the organs on, a count reads "6 muscles, 1 muscle part, 8 organ parts".
+      noun: { one: "muscle part", many: "muscle parts" },
       labelPriority: 1,
       searchFields: STRUCTURE_SEARCH,
       tiers: MUSCLE_TIERS,

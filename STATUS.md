@@ -1,14 +1,10 @@
 # Skeleton Viewer: project status
 
-Rewritten for the platform on 2026-11-29 (M15 session CI). It describes the build as it stands at the end of the platform phase (M11–M15), for whoever writes the next spec or adds the next system. Earlier versions grew milestone by milestone; this one is a single description. `STATUS-M10.md` stays frozen as the starting point of the platform phase (the platform spec calls it "STATUS §n").
+Rewritten for the platform on 2026-11-29 (M15 session CI) and brought up to date for the organs phase (M16–M19) on 2026-12-08 (M19 session DL). It describes the build as it stands, for whoever writes the next spec or adds the next system; the milestone notes it replaces are in the plans (`docs/PLAN-milestone-16.md` to `19`). `STATUS-M10.md` stays frozen as the starting point of the platform phase (the platform spec calls it "STATUS §n").
 
-**Specs.** `SPEC (2).md` is the bone spec (M1–M5; it calls itself `SPEC.md`). `SPEC-musculoskeletal.md` adds muscle, ligament and cartilage layers (M6–M10) and wins where they conflict. `SPEC-platform.md` (M11–M15) turns the app into a registry-driven platform and wins over both. `/m1/` to `/m16/` are live and frozen on GitHub Pages (`README.md` has the links); the main site, https://ajmarr04-ux.github.io/SkeletonViewer/, follows `main`. M15 (pipeline and curve spike, plan `docs/PLAN-milestone-15.md`) ended the platform phase.
+**Specs.** `SPEC (2).md` is the bone spec (M1–M5; it calls itself `SPEC.md`). `SPEC-musculoskeletal.md` adds muscle, ligament and cartilage layers (M6–M10) and wins where they conflict. `SPEC-platform.md` (M11–M15) turns the app into a registry-driven platform and wins over both. `SPEC-organs.md` (M16–M19) adds the first non-musculoskeletal system, the **organs**, and cross-sections, and wins over all three. `/m1/` to `/m18/` are live and frozen on GitHub Pages (`README.md` has the links); the main site, https://ajmarr04-ux.github.io/SkeletonViewer/, follows `main`.
 
-**M18 note (2026-12-08, session DH; the full rewrite for the organs and sections is M19's).** M18 (plan `docs/PLAN-milestone-18.md`) added cross-sections (`SPEC-organs.md` §8), generic over every layer. One plane: transverse, sagittal, coronal or Match view, its position 0–1 through the focused region's volume while locked to it (else the whole body's), Flip, `cut=` and `cutlock=0` in the URL (replaced, never pushed), keys `C`, `Shift+C`, `,` and `.`, and the toolbar's Section dialog (DD, DF). Every batch material shares one clipping-plane array, empty while Off, so with the section Off the app draws exactly what M17 drew (`src/scene/sectionClip.ts`); solid batches turn double-sided while on and draw their back faces as flat, darker caps (`CAP_SHADE` 0.4) with the role patterns continued across them (DE). Picking, hover and the labels' anchor test only see the kept side; a click on a cap picks its structure (DF). The legend and screenshot key name the section. Presets may carry a body region and a section, applied with their modes as one announced action: "Thorax in section" (DG). `npm run sections:report` lists the structures whose meshes are open, so a cut can show a gap (`assets/build/REPORT-sections.md`; QUESTIONS 158). No golden, draw-call count or load time changed with the section Off.
-
-**M17 note (2026-12-05, session DC; the full rewrite for the organs is M19's).** M17 (plan `docs/PLAN-milestone-17.md`) gave the organs system its relationships, descriptors and content. Six edge types (`part_of_organ`, `branches_from`, `drains_into`, `continuous_with`, `covers`, and `adjacent_to` measured from geometry by the generic `npm run adjacency`, 820 edges, shipped in the organs' chunks only); real tier rules for every organs kind ("Show connections" / "Show neighbours"), panels with a "Lies against" section grouped by layer, the tree by organ system (`byField` on `group`), five presets, nested parts (`parentOf` on the organ); content for all 112 organs-system IDs (CY–DA, `reviewed: false`; asymmetric twins written by hand, `handWrittenTwins`), the synonyms and synonym sets per layer (`organs.sets.*`); region inheritance that settles chains (`inheritAll`). Labels are now for the topmost visible structure, anchored on the structure itself (DB, DC; below). The goldens cover 1,250 IDs; every change was on an organs-system ID and approved at DA. With the organ layers Off: no regression (perf-load, bench, main chunk 499.4 kB gzipped).
-
-**M16 note (2026-12-03, session CT; the full rewrite for the organs is M19's).** `SPEC-organs.md` (M16–M19) adds the first non-musculoskeletal system and wins over the three earlier specs. M16 (plan `docs/PLAN-milestone-16.md`) registered the **organs** system minimally (plan decision 1: two layers, `organs` and `membranes`, IDs and meshes but no content until M17): collection 8 audited (`assets/audit/organs.json`, `REPORT-organs.md`) and mapped (`content/organ-ids.json`: 112 IDs, 103 with a mesh; whole/part policies for the liver segments and the stomach mucosa), a generic curve stage in `build_layer.py` (`build.json` `curves`, 8 sides, `npm run test:blender`), both layers built and committed, region `admits` (which systems a fine region takes) and 7 cavity regions admitting the organs only (mediastinum, pleural cavities, upper and lower abdominal cavity, retroperitoneum, pelvic cavity; the perineum admits the musculoskeletal system only, by the user's choice), the organs' `located_in`, and the region picker's Surface / Inside switch. The goldens now cover 1,250 IDs. The sections below still describe the build as at M15 except where they name M16.
+**The organs phase in one paragraph.** M16 audited and mapped Z-Anatomy's collection 8, built the organs and membranes layers (with a generic curve stage in the Blender build), gave body regions an `admits` list and seven cavity regions, and placed the organs in them. M17 gave the organs their relationships (five authored edge types and `adjacent_to`, measured from geometry), tier rules, panels, tree, presets and content for all 112 IDs, and made the labels follow what is visible. M18 added cross-sections over every layer. M19 prepared a device bench (the links in its plan; the user couldn't run it, so the desktop budget stays 1.5 M and the caps stay as M18 drew them), extended the accessibility tests to the new UI, and rewrites this file and `docs/ADDING-A-SYSTEM.md`.
 
 **Contents.** 1 What the app is · 2 Systems, layers and kinds · 3 What a new system needs · 4 Descriptor reference · 5 Edge types · 6 Model source and pipeline · 7 Loading and rendering · 8 Content formats · 9 Selection, tiers, panels, search · 10 Colour · 11 Body regions · 12 Measured performance · 13 Where the build differs from the specs · 14 Known bugs and loose ends · 15 Folder layout
 
@@ -16,9 +12,9 @@ Rewritten for the platform on 2026-11-29 (M15 session CI). It describes the buil
 
 ## 1. What the app is
 
-A static browser app (Vite, React, three.js, zustand) showing a 3D atlas of the adult human musculoskeletal system: **1,138 structures** (206 bones, 32 teeth, 408 muscles, 129 muscle parts, 302 ligaments, 61 cartilages, discs and menisci), of which 1,072 have a mesh, plus 697 origin/insertion patches. Every structure has a content file (front matter plus a 40–80-word summary, all `reviewed: false`).
+A static browser app (Vite, React, three.js, zustand) showing a 3D atlas of the adult human body: **1,250 structures** in two systems. The **musculoskeletal** system has 1,138 (206 bones, 32 teeth, 408 muscles, 129 muscle parts, 302 ligaments, 61 cartilages, discs and menisci), 1,072 of them with a mesh, plus 697 origin/insertion patches. The **organs** system has 112 (30 organs, 29 organ parts, 38 ducts, 10 glands, 5 membranes: the respiratory, digestive, urinary and endocrine organs and the peritoneal and pleural membranes), 103 with a mesh. Every structure has a content file (front matter plus a summary, all `reviewed: false`).
 
-You can select a structure, show its related structures in two tiers, isolate groups and body regions, turn layers On, Ghost or Off, peel muscles by depth, hide structures, search, read the info panel, colour bones by region, show labels, explode joints, take screenshots and share links. Everything is in the URL. It works by keyboard and touch, passes axe-core (WCAG 2.2 A/AA) on every UI state, and runs on a PC and an iPhone at the display's frame rate.
+You can select a structure, show its related structures in two tiers, isolate groups and body regions, turn layers On, Ghost or Off, peel muscles by depth, hide structures, cut the body with a section plane, search, read the info panel, colour bones by region, show labels, explode joints, take screenshots and share links. Everything is in the URL. It works by keyboard and touch and passes axe-core (WCAG 2.2 A/AA) on every UI state, the organs' and sections' included (M19 DK). The musculoskeletal layers run on a PC and an iPhone at the display's frame rate (M14); the organs and sections on devices are not measured (M19's bench was skipped, §12).
 
 The geometry is Z-Anatomy's `Startup.blend` (commit `71919ee`), built offline in Blender (`bpy` as a Python module) into compressed glTF files that are committed to `public/models/`. Nothing runs on a server: GitHub Pages serves `dist/`.
 
@@ -28,55 +24,58 @@ The geometry is Z-Anatomy's `Startup.blend` (commit `71919ee`), built offline in
 
 | Term | What it is | Today | Where |
 | --- | --- | --- | --- |
-| **System** | A body system: a group header in the Layers panel and the sidebar, its own edge types and presets, one sidebar tree chunk | `musculoskeletal` (the fixture adds `demo`) | `src/systems/<system>/system.ts`, `edges.ts`, `content.ts` |
-| **Layer** | One toggle (On / Ghost / Off), one set of model files, one content folder, one search index | `bones` (eager), `cartilage`, `ligaments`, `muscles` (lazy) | `src/systems/<system>/<layer>/{layer,content}.ts`, `build.json` |
-| **Kind** | A type of structure inside a layer: its tier rules, panel, search fields, nouns | bones: `bone`, `tooth`; muscles: `muscle`, `muscle_part`; ligaments: `ligament`; cartilage: `cartilage`, `disc`, `meniscus` | `KindDescriptor` in the layer's `layer.ts`, `KindContent` in its `content.ts` |
+| **System** | A body system: a group header in the Layers panel and the sidebar, its own edge types and presets, one sidebar tree chunk | `musculoskeletal`, `organs` (the fixture adds `demo`) | `src/systems/<system>/system.ts`, `edges.ts`, `content.ts` |
+| **Layer** | One toggle (On / Ghost / Off), one set of model files, one content folder, one search index | musculoskeletal: `bones` (eager), `cartilage`, `ligaments`, `muscles`; organs: `organs`, `membranes` (all lazy but the bones) | `src/systems/<system>/<layer>/{layer,content}.ts`, `build.json` |
+| **Kind** | A type of structure inside a layer: its tier rules, panel, search fields, nouns | bones: `bone`, `tooth`; muscles: `muscle`, `muscle_part`; ligaments: `ligament`; cartilage: `cartilage`, `disc`, `meniscus`; organs: `organ`, `organ_part`, `duct`, `gland`; membranes: `membrane` | `KindDescriptor` in the layer's `layer.ts`, `KindContent` in its `content.ts` |
 | **Overlay** | Extra geometry drawn for a layer's structures, not selectable | `attachments` (the muscles' patches) | `LayerDescriptor.overlays`, an extra file in the layer's `build.json` |
-| **Body regions** | A platform feature, not a system: 35 fine regions (10 coarse) with `located_in` membership | | `src/systems/regions.ts`, §11 |
+| **Body regions** | A platform feature, not a system: 42 fine regions (10 coarse) with `located_in` membership; a fine region's `admits` says which systems it takes | 7 cavity regions admit the organs only; walls, back and limbs the musculoskeletal system only | `src/systems/regions.ts`, `content/regions/`, §11 |
+| **Section** | A platform feature: one clipping plane through every layer, with caps | transverse, sagittal, coronal or Match view | `src/state/section.ts`, `src/scene/sectionClip.ts`, §7, §9 |
 
 Every descriptor has **two halves**, so zod and the schemas stay out of the main chunk:
 
 - **Runtime half** (`layer.ts`, `system.ts`, `edges.ts`; main chunk, data and small pure functions only): listed in `src/systems/registered.ts` (`SYSTEMS`, `REGISTRY`, `REGIONS`). Every lookup the app makes goes through `src/systems/registry.ts` (`LayerId`, `LAZY_LAYERS`, `EAGER_LAYER`, `layerByCode`, `DEFAULT_MODES`, `PRESETS`, `EDGE_TYPES`, `kindDescriptor`, `tierWording`, …).
 - **Authoring half** (`content.ts` per layer and per system, `build.json`): listed in `src/systems/registry.content.ts` (`CONTENT_REGISTRY`, `SYSTEM_CONTENT`). Read only by validation, the content compilers, the Vite plugins and the build scripts.
 
-**Registry isolation.** `tests/registryIsolation.test.ts` fails on a layer or kind ID (a quoted literal, a literal type, or a layer ID used as a property name) anywhere in `src/` or `scripts/` outside `src/systems/**`. Its allowlist, `tests/registry-allowlist.json`, has **no file entries** since M15 CF. Four `otherVocabulary` entries stay, because those words aren't layer or kind names: the colour mode `"bone"`, the three.js material name `"bone"`, the migration record's `bones` field and the `section-muscles` test ID.
+**Registry isolation.** `tests/registryIsolation.test.ts` fails on a layer or kind ID (a quoted literal, a literal type, or a layer ID used as a property name) anywhere in `src/` or `scripts/` outside `src/systems/**`. Its allowlist, `tests/registry-allowlist.json`, has **no file entries** since M15 CF, and the organs added none. Four `otherVocabulary` entries stay, because those words aren't layer or kind names: the colour mode `"bone"`, the three.js material name `"bone"`, the migration record's `bones` field and the `section-muscles` test ID. (`organs` is both a system and a layer ID, so a script's option can't use it as a value: M19 DI's bench list is `DEVICE=m19`.)
 
-**The fixture** (`tests/fixtures/systems/`) proves the registry is enough: a system `demo` with one layer `widgets` (code `w`, 12 generated boxes, two edge types of its own, tier rules, a panel, a `byKind` tree, a preset that isolates a group, a transitive tier 2, a search index, region chunking, a generator `build.json`). `vite build --mode fixture` swaps `registered.ts` for `tests/fixtures/systems/registry.ts` and builds `dist-fixture/`; Playwright's `fixture` project serves it on port 4175. No file outside the fixture folder names it.
+**The fixture** (`tests/fixtures/systems/`) proves the registry is enough: a system `demo` with one layer `widgets` (code `w`, 12 generated boxes, two edge types of its own, tier rules, a panel, a `byKind` tree, a preset that isolates a group, "Springs in section" (a preset with a region and a section), a transitive tier 2, a search index, region chunking, a generator `build.json`). `vite build --mode fixture` swaps `registered.ts` for `tests/fixtures/systems/registry.ts` and builds `dist-fixture/`; Playwright's `fixture` project serves it on port 4175. The fixture registry carries the real systems too, so a new real system changes the fixture's tests as well. No file outside the fixture folder names it.
 
-**Goldens** (`tests/golden/`: `tiers`, `panels`, `urls`, `search`, `tree`, `regions`, for all 1,138 IDs) pin the behaviour. `npm run golden` compares them; they are never rewritten without the user's approval. When a function moves, the harness's import changes, never the snapshot.
+**Goldens** (`tests/golden/`: `tiers`, `panels`, `urls`, `search`, `tree`, `regions`, for all 1,250 IDs) pin the behaviour. `npm run golden` compares them; they are never rewritten without the user's approval (the organs' entries were approved in M16 and M17). When a function moves, the harness's import changes, never the snapshot.
 
 ---
 
 ## 3. What a new system needs
 
-A checklist. `docs/ADDING-A-SYSTEM.md` (M15 CJ) gives the same steps in order, each with the fixture file that does it for `demo`.
+A checklist. `docs/ADDING-A-SYSTEM.md` gives the same steps in order, each with the fixture file that does it for `demo` (and the organs file to copy where the fixture shows too little). The organs phase (M16–M18) found most of what is listed below beyond M15's list.
 
 **Source and IDs**
-- [ ] An audit of the source collections, written by one script (counts, bounds, holes, modifiers, negative scale), with its report in `assets/audit/`. Never fan out a measuring job.
-- [ ] A mapping script in `src/systems/<system>/mapping/`: source objects → stable IDs (snake_case, `_left`/`_right`/none), kinds, parents, merges and exclusions. It writes the ID table (`IdRow`s: `id`, `name`, `latin`, `kind`, `layer`, `side`, `group`, `meshAvailable`, optional `parent`, `partType`, `parts`) and the mapping file (`map`: ID → source objects). Judgement calls are tables in the script plus `content/QUESTIONS.md` entries.
+- [ ] An audit of the source collections, written by one script (counts, bounds, holes, modifiers, negative scale, curves rebuilt at the chosen sides, whole-versus-part overlaps), with its report in `assets/audit/`. Never fan out a measuring job.
+- [ ] A mapping script in `src/systems/<system>/mapping/`: source objects → stable IDs, kinds, parents, merges, whole/part policies and exclusions. It writes the ID table (`IdRow`s: `id`, `name`, `latin`, `kind`, `layer`, `side`, `group`, `meshAvailable`, optional `parent`, `partType`, `parts`) and the mapping file (`map`: ID → source objects, `curves`). IDs are snake_case, and a sided ID **ends** in `_left` or `_right` (the side toggle, mirroring and the content check rely on it). Judgement calls are tables in the script plus `content/QUESTIONS.md` entries.
 
 **Descriptors**
-- [ ] `system.ts`: `id`, `label`, `edgeTypes` (in `edges.ts`), `presets`.
-- [ ] Per layer, `layer.ts`: `id`, a new one-letter `code` (never reused), `label`, `ghostOrder`, `colour`, `models` (`file`, `eager: false`, `chunking`), `contentChunk`, `defaultSetting: "off"`, `tree`, and `kinds` with `noun`, `labelPriority`, `searchFields`, `tiers`, `panel`, `chrome`.
-- [ ] Per layer, `content.ts`: `folder`, `build`, `searchChunk`, `idsFile`, and per kind a zod `schema`, `bodyWords` and an `edges` extractor; `rules`, `validate`, `derivedLists`, `patches` if needed.
-- [ ] The system's `content.ts` if edges come from files that aren't one structure's front matter, or if it has nodes that aren't structures (the joints).
-- [ ] One line each in `src/systems/registered.ts` (`SYSTEMS`, `REGISTRY`) and `src/systems/registry.content.ts` (`CONTENT_REGISTRY`, `SYSTEM_CONTENT`).
+- [ ] `system.ts`: `id`, `label`, `edgeTypes` (in `edges.ts`; a computed type that reaches another system's structures sets `shipsWithOwnSystem`), `presets` (a preset may set another system's layers as context, isolate a tree `group`, focus a `region` and set a `section`).
+- [ ] Per layer, `layer.ts`: `id`, a new one-letter `code` (never reused), `label`, `ghostOrder`, `colour`, `models` (`file`, `eager: false`, `chunking`), `contentChunk`, `defaultSetting: "off"`, `tree` (`byField` on an ID table field, with `sets` for group synonyms, is the organs'), and `kinds` with `noun` (distinct from every other kind's: "organ part", "muscle part"), `labelPriority`, `searchFields`, `tiers` (`transitive` follows walk a tree of ducts), `panel` (`links` with `groupBy: "layer"`), `chrome`, and `parentOf` for a kind drawn as its parts.
+- [ ] Per layer, `content.ts`: `folder`, `build`, `searchChunk`, `idsFile`, and per kind a zod `schema`, `bodyWords` and an `edges` extractor; `rules`, `validate`, `derivedLists`, `patches`, `handWrittenTwins` (left/right twins whose anatomy differs) if needed.
+- [ ] The system's `content.ts`: `sources` for edges that come from a file, not one structure's front matter (a parent's parts from the ID table, so tiers and nested selection know them before the content is written); `rules` (a derived type fed from a file, such as `adjacent_to`); `adjacency` if neighbours come from geometry; `nodes` for non-structures (the joints).
+- [ ] One line each in `src/systems/registered.ts` (`SYSTEMS`, `REGISTRY`) and `src/systems/registry.content.ts` (`CONTENT_REGISTRY`, `SYSTEM_CONTENT`). From that moment, tests that enumerate layers or systems change (about 25 unit tests and 4 e2e at M16), the URL's `layers=` gains the new codes, and `npm run check` fails on the goldens until the user approves the new IDs' entries.
 
 **Content**
-- [ ] `content/<folder>/<id>.md` for every ID: left and midline by hand (or by `content-writer` batches for 100+ files), right side by `npm run content:mirror`. `npm run validate-content` must pass.
-- [ ] Synonyms (`content/synonyms.json`) and depth (if the layer has a `depth` control).
+- [ ] `content/<folder>/<id>.md` for every ID: left and midline by hand (or by `content-writer` batches for 100+ files), right side by `npm run content:mirror` (twins in `handWrittenTwins` by hand on both sides). `npm run validate-content` must pass.
+- [ ] Synonyms (`content/synonyms.json`, with `groups` for named sets if the tree has `sets`) and depth (if the layer has a `depth` control).
 
 **Geometry**
-- [ ] `build.json` beside `layer.ts` (§4): source, files with LOD targets and size caps, decimation weights, cleanup, AO, compression. The drawn total must stay under 1.5 M triangles on desktop and 450 k on a phone (the governor caps or prompts above that, §11), so a new layer's budget is a decision for the spec.
+- [ ] `build.json` beside `layer.ts` (§4): source, files with LOD targets and size caps, decimation weights, cleanup (`holeMaxEdges` low enough to keep open ends that the anatomy needs: the organs use 16), AO, compression, and `curves` if the mapping holds curve objects (`npm run test:blender` tests the stage). The drawn total should stay under the budgets (1.5 M triangles desktop, 450 k phone; the governor caps or prompts above that, §11), so a new layer's budget is a decision for the spec.
 - [ ] `npm run build-models -- --layer <id>` (into `.cache/` by default), `npm run check-models`, then `--write-manifests` and commit the `.glb` files and manifests.
-- [ ] `npm run regions` to add the new structures' `located_in` edges (check the volumes first: QUESTIONS 140, the shoulder box reaches over the lung).
+- [ ] Body regions: add the system to the `admits` of every fine region it belongs in (a cavity that admits only it keeps its structures out of the walls; the picker then shows Inside views for it with no extra work), then `npm run regions` for the `located_in` edges. Structures without a mesh inherit (`inheritAll`).
+- [ ] `npm run adjacency` if the system has `adjacency`: commit the edge file and an overrides file (it may be empty), and put every missing sanity pair in `content/QUESTIONS.md`.
 
 **Checks**
-- [ ] Colours: the new layer's `colour` must pass `tests/colourVision.test.ts`, which builds every pair from the registry (ΔE2000 ≥ 8 under normal vision, deuteranopia and protanopia). The proposed vessel, nerve and organ colours are in `tests/fixtures/future-colours.json` (§10).
-- [ ] The isolation test (no layer or kind ID outside `src/systems/**`).
+- [ ] Colours: the new layer's `colour` must pass `tests/colourVision.test.ts`, which builds every pair from the registry (ΔE2000 ≥ 8 under normal vision, deuteranopia and protanopia), and leave room for the future systems' proposals (`tests/fixtures/future-colours.json`, §10).
+- [ ] The isolation test (no layer or kind ID outside `src/systems/**`; a system named like one of its layers is caught too).
+- [ ] Nothing per system for labels, picking, sections or the hole report: a layer drawn by the shared batches is clipped, capped and picked through the section (a new batch material must call `clipWithSection`), and the hole report reads the manifest's `cleanup` rows.
 - [ ] The goldens cover every ID, so they grow: check the old IDs' entries are unchanged, then write the new ones with the user's approval.
 - [ ] `npm run docs:tables` to regenerate the edge type table (§5); `npm run check` fails until you do.
-- [ ] `npm run check`, the Playwright suite (both projects), `npm run perf-load` and the main-chunk size.
+- [ ] `npm run check`, the Playwright suite (**both projects, in the session that registers the system**), `npm run perf-load`, `npm run bench-container` (`EVERY=1`) and the main-chunk size.
 
 ---
 
@@ -114,7 +113,7 @@ Types: `src/systems/types.ts` (runtime), `src/systems/contentTypes.ts` (authorin
 | `colour.material` | The layer's sRGB colour | `layerColour` → the batches' materials, `src/ui/Legend.tsx` |
 | `colour.keyLabel`, `colour.debug` | Legend entry name if not the label; M6's debug-view colour | `Legend.tsx`; `debugFacts` → `src/scene/DebugLayers.tsx` |
 | `colour.shades` | Named shades a part type can use (the muscles' `tendon`) | `partTypeShade`, `shadeOf` (`src/layers/softIds.ts`) |
-| `colour.dim` | Context dimming amount when related to another layer's focus (muscles 0.35) | `src/scene/dimming.ts` |
+| `colour.dim` | Context dimming amount when related to another layer's focus (muscles 0.35, organs 0.4) | `src/scene/dimming.ts` |
 | `colour.neverWith` | Layers it is never drawn with (their pairs are skipped) | `tests/lib/colourTable.ts` |
 | `models.file` | `public/models/<file>-<lod>.glb` | `src/layers/urls.ts`, `scripts/lib/model-checks.ts`, `build-plan.ts` |
 | `models.eager` | Loaded with the main chunk (one layer: bones), else the first time it isn't Off | `EAGER_LAYER`, `LAZY_LAYERS` → `Viewer.tsx`, `LayerScenes.tsx` |
@@ -124,7 +123,7 @@ Types: `src/systems/types.ts` (runtime), `src/systems/contentTypes.ts` (authorin
 | `defaultSetting` | On / Ghost / Off on a first visit | `DEFAULT_MODES` → `src/state/store.ts` |
 | `depth` | `{ stops, legacy? }`: the peel control (muscles) | `DEPTH_LAYER`, `depthStops` → `LayersPanel.tsx`, `url.ts`, `src/content/softRegistry.ts` |
 | `overlays` | `OverlaySpec[]`: `id`, `debugCode`, `file`, `colour.debug`, `when: "selected-tier"`, `debugManifest` | `OVERLAYS` → `LayerScenes.tsx` (`PatchScene`), `check-models`, the build plan |
-| `tree` | A `TreeSpec`: `hierarchy` (the eager layer), `regionCompartment`, `byJoint`, `byKind` or `byField` (M17 CU: an ID table field's values → structure → parts, a structure listed under each of its values), with `root { label, name, order }` | `src/tree/build.ts`, `TREE_ROOTS`, `EAGER_TREE`, `src/content/searchDocuments.ts` |
+| `tree` | A `TreeSpec`: `hierarchy` (the eager layer), `regionCompartment`, `byJoint`, `byKind` or `byField` (M17 CU: an ID table field's values → structure → parts, a structure listed under each of its values), with `root { label, name, order }`; `byField` takes `values` (tree order, labels), `other` (where a structure with no value goes) and `sets` (the root holds the group synonyms' sets, `<layer>.sets.<name>`, M17 DA) | `src/tree/build.ts`, `TREE_ROOTS`, `EAGER_TREE`, `src/content/searchDocuments.ts` |
 | `searchStopWords` | Generic words beyond the first kind's noun (none today) | `src/content/search.ts` |
 | `kinds` | `KindDescriptor[]` | below |
 
@@ -134,7 +133,7 @@ Types: `src/systems/types.ts` (runtime), `src/systems/contentTypes.ts` (authorin
 | --- | --- | --- |
 | `id`, `label` | Kind ID; the panel's type badge | `kindDescriptor`, `layerOfKind`; `src/panel/model.ts` |
 | `sideInName` | `false` where the name says the side (teeth) | `src/content/names.ts`, `placeholder.ts`, `panel/model.ts` |
-| `noun` | `{ one, many }` for counts; the first kind's noun is a search generic word | `kindNoun`, `countKind`, `announce.ts`, `search.ts`, `src/content/validate.ts` |
+| `noun` | `{ one, many }` for counts; the first kind's noun is a search generic word. Kinds with the same noun are counted together (a tooth is a bone), so a new kind's noun must not collide: M19 DK renamed the muscle part's "part" to "muscle part" beside the organs' "organ part" | `kindNoun`, `countKind`, `announce.ts`, `search.ts`, `src/content/validate.ts` |
 | `labelPriority` | Lower first: the labels' focus layer, the announcements' count order | `COUNT_ORDER`, `LABEL_ORDER`, `src/scene/labels.ts` |
 | `searchFields` | Which of `name`, `common`, `synonyms`, `latin`, `fdi` its search documents fill | `src/content/searchDocuments.ts` |
 | `parentOf` | `{ childKind, selection: "nested", maxParts, via }`: a click selects the parent, then the part | `resolveClick`, `src/scene/isolation.ts`, `labels.ts`, `src/tree/build.ts`, `Tooltip.tsx`, `maxPartsOf` |
@@ -153,6 +152,8 @@ Types: `src/systems/types.ts` (runtime), `src/systems/contentTypes.ts` (authorin
 | `membershipFile` | `assets/build/located-in.json` (written by `npm run regions`) | `scripts/regions/membership.ts`, `index-plugin.ts`, `validate-content` |
 | `volumesFile` | `assets/build/region-volumes.json` (written by `npm run regions:volumes`) | `scripts/regions/volumes.ts`, `index-plugin.ts`, `validate-content` |
 
+A fine region's `admits` (M16 CP, `SPEC-organs.md` §5.2) is authored in `content/regions/regions.json`, not in a descriptor: the system IDs whose structures membership may place in it (left out: every system). Read only by `src/regions/membership.ts`, and by the picker's Inside views (`notAdmitting` in `src/regions/bodyMap.ts`: a region the eager system isn't admitted to lies inside). A section locked to a region uses that region's box from the index (`regionBounds`), so a new region needs nothing for sections.
+
 ### `LayerContent` (`content.ts`, authoring half)
 
 | Field | What | Read by |
@@ -170,7 +171,7 @@ Types: `src/systems/types.ts` (runtime), `src/systems/contentTypes.ts` (authorin
 | `handWrittenTwins` | M17 CY: side-free keys of left/right twins whose anatomy differs (the lungs, the main bronchi…); both sides are written by hand, `content:mirror` and the mirror check skip them, and each key must be a left/right pair in the ID tables. A right-side ID with no left twin (the right middle lobe) is also written by hand | `scripts/content/mirror.ts`, `softValidate.ts` |
 | `patches` | The overlay's patches, shipped in the content chunk for the tints | `softCompile.ts`, `readLayerPatches` |
 
-`KindContent`: `schema` (zod, strict), `bodyWords` (`{ min, max }`), `edges` (front matter → edges), `validate` (one entry's cross-file checks, given an `EntryCheck`). `SystemContent`: `id`, `sources` (edges from JSON files, each with its `where`), `nodes` (non-structure graph nodes: the 404 joints), `rules` (run after every layer's rules), `adjacency` (M17 CV: what `npm run adjacency` measures for the system: source layers, files, thresholds, the report's sanity checks). The organs' system rule `adjacentTo` turns the measured file into `adjacent_to` edges (M17 CW). Its `sources` give each organ part's `part_of_organ` from `content/organ-ids.json` (M17 CX), so the tiers and nested selection know an organ's parts before its file is written.
+`KindContent`: `schema` (zod, strict), `bodyWords` (`{ min, max }`), `edges` (front matter → edges), `validate` (one entry's cross-file checks, given an `EntryCheck`). `SystemContent`: `id`, `sources` (edges from JSON files, each with its `where`), `nodes` (non-structure graph nodes: the 404 joints), `rules` (run after every layer's rules), `adjacency` (M17 CV, an `AdjacencySpec`: `sources` (the layers measured), `out`, `report`, `overrides` (repository paths), `distance` (default 4 mm), `share` (5 %), `samples` (4,000), and `checks`, the report's sanity pairs, each with `absent` for a structure that isn't built or the `question` that records a miss). The organs' system rule `adjacentTo` turns the measured file into `adjacent_to` edges (M17 CW). Its `sources` give each organ part's `part_of_organ` from `content/organ-ids.json` (M17 CX), so the tiers and nested selection know an organ's parts before its file is written.
 
 ### `build.json` (beside `layer.ts`; schema `src/systems/buildSchema.ts`)
 
@@ -182,7 +183,7 @@ Two shapes, chosen by `source`. Every key the Blender build reads is required (n
 | `files[]` | The layer's own file first (`overlay: null`), then its overlays'. Each: `stem`, `overlay`, `lods.{high,low}.{targetTris, maxMiB, alpha}`; Blender only: `mapKey` (key of the mapping file), `minTris` (per-object floor), `weights` (the first match of `kind`, `groupHas` or `idPrefix` wins, else 1), `aoMinSpread` |
 | `chunking` | Must equal `models.chunking` |
 | `compress.vp` | gltfpack position bits (14 everywhere) |
-| `cleanup` | `mergeDist` (1e-6 m), `holeMaxEdges` (100), `bboxTol` (1e-4 m, the bounds assertion), `orient` (`"volume"` or `"volume+ao"`) |
+| `cleanup` | `mergeDist` (1e-6 m), `holeMaxEdges` (100 for the musculoskeletal layers, 16 for the organs and membranes, so tube ends and orifices stay open), `bboxTol` (1e-4 m, the bounds assertion), `orient` (`"volume"` or `"volume+ao"`) |
 | `ao` | `method` (`cycles`, falling back to `raycast`), `scope` (`object` or `layer`), `samples`, `distance`, `flipBelow` (set exactly with `volume+ao`) |
 | `material` | The material the AO bake assigns (files are exported without materials) |
 | `curves` | Optional, Blender only (M16 CO; `buildConfigErrors` rejects it on a generator): the curve stage. `sides` (round bevel), `maxAngle` (degrees of turn per length segment), `cap` (triangles per object: coarser angles, then fewer sides), `fillCaps`, `boundsTol` (m, added to `bboxTol` for a curve's bounds: the bevel change). Curve objects are rebuilt in memory by the M15 spike's rules (`pipeline_lib.py`) before extraction; an object (profile) bevel keeps its profile. Absent: a curve object in the mapping fails the build. Tested on synthetic curves by `npm run test:blender` (`scripts/blender/test_curve_stage.py`) |
@@ -231,15 +232,15 @@ Notes:
 
 ## 6. Model source and pipeline
 
-- **Source:** Z-Anatomy `Startup.blend` (https://github.com/Z-Anatomy/Models-of-human-anatomy, commit `71919ee`), fetched into `.cache/z-anatomy/` by `scripts/setup-blender.sh`, with `bpy==5.3.0` (Python 3.13). Bones come from `1: Skeletal system`; soft tissue from `3: Joints`, `4: Muscular system`, the cartilage meshes in `1`, and the patches in `2: Muscular insertions`. Collections 5–9 are audited, not used (`STATUS-M10.md` §9, `assets/audit/REPORT-body-systems.md`).
+- **Source:** Z-Anatomy `Startup.blend` (https://github.com/Z-Anatomy/Models-of-human-anatomy, commit `71919ee`), fetched into `.cache/z-anatomy/` by `scripts/setup-blender.sh`, with `bpy==5.3.0` (Python 3.13). Bones come from `1: Skeletal system`; soft tissue from `3: Joints`, `4: Muscular system`, the cartilage meshes in `1`, and the patches in `2: Muscular insertions`; the organs and membranes from `8: Visceral systems` (M16). Collections 5, 6, 7 and 9 are audited, not used (`STATUS-M10.md` §9, `assets/audit/REPORT-body-systems.md`); 5 and 7 (vessels, nerves) are the curve spike's subject.
 - **Licence:** Z-Anatomy is CC BY-SA 4.0 (Gauthier Kervyn and Marcin Zielinski); its meshes come from BodyParts3D, © The Database Center for Life Science, CC BY-SA 2.1 Japan (the bone spec said CC BY 4.0; the app credits it as Z-Anatomy does). Share-alike applies to everything built from the meshes. `public/ATTRIBUTION.md` names the collections and files.
 - **Source facts:** metres, Z up, facing −Y; the exporter's Y-up conversion gives the spec's Y up, facing +Z. Vertebrae, ribs and sternum have object scale 10; 119 left bones (and 739 soft objects) are linked duplicates with negative scale, so every object's mesh is made single-user, the world transform applied, and the winding flipped where the determinant is negative.
 - **Audits:** `scripts/blender/audit_source.py` → `assets/audit/z-anatomy.json`, `REPORT.md` (bones); `audit_soft_tissue.py` → `soft-tissue.json`, then `src/systems/musculoskeletal/mapping/classify_soft_tissue.py` → `REPORT-soft-tissue.md` (`npm run audit-soft`). The source has **no articular cartilage** (the user went on without it). Organs (M16 CL): `src/systems/organs/mapping/audit_organs.py` → `assets/audit/organs.json`, `REPORT-organs.md` (`npm run audit-organs`; `--report-only` rewrites the report without Blender).
-- **Mapping** (`src/systems/musculoskeletal/mapping/`, since M15 CF): `generate_ids.py` (`npm run ids` → `content/ids.json`, `assets/mapping/source-to-id.json`: 238 IDs, 234 meshes, the 4 wisdom teeth missing, the sternum joined from three objects) and `generate_soft_ids.py` (`npm run soft-ids` → `content/soft-ids.json`, `assets/mapping/soft-to-id.json`: 900 IDs, 838 mapped, 23 discs merged with their nucleus pulposus, 4 IDs without a mesh, 15 structures missing with no ID, 269 source objects excluded; parts only where the source splits a muscle, meshes never cut). Judgement calls: tables in the scripts, QUESTIONS 37–62.
-- **Build** (M15 CE): `npm run build-models [-- --layer <id>] [-- --ao raycast] [-- --write-manifests]` (`scripts/build-models.sh`) loops over the registry: the plan (`scripts/models/build-plan.ts`), one `build_layer.py` run for every Blender layer (its steps in `pipeline_lib.py`, which holds no constants), `compress-models.sh` per layer (`gltfpack -cc -kn -kv -vp <compress.vp>`, with `split-regions.ts` first for a chunked layer), then `check-models`. Per file: evaluated mesh × world matrix, winding fixed, merge by distance, loose and duplicate geometry deleted, holes up to 100 edges filled, orientation by signed volume (and by AO for the soft layers), origin to the bounds centre (origin only), **world bounds asserted against the audit within 1e-4 m**, AO baked into `COLOR_0` (Cycles, per object), decimation per object to the LOD budgets, `.glb` export with one node per ID. Output goes to `.cache/build/` unless `BUILD`, `OUT` or `MANIFESTS` say otherwise; all four layers take about 8 minutes.
-- **Parity** (M15 CC): `npm run models:parity -- <dir>` compares a rebuild with the committed files (names, order, triangles, bounds ≤ 0.01 mm, manifests, `check-models` output). A full rebuild from `build.json` matches the committed files; six files are byte-identical and the rest differ only in Cycles AO noise on three nodes. **The committed models and manifests haven't changed since M7** (the bones' since M1).
+- **Mapping** (`src/systems/musculoskeletal/mapping/`, since M15 CF): `generate_ids.py` (`npm run ids` → `content/ids.json`, `assets/mapping/source-to-id.json`: 238 IDs, 234 meshes, the 4 wisdom teeth missing, the sternum joined from three objects) and `generate_soft_ids.py` (`npm run soft-ids` → `content/soft-ids.json`, `assets/mapping/soft-to-id.json`: 900 IDs, 838 mapped, 23 discs merged with their nucleus pulposus, 4 IDs without a mesh, 15 structures missing with no ID, 269 source objects excluded; parts only where the source splits a muscle, meshes never cut). Judgement calls: tables in the scripts, QUESTIONS 37–62. The organs (`src/systems/organs/mapping/generate_organ_ids.py`, `npm run organ-ids`, no Blender) → `content/organ-ids.json`, `assets/mapping/organ-to-id.json`: 112 IDs, 103 mapped, 39 of them curve objects (the bronchial tree and the ducts), 4 IDs without a mesh (the ileum, caecum, rectum and anal canal: not in the source) and 1 structure missing with no ID (the larynx), 18 source objects excluded (the male genital organs and the urethra: the system models a neutral body, spec §3; the whole liver; lettering and anchors); two whole/part policies (`WHOLE_PART`: the liver drawn as its 8 segments, the stomach and its mucosa both kept). The spleen is lymphoid, a later system (QUESTIONS 155). Judgement calls: QUESTIONS 141–153.
+- **Build** (M15 CE): `npm run build-models [-- --layer <id>] [-- --ao raycast] [-- --write-manifests]` (`scripts/build-models.sh`) loops over the registry: the plan (`scripts/models/build-plan.ts`), one `build_layer.py` run for every Blender layer (its steps in `pipeline_lib.py`, which holds no constants), `compress-models.sh` per layer (`gltfpack -cc -kn -kv -vp <compress.vp>`, with `split-regions.ts` first for a chunked layer), then `check-models`. Per file: evaluated mesh × world matrix, winding fixed, merge by distance, loose and duplicate geometry deleted, holes up to 100 edges filled, orientation by signed volume (and by AO for the soft layers), origin to the bounds centre (origin only), **world bounds asserted against the audit within 1e-4 m**, AO baked into `COLOR_0` (Cycles, per object), decimation per object to the LOD budgets, `.glb` export with one node per ID. Output goes to `.cache/build/` unless `BUILD`, `OUT` or `MANIFESTS` say otherwise; all four musculoskeletal layers take about 8 minutes. **The curve stage** (M16 CO): with a `curves` block in `build.json`, every curve object in the mapping is rebuilt in memory before extraction by the curve spike's rules (`pipeline_lib.py`: round bevel at `sides` 8, at most `maxAngle` of turn per length segment, a per-object triangle `cap`, filled end caps), and its bounds are checked with `boundsTol` added; without one, a curve in the mapping fails the build. `npm run test:blender` runs the stage on synthetic curves. The organs (39 curves) and membranes were built this way in M16.
+- **Parity** (M15 CC): `npm run models:parity -- <dir>` compares a rebuild with the committed files (names, order, triangles, bounds ≤ 0.01 mm, manifests, `check-models` output). A full rebuild from `build.json` matches the committed files; six files are byte-identical and the rest differ only in Cycles AO noise on three nodes. **The committed musculoskeletal models and manifests haven't changed since M7** (the bones' since M1); the organs' and membranes' were added in M16 and haven't changed since.
 - **Adjacency** (M17 CV, `SPEC-organs.md` §6.3): `npm run adjacency` (`scripts/adjacency/compute.ts`, lib `scripts/lib/adjacency.ts`) reads every layer's committed high-LOD model (no Blender) and, for each system whose content half has `adjacency`, measures every structure in its source layers against every structure in every layer: a neighbour when its surface lies within 4 mm of at least 5 % of up to 4,000 strided vertices (three-mesh-bvh closest point; a pair of two sources both ways, kept if either passes; a structure and its own part not measured). Hand overrides with reasons; the report has the spec's sanity table, with the nearest miss for a missing pair. The organs: `assets/build/adjacency-organs.json` (818 pairs), `REPORT-adjacency.md`, about 5 s; `-- --check` is in `npm run check`. CW feeds the pairs into the graph as `adjacent_to`.
-- **Curve spike** (M15 CG–CH, nothing shipped): `scripts/blender/rebuild_curves.py` re-tessellates the vessels and nerves (collections 5 and 7: 903 bevelled curves, 4.8 M triangles at the source's 12 sides) with adaptive length (≤ 10° per segment), a 10k-triangle cap per object and closed ends. Whole body, measured: 0.93 M / 1.19 M / 1.67 M triangles at 6 / 8 / 12 sides; projected packed size 4.2 / 5.1 / 6.5 MB (from the left upper limb, exported and packed: 136 objects, 0.61 MB at 8 sides). **The user chose 8 sides.** Report and screenshot pairs: `assets/audit/REPORT-curve-spike.md`, `assets/audit/curve-spike/`.
+- **Curve spike** (M15 CG–CH, nothing shipped): `scripts/blender/rebuild_curves.py` re-tessellates the vessels and nerves (collections 5 and 7: 903 bevelled curves, 4.8 M triangles at the source's 12 sides) with adaptive length (≤ 10° per segment), a 10k-triangle cap per object and closed ends. Whole body, measured: 0.93 M / 1.19 M / 1.67 M triangles at 6 / 8 / 12 sides; projected packed size 4.2 / 5.1 / 6.5 MB (from the left upper limb, exported and packed: 136 objects, 0.61 MB at 8 sides). **The user chose 8 sides**, which the curve stage uses. Report and screenshot pairs: `assets/audit/REPORT-curve-spike.md`, `assets/audit/curve-spike/`.
 
 ---
 
@@ -253,7 +254,10 @@ Notes:
 | muscles | 477 | 799,750 | 229,800 | 4.62 MB | 1.61 MB | 0.285 mm (low) |
 | ligaments | 300 | 119,938 | 39,934 | 0.85 MB | 0.44 MB | 0.019 mm |
 | cartilage | 61 | 79,965 | 29,976 | 0.44 MB | 0.20 MB | 0.004 mm |
-| **four layers** | 1,072 | **1,499,634** (budget 1.5 M) | **449,623** (budget 450 k) | 8.50 MB | 3.16 MB | |
+| **four musculoskeletal layers** | 1,072 | **1,499,634** (budget 1.5 M) | **449,623** (budget 450 k) | 8.50 MB | 3.16 MB | |
+| organs | 98 | 249,974 | 75,230 | 1.28 MB | 0.46 MB | 0.009 mm |
+| membranes | 5 | 60,000 | 17,996 | 0.28 MB | 0.09 MB | 0.009 mm |
+| **every layer** | 1,175 | **1,809,608** (over 1.5 M: the governor caps on desktop, §11) | **542,849** (over 450 k: a phone holds layers until a region is chosen) | 10.06 MB | 3.71 MB | |
 | attachments (patches) | 697 | 149,676 | 49,772 | 1.29 MB | 0.79 MB | 0.010 mm |
 
 Each node is named by its ID, with one unnamed child holding the quantised mesh. `npm run check-models` checks every file (real and fixture): names exactly the `meshAvailable` IDs (and the patch keys), size and triangle budgets from `build.json` (±15 %), and every node's world bounds against its manifest within 1 mm. Patches load only while a muscle is at tier 1 or 2.
@@ -270,15 +274,16 @@ Each node is named by its ID, with one unnamed child holding the quantised mesh.
 - **Picking:** one ray against every layer's solid batch (three-mesh-bvh), nearest hit wins; ghosts and hidden structures aren't pickable; tiny structures (radius < 2 cm) get screen-space hit areas (22 px touch, 6 px mouse; `src/scene/pick.ts`).
 - **Outlines:** inverted hulls sharing the batch's buffers (`src/scene/outline.ts`): 3 px selection, 1.5 px hover; a selected muscle outlines each part.
 - **Lighting:** one key light, `RoomEnvironment`, baked AO remapped by `AO_FLOOR` (`src/scene/material.ts`). No shadows.
-- **Draw calls:** 2 for the skeleton, 4 with every layer solid, 9–10 at a muscle's tier 2 with antagonists. Budget < 20.
+- **Draw calls:** 2 for the skeleton, 4 with the musculoskeletal layers solid, 6 with every layer, 9–11 at a muscle's tier 2 with antagonists (11 with every layer and a section). Budget < 20. A section adds none.
+- **Cross-sections** (M18, `src/scene/sectionClip.ts`, `Section.tsx`): one plane, shared by every batch material through one clipping-plane array (`SECTION_PLANES`, empty while Off, so with the section Off the shaders are exactly M17's). Each material is registered with `clipWithSection(material, role)`: `cap` (the solid batches: double-sided only while a section is on), `clip` (ghosts, patches, the fixture, debug) or `outline` (the hulls, with a polygon offset while on). Back faces seen through the cut are the **caps**: moved onto the plane along the view ray (so the role patterns continue across them), lit with the plane's normal, no AO, the structure's colour × 0.4 (`CAP_SHADE`). No stencil: where a mesh is open (45 structures, `assets/build/REPORT-sections.md`), a cut shows the far inner wall through the hole (QUESTIONS 158; stencil capping is M19 DJ's decision). The plane comes from `sectionPlaneOf` (`src/state/selection.ts`): the mode's direction from its 0 end across the focused region's box while locked to it, else the whole body's.
 - **Missing meshes:** the 4 wisdom teeth and the patellar ligament and articularis genus (each side) show a "No 3D model" note; the 58 muscles with parts are drawn as their parts.
-- **Debug:** `?debug` (bounds check, layer timings, `data-*` attributes, `window.__viewer`), `?debug&layers=all` (M6's flat-colour view), `?debug&regions[=key]`, `?debug&budget=<n>`, `?debug&labelmax=<n>`, `?bench`.
+- **Debug:** `?debug` (bounds check, layer timings, `data-*` attributes, `window.__viewer` with the section hooks `section()`, `setSection(cut)`, `pixel(x, y)`, `cutPoint(id)`, `box(id)`), `?debug&layers=all` (M6's flat-colour view), `?debug&regions[=key]`, `?debug&budget=<n>` (also `?bench&budget=<n>` since M19 DI, for the device bench), `?debug&labelmax=<n>`, `?bench`.
 
 ---
 
 ## 8. Content formats
 
-Schemas are each kind's `KindContent.schema` (zod, strict; shared pieces in `src/content/schema.ts` and `softSchema.ts`, the bones' own in `src/systems/musculoskeletal/bones/schema.ts`). `npm run validate-content` enforces them, the cross-file rules (`validate` on the kinds and layers) and the graph checks, and prints the edge counts. Left and midline files are written by hand; `npm run content:mirror` writes the right side; validation fails if they drift.
+Schemas are each kind's `KindContent.schema` (zod, strict; shared pieces in `src/content/schema.ts` and `softSchema.ts`, the bones' own in `src/systems/musculoskeletal/bones/schema.ts`). `npm run validate-content` enforces them, the cross-file rules (`validate` on the kinds and layers) and the graph checks, and prints the edge counts. Left and midline files are written by hand; `npm run content:mirror` writes the right side; validation fails if they drift. Twins whose anatomy differs (the lungs, the superior lobes, the main, inferior lobar, anterior and medial basal bronchi) are a layer's `handWrittenTwins`, written by hand on both sides.
 
 | Kind(s) | Folder | Front matter (beyond `id`, `name`, `latin`, `commonName`, `side`, `kind`, `clinicalNote`, `reviewed`) | Body |
 | --- | --- | --- | --- |
@@ -287,6 +292,11 @@ Schemas are each kind's `KindContent.schema` (zod, strict; shared pieces in `src
 | muscle_part | `content/muscles/` (129) | `partType`, `parent`, `alsoServes`, `origin`/`insertion` (or `"inherit"`), `actions`, `innervation?` | 20–60 |
 | ligament | `content/ligaments/` (302) | `joint` (null for an allow-listed set), `connects`, `functions` | 40–80 |
 | cartilage, disc, meniscus | `content/cartilage/` (61) | `joint`, `attachedTo`, `functions` | 40–80 |
+| organ | `content/organs/` (30) | `organSystem` (the ID table's `group` list), `parts`, `continuousWith`, `drainsInto`, `functions` | 40–80 |
+| organ_part | `content/organs/` (29) | `partType` (lobe, segment, layer, portion, band), `parent`, `continuousWith?`, `functions` | 20–60 |
+| duct | `content/organs/` (38) | `organSystem`, `branchesFrom`, `drainsInto?`, `continuousWith?`, `functions` | 20–60 |
+| gland | `content/organs/` (10) | `organSystem` (`[endocrine]`), `hormones`, `functions` | 40–80 |
+| membrane | `content/membranes/` (5) | `covers`, `functions` | 40–80 |
 
 Real example, `content/ligaments/anterior_cruciate_ligament_left.md` (abridged):
 
@@ -307,7 +317,7 @@ Other authoring files in `content/`:
 
 | File | Shape | Becomes |
 | --- | --- | --- |
-| `ids.json`, `soft-ids.json` | Generated ID tables (`IdRow`) | the ID index; the graph's structures |
+| `ids.json`, `soft-ids.json`, `organ-ids.json` | Generated ID tables (`IdRow`) | the ID index; the graph's structures; the organs' `part_of_organ` (a system source) |
 | `articulations.json` (357) | `{ a, b, joint, name }`, one per bone pair | `articulates_with` (meta `joint`), joint nodes |
 | `joints.json` (47) | a functional joint: `{ id, name, side, articulations }` | `member_of_joint`, joint nodes |
 | `regions.json` | bone ID → tier-2 additions (the bones' "region", not the body regions) | `region_neighbour` |
@@ -317,9 +327,10 @@ Other authoring files in `content/`:
 | `synonyms.json` | ID → extra search terms; `groups` of named search sets | search documents, `<layer>.sets.*` groups (any layer whose tree spec says `sets`; the muscles and, since M17 DA, the organs) |
 | `attachment-migration.json` | the frozen record of M8's attachment migration | `content:migrate-attachments -- --check` |
 | `regions/` | the body regions' list, fits and overrides (§11) | volumes, `located_in` |
-| `QUESTIONS.md` | 140 open choices for a reviewer; the next is 141 | |
+| `organs/adjacency-overrides.json` | hand additions and removals to the measured neighbours, each with a reason | `adjacent_to` (through `assets/build/adjacency-organs.json`) |
+| `QUESTIONS.md` | 159 open choices for a reviewer; the next is 160 | |
 
-Compiled forms: the bones' content is the lazy `virtual:skeleton-content` (42 kB gzip); each lazy layer's `virtual:skeleton-soft-content-<layer>` (muscles 127, ligaments 42, cartilage 8.5 kB) carries its entries, edges, derived lists and patches.
+Compiled forms: the bones' content is the lazy `virtual:skeleton-content` (42 kB gzip); each lazy layer's `virtual:skeleton-soft-content-<layer>` (muscles 127, ligaments 42, cartilage 8.5, organs 19.5, membranes 2.2 kB) carries its entries, edges, derived lists and patches; the organs' chunks also carry `adjacent_to` (`shipsWithOwnSystem`: never in the musculoskeletal chunks).
 
 ---
 
@@ -327,10 +338,10 @@ Compiled forms: the bones' content is the lazy `virtual:skeleton-content` (42 kB
 
 | Concern | Where |
 | --- | --- |
-| State: `sel`, `tier`, `grp`, `reg`, `ghostMode`, `hovered`, `keyCursor`, `joint`, `explode`, `layers`, `muscleDepth`, `layerLoad`, `hidden`, `antagonists`, `collapsedSystems` | `src/state/store.ts` |
+| State: `sel`, `tier`, `grp`, `reg`, `ghostMode`, `hovered`, `keyCursor`, `joint`, `explode`, `layers`, `muscleDepth`, `layerLoad`, `hidden`, `antagonists`, `collapsedSystems`, `section`, `sectionLock`, `budget` | `src/state/store.ts` |
 | The spec's state machine as a pure reducer (nested selection, regions) | `src/state/isolation.ts` (`isolationStep`, `resolveClick`) |
 | Applying it: store, URL, history (`push` / `pop` / `replace`, with an `skvDepth` marker) | `src/state/selection.ts` |
-| URL | `src/state/url.ts`: `sel`, `tier`, `grp`, `reg`, `ghost`, `color`, `cam=px,py,pz,tx,ty,tz[,ox,oy]`, `lod`, `layers=b:on,c:off,l:off,m:ghost[:depth]`, `hid=`, `ant=1` |
+| URL | `src/state/url.ts`: `sel`, `tier`, `grp`, `reg`, `ghost`, `color`, `cam=px,py,pz,tx,ty,tz[,ox,oy]`, `lod`, `layers=b:on,c:off,l:off,m:ghost[:depth],o:…,p:…` (another system's codes only when one of its layers isn't at its default, so registering a system changes no old URL), `hid=`, `ant=1`, `cut=<t|s|c|v>:<at>[:f][:dir]`, `cutlock=0` |
 | Tier sets | `tiers()` in `src/content/appGraph.ts` = the tier engine (`src/graph/query.ts`) over each kind's `tiers` |
 | Panel | `panelModel` (`src/panel/model.ts`) over each kind's `panel` and `chrome`, rendered by `InfoPanel.tsx` |
 | Sidebar tree | the `src/tree/` builders from each layer's `tree`; one lazy chunk per system |
@@ -345,18 +356,23 @@ Compiled forms: the bones' content is the lazy `virtual:skeleton-content` (42 kB
 | Muscle, part | its parts and every structure in its origins and insertions ("Show attachments") | + synergists and their attachments ("Show functional group"); antagonists optional (`ant=1`) |
 | Ligament | its `connects` | everything at the same joint (`shares_joint_with`); "Not part of a joint" for `joint: null` |
 | Cartilage, disc, meniscus | its `attachedTo` | everything at the same joint |
+| Organ, organ part | "Show connections": every written relationship both ways (parts, continuous with, drains into, branches, covered by), an organ with its parts' | "Show neighbours": + what it lies against (`adjacent_to`) on every layer that is On, and the membranes covering it |
+| Duct | its relationships | + its branching line up to the organ and its tree down (two `transitive` walks), and its neighbours |
+| Gland | its relationships | + its neighbours |
+| Membrane | the organs it covers | + those organs' neighbours |
 
 How it behaves:
-- **History.** Back steps out one level: tier 2 → 1 → 0 → the full view; a group (`grp`) sits at tier 0's depth; a body region (`reg`) is left last.
-- **Nested selection.** Clicking a part selects its muscle first (all parts focused), then the part; a part chosen elsewhere goes `via` its muscle. Breadcrumb `Muscles › region › muscle › part`.
+- **History.** Back steps out one level: tier 2 → 1 → 0 → the full view; a group (`grp`) sits at tier 0's depth; a body region (`reg`) is left last. The section is not history: `cut=` is replaced, never pushed, and Back keeps it.
+- **Nested selection.** Clicking a part selects its parent first (all parts focused), then the part; a part chosen elsewhere goes `via` its parent. Muscles and their parts, organs and theirs (a lobe → the lung → the lobe; the colon has 9 parts). Breadcrumbs `Muscles › region › muscle › part`, `Organs › organ › part`.
 - **Selecting moves the pivot, not the view** (fixed-pivot camera, CAD style); `F` frames. Ghosts can't be picked: a click on one, on empty space or `Esc` steps back.
 - **Groups.** Every inner tree node isolates as a group (`grp=`), turning its layer On; "Show attached muscles" is `grp=attached:<bone>`.
 - **Tints.** At a muscle's tiers, origins, insertions and antagonists are tinted and patterned (§10). A patch is drawn only where the content names its bone in that role, else the whole structure is tinted (512 of 697 patches can be drawn).
-- **Panels.** Kind-specific sections (Parts, Origin, Insertion, Actions, Synergists, Antagonists, Innervation, Joint, Connects, Attached to, Functions, Clinical note); every structure named is a link; bones show derived Origins/Insertions with row hover.
-- **Search.** Bands: 0 the query is the name (or the FDI number), 1 a common name or synonym holds every word, 2 anything else; ties by body region, visible layer, exact and prefix words, shorter names, groups before members, then file order. A layer's first noun ("muscle") narrows to that layer and alone returns nothing. Filter chips appear only with two or more systems (the fixture build). The eager layer's index loads with the sidebar, a lazy layer's while it isn't Off, all of them on the first keystroke.
+- **Panels.** Kind-specific sections (Parts, Origin, Insertion, Actions, Synergists, Antagonists, Innervation, Joint, Connects, Attached to, Functions, Clinical note; for the organs Organ system, Parts, Continuous with, Drains into / Receives, Branches from / Gives off, Covers / Covered by, Hormones and "Lies against", one heading per layer); every structure named is a link; bones show derived Origins/Insertions with row hover. An organ with no mesh says so (the ileum, caecum, rectum, anal canal); a parent drawn as its parts doesn't.
+- **Search.** Bands: 0 the query is the name (or the FDI number), 1 a common name or synonym holds every word, 2 anything else; ties by body region, visible layer, exact and prefix words, shorter names, groups before members, then file order. A layer's first noun ("muscle") narrows to that layer and alone returns nothing. Filter chips (All, Musculoskeletal, Organs) appear with two or more systems, so since M16 in the app too. The eager layer's index loads with the sidebar, a lazy layer's while it isn't Off, all of them on the first keystroke.
 - **Labels** (`src/scene/labels.ts`): greedy no-overlap layout by priority (`relatedAt`); one label per muscle, at the union of its parts; thinned to 60 candidates in a region or with a second layer drawn. Since M17 DB only the topmost visible structure is labelled: at rest, once every drawn batch has its raycasting tree, a ray from the camera to each candidate's anchor (its bounding-sphere centre) must meet the structure's own solid surface first, or nothing solid (ghosted, hidden and out-of-region structures don't count; `seenAtAnchor`, `visibleCandidates`); tested once per rest pose in label order up to the thinning cap, 4 ms a frame (the labels on screen stay until it answers); while the camera moves the last answers are reused, and before the trees exist M10's layer rule applies (`__viewer.labelsAnchored()`). Since M17 DC an anchor must lie on the structure: the centre counts only when the first solid surface towards it is the structure's own, else up to 3 of its extreme vertices (26 directions, nearest the camera first, `extremeVertices`, `surfaceTries`) are tried and the label sits on the first one seen, so a rib around the lungs is labelled on the rib. The focus is always labelled.
-- **Announcements:** one message per user action, composed from the store's before and after state; counts by kind; nothing on page load. Examples: "Triceps brachii, left: attachments shown, 2 bones and 3 parts."; "Muscles on, loading." then "Muscles loaded."; "Body region: forearm (left). 2 bones shown."
-- **Keyboard:** M5's keys plus `R`/`E` (tiers), `X`/`Shift+X` (hide, show all), `[`/`]` (jump layers), `/` (search). The Tab cursor walks layers in panel order (the focus layer first in a region), a muscle being one stop until it is selected. axe-core runs on every UI state (`tests/e2e/a11y.spec.ts`); a scripted keyboard-only session runs in `keyboard.spec.ts`.
+- **Announcements:** one message per user action, composed from the store's before and after state; counts by kind; nothing on page load. Examples: "Triceps brachii, left: attachments shown, 2 bones and 3 muscle parts."; "Liver: connections shown, 8 organ parts and 1 duct."; "Muscles on, loading." then "Muscles loaded."; "Body region: forearm (left). 2 bones shown."; "Section: transverse, 50 % from the top.", "Section flipped: …", "Section through the whole body: …" (unlocked), "Section off."; a preset as one message, "Thorax in section: organs on, bones and muscles ghosted, the thorax cut coronally." (`tests/e2e/announce.spec.ts`).
+- **Keyboard:** M5's keys plus `R`/`E` (tiers), `X`/`Shift+X` (hide, show all), `[`/`]` (jump layers), `/` (search), and from the canvas `C` (cycle the section: Off → transverse → sagittal → coronal → Match view → Off), `Shift+C` (flip), `,`/`.` (move it 2 %; with Shift, `<`/`>`, 10 %). The Tab cursor walks layers in panel order (the focus layer first in a region), a muscle or an organ drawn as parts being one stop until it is selected. axe-core runs on every UI state, the organs' panels, tree, presets, the Inside view and the Section dialog included (`tests/e2e/a11y.spec.ts`); scripted keyboard-only sessions, the section and the organs included, run in `keyboard.spec.ts`.
+- **Sections** (M18; `SPEC-organs.md` §8): the toolbar's Section dialog (in "More" on phones): modes as a radio group, a Position slider (`aria-valuetext`), Flip, Lock to the region (on by default with a region focused; `cutlock=0` unlocks). Picking, hover and the labels' anchor test only see the kept side (`clipRayToSection`); a click on a cap picks its structure; tiny-structure proxies and label anchors only on the kept side. The legend and the screenshot's key end with "Section: <mode>" in the cap colour. A preset may carry a region and a section ("Thorax in section"), applied with its modes as one action and pressed only while all of them hold.
 
 ---
 
@@ -366,29 +382,30 @@ Each cue has one job: **hue** says which layer, a **pattern** says which relatio
 
 | Piece | Where |
 | --- | --- |
-| Colours: bone ivory, muscles `#b44d43`, tendon `#c18274` (`shades.tendon`), ligaments `#cccccc`, cartilage `#c5dfee`; focus accent `#a7caf2`, hover outline `#f1f3f4`; origin yellow, insertion blue, antagonist purple; 7 Okabe–Ito region colours (lightened 20 %; teeth stay ivory) | the descriptors' `colour`; `src/scene/tints.ts`, `regionColours.ts` |
+| Colours: bone ivory, muscles `#b44d43`, tendon `#c18274` (`shades.tendon`), ligaments `#cccccc`, cartilage `#c5dfee`, organs `#bea5a5` (ducts the same: no shade passed without crowding the future colours, M17 CX), membranes `#8faae0`; section caps the structure's colour × 0.4; focus accent `#a7caf2`, hover outline `#f1f3f4`; origin yellow, insertion blue, antagonist purple; 7 Okabe–Ito region colours (lightened 20 %; teeth stay ivory) | the descriptors' `colour`; `src/scene/tints.ts`, `regionColours.ts` |
 | Colour-vision test: every pair that can meet, built from the registry; ΔE2000 ≥ 8 (normal, deuteranopia, protanopia), ≥ 20 for the tints against each other and the accent | `tests/lib/colourTable.ts`, `tests/colourVision.test.ts` |
 | Role patterns: origin stripes, insertion dots, antagonist cross-hatch, marks 25 % darker; surface-locked (triplanar, 22 mm period, coarsened below 14 CSS px); the pattern index rides in the colour texture's alpha | `src/scene/patterns.ts` (the GLSL and its JS twin), `paint` in `src/scene/isolation.ts` |
 | The legend and the screenshot share one key (`keyItems`), with pattern swatches rasterised from the shader's rule | `src/ui/Legend.tsx`, `src/scene/screenshot.ts` |
-| Context dimming: at tier 1 or 2, solid related structures on another layer with `colour.dim` are desaturated at the same brightness (only the muscles, 35 %) | `src/scene/dimming.ts` |
-| Colour-by-region **pauses** while any tint or patch is drawn | `drawnColourMode` |
-| Proposed colours for future systems (not shipped): arteries `#734164`, veins `#1450af`, nerves `#dc9600`, lymph nodes `#afb4c8`, organs `#bea5a5`. They pass only if colour-by-region pauses while another system's layer is on, so the next spec must adopt that rule to keep them | `tests/fixtures/future-colours.json`, `tests/futureColours.test.ts` |
+| Context dimming: at tier 1 or 2, solid related structures on another layer with `colour.dim` are desaturated at the same brightness (the muscles 35 %, the organs 40 %) | `src/scene/dimming.ts` |
+| Colour-by-region **pauses** while any tint or patch is drawn, and while a layer of another system than the bones' is drawn (M16 CQ: the rule the future colours needed) | `drawnColourMode`, `pausesRegionColours` |
+| Proposed colours for future systems (not shipped): arteries `#734164`, veins `#1450af`, nerves `#dc9600`, lymph nodes `#afb4c8`. They pass with the organs and membranes registered, because colour-by-region pauses while another system's layer is on. The organs took the proposed `#bea5a5` | `tests/fixtures/future-colours.json`, `tests/futureColours.test.ts` |
 
 ---
 
 ## 11. Body regions
 
-"Region" already meant the bones' tier 2 (`content/regions.json`, "Expand region") and colour-by-region; neither changed. The **body regions** (M13) live in `content/regions/`, `src/regions/` and `scripts/regions/`; the UI always says "body region".
+"Region" already meant the bones' tier 2 (`content/regions.json`, "Expand region") and colour-by-region; neither changed. The **body regions** (M13, extended in M16) live in `content/regions/`, `src/regions/` and `scripts/regions/`; the UI always says "body region".
 
 | Piece | Where |
 | --- | --- |
-| The list: 10 coarse, 35 fine regions (limbs per side) | `content/regions/regions.json` (approved by the user) |
-| Volumes: oriented boxes fitted round named anchor bones (`fit` with spans, axes, pads), never typed coordinates | `npm run regions:volumes` → `assets/build/region-volumes.json` (checked in `npm run check`) |
-| Membership: every fine region holding ≥ 15 % of a structure's vertices, else its best one; no-mesh structures inherit; 63 bone-only overrides, each with a reason | `npm run regions` → `assets/build/located-in.json` (2,414 edges), `REPORT-regions.md`; `content/regions/overrides.json` |
-| Focus: `reg=`; everything outside is hidden on every layer; isolations are cut to the region | `src/state/isolation.ts`, `memberSet` in `src/scene/isolation.ts` |
-| The picker: toolbar "Body region" → a modal with "Whole body", an ARIA tree with counts, front and back maps | `src/ui/RegionPicker.tsx` (lazy; imports only React and its map data), `RegionPickerHost.tsx` |
+| The list: 10 coarse regions (8 authored, the limbs per side) and 42 fine ones, among them 7 **cavities** (M16 CP: the mediastinum, both pleural cavities, the upper and lower abdominal cavity, the retroperitoneum, the pelvic cavity) | `content/regions/regions.json` (approved by the user) |
+| `admits` (M16 CP): the systems a fine region takes. The cavities admit the organs only; the thoracic, abdominal and posterior abdominal walls, the back, the perineum (the user's choice, M16 CS) and every limb region the musculoskeletal system only; the head, neck and pelvis everything | `regions.json`, read by `src/regions/membership.ts` |
+| Volumes: oriented boxes fitted round named anchor structures of any layer (`fit` with spans, axes, pads; since M16 the cavities are fitted round organs), never typed coordinates | `npm run regions:volumes` → `assets/build/region-volumes.json` (checked in `npm run check`) |
+| Membership: among the fine regions that admit the structure's system, every one holding ≥ 15 % of its vertices, else its best one; a structure only in regions that don't admit it gets none and is reported ("Not admitted"); no-mesh structures inherit (parts: their parent's union; others: the regions most tier-1 neighbours share, repeated until stable, `inheritAll`); 63 bone-only overrides, each with a reason | `npm run regions` → `assets/build/located-in.json` (2,607 edges), `REPORT-regions.md`; `content/regions/overrides.json` |
+| Focus: `reg=`; everything outside is hidden on every layer; isolations are cut to the region; a section locked to it cuts across the region's box | `src/state/isolation.ts`, `memberSet` in `src/scene/isolation.ts`, `regionBounds` |
+| The picker: toolbar "Body region" → a modal with "Whole body", an ARIA tree with counts, front and back maps; with a region the eager system isn't admitted to, a Surface / Inside switch: the cavities on their own front and back views over a dashed outline of their walls (M16 CR) | `src/ui/RegionPicker.tsx` (lazy; imports only React and its map data), `RegionPickerHost.tsx`, `src/regions/bodyMap.ts` (`notAdmitting`) |
 | Chunking: a layer may ship one file per coarse region per LOD; only the fixture's widgets do | `scripts/models/split-regions.ts`, `src/regions/chunks.ts` |
-| Budget governor: drawn triangles against 1.5 M desktop / 450 k phone; caps the heaviest layers to low, then offers the picker; a phone opening over budget holds layers until the picker closes. **Nothing triggers on today's content** | `src/scene/budget.ts`, `src/state/budget.ts`, `src/ui/BudgetPrompt.tsx` |
+| Budget governor: drawn triangles (the index's totals for the view) against 1.5 M desktop / 450 k phone; caps the heaviest layers to low on Auto, then offers the picker; a phone opening over budget holds layers until the picker closes. **With every layer On it triggers** (1.81 M at high on desktop, 543 k at low on a phone); the Thorax with every layer at low is 172,167 (M19 DI). `?debug&budget=<n>` and `?bench&budget=<n>` override the budget. Whether the desktop budget rises to 2.0 M is M19 DJ's decision, from the device bench (§12) | `src/scene/budget.ts`, `src/state/budget.ts`, `src/ui/BudgetPrompt.tsx` |
 
 ---
 
@@ -405,24 +422,30 @@ Each cue has one job: **hue** says which layer, a **pattern** says which relatio
 | M14, all layers solid | PC / iPhone | 75.2 / 30.3 | 74.6 / 29.4 | 4 | iPhone in Low Power Mode (Safari capped at 30 fps): a floor |
 | M14, all layers in `reg=forearm_left` | PC / iPhone | 75.2 / 30.3 | 74.6 / 29.4 | 3 | |
 | M14, `sel=flexor_carpi_radialis_left&tier=2&ant=1`, all layers | PC / iPhone | 75.2 / 30.3 | 74.1 / 29.4 | 10 / 9 | before the surface-locked patterns |
+| M19, the organs and sections | PC / iPhone | *not run* | | | the bench was skipped (the user couldn't run it); the six links stay ready: `DEVICE=m19` (`docs/PLAN-milestone-19.md`, DI notes) |
 
 **Click → highlight** (bones, M3): PC 10 ms, iPhone 55 ms (budgets 50 / 100 ms). Soft structures: *unmeasured*.
 
-**Load time** (container only, `npm run perf-load`: Fast 4G, 4× CPU, cold cache, gzip as on Pages, medians of 3). M5: first skeleton 1.90 s and full detail 5.96 s on desktop (budgets 3 / 8 s), 1.91 / 6.08 s on the phone profile (5 / 12 s). Later containers are slower, so figures are compared only within one session: M10 against M9 gave desktop 4.47 / 7.80 s, muscles on 9.01 s. M15 against M14 (CK): desktop 2.05 / 6.34 s and muscles 9.34 s against 2.08 / 6.46 / 9.41 s, the same within spread. M16 against M15 (CT): desktop 2.21 / 5.49 / 3.75 s against 2.37 / 5.81 / 4.12 s, the same within spread. Single skeleton runs are bimodal (1.9 s or about 4.5 s), depending on SwiftShader's shader compilation. The muscles layer misses its 3 s budget **in the container** (7–12.6 s for a 1.6 MB file), because the software GPU blocks the main thread; the real-device figure is *unmeasured*. The user's `?debug` skeleton load on `/m7/`: 360 ms (low) and 483 ms (high) on the PC, 176 ms on the iPhone.
+**Load time** (container only, `npm run perf-load`: Fast 4G, 4× CPU, cold cache, gzip as on Pages, medians of 3). M5: first skeleton 1.90 s and full detail 5.96 s on desktop (budgets 3 / 8 s), 1.91 / 6.08 s on the phone profile (5 / 12 s). Later containers are slower, so figures are compared only within one session: M10 against M9 gave desktop 4.47 / 7.80 s, muscles on 9.01 s. M15 against M14 (CK): desktop 2.05 / 6.34 s and muscles 9.34 s against 2.08 / 6.46 / 9.41 s, the same within spread. M16 against M15 (CT): desktop 2.21 / 5.49 / 3.75 s against 2.37 / 5.81 / 4.12 s, the same within spread. M19 against M18 (DM): desktop 2.22 / 5.23 / 3.61 s against 2.23 / 5.33 / 3.51 s, phone 2.00 / 5.05 / 4.20 s against 2.13 / 5.30 / 4.00 s, the same within spread. Single skeleton runs are bimodal (1.9 s or about 4.5 s), depending on SwiftShader's shader compilation. The muscles layer misses its 3 s budget **in the container** (7–12.6 s for a 1.6 MB file), because the software GPU blocks the main thread; the real-device figure is *unmeasured*. The user's `?debug` skeleton load on `/m7/`: 360 ms (low) and 483 ms (high) on the PC, 176 ms on the iPhone.
 
 **Main chunk** (`gzip -9` CLI over `index` plus its modulepreloads):
 
-| Build | M5 | M6 | M9 | M10 | M13 | M14 | M15 | M16 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| kB | 451.0 | 458.4 | 468.1 | 470.1 | 490.9 | 494.6 | 494.5 | 497.0 |
+| Build | M5 | M6 | M9 | M10 | M13 | M14 | M15 | M16 | M17 | M18 | M19 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| kB | 451.0 | 458.4 | 468.1 | 470.1 | 490.9 | 494.6 | 494.5 | 497.0 | 499.4 | 504.7 | 504.7 |
 
-The musculoskeletal programme added +19.1 kB over M5, against the spec's +150 kB; the platform phase about +24 kB more (registry, ID index, graph, regions). Lazy chunks (gzip): bone content 42.1 kB, muscles 127.1, ligaments 41.8, cartilage 8.5; search bones 9.1, muscles 22.0, ligaments 12.6, cartilage 2.7; the musculoskeletal tree 12.2.
+The musculoskeletal programme added +19.1 kB over M5, against the spec's +150 kB; the platform phase about +24 kB more (registry, ID index, graph, regions); the organs phase +10.2 kB so far (M16 +2.5 and M17 +2.4: the organs' descriptors, tiers and the label anchor test; M18 +5.3: sections; M19 +0.0), under M19's ceiling of 509.5 kB. Lazy chunks (gzip): bone content 42.1 kB, muscles 127.1, ligaments 41.8, cartilage 8.5, organs 19.5, membranes 2.2 (these two by `gzip -9`, M19 DL); search bones 9.1, muscles 22.0, ligaments 12.6, cartilage 2.7, organs 5.3, membranes 0.5; the musculoskeletal tree 12.2, the organs tree 1.6.
 
-**Container bench, M16 against M15 (CT):** bones only 7.5 against 6.8 median FPS; the four musculoskeletal layers 2.5 against 2.4 (1.50 M triangles). Every layer on, organs included (`EVERY=1 npm run bench-container`): 2.9 FPS, 1.24 M triangles, because the budget governor caps layers to low. This is the first content that triggers it.
+**Container bench** (`npm run bench-container`, SwiftShader; figures compare only within one session):
+- M16 against M15 (CT): bones only 7.5 against 6.8 median FPS; the four musculoskeletal layers 2.5 against 2.4 (1.50 M triangles). Every layer on (`EVERY=1`): 2.9 FPS, 1.24 M triangles, because the governor caps layers to low, the first content that triggers it.
+- M17 (DC): bones only 9.8, the four layers 3.1, every layer 3.8 FPS (6 draw calls).
+- M18 against M17 (DH), section Off: bones only 7.3 / 7.3, the four layers 2.3 / 2.4, every layer 2.9 (6 draw calls). Section on (`SECTION=1`, `cut=t:0.5`): bones only 4.5, the four layers 1.1, every layer with a muscle at tier 2 1.3 (11 draw calls). Under SwiftShader a section roughly halves the frame rate (double-sided solids, the clip test on every fragment).
+- M19 against M18 (DM), `EVERY=1 SECTION=1`: bones only 8.0 / 9.1 (a second pair, in reverse order: 8.3 / 8.6; single runs 7.6–9.2), the four layers 2.6 / 2.9, every layer 3.4 / 3.2 (6 draw calls); section on: bones 4.9 / 5.4, the four layers 1.2 / 1.3, every layer with a muscle at tier 2 1.4 / 1.5 (11 draw calls). The same within spread; M19 changes nothing drawn.
+- M19 (DI, `DEVICE=m19`, the six device links): PC links, every layer solid at the 2.0 M candidate budget (uncapped, 1,809,608 triangles) 1.9 FPS, with a section 0.8, with a muscle at tier 2 and a section 0.9 (11 draw calls); iPhone links, every layer in the Thorax at low (172,167 triangles) 4.7, with a section 1.2, "Thorax in section" 2.2 (3 draw calls).
 
 **Label layout** (container): bones only, median 2.4 ms; every layer on, median 7.6 ms, max 27.8 ms.
 
-**Not measured:** Firefox, Edge, Safari on the Mac and Chrome on Android (`docs/PLAN-milestone-5.md` step 12); the iPhone without Low Power Mode since M7; layer load and soft click → highlight on a real device; the surface-locked pattern shader on devices (15–25 % slower in the container with no pattern drawn).
+**Not measured:** the organs and sections on devices (M19's bench, skipped: the links are in its plan's DI notes); Firefox, Edge, Safari on the Mac and Chrome on Android (`docs/PLAN-milestone-5.md` step 12); the iPhone without Low Power Mode since M7; layer load and soft click → highlight on a real device; the surface-locked pattern shader on devices (15–25 % slower in the container with no pattern drawn).
 
 ---
 
@@ -456,7 +479,7 @@ The musculoskeletal programme added +19.1 kB over M5, against the spec's +150 kB
 | Supported browsers | Chromium automated; PC Chrome and iPhone Safari by hand | The container has only Chromium |
 | Validation in CI | CI runs `npm run check`; **Playwright doesn't run in CI** (45+ minutes under software WebGL) | Run by hand each milestone |
 | Commit per phase | Milestones, each with a frozen `/m<N>/` | User requirement |
-| A reviewer | All 1,138 files `reviewed: false`, with the draft badge | Still open |
+| A reviewer | All 1,250 files `reviewed: false`, with the draft badge | Still open |
 
 ### The musculoskeletal spec (`SPEC-musculoskeletal.md`)
 
@@ -495,18 +518,32 @@ The musculoskeletal programme added +19.1 kB over M5, against the spec's +150 kB
 | Drop the material name from `otherVocabulary` if CE moves it | `build.json` `material` drives the bake; the viewer's `"bone"` material name stays allow-listed | It would put a descriptor read in the main chunk for a name nobody sees (M15 CE) |
 | `docs/WORKFLOW.md` | `docs/WORKFLOW_NEW.md` | Renamed |
 
+### The organs spec (`SPEC-organs.md`)
+
+| Spec says | What was built | Why |
+| --- | --- | --- |
+| The organs as the source has them | The liver drawn as its 8 segments (the whole liver excluded); the stomach and its mucosa both kept | Whole/part policies (QUESTIONS 141–153, user answers at M16 CN) |
+| Every organ of the four systems | The ileum, caecum, rectum and anal canal have IDs and content but no mesh; the larynx is missing with no ID; the spleen and thymus wait for a lymphoid system | Not in the source (`organ-to-id.json` `missing`, `missingNoId`) |
+| A neutral body | Male genital organs and the (male) urethra excluded | Spec §3, §12 |
+| Ducts in a shade of the organ colour | Ducts drawn in the organ colour | No shade passed the colour-vision rule without crowding the future systems' colours (M17 CX) |
+| Neighbours (`adjacent_to`) from geometry | 4 mm, 5 % of samples; the kidney ↔ quadratus lumborum pairs added by hand | QUESTIONS 154 (user: add, with a reason) |
+| "Thorax in section": organs, bones and muscles Ghost, a coronal cut | Organs On (solid, so the cut shows caps), bones and muscles Ghost, membranes Off, the Thorax focused, coronal at 0.5, locked | A ghosted organ has no cap to show (M18 decision 11) |
+| Caps on a cut | Back faces drawn flat and darker on the plane; no stencil | Stencil capping is M19 DJ's decision (QUESTIONS 158) |
+| The perineum | Admits the musculoskeletal system only; the anal canal sits in the pelvis | The user's choice (M16 CS); QUESTIONS 157 |
+
 ---
 
 ## 14. Known bugs and loose ends
 
 **Content**
 - Nothing is reviewed: all text was drafted from standard references (Gray's, TA Latin) and not checked line by line.
-- `content/QUESTIONS.md` has 140 entries; the next is 141. Number 140 is open: the body-region volumes, fitted round bones, take in 22 thoracic vessels, so refit them before vessels or organs get membership.
+- `content/QUESTIONS.md` has 159 entries; the next is 160. Number 140 (the volumes, fitted round bones, take in 22 thoracic vessels) is settled for the organs by the cavities and `admits`; a vessels or nerves system must be admitted to the limbs, walls and cavities it runs through, and the shoulder box still reaches over the lung. Open defaults the user may revisit: 156 (two left basal bronchi), 157 (the anal canal's region), 158 (holes seen in a cut), 159 (a preset that changes nothing says nothing).
 - 185 patches disagree with the content and are never drawn; 1,373 attachments are tinted whole; the 846 synergist/antagonist overlaps are unreviewed. 12 source patches exist on one side only.
 - No landmark positions, TA2 IDs or articulation `surfaces`.
 
 **Geometry**
-- 7 bone objects are still non-manifold; the palmar aponeurosis is an open sheet, and about 45 soft objects have a few non-manifold edges (`assets/build/REPORT-soft-tissue.md`). No visible artefacts.
+- 7 bone objects are still non-manifold; the palmar aponeurosis is an open sheet, and about 45 soft objects have a few non-manifold edges (`assets/build/REPORT-soft-tissue.md`). No visible artefacts without a section; **with one**, the 45 structures with open edges can show the far wall through a hole in the cap (`assets/build/REPORT-sections.md`: among the organs the stomach and its mucosa, the trachea, the hypophysis, the duodenum and two lung lobes; QUESTIONS 158).
+- The liver's segments show thin seams along their boundaries (QUESTIONS 153: kept); the stomach has a see-through window in its anterior wall, as in the source (QUESTIONS 152: kept).
 - Per-structure AO leaves the mandible's alveoli and the molars' pulp chambers dark (`AO_FLOOR` softens it).
 - The Cycles AO bake isn't bit-reproducible on three nodes, and the cleanup log's hole lists aren't ordered (M15 CC and CE; not gated).
 
@@ -514,7 +551,8 @@ The musculoskeletal programme added +19.1 kB over M5, against the spec's +150 kB
 - "Show attached muscles" before the muscles' content loads says "loading" and isn't re-announced when the counts arrive.
 - Joint and row highlights write the live region directly, so a pointer resting on a panel row can replace the last message.
 - The Tab cursor outlines only a muscle's first part, as hover does.
-- `R` and `E` don't work while focus is in the panel (its buttons do the same).
+- `R` and `E` don't work while focus is in the panel (its buttons do the same); the section keys (`C`, `,`, `.`) act only with the canvas focused.
+- A preset without a group pressed after one with a group and the same modes ("Organs" after "Respiratory") changes nothing and says nothing (QUESTIONS 159).
 
 **Build and tooling**
 - Vite warns about chunks over 500 kB raw; "configLoader: native" warnings; the `THREE.Clock` deprecation; `KHR_parallel_shader_compile` unsupported (SwiftShader).
@@ -523,14 +561,14 @@ The musculoskeletal programme added +19.1 kB over M5, against the spec's +150 kB
 
 **Testing gaps**
 - Playwright isn't in CI; Firefox, Edge and WebKit aren't automated; the per-browser bench table is empty.
-- No screen-reader pass. The hand checks from M3–M4 (orbit feel, the handover from two fingers to one, the sheet on devices, Explode on a phone) were never formally closed.
+- No screen-reader pass (the announcements are tested as text, M10 and M19 DK). The hand checks from M3–M4 (orbit feel, the handover from two fingers to one, the sheet on devices, Explode on a phone) were never formally closed.
 - Tests that load the muscles need generous timeouts in the container; kill stale `vite preview` servers before Playwright.
 
 **Accepted shortcuts**
 - Ghosts can't be picked; depth peel, Hide and regions hide rather than ghost.
 - Explode moves bones only, along box centres.
 - Search covers names, Latin, common names, synonyms and FDI numbers, not the summaries; bone words also match muscles ("femur" finds the femoris muscles).
-- The site deploys only from `main` through `.github/workflows/deploy.yml`; a second Pages workflow would overwrite it. `deploy/pages.json` freezes `m1`–`m15`, with `"current": null`.
+- The site deploys only from `main` through `.github/workflows/deploy.yml`; a second Pages workflow would overwrite it. `deploy/pages.json` freezes `m1`–`m18`, with `"current": 19`.
 
 ---
 
@@ -538,26 +576,28 @@ The musculoskeletal programme added +19.1 kB over M5, against the spec's +150 kB
 
 ```
 /
-├─ SPEC (2).md, SPEC-musculoskeletal.md, SPEC-platform.md   the three specs (the later wins)
+├─ SPEC (2).md, SPEC-musculoskeletal.md, SPEC-platform.md, SPEC-organs.md   the four specs (the later wins)
 ├─ STATUS.md, STATUS-M10.md     this file; the frozen starting point of the platform phase
 ├─ CLAUDE.md, README.md         session notes and key files; milestone links
 ├─ index.html, package.json, tsconfig.json, vite.config.ts, playwright.config.ts
 ├─ .claude/                     agents (content-writer, two retired ones), settings.json (SessionStart hook)
 ├─ .github/workflows/deploy.yml npm run check, build-pages.sh, GitHub Pages
 ├─ assets/
-│  ├─ audit/                    source audits and reports (bones, soft tissue, body systems, curve spike)
-│  ├─ build/                    manifests, build reports, region volumes and membership, search and patch reports
-│  └─ mapping/                  source-to-id.json, soft-to-id.json
-├─ content/                     bones/ (238), muscles/ (537), ligaments/ (302), cartilage/ (61), regions/,
+│  ├─ audit/                    source audits and reports (bones, soft tissue, body systems, curve spike, organs)
+│  ├─ build/                    manifests, build reports, region volumes and membership, adjacency, sections, search and patch reports
+│  └─ mapping/                  source-to-id.json, soft-to-id.json, organ-to-id.json
+├─ content/                     bones/ (238), muscles/ (537), ligaments/ (302), cartilage/ (61), organs/ (107 and the
+│                               adjacency overrides), membranes/ (5), regions/,
 │                               the ID tables and relationship JSON (§8), QUESTIONS.md
 ├─ deploy/pages.json            frozen milestone commits
-├─ docs/                        PLAN-milestone-1…15.md, WORKFLOW_NEW.md, HANDOFF.md, BACKLOG.md, batches/, screenshots/
-├─ public/                      models/ (10 .glb), ATTRIBUTION.md, fallback.png
+├─ docs/                        PLAN-milestone-1…19.md, ADDING-A-SYSTEM.md, WORKFLOW_NEW.md, HANDOFF.md, BACKLOG.md, batches/, screenshots/
+├─ public/                      models/ (14 .glb), ATTRIBUTION.md, fallback.png
 ├─ scripts/
 │  ├─ blender/                  audit_source.py, audit_soft_tissue.py, build_layer.py, pipeline_lib.py, rebuild_curves.py
 │  ├─ models/                   build-plan.ts, parity.ts, split-regions.ts
 │  ├─ content/                  mirror, hierarchy, attachment migration and checks, patch check
 │  ├─ regions/                  volumes.ts, membership.ts
+│  ├─ adjacency/, sections/     compute.ts (neighbours from geometry); report.ts (the hole report)
 │  ├─ docs/                     tables.ts (this file's generated table)
 │  ├─ curve-spike/              shots.ts, page.tsx, views.ts
 │  ├─ lib/                      Vite plugins, content files, model checks, build config and plan, parity, doc tables
@@ -565,15 +605,15 @@ The musculoskeletal programme added +19.1 kB over M5, against the spec's +150 kB
 │     bench-container.ts, golden.ts, build-pages.sh, setup-blender.sh, …
 ├─ src/
 │  ├─ systems/                  the registry: types, registered.ts, registry.ts, registry.content.ts, buildSchema.ts,
-│  │                            regions.ts, musculoskeletal/ (system, edges, layers, mapping scripts)
+│  │                            regions.ts, musculoskeletal/ and organs/ (system, edges, layers, mapping scripts)
 │  ├─ graph/                    edge compiler, runtime graph, tier engine, shipping codec
 │  ├─ panel/, tree/             the panel model; the tree builders
 │  ├─ regions/                  volumes, membership, chunks, body map, codec
 │  ├─ content/                  ID index, compilers, search, groups, names, announcements, loaders
-│  ├─ scene/, layers/           viewer, batches, isolation view, tints, patterns, labels, budget; lazy layer scenes
-│  ├─ camera/, state/           camera rig and maths; store, URL, reducer, selection
+│  ├─ scene/, layers/           viewer, batches, isolation view, tints, patterns, labels, budget, section clipping; lazy layer scenes
+│  ├─ camera/, state/           camera rig and maths; store, URL, reducer, selection, section
 │  └─ ui/                       panels, sidebar, toolbar, legend, pickers, announcer
-└─ tests/                       61 Vitest files, 26 Playwright specs (two projects), goldens, fixtures/systems/
+└─ tests/                       71 Vitest files, 28 Playwright specs (two projects), goldens, fixtures/systems/
 ```
 
 Not tracked: `.cache/` (the Blender venv, the pinned source, rebuilds, the curve spike's files), `dist/`, `dist-fixture/`.

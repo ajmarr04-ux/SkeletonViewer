@@ -122,7 +122,7 @@ test("muscle tiers and antagonists, counted by kind", async ({ page }) => {
   await expect(panel(page)).toHaveAttribute("data-id", TRICEPS);
   await expect(panel(page).getByTestId("show-related")).toBeEnabled({ timeout: 30_000 });
   await panel(page).getByTestId("show-related").click();
-  await expect(announcer(page)).toHaveText(/^Triceps brachii, left: attachments shown, \d+ bones? and 3 parts\.$/);
+  await expect(announcer(page)).toHaveText(/^Triceps brachii, left: attachments shown, \d+ bones? and 3 muscle parts\.$/);
   await panel(page).getByTestId("expand-region").click();
   await expect(announcer(page)).toHaveText(/^Triceps brachii, left: functional group shown, .*\d+ muscles?.*\.$/);
   await panel(page).getByTestId("show-antagonists").click();
@@ -191,4 +191,79 @@ test("layers from the panel and presets; depth; a ligament's tiers; a bone's tie
   await openLayers(page);
   await page.getByTestId("layers-preset-skeleton").click();
   await expect(announcer(page)).toHaveText("Skeleton: bones only.");
+});
+
+// M19 DK (plan decision 8): the organs and sections.
+test("organs: tiers counted by kind (organs, organ parts, ducts, glands, membranes); a part through its organ; an organs preset", async ({ page }) => {
+  test.setTimeout(300_000);
+  await open(page, "&layers=b:on,m:on,o:on,p:on");
+  const tiers = async (id: string, t1: string | RegExp, t2: string | RegExp) => {
+    await page.evaluate((x) => window.__viewer!.select(x), id);
+    await expect(panel(page)).toHaveAttribute("data-id", id, { timeout: 120_000 });
+    await expect(panel(page).getByTestId("show-related")).toBeEnabled({ timeout: 120_000 });
+    await panel(page).getByTestId("show-related").click();
+    await expect(announcer(page)).toHaveText(t1);
+    await panel(page).getByTestId("expand-region").click();
+    await expect(announcer(page)).toHaveText(t2);
+  };
+  // An organ drawn as its parts: its segments and its duct; its neighbours on every layer, counted by kind.
+  await tiers(
+    "liver",
+    "Liver: connections shown, 8 organ parts and 1 duct.",
+    /^Liver: neighbours shown, \d+ muscles, \d+ muscle parts?, \d+ membranes, \d+ organs, 8 organ parts, \d+ glands? and \d+ ducts\.$/,
+  );
+  // A gland (other glands and its duct), a membrane (the organs it covers).
+  await tiers("thyroid_gland", "Thyroid gland: connections shown, 2 organs, 4 glands and 1 duct.", /^Thyroid gland: neighbours shown, \d+ bones, \d+ muscles, .*glands.*\.$/);
+  await tiers("pleura", "Pleura: connections shown, 2 organs.", /^Pleura: neighbours shown, \d+ bones, \d+ muscles, \d+ organs and \d+ ducts\.$/);
+
+  // A part selected through its organ: the lung first, then its lobe.
+  let since = await mark(page);
+  await page.evaluate(() => window.__viewer!.select("lung_left"));
+  await expect(announcer(page)).toHaveText("Lung, left, selected. Isolated.");
+  await page.evaluate(() => window.__viewer!.select("inferior_lobe_lung_left"));
+  await expect(announcer(page)).toHaveText("Inferior lobe of lung, left, selected. Part of lung.");
+  expect(await since()).toHaveLength(2);
+
+  // An organs preset: its layers and its group, one message.
+  await openLayers(page);
+  since = await mark(page);
+  await page.getByTestId("layers-preset-respiratory").click();
+  await expect(announcer(page)).toHaveText("Respiratory: the respiratory system isolated.");
+  expect(await since()).toEqual(["Respiratory: the respiratory system isolated."]);
+});
+
+test("sections: a mode, a step, Flip, the lock, Off; Thorax in section as one message", async ({ page }) => {
+  test.setTimeout(240_000);
+  await open(page, "&reg=thorax");
+  // From the canvas: C, then . and Shift+C.
+  await page.locator("canvas").focus();
+  let since = await mark(page);
+  await page.keyboard.press("c");
+  await expect(announcer(page)).toHaveText("Section: transverse, 50 % from the top.");
+  await page.keyboard.press(".");
+  await expect(announcer(page)).toHaveText(/^Section[^:]*: transverse, 52 % from the top\.$/);
+  await page.keyboard.press("Shift+C");
+  await expect(announcer(page)).toHaveText(/^Section flipped: transverse, 52 % from the top\.$/);
+  expect(await since()).toHaveLength(3);
+
+  // The Section dialog: a mode, the lock, Off.
+  await page.getByRole("button", { name: "Section", exact: true }).click();
+  await page.getByTestId("section-mode-c").check();
+  await expect(announcer(page)).toHaveText(/^Section[^:]*: coronal, 52 % from /);
+  await page.getByTestId("section-lock").uncheck();
+  await expect(announcer(page)).toHaveText(/^Section through the whole body: coronal, /);
+  await page.getByTestId("section-lock").check();
+  await expect(announcer(page)).toHaveText(/^Section through the region: coronal, /);
+  await page.getByTestId("section-mode-off").check();
+  await expect(announcer(page)).toHaveText("Section off.");
+  await page.keyboard.press("Escape");
+
+  // Thorax in section: the layers, the region and the section, as one message (then the loads).
+  await page.goto("./?lod=low&debug");
+  await expect(page.getByTestId("debug")).toHaveAttribute("data-complete", "true", { timeout: 60_000 });
+  await openLayers(page);
+  since = await mark(page);
+  await page.getByTestId("layers-preset-thorax-section").click();
+  await expect.poll(async () => (await since())[0]).toMatch(/^Thorax in section: organs on, bones and muscles ghosted, the thorax cut coronally\./);
+  await expect.poll(async () => (await since()).filter((t) => !/ loaded\.$/.test(t))).toHaveLength(1);
 });

@@ -26,7 +26,8 @@ muscles, ligaments and cartilage, per [`SPEC-musculoskeletal.md`](SPEC-musculosk
 | 15: Pipeline and curve spike (`build.json` per layer, one registry-driven build, curve re-tessellation spike, platform `STATUS.md`, `ADDING-A-SYSTEM.md`) | https://ajmarr04-ux.github.io/SkeletonViewer/m15/ | Live (frozen at `c978fb8`; [plan](docs/PLAN-milestone-15.md)) |
 | 16: Organs: mapping, geometry and regions (collection 8 mapped and built as the organs and membranes layers, a generic curve stage, region `admits` and cavity regions) | https://ajmarr04-ux.github.io/SkeletonViewer/m16/ | Live (frozen at `a239e9c`; [plan](docs/PLAN-milestone-16.md)) |
 | 17: Organs: descriptors, relationships and content (edge types, tier rules, geometric neighbours, panels, tree, presets, search, the organs' content) | https://ajmarr04-ux.github.io/SkeletonViewer/m17/ | Live (frozen at `179c62e`; [plan](docs/PLAN-milestone-17.md)) |
-| 18: Cross-sections (a cutting plane through every layer, filled cuts, the "Thorax in section" preset) | https://ajmarr04-ux.github.io/SkeletonViewer/m18/ | In progress ([plan](docs/PLAN-milestone-18.md)) |
+| 18: Cross-sections (a cutting plane through every layer, filled cuts, the "Thorax in section" preset) | https://ajmarr04-ux.github.io/SkeletonViewer/m18/ | Live (frozen at `9de3f6c`; [plan](docs/PLAN-milestone-18.md)) |
+| 19: Polish and measurement (device benches and the desktop budget, accessibility on the new UI, the organs in STATUS and ADDING-A-SYSTEM) | https://ajmarr04-ux.github.io/SkeletonViewer/m19/ | In progress ([plan](docs/PLAN-milestone-19.md)) |
 
 Known issues and requested changes for later milestones: [`docs/BACKLOG.md`](docs/BACKLOG.md).
 

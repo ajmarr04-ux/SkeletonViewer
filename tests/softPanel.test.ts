@@ -265,7 +265,7 @@ describe('"Show attached muscles": grp=attached:<bone>', () => {
     const parts = g.members.filter((id) => softEntry(id)?.kind === "muscle_part").length;
     const muscles = g.members.length - 1 - parts;
     expect(groupIsolationAnnouncement("attached:femur_left")).toBe(
-      `Femur, left: attached muscles shown, ${muscles} muscles${parts ? ` and ${parts} part${parts === 1 ? "" : "s"}` : ""}.`,
+      `Femur, left: attached muscles shown, ${muscles} muscles${parts ? ` and ${parts} muscle part${parts === 1 ? "" : "s"}` : ""}.`,
     );
     expect(groupIsolationAnnouncement("attached:femur_left", true)).toMatch(/^Back to Femur, left: attached muscles shown/);
     expect(groupAncestors("attached:femur_left")).toEqual(ancestorsOf("femur_left"));

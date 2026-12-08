@@ -39,7 +39,7 @@ Session kinds: **design** = strong model; **routine** = Sonnet is fine. **No sub
 | DE | design | Rendering: local clipping on every batch material and the back-face caps in the shared material, patterns on the caps, the `?debug` pixel check (step 2) | none | DD, decisions 6–8 | a cut is drawn on bones and the fixture; pixel check passes; draw calls unchanged | **Done** (2026-12-07). See "DE" notes |
 | DF | design | Interaction: the toolbar Section control and slider, picking on the kept side, labels with clipped anchors hidden, screenshot and legend (step 3) | none | DD, DE, decisions 9–10 | the section UI works by mouse and keys; pick and label tests pass | **Done** (2026-12-07). See "DF" notes |
 | DG | routine | `REPORT-sections.md`, the "Thorax in section" preset (presets gain a region and a section) and the section e2e (step 4) | none | DF, decisions 11–12 | report committed; preset tested on the fixture and the app; liver e2e passes | **Done** (2026-12-08). See "DG" notes |
-| DH | routine | Wrap-up: full checks in a fresh clone, Playwright, `perf-load`, bench with a section on, draw calls, main chunk, notes, `/m18/` (step 5) | none | everything above | exit criteria ticked; `/m18/` live | **Done** (2026-12-08) except the `/m18/` tick, which waits for the merge. See "DH" notes |
+| DH | routine | Wrap-up: full checks in a fresh clone, Playwright, `perf-load`, bench with a section on, draw calls, main chunk, notes, `/m18/` (step 5) | none | everything above | exit criteria ticked; `/m18/` live | **Done** (2026-12-08); `/m18/` live (frozen at `9de3f6c`). See "DH" notes |
 
 ## Exit criteria (spec §11 M18)
 
@@ -51,7 +51,7 @@ Session kinds: **design** = strong model; **routine** = Sonnet is fine. **No sub
 - [x] Generic: proven on the fixture's widgets as well as the real layers; the registry isolation test passes with no new allowlist entry.
 - [x] Everything on, a muscle at tier 2 and a section on: under 20 draw calls (spec §9).
 - [x] All goldens unchanged; with the section Off, bench and `perf-load` match M17; main chunk ≤ 509.5 kB.
-- [ ] **Hosted copy is live and linked below** (an extra requirement for every milestone). `/m18/`: https://ajmarr04-ux.github.io/SkeletonViewer/m18/
+- [x] **Hosted copy is live and linked below** (an extra requirement for every milestone). `/m18/`: https://ajmarr04-ux.github.io/SkeletonViewer/m18/
 
 ## Decisions made in this plan (say if any should change)
 
@@ -193,4 +193,7 @@ Decisions 11–13. The report script and `--check`; the preset fields in `src/sy
   - Regions: a section locked to a region uses the region index's box, so a new region needs nothing for sections (DD).
 - **Notes:** a short M18 note at the top of `STATUS.md`, and the `presets` row of its descriptor reference.
 - **Hosting:** the README row stays "In progress" until the merge; the `/m18/` snapshot is built from `main` once merged (`deploy/pages.json` `current` is 18), and the "Hosted copy is live" tick waits for the user's confirmation at the M19 handover.
+
+### M19 handover (2026-12-08)
+- M18 merged as `9de3f6c` (ajmarr04-ux/SkeletonViewer#39); the Deploy run succeeded and the user confirmed `/m18/` is live. Frozen in `deploy/pages.json`, `current` 19; README rows 18 and 19 updated; `docs/PLAN-milestone-19.md` written.
 
