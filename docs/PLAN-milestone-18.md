@@ -39,7 +39,7 @@ Session kinds: **design** = strong model; **routine** = Sonnet is fine. **No sub
 | DE | design | Rendering: local clipping on every batch material and the back-face caps in the shared material, patterns on the caps, the `?debug` pixel check (step 2) | none | DD, decisions 6–8 | a cut is drawn on bones and the fixture; pixel check passes; draw calls unchanged | **Done** (2026-12-07). See "DE" notes |
 | DF | design | Interaction: the toolbar Section control and slider, picking on the kept side, labels with clipped anchors hidden, screenshot and legend (step 3) | none | DD, DE, decisions 9–10 | the section UI works by mouse and keys; pick and label tests pass | **Done** (2026-12-07). See "DF" notes |
 | DG | routine | `REPORT-sections.md`, the "Thorax in section" preset (presets gain a region and a section) and the section e2e (step 4) | none | DF, decisions 11–12 | report committed; preset tested on the fixture and the app; liver e2e passes | **Done** (2026-12-08). See "DG" notes |
-| DH | routine | Wrap-up: full checks in a fresh clone, Playwright, `perf-load`, bench with a section on, draw calls, main chunk, notes, `/m18/` (step 5) | none | everything above | exit criteria ticked; `/m18/` live | Not started |
+| DH | routine | Wrap-up: full checks in a fresh clone, Playwright, `perf-load`, bench with a section on, draw calls, main chunk, notes, `/m18/` (step 5) | none | everything above | exit criteria ticked; `/m18/` live | **Done** (2026-12-08) except the `/m18/` tick, which waits for the merge. See "DH" notes |
 
 ## Exit criteria (spec §11 M18)
 
@@ -48,9 +48,9 @@ Session kinds: **design** = strong model; **routine** = Sonnet is fine. **No sub
 - [x] `REPORT-sections.md` (structures with holes in the cut).
 - [x] The "Thorax in section" preset.
 - [x] Section tests (spec §10): picking respects the plane; the URL round-trips; a capped cut is visible on a closed mesh (pixel check under `?debug`); the e2e "transverse through the abdomen → click the cut liver → a liver segment is selected".
-- [ ] Generic: proven on the fixture's widgets as well as the real layers; the registry isolation test passes with no new allowlist entry.
-- [ ] Everything on, a muscle at tier 2 and a section on: under 20 draw calls (spec §9).
-- [ ] All goldens unchanged; with the section Off, bench and `perf-load` match M17; main chunk ≤ 509.5 kB.
+- [x] Generic: proven on the fixture's widgets as well as the real layers; the registry isolation test passes with no new allowlist entry.
+- [x] Everything on, a muscle at tier 2 and a section on: under 20 draw calls (spec §9).
+- [x] All goldens unchanged; with the section Off, bench and `perf-load` match M17; main chunk ≤ 509.5 kB.
 - [ ] **Hosted copy is live and linked below** (an extra requirement for every milestone). `/m18/`: https://ajmarr04-ux.github.io/SkeletonViewer/m18/
 
 ## Decisions made in this plan (say if any should change)
@@ -176,4 +176,21 @@ Decisions 11–13. The report script and `--check`; the preset fields in `src/sy
   - decision 12: organs On, a transverse cut through the middle of liver segment VII, looked at from above. The first click on the cut face selects `liver` (panel `data-id`, `sel=liver`), the second the segment under the cursor (`sel=liver_segment_…`), and the cut stays. The point is the mean of segment VII's cut edges, which falls on segment VI's face, so the test takes the segment `pick` reports there.
 - **Keyboard e2e:** the extra preset button is one more Tab stop on the way to the muscles' row, past the two keyboard tests' safety cap of 12 presses; the cap is 16 now.
 - **Checks:** tsc, vitest (1,061 passed, 1 skipped), `validate-content`, `npm run check` (goldens unchanged); Playwright `section`, `fixture`, `layers`, `a11y`, `keyboard`, `polish` and `regions` (all pass; the full suite is DH's). Main chunk 504.7 kB (+0.4 kB on DF).
+
+### DH (2026-12-08, routine, wrap-up)
+- **`npm run check` in a fresh clone** (`node_modules` symlinked): passes (vitest 1,061 passed, 1 skipped; goldens unchanged; every `--check`).
+- **Playwright, both projects** (background, logged): 221 of 222 passed in 17.6 min. The failure was `a11y.spec.ts` "Layers panel loading…": it waits for the muscles' progress bar, and the muscles sometimes finished loading first (the page said "Muscles loaded."; 1 failure in 3 repeats, a race in the test, not new in M18). The test now holds the muscles' file back 3 s (`page.route`) so the loading state is always there; 4 of 4 repeats pass.
+- **Main chunk** (`gzip -9` over `index` plus its modulepreloads): **504.7 kB** against M17's 499.4 kB (+5.3 kB: section state and setters, the clip registry and cap GLSL, the Section dialog, the preset fields), under 509.5 kB.
+- **`perf-load`** (medians of 3, M17 `179c62e` against M18, both built here today): desktop skeleton 2.19 / 2.25 s, full detail 5.71 / 5.68 s, muscles on 3.90 / 4.04 s; phone 2.11 / 2.19 s, 5.46 / 5.73 s, 4.26 / 4.47 s. The same within the runs' spread (M17's own desktop runs went 2.10–4.13 s); the desktop muscles budget (3 s) fails in both, the known SwiftShader limitation (STATUS §12).
+- **`bench-container`** (medians of 3; the container ran slower today than at M17 DC, so the parity pair is M17 and M18 measured now): section Off, bones only 7.3 / 7.3 fps (1 draw call), the four musculoskeletal layers 2.3 / 2.4 fps (4 draw calls); every layer On (M18) 2.9 fps, 6 draw calls. **Section on** (`SECTION=1`, new in `scripts/bench-container.ts`, `cut=t:0.5`): bones only 4.5 fps, the four layers 1.1 fps, every layer On with a muscle at tier 2 1.3 fps. Under SwiftShader a section costs roughly half the frame rate: the solid batches turn double-sided (every back face is shaded) and every fragment runs the clip test. A real GPU is the M19 bench gate's question (spec §11 M19: "a section on, on both").
+- **Draw calls (spec §9):** every layer On, a muscle (flexor carpi radialis, left) at tier 2 and a section on: **11**, under 20 (the bench's last link; the section adds no draw call).
+- **Generic:** the fixture's widgets are cut, capped and picked (DE, DF), and its "Springs in section" preset works like the organs' (DG); the registry isolation allowlist is unchanged since M17 (no file entry) and the test passes.
+- **ADDING-A-SYSTEM findings collected for M19** (DD to DH):
+  - Any new batch material must be registered with `clipWithSection(material, role)` (`cap` for solid, `clip` for translucent or overlay, `outline` for hulls), or a section won't cut it; the shared bone material already is, so a layer drawn the usual way needs nothing (DE; the fixture needed nothing).
+  - Picking and labels need nothing per system: rays go through `clipRayToSection` (DF).
+  - A preset may set another system's layers as context, and carry a `region` and a `section` (DG).
+  - The hole report needs nothing beyond the manifest's `cleanup` rows, which the generic build writes (DG); a `generator` layer without them is reported as "not recorded".
+  - Regions: a section locked to a region uses the region index's box, so a new region needs nothing for sections (DD).
+- **Notes:** a short M18 note at the top of `STATUS.md`, and the `presets` row of its descriptor reference.
+- **Hosting:** the README row stays "In progress" until the merge; the `/m18/` snapshot is built from `main` once merged (`deploy/pages.json` `current` is 18), and the "Hosted copy is live" tick waits for the user's confirmation at the M19 handover.
 
