@@ -1,0 +1,99 @@
+# Milestone 19 Plan: Polish and measurement (Organs spec, M19)
+
+Source of truth: `SPEC-organs.md` §9 (budgets), §10 (tests), §11 (M19), §12 (open questions: the desktop budget) and §13 (working rules: M19 fixes `docs/ADDING-A-SYSTEM.md`). The earlier specs, `CLAUDE.md`'s ground rules and `docs/WORKFLOW_NEW.md` still apply. QUESTIONS continue at **159**. This is the last milestone of the organs phase.
+
+## Goal
+
+Measure and close the organs phase:
+- the **user bench gate** on real devices: the PC with every layer solid (it decides whether the desktop budget rises from 1.5 M to 2.0 M), the iPhone with the Thorax at low, and a section on, on both;
+- **stencil capping** only if the bench and the hole report (`assets/build/REPORT-sections.md`, QUESTIONS 158) justify it;
+- **accessibility on the new UI**: axe-core on every UI state the organs and sections added, the keyboard-only pass extended to them, and the announcements for organs and sections checked and tested;
+- **the documents**: `STATUS.md` describes the organs system (§2–§5), sections and the new regions; `docs/ADDING-A-SYSTEM.md` gains everything this phase found missing (the curve stage, `admits`, adjacency, and the findings collected in the M16 CT, M17 DC and M18 DH notes).
+
+**Nothing else changes** unless a measurement calls for it: every golden stays identical, draw calls and the container bench match M18, and the main chunk stays at or under 509.5 kB (M18: 504.7 kB).
+
+Out of scope: new content, new systems, the vessels and nerves (a later spec), the content review of `content/QUESTIONS.md` (open any time).
+
+## What exists already (M1 to M18)
+
+- **Budget governor** (M13 BP, `src/scene/budget.ts`): `DESKTOP_BUDGET` 1.5 M, `PHONE_BUDGET` 450 k, counted from the index's triangle totals for the view; it caps layers to low, then prompts for a region. Every layer On is 1.81 M high, so today the desktop governor caps the heaviest layers (M18 container bench: every layer on, 1.24 M drawn).
+- **Bench** (`?bench`, `src/scene/bench.ts`): a 360° orbit over 10 s, median and 5th-percentile FPS, draw calls, triangles, LOD. The user benched the live site at M2, M4, M7 and M14 (STATUS §12; M14 BZ with `DEVICE=1` links). `npm run bench-container` has `EVERY=1` and, since M18 DH, `SECTION=1`. In the container a section roughly halves the frame rate (bones 7.3 → 4.5 fps): the solid batches turn double-sided and every fragment runs the clip test.
+- **Region triangle totals:** `regionTriangles(layer, lod, key)` in the ID index (`src/regions/index.ts`), the same numbers the governor counts.
+- **Caps** (M18 DE): back faces drawn flat and darker, no stencil. 45 structures have open edges (`REPORT-sections.md`); among the organs, the stomach and its mucosa, the trachea, the hypophysis, the duodenum and two lung lobes (QUESTIONS 158, default: leave them, decide here).
+- **Accessibility:** axe-core on every M10–M13 UI state and the M18 Section control and legend row (`tests/e2e/a11y.spec.ts`); the keyboard-only pass (`tests/e2e/keyboard.spec.ts`) predates the organs and sections; announcement tests (`tests/e2e/announce.spec.ts`, unit tests in `tests/fixture.test.ts` and elsewhere).
+- **Documents:** `STATUS.md` was rewritten for the platform at M15 CI; M16, M17 and M18 each added only a short note at the top. `docs/ADDING-A-SYSTEM.md` (73 lines, M15 CJ) predates the organs; the findings for it are in the M16 CT, M17 DC and M18 DH notes.
+
+## Progress
+
+Session kinds: **design** = strong model; **routine** = Sonnet is fine. **No subagents** (no batch of 100+ judgement items). Session IDs continue from M18 (DI onwards).
+
+| Session | Kind | Serial task (one sentence) | Fan-out | Inputs | Done when | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| (handover) | design | Freeze `m18`, `current` 19, this plan (step 0) | none | `SPEC-organs.md` §9, §11 | `m18` frozen at `9de3f6c`, plan written | **Done** (2026-12-08) |
+| DI | routine | Bench preparation: the device links, the phone Thorax check from the region totals, the container figures, and a short page of instructions for the user (step 1) | none | decisions 1–3 | links and instructions ready; Thorax-at-low total reported | Not started |
+| (user) | — | **User bench gate**: the user runs the links on the PC and the iPhone on the live `/m19/` copy and reports the figures, and answers QUESTIONS 158 if they wish | — | DI | figures reported | Waiting for DI |
+| DJ | design | The budget decision (2.0 M or 1.5 M) from the figures, and the stencil-capping decision; build stencil capping only if decision 5 says so (step 2) | none | the user's figures, decisions 4–5 | budget set and tested; stencil built or the reason not recorded | Not started |
+| DK | routine | Accessibility: axe on every new UI state, the keyboard pass extended to the organs and sections, the announcements checked and tested (step 3) | none | decisions 6–8 | the new tests pass; any violation fixed | Not started |
+| DL | design | The documents: `STATUS.md` §2–§5 for the organs system, sections and regions, §12 with the device figures; `docs/ADDING-A-SYSTEM.md` with every finding (step 4) | none | decision 9, the CT/DC/DH notes | both rewritten; `tests/docsPaths.test.ts` passes | Not started |
+| DM | routine | Wrap-up: full checks in a fresh clone, Playwright, `perf-load`, bench, main chunk, notes, `/m19/` (step 5) | none | everything above | exit criteria ticked; `/m19/` live | Not started |
+
+## Exit criteria (spec §11 M19)
+
+- [ ] **User bench gate:** PC with everything solid (decides the 2.0 M budget); iPhone with Thorax at low; a section on, on both. Low Power Mode off on the iPhone if possible (STATUS §12).
+- [ ] Stencil capping, only if the bench and the hole report justify it (built, or the reason it wasn't recorded).
+- [ ] axe-core on every new UI state; the keyboard pass extended; announcements for organs and sections.
+- [ ] `STATUS.md`: the organs system in §2–§5, sections, the new regions; `ADDING-A-SYSTEM.md` updated with everything this phase found missing (the curve stage, `admits`, adjacency).
+- [ ] Phone: the Thorax with every layer at low stays under 450 k (spec §9), from the region totals.
+- [ ] All goldens unchanged; bench and `perf-load` match M18; main chunk ≤ 509.5 kB; the registry isolation test passes with no new allowlist entry.
+- [ ] **Hosted copy is live and linked below** (an extra requirement for every milestone). `/m19/`: https://ajmarr04-ux.github.io/SkeletonViewer/m19/
+
+## Decisions made in this plan (say if any should change)
+
+1. **The bench links** (DI) are printed by `bench-container` (a new `DEVICE=organs` list beside M14's `DEVICE=1`) and listed in the instructions with the live `/m19/` base URL. They are `?bench` links, so the figures come from the same page as every earlier row of STATUS §12:
+   - PC: every layer On, solid, high LOD, with a `?budget=` override above 1.81 M so the governor doesn't cap anything (the question is whether the PC holds its frame rate *uncapped*); the same with a transverse section on; the same with a muscle at tier 2, antagonists and a section (the draw-call view).
+   - iPhone: every layer On at low in the Thorax (`reg=thorax&lod=low`); the same with a section on; "Thorax in section" itself.
+   The user runs each once (two if the first is noisy) and reports median and 5th-percentile FPS, draw calls and triangles. DI checks first that the override exists for a bench link, and adds it generically if it doesn't (no layer named).
+2. **"Holds the frame rate"** (spec §9) means the median is at the display's refresh rate within 5 % (PC: 75 Hz, so ≥ 71.3 fps) and the 5th percentile is at least 90 % of it. The section links are reported, not gated.
+3. **The phone Thorax check** (spec §9) is computed in DI from `regionTriangles` for every layer at low in `thorax` (the same count the governor uses) and reported; if it is over 450 k, that is a QUESTION, not a fix.
+4. **The budget** (DJ): if the PC holds its frame rate with every layer solid, `DESKTOP_BUDGET` becomes 2.0 M (spec §12's default) and the governor's tests and `tests/e2e/budget.spec.ts` follow; otherwise it stays 1.5 M and the reason goes in the notes. The phone budget doesn't change.
+5. **Stencil capping** (DJ) is built only if both hold: the user answers QUESTIONS 158 with (c) or asks for solid cuts, and the section benches leave room for a second pass (the section links at the display rate on the PC and at or above the iPhone's Thorax figure without a section, within 10 %). Otherwise the v1 caps stay, and the notes record which condition failed. If built, it is generic (no layer named), off-switchable, and passes the M18 pixel check, the draw-call limit (20) and the main-chunk limit.
+6. **axe-core** (DK) gains the states the organs and sections added: an organ's panel (with "Lies against" grouped by layer), a duct's, a gland's and a membrane's; the sidebar's Organs system row and its tree open; an organs preset pressed; the region picker's Inside view; "Thorax in section" on, with the Section dialog and the legend row. WCAG 2.2 A/AA, no rule disabled, as before.
+7. **The keyboard pass** (DK) gains: the Section dialog by keys (choose a mode, move the slider, Flip, Lock), the `C`, `Shift+C`, `,`, `.` keys from the canvas, an organs preset from the Layers panel, an organ selected from the tree and its tiers, and the region picker's Inside view, each with a visible focus ring.
+8. **Announcements** (DK): an e2e in `announce.spec.ts` for the organs (an organ's tiers counted by kind: organs, ducts, glands, membranes; a part selected through its organ; an organs preset) and for sections (a mode, a step, Flip, the lock, Off, and "Thorax in section" as one message). Wording that reads wrong is fixed in the descriptors' `wording`, never in generic code by name.
+9. **The documents** (DL): `STATUS.md` §2 (systems and layers: the organs system), §3 (what a new system needs: with the curve stage, `admits`, adjacency, `shipsWithOwnSystem`, `handWrittenTwins`, region and section presets), §4 (the descriptor reference: every field added in M16–M18), §5 (edge types: already generated), plus sections in §7 and §9, the new regions in §11 and the device figures in §12. The M16–M18 notes at the top are folded in and removed. `ADDING-A-SYSTEM.md` takes each finding from the M16 CT, M17 DC and M18 DH notes, and each step still names the fixture file that does it.
+
+---
+
+## Step 0 (handover): freeze `m18`, plan M19
+
+`deploy/pages.json`: `m18` frozen at `9de3f6c` (the merge of ajmarr04-ux/SkeletonViewer#39), `current` 19. `/m18/` confirmed live by the user; ticked in the M18 plan, README row 18 updated, row 19 added. This plan.
+
+## Step 1 (DI): bench preparation
+
+Decisions 1–3. The `DEVICE=organs` links, the budget override check, the Thorax-at-low total, the container figures for the same links (for comparison only), and a short instructions page for the user (in the plan's DI notes, with the links in full). Then hand over to the user.
+
+## Step 2 (DJ): budget and stencil
+
+Decisions 4–5, from the user's figures. STATUS §12 gains the M19 rows.
+
+## Step 3 (DK): accessibility
+
+Decisions 6–8.
+
+## Step 4 (DL): the documents
+
+Decision 9.
+
+## Step 5 (DM): wrap-up
+
+- **Checks:** `npm run check` in a fresh clone (`node_modules` symlinked); Playwright, both projects, in the background with a log grep; `perf-load` and `bench-container` against M18; the main-chunk size.
+- **Notes:** a closing note for the organs phase (what M16–M19 delivered, what stays open).
+- **Hosting:** the `/m19/` snapshot and the README link.
+
+---
+
+## Session notes
+
+### Handover (2026-12-08, design)
+- M18 merged as `9de3f6c` (ajmarr04-ux/SkeletonViewer#39); the Deploy run succeeded and the user confirmed `/m18/` is live. Frozen in `deploy/pages.json`, `current` 19; README rows 18 and 19 updated.
+- This plan written from `SPEC-organs.md` §9–§13. The decisions above are the plan's proposals; the user may change any of them before DI.
