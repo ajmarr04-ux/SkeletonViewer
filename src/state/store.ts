@@ -13,6 +13,8 @@ import { formatCollapsed, parseCollapsed, toggleCollapsed } from "../ui/systemGr
 
 /** Floating labels on or off (plan decision 7): localStorage, not the URL. */
 export const LABELS_KEY = "skeleton-viewer:labels";
+/** The per-structure layers set to Uniform colours (M20 DN), comma-separated layer IDs: localStorage, not the URL. */
+export const UNIFORM_COLOURS_KEY = "skeleton-viewer:uniform-colours";
 
 /**
  * A camera move asked for by the UI or the selection logic.
@@ -103,6 +105,9 @@ export type ViewerState = {
   /** Floating labels on or off (plan decision 7). */
   labelsOn: boolean;
   setLabelsOn: (on: boolean) => void;
+  /** Per-structure layers drawn in their one Uniform colour instead of their Natural ones (M20 DN): `UNIFORM_COLOURS_KEY`. */
+  uniformColours: ReadonlySet<string>;
+  setNaturalColours: (layer: string, natural: boolean) => void;
   /** The labels placed by the last layout (CSS px, client coordinates), drawn by `Labels.tsx` and the screenshot. */
   labelLayout: readonly PlacedLabel[];
   setLabelLayout: (layout: readonly PlacedLabel[]) => void;
@@ -280,6 +285,20 @@ export const useViewer = create<ViewerState>()((set, get) => ({
       // Storage disabled: the choice lasts for this page only.
     }
   },
+  uniformColours: typeof window === "undefined" ? new Set() : storedUniformColours(),
+  setNaturalColours: (layer, natural) => {
+    const next = new Set(get().uniformColours);
+    if (natural) next.delete(layer);
+    else next.add(layer);
+    if (next.size === get().uniformColours.size && [...next].every((l) => get().uniformColours.has(l))) return;
+    set({ uniformColours: next });
+    try {
+      if (next.size === 0) window.localStorage.removeItem(UNIFORM_COLOURS_KEY);
+      else window.localStorage.setItem(UNIFORM_COLOURS_KEY, [...next].sort().join(","));
+    } catch {
+      // Storage disabled: the choice lasts for this page only.
+    }
+  },
   labelLayout: [],
   setLabelLayout: (labelLayout) => set((s) => (s.labelLayout.length === 0 && labelLayout.length === 0 ? s : { labelLayout })),
   toast: null,
@@ -406,6 +425,16 @@ export function watchReducedMotion(): () => void {
 function storedCollapsed(): ReadonlySet<string> {
   try {
     return parseCollapsed(window.localStorage.getItem(SYSTEMS_KEY));
+  } catch {
+    return new Set();
+  }
+}
+
+/** The stored Uniform layers; anything unreadable: none (every per-structure layer Natural). */
+function storedUniformColours(): ReadonlySet<string> {
+  try {
+    const v = window.localStorage.getItem(UNIFORM_COLOURS_KEY);
+    return new Set(v ? v.split(",").filter((l) => /^[a-z_]+$/.test(l)) : []);
   } catch {
     return new Set();
   }

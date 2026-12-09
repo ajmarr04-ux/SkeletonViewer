@@ -15,6 +15,8 @@ import type { IdEntry } from "../../src/content/validate";
 import { EAGER_LAYER, EDGE_TYPES, edgeTypeShipLayers, LAZY_LAYERS, layerOfKind, panelEdgeTypes, type LazyLayerId } from "../../src/systems/registry";
 import { compileContentGraph, contentFolder, layerContent } from "../../src/systems/registry.content";
 import type { Patch } from "../../src/systems/types";
+import type { LayerContent } from "../../src/systems/contentTypes";
+import { colourHexes, resolveColours, type ColourRow, type ColourTable, type Resolved } from "../../src/content/structureColours";
 
 export const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
 /** The eager layer's content folder (content/bones). */
@@ -150,6 +152,26 @@ export function readLayerPatches(): Partial<Record<LazyLayerId, Record<string, P
   return out;
 }
 
+/**
+ * The resolved colours of every lazy layer whose content half names a colour table (M20 DN), over its rows of
+ * its ID table. Throws on a structure with no colour or a bad table.
+ */
+export function readLayerColours(): Partial<Record<LazyLayerId, Record<string, Resolved>>> {
+  const out: Partial<Record<LazyLayerId, Record<string, Resolved>>> = {};
+  for (const l of LAZY_LAYERS) {
+    // A layer outside the real content registry (the fixture's, under `SKV_REGISTRY=fixture`) has its own compiler.
+    const lc = layerContent(l) as LayerContent | undefined;
+    if (!lc?.colours || !lc.idsFile) continue;
+    const rows = (readJson(lc.idsFile) as ColourRow[]).filter((r) => r.layer === l);
+    out[l] = resolveColours(readJson(lc.colours) as ColourTable, rows);
+  }
+  return out;
+}
+
+/** What each per-structure layer's chunk ships: ID → hex. */
+export const readLayerColourHexes = (): Partial<Record<LazyLayerId, Record<string, string>>> =>
+  Object.fromEntries(Object.entries(readLayerColours()).map(([l, r]) => [l, colourHexes(r!)]));
+
 /** Every layer's attachment patches, together (patch IDs are unique across layers). */
 export const readPatches = (): Record<string, Patch> => Object.assign({}, ...Object.values(readLayerPatches())) as Record<string, Patch>;
 
@@ -166,7 +188,7 @@ export function compileAllSoftFromDisk(files = readSoftFiles()): Record<LazyLaye
   const layers = Object.fromEntries(LAZY_LAYERS.map((l) => [l, compileSoftLayer(l, files[l], deps)])) as Record<LazyLayerId, SoftLayerContent>;
   const shipped = shippedEdges(compileGraphFromDisk(layers).edges);
   const edges = Object.fromEntries(LAZY_LAYERS.map((l) => [l, encodeEdges(shipped[l] ?? [])])) as Record<LazyLayerId, EdgeWire>;
-  return withShipped(layers, { edges, patches: readLayerPatches(), jointNames: readJointNames() });
+  return withShipped(layers, { edges, patches: readLayerPatches(), jointNames: readJointNames(), colours: readLayerColourHexes() });
 }
 
 /** The edges the main chunk ships (the eager layer's, and those between non-structure nodes), encoded. */

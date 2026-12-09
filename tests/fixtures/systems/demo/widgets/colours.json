@@ -1,0 +1,29 @@
+{
+  "$comment": "The fixture's per-structure colours (M20 DN): proof that the option is generic. Swatches by kind, one by ID.",
+  "swatches": {
+    "gear": {
+      "hex": "#dd2200",
+      "why": "The widgets' own colour."
+    },
+    "spring": {
+      "hex": "#3aa17e",
+      "why": "A green, far from the gears' red and the tints."
+    },
+    "lever": {
+      "hex": "#c48ad0",
+      "why": "A purple, far from both."
+    },
+    "brass": {
+      "hex": "#9c7a1c",
+      "why": "One gear by ID: the ID's swatch wins over its kind's."
+    }
+  },
+  "ids": {
+    "widget_gear_1": "brass"
+  },
+  "kinds": {
+    "gear": "gear",
+    "spring": "spring",
+    "lever": "lever"
+  }
+}

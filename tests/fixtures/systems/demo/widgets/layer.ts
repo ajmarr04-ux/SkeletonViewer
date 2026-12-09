@@ -58,7 +58,7 @@ export const widgets = defineLayer({
   label: "Widgets",
   ghostOrder: 6,
   // Chosen to clear M10's colour-vision table (re-run by tests/fixture.test.ts): ΔE2000 ≥ 9.9 from every colour it meets under all three visions, 3:1 on the legend, label text 4.5:1 over it.
-  colour: { material: "#dd2200", debug: "#dd2200" },
+  colour: { material: "#dd2200", debug: "#dd2200", mode: "per-structure", settingLabel: "Widget colours" },
   models: {
     file: "widgets",
     eager: false,

@@ -15,6 +15,12 @@ import { MeshoptDecoder } from "meshoptimizer";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 vi.mock("../src/systems/registered", () => import("./fixtures/systems/registry"));
+// The widgets' content half, as the fixture build gives it (its colour table, M20 DN); every other layer's is the real one.
+vi.mock("../src/systems/registry.content", async (original) => {
+  const real = await original<typeof import("../src/systems/registry.content")>();
+  const { widgetsContent } = await import("./fixtures/systems/demo/widgets/content");
+  return { ...real, layerContent: (l: string) => (l === "widgets" ? widgetsContent : real.layerContent(l as never)) };
+});
 
 import { composeAnnouncement, layersAnnouncement, layerModeAnnouncement, systemModeAnnouncement, countsPhrase, type AnnounceState } from "../src/content/announce";
 import { DEBUG_LAYER_COLOURS, LAYER_FILES, parseDebugLayers } from "../src/scene/debugLayers";
@@ -402,6 +408,32 @@ describe("the graph, tiers, panel and tree (M12 plan decision 14)", () => {
       ["widgets.lever", 3],
     ]);
     resetSoftTree();
+  });
+});
+
+describe("per-structure colours on the fixture layer (M20 DN): the option is generic", () => {
+  it("the widgets' chunk ships one colour per widget, the ID's swatch winning over the kind's", () => {
+    expect(widgets.colour.mode).toBe("per-structure");
+    const colours = compileWidgets().colours!;
+    expect(Object.keys(colours).sort()).toEqual([...WIDGET_IDS].sort());
+    const table = JSON.parse(readFileSync(new URL("./fixtures/systems/demo/widgets/colours.json", import.meta.url), "utf8")) as { swatches: Record<string, { hex: string }> };
+    expect(colours.widget_gear_1).toBe(table.swatches.brass!.hex);
+    expect(colours.widget_gear_2).toBe(table.swatches.gear!.hex);
+    expect(new Set(Object.values(colours)).size).toBe(4);
+  });
+
+  it("the colour-vision table takes the widgets' swatches, in full and ghosted form", async () => {
+    const { registryLayers, colourTable } = await import("./lib/colourTable");
+    const { layerContent } = await import("../src/systems/registry.content");
+    const layers = registryLayers({
+      structures: (l) => {
+        const file = (layerContent(l as never) as { colours?: string } | undefined)?.colours;
+        return file ? Object.fromEntries(Object.entries((JSON.parse(readFileSync(file, "utf8")) as { swatches: Record<string, { hex: string }> }).swatches).map(([n, s]) => [n, s.hex])) : undefined;
+      },
+    });
+    const table = colourTable(layers);
+    expect(table.filter((e) => e.layer === W && e.role === "structure").map((e) => e.name).sort()).toEqual(["widgets:@brass", "widgets:@gear", "widgets:@lever", "widgets:@spring"]);
+    expect(table.filter((e) => e.layer === W && e.role === "ghost" && e.structure)).toHaveLength(12);
   });
 });
 

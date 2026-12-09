@@ -22,7 +22,8 @@ export const organs = defineLayer({
   // nearer than ΔE 23 to the organ colour (an orange #fcb064 or a cream #fcf0d4, not a shade of it), and each sits at
   // ΔE 8.0–8.8 from the bones or the proposed nerves: it would become those colours' nearest neighbour and use up the
   // room M14 BW kept for the future systems (tests/futureColours.test.ts).
-  colour: { material: "#bea5a5", debug: "#bea5a5", dim: 0.4 },
+  // Natural colours (M20 DN–DO): per structure, from content/organs/colours.json; Uniform is the #bea5a5 above.
+  colour: { material: "#bea5a5", debug: "#bea5a5", dim: 0.4, mode: "per-structure", settingLabel: "Organ colours" },
   models: {
     file: "organs",
     eager: false,

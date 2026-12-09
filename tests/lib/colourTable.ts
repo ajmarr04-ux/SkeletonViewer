@@ -8,6 +8,8 @@
 // (`muscles:tendon`), a ghost `ghost:<layer>@<opacity>`, a dimmed solid
 // `dim:<layer>` / `dim:<layer>:<shade>`, a tint its role, a region colour
 // `region:<region>`, and the marks `accent`, `outline`, `hover`, `background`.
+// A per-structure layer's swatches (M20 DN) are `<layer>:@<swatch>`, with their
+// ghosts `ghost:<layer>:@<swatch>@<opacity>` and dimmed forms `dim:<layer>:@<swatch>`.
 
 import { drawnColourMode } from "../../src/scene/isolation";
 import { dimHex } from "../../src/scene/dimming";
@@ -21,13 +23,26 @@ import { EAGER_LAYER, EAGER_SYSTEM, isLayerId, LAYER_IDS, layerDescriptor, syste
 export { drawnColourMode };
 
 /** One layer's colours: from its descriptor, or a proposed future layer's from tests/fixtures/future-colours.json. */
-export type LayerColours = { id: string; material: string; shades?: Readonly<Record<string, string>>; dim?: number; neverWith?: readonly string[] };
+export type LayerColours = {
+  id: string;
+  material: string;
+  shades?: Readonly<Record<string, string>>;
+  dim?: number;
+  neverWith?: readonly string[];
+  /** A per-structure layer's swatches (name → hex), its Natural setting (M20 DN); `material` stays its Uniform one. */
+  structures?: Readonly<Record<string, string>>;
+};
 
-/** Every registered layer's colours, in registry order. */
-export const registryLayers = (): LayerColours[] =>
+/**
+ * Every registered layer's colours, in registry order. With `structures`, a per-structure layer's swatches as its
+ * content half's colour table has them (`swatches`: the colours drawn); without, its material only (the future-colours
+ * test compares the proposed systems against the layers' own colours).
+ */
+export const registryLayers = (opts: { structures?: (layer: string) => Readonly<Record<string, string>> | undefined } = {}): LayerColours[] =>
   LAYER_IDS.map((id) => {
     const c = layerDescriptor(id).colour;
-    return { id, material: c.material, shades: c.shades, dim: c.dim, neverWith: c.neverWith };
+    const structures = c.mode === "per-structure" ? opts.structures?.(id) : undefined;
+    return { id, material: c.material, shades: c.shades, dim: c.dim, neverWith: c.neverWith, ...(structures ? { structures } : {}) };
   });
 
 export const hex = (c: Rgb): string => `#${c.map((x) => Math.round(Math.min(1, Math.max(0, x)) * 255).toString(16).padStart(2, "0")).join("")}`;
@@ -41,8 +56,9 @@ export const over = (fg: string, alpha: number, bg: string): string => {
 /** Context dimming (M14 plan decision 9): the app's own rule, `src/scene/dimming.ts` (moved there in BY). */
 export const dim = dimHex;
 
-export type Role = "solid" | "shade" | "ghost" | "dim" | "tint" | "region" | "mark";
-export type Entry = { name: string; colour: string; role: Role; layer?: string };
+export type Role = "solid" | "shade" | "structure" | "ghost" | "dim" | "tint" | "region" | "mark";
+/** `structure`: the row is a per-structure layer's swatch, in full, ghosted or dimmed form (M20 DN). */
+export type Entry = { name: string; colour: string; role: Role; layer?: string; structure?: boolean };
 
 export type TableOptions = {
   /** Add the dimmed solid and shades of each layer with a `dim` amount (plan decision 9). */
@@ -55,16 +71,22 @@ export function colourTable(layers: readonly LayerColours[], opts: TableOptions 
   for (const l of layers) {
     out.push({ name: l.id, colour: l.material, role: "solid", layer: l.id });
     for (const [s, c] of Object.entries(l.shades ?? {})) out.push({ name: `${l.id}:${s}`, colour: c, role: "shade", layer: l.id });
+    for (const [s, c] of Object.entries(l.structures ?? {})) out.push({ name: `${l.id}:@${s}`, colour: c, role: "structure", layer: l.id, structure: true });
   }
-  // Ghosts are the layer's material only: the ghost batches carry no instance colours, so a ghosted tendon is drawn in the muscle colour.
+  // Ghosts are the layer's material only: the ghost batches carry no instance colours, so a ghosted tendon is drawn in
+  // the muscle colour. A per-structure layer's ghosts carry its structures' colours (M20 DN), and its Uniform one.
   for (const l of layers)
-    for (const o of [GHOST_OPACITY.min, GHOST_OPACITY.default, GHOST_OPACITY.max])
+    for (const o of [GHOST_OPACITY.min, GHOST_OPACITY.default, GHOST_OPACITY.max]) {
       out.push({ name: `ghost:${l.id}@${o}`, colour: over(l.material, o, SCENE_BACKGROUND), role: "ghost", layer: l.id });
+      for (const [s, c] of Object.entries(l.structures ?? {}))
+        out.push({ name: `ghost:${l.id}:@${s}@${o}`, colour: over(c, o, SCENE_BACKGROUND), role: "ghost", layer: l.id, structure: true });
+    }
   if (opts.dimmed)
     for (const l of layers) {
       if (!l.dim) continue;
       out.push({ name: `dim:${l.id}`, colour: dim(l.material, l.dim), role: "dim", layer: l.id });
       for (const [s, c] of Object.entries(l.shades ?? {})) out.push({ name: `dim:${l.id}:${s}`, colour: dim(c, l.dim), role: "dim", layer: l.id });
+      for (const [s, c] of Object.entries(l.structures ?? {})) out.push({ name: `dim:${l.id}:@${s}`, colour: dim(c, l.dim), role: "dim", layer: l.id, structure: true });
     }
   for (const [r, c] of Object.entries(TINT_COLOURS)) out.push({ name: r, colour: c, role: "tint" });
   for (const r of REGIONS) if (r.region !== "teeth") out.push({ name: `region:${r.region}`, colour: regionColour(r.region), role: "region", layer: EAGER_LAYER });
@@ -96,7 +118,24 @@ const either = (p: (e: Entry) => boolean, q: (e: Entry) => boolean) => (a: Entry
  * matches gives the reason. These are drawing rules, not layers (plan decision
  * 7): which layers can meet is the descriptors' `neverWith`.
  */
+/** A layer colour: a solid, shade or structure, in full, ghosted or dimmed form. */
+const layerColourRow = (e: Entry) => e.layer !== undefined && ["solid", "shade", "structure", "ghost", "dim"].includes(e.role);
+
 export const EXEMPT: { test: (a: Entry, b: Entry) => boolean; why: string }[] = [
+  // Per-structure layers (M20 DN). What they are still held to: the focus accent, the selection and hover outlines,
+  // the role tints and the background, against every swatch in full, ghosted and dimmed form.
+  {
+    test: (a, b) => !!a.structure && !!b.structure && a.layer === b.layer,
+    why: "two structures of one per-structure layer: only touching ones need telling apart, by the touching-pair rule (tests/colourVision.test.ts, the adjacency file)",
+  },
+  {
+    test: (a, b) => a.layer !== undefined && a.layer === b.layer && !!a.structure !== !!b.structure && layerColourRow(a) && layerColourRow(b),
+    why: "a per-structure layer's Natural and Uniform colours are never drawn together (the Settings choice)",
+  },
+  {
+    test: (a, b) => (!!a.structure || !!b.structure) && a.layer !== b.layer && layerColourRow(a) && layerColourRow(b),
+    why: "per-structure layers are exempt from the layer-identity pairs: the hue tells the structure, not the layer (contacts with other systems are in assets/build/REPORT-colours.md)",
+  },
   { test: (a, b) => is("region")(a) && is("region")(b), why: "two region colours: tests/regionColours.test.ts (M5)" },
   { test: (a, b) => either(is("region"), (e) => e.layer === EAGER && e.role === "solid")(a, b), why: "the teeth keep the ivory in colour-by-region: tests/regionColours.test.ts (M5)" },
   { test: either(is("region"), is("tint")), why: "colour-by-region pauses while any tint or patch is drawn (drawnColourMode, tested below)" },

@@ -3,8 +3,14 @@ import { describe, expect, it } from "vitest";
 import { EAGER_LAYER, LAYER_IDS, layerDescriptor } from "../src/systems/registry";
 import { ACCENT_COLOUR, BONE_COLOUR, capColour, SCENE_BACKGROUND } from "../src/scene/material";
 import { OUTLINE } from "../src/scene/outline";
-import { contrastRatio, parseHex, type Rgb } from "../src/scene/regionColours";
+import { contrastRatio, parseHex, toLab, type Rgb } from "../src/scene/regionColours";
+import { keyStrip } from "../src/content/structureColours";
 import { colourTable, drawnColourMode, hex, lowPairs, over, pairsOf, registryLayers, VISIONS } from "./lib/colourTable";
+import { LAZY_LAYERS, systemOfLayer, type LazyLayerId } from "../src/systems/registry";
+import { layerContent, SYSTEM_CONTENT } from "../src/systems/registry.content";
+import type { ColourTable } from "../src/content/structureColours";
+import { readJson, readLayerColours } from "../scripts/lib/content-files";
+import { TOUCH_DE, TOUCH_DL, touchingPairs, type Coloured } from "../scripts/lib/colour-pairs";
 
 // M10 plan decision 3 (session AL), rebuilt from the registry in M14 BW (plan
 // decision 7): every colour that can be on screen at once, and every pair of
@@ -16,7 +22,13 @@ import { colourTable, drawnColourMode, hex, lowPairs, over, pairsOf, registryLay
 // the drawing-rule exemptions are in tests/lib/colourTable.ts. If a pair
 // fails, the colour changes, not the threshold.
 
-const LAYERS = registryLayers();
+/** A per-structure layer's swatches, from the colour table its content half names (M20 DN). */
+const swatchesOf = (layer: string) => {
+  const file = (LAZY_LAYERS as readonly string[]).includes(layer) ? layerContent(layer as LazyLayerId).colours : undefined;
+  if (!file) return undefined;
+  return Object.fromEntries(Object.entries((readJson(file) as ColourTable).swatches).map(([n, s]) => [n, s.hex]));
+};
+const LAYERS = registryLayers({ structures: swatchesOf });
 const TABLE = colourTable(LAYERS, { dimmed: true });
 const { all, checked, exemptWhy } = pairsOf(LAYERS, TABLE);
 const byName = Object.fromEntries(TABLE.map((e) => [e.name, e]));
@@ -30,10 +42,14 @@ const REGION = ofRole("region");
 describe("colour vision: every colour that can be on screen at once (M10 decision 3, from the registry since M14 BW)", () => {
   it("the table is the registry's layers, shades and ghosts, the tints, the region colours and the marks", () => {
     const shades = LAYERS.reduce((n, l) => n + Object.keys(l.shades ?? {}).length, 0);
+    const swatches = LAYERS.reduce((n, l) => n + Object.keys(l.structures ?? {}).length, 0);
     expect(Object.keys(SOLID)).toHaveLength(LAYER_IDS.length + shades);
-    expect(Object.keys(ofRole("ghost"))).toHaveLength(3 * LAYER_IDS.length);
-    // Dimmed rows for each layer with a `dim` amount (only the muscles today: their colour and the tendon shade).
-    expect(Object.keys(ofRole("dim"))).toHaveLength(LAYERS.filter((l) => l.dim).reduce((n, l) => n + 1 + Object.keys(l.shades ?? {}).length, 0));
+    // Every per-structure layer's swatches are in (M20 DN: the organs).
+    expect(LAYERS.filter((l) => layerDescriptor(l.id as never).colour.mode === "per-structure").every((l) => Object.keys(l.structures ?? {}).length > 0)).toBe(true);
+    expect(Object.keys(ofRole("structure"))).toHaveLength(swatches);
+    expect(Object.keys(ofRole("ghost"))).toHaveLength(3 * (LAYER_IDS.length + swatches));
+    // Dimmed rows for each layer with a `dim` amount (the muscles: their colour and the tendon shade; the organs: their colour and every swatch).
+    expect(Object.keys(ofRole("dim"))).toHaveLength(LAYERS.filter((l) => l.dim).reduce((n, l) => n + 1 + Object.keys(l.shades ?? {}).length + Object.keys(l.structures ?? {}).length, 0));
     expect(Object.keys(TINTS)).toHaveLength(3);
     expect(Object.keys(REGION)).toHaveLength(7);
     expect(TABLE.filter((e) => e.role === "mark").map((e) => e.name)).toEqual(["accent", "outline", "hover", "background"]);
@@ -53,6 +69,11 @@ describe("colour vision: every colour that can be on screen at once (M10 decisio
     }
     // Every pair with the selection outline is checked, except with the accent it surrounds and the hover outline.
     for (const e of TABLE) if (!["outline", "accent", "hover"].includes(e.name)) expect(exemptWhy(byName.outline!, e), e.name).toBeUndefined();
+    // Every swatch, in every form, is checked against the accent (full form), the outlines and every tint (M20 DN).
+    for (const e of TABLE.filter((x) => x.structure)) {
+      for (const m of ["outline", "hover", ...Object.keys(TINTS)]) if (!(m === "hover" && e.role === "ghost")) expect(exemptWhy(byName[m]!, e), `${m}/${e.name}`).toBeUndefined();
+      if (e.role !== "ghost") expect(exemptWhy(byName.accent!, e), `accent/${e.name}`).toBeUndefined();
+    }
     expect(checked.length).toBeGreaterThan(150);
   });
 
@@ -61,6 +82,32 @@ describe("colour vision: every colour that can be on screen at once (M10 decisio
       expect(lowPairs(checked, kind)).toEqual([]);
     });
   }
+
+  it(`touching structures of a per-structure layer differ by ΔE2000 ≥ ${TOUCH_DE} and ΔL* ≥ ${TOUCH_DL} (M20 DO: the adjacency files)`, () => {
+    const colours = new Map<string, Coloured>();
+    for (const [layer, rows] of Object.entries(readLayerColours())) for (const [id, r] of Object.entries(rows!)) colours.set(id, { hex: r.hex, layer, swatch: r.swatch });
+    // The system's other layers' structures, in their layer's colour (the organs' membranes).
+    for (const l of LAZY_LAYERS) {
+      if (layerDescriptor(l).colour.mode === "per-structure") continue;
+      const lc = layerContent(l);
+      if (!lc.idsFile) continue;
+      for (const r of readJson(lc.idsFile) as { id: string; layer: string }[]) if (r.layer === l && !colours.has(r.id)) colours.set(r.id, { hex: layerDescriptor(l).colour.material, layer: l });
+    }
+    let held = 0;
+    let measured = 0;
+    for (const sys of SYSTEM_CONTENT) {
+      if (!sys.adjacency) continue;
+      const within = new Set<string>(LAYER_IDS.filter((l) => systemOfLayer(l) === sys.id));
+      // A system whose layers aren't registered (the fixture registry has no organs) has nothing to check.
+      if (![...within].some((l) => layerDescriptor(l as never).colour.mode === "per-structure")) continue;
+      measured++;
+      const rows = touchingPairs((readJson(sys.adjacency.out) as { pairs: { a: string; b: string }[] }).pairs, colours, within);
+      held += rows.filter((r) => !r.exempt).length;
+      expect(rows.filter((r) => !r.pass).map((r) => `${r.a}/${r.b}: ΔE ${r.de}, ΔL* ${r.dl}`)).toEqual([]);
+    }
+    // The real registry: the organs' 200-odd touching pairs held to the rule.
+    if (measured > 0) expect(held).toBeGreaterThan(200);
+  });
 
   it("colour-by-region pauses while a tint or a patch is drawn", () => {
     const none = { tints: new Map(), patches: new Map() };
@@ -97,7 +144,12 @@ describe("legend chips and label boxes (M10 decision 3)", () => {
 
   it("every legend swatch keeps 3:1 against the legend background (WCAG 1.4.11)", () => {
     // The Section row (M18 DF) shows the eager layer's cap colour.
-    const swatches: Record<string, string> = { ...ofRole("solid"), ...TINTS, ...REGION, section: capColour(layerDescriptor(EAGER_LAYER).colour.material) };
+    // A per-structure layer's chip is a strip of its colours (M20 DN, `keyStrip`).
+    const strips = Object.fromEntries(
+      Object.entries(readLayerColours()).flatMap(([l, rows]) => keyStrip(Object.values(rows!).map((r) => r.hex), (h) => toLab(parseHex(h))[0]).map((c, i) => [`strip:${l}:${i}`, c])),
+    );
+    expect(Object.keys(strips).length).toBeGreaterThan(1);
+    const swatches: Record<string, string> = { ...ofRole("solid"), ...strips, ...TINTS, ...REGION, section: capColour(layerDescriptor(EAGER_LAYER).colour.material) };
     const low = Object.entries(swatches)
       .map(([n, c]) => ({ n, r: Math.round(contrastRatio(parseHex(c), parseHex(legend)) * 100) / 100 }))
       .filter((x) => x.r < 3);
@@ -113,7 +165,7 @@ describe("legend chips and label boxes (M10 decision 3)", () => {
     const label = rule(".label");
     const [text] = colourOf(label, "color");
     const boxes = { label: colourOf(label, "background"), focus: colourOf(rule(".label-focus"), "background") };
-    const under = { ...SOLID, ...TINTS, ...REGION, accent: ACCENT_COLOUR, hover: OUTLINE.hover.colour, background: SCENE_BACKGROUND, white: "#ffffff" };
+    const under = { ...SOLID, ...ofRole("structure"), ...TINTS, ...REGION, accent: ACCENT_COLOUR, hover: OUTLINE.hover.colour, background: SCENE_BACKGROUND, white: "#ffffff" };
     const low: string[] = [];
     for (const [box, [bg, a]] of Object.entries(boxes))
       for (const [n, c] of Object.entries(under)) {

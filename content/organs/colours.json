@@ -1,0 +1,214 @@
+{
+  "$comment": "Natural organ colours (M20 DO, SPEC: the user's M20 brief): swatches (hex drawn; atlas = the colour before a readability nudge; why) assigned by ID, part type and kind (src/content/structureColours.ts). Checked by npm run colours:report and tests/colourVision.test.ts.",
+  "swatches": {
+    "lung": {
+      "hex": "#cb8882",
+      "atlas": "#d9958f",
+      "why": "Fresh lung is pink (air-filled alveoli over a capillary bed); every lobe of one lung shares it, the fissures show as seams. Nudged: L* -5, to read against the membranes."
+    },
+    "airway": {
+      "hex": "#e4cfc7",
+      "atlas": "#e8d3cb",
+      "why": "Trachea and bronchi: cartilage rings under a thin mucosa read pale pinkish-white. Nudged: L* -1.5, to read against the hover outline (near-white)."
+    },
+    "epiglottis": {
+      "hex": "#e6c3b6",
+      "why": "Elastic cartilage under mucosa: pale pink, a little warmer than the airway."
+    },
+    "nasal_mucosa": {
+      "hex": "#ae5d56",
+      "atlas": "#c8746c",
+      "why": "Respiratory mucosa over the conchae is very vascular: red-pink. Nudged: L* -9, to read against gingiva, soft palate."
+    },
+    "pharynx": {
+      "hex": "#ee9d95",
+      "atlas": "#c4807a",
+      "why": "Pharyngeal mucosa: muted pink-red; its three portions share it. Nudged: L* +12, chroma ×1.15, to read against gingiva, oesophagus, soft palate."
+    },
+    "tongue": {
+      "hex": "#ca625d",
+      "atlas": "#b5504c",
+      "why": "Muscle under a thin mucosa: red-pink. Nudged: L* +7, to read against the muscles around it (muscle layer colour)."
+    },
+    "gingiva": {
+      "hex": "#c78c8a",
+      "atlas": "#d88e8c",
+      "why": "Healthy gum: coral pink, paler than the tongue. Nudged: L* -2.5, chroma ×0.8, to read against pharynx."
+    },
+    "soft_palate": {
+      "hex": "#c8726a",
+      "atlas": "#c77871",
+      "why": "Palatal mucosa over muscle: pink-red, between the pharynx and the tongue; the uvula shares it. Nudged: L* -1.5, chroma ×1.1, to read against gingiva."
+    },
+    "salivary": {
+      "hex": "#e0bda2",
+      "atlas": "#d9b69b",
+      "why": "Parotid, submandibular and sublingual glands: lobulated, pale tan-pink. Nudged: L* +2.5, to read against pharynx."
+    },
+    "salivary_duct": {
+      "hex": "#e6d9c7",
+      "atlas": "#ecdfcd",
+      "why": "Salivary ducts: thin-walled, pale cream-white. Nudged: L* -2, to read against the hover outline (near-white)."
+    },
+    "oesophagus": {
+      "hex": "#b17264",
+      "atlas": "#c98879",
+      "why": "Oesophagus (adventitia over muscle): dull pink-salmon. Nudged: L* -8.5, to read against lung, parathyroid, stomach."
+    },
+    "stomach": {
+      "hex": "#d18676",
+      "why": "Stomach serosa: salmon pink."
+    },
+    "stomach_mucosa": {
+      "hex": "#b55456",
+      "atlas": "#b9585a",
+      "why": "Gastric mucosa with its rugae: redder and darker than the serosa. Nudged: L* -1.5, to read against oesophagus."
+    },
+    "duodenum": {
+      "hex": "#d8a27a",
+      "why": "Duodenum: pale salmon-tan (retroperitoneal, fat around it)."
+    },
+    "jejunum": {
+      "hex": "#d1867a",
+      "atlas": "#d58a7e",
+      "why": "Jejunum: pink, thick-walled and vascular. Nudged: L* -1.5, to read against duodenum, the membranes."
+    },
+    "colon": {
+      "hex": "#9d8571",
+      "atlas": "#bfa48e",
+      "why": "Colon: greyer tan-pink than the small bowel; every portion and the appendix share it. Nudged: L* -12, chroma ×0.95, to read against the membranes, jejunum, bile duct, duodenum, stomach."
+    },
+    "taenia": {
+      "hex": "#eddac1",
+      "atlas": "#e3cfb3",
+      "why": "Taeniae coli: pale longitudinal muscle bands, lighter than the colon wall. Nudged: L* +4, chroma ×0.9, to read against pancreas, ureter."
+    },
+    "liver": {
+      "hex": "#71291f",
+      "atlas": "#7d3429",
+      "why": "Liver: dark red-brown; its eight segments share it, the seams show the boundaries. Nudged: L* -4.5, to read against kidney."
+    },
+    "gallbladder": {
+      "hex": "#4f7a40",
+      "why": "Gallbladder: green from the bile seen through its wall."
+    },
+    "bile_duct": {
+      "hex": "#93a058",
+      "atlas": "#8c9a4e",
+      "why": "Bile duct: yellow-green, lighter than the gallbladder. Nudged: L* +2.5, chroma ×0.95, to read against colon."
+    },
+    "pancreas": {
+      "hex": "#dcc08c",
+      "why": "Pancreas: pale yellow-tan, lobulated."
+    },
+    "pancreatic_duct": {
+      "hex": "#ffedbc",
+      "atlas": "#ecdcb2",
+      "why": "Pancreatic ducts: paler cream than the pancreas they run in. Nudged: L* +6, chroma ×1.15, to read against taenia, pancreas."
+    },
+    "kidney": {
+      "hex": "#913f33",
+      "atlas": "#8e3d31",
+      "why": "Kidney: red-brown. Nudged: L* +1, to read against liver."
+    },
+    "renal_pelvis": {
+      "hex": "#d5b77d",
+      "atlas": "#e8c98e",
+      "why": "Renal pelvis: pale, set in the yellow fat of the renal sinus. Nudged: L* -6.5, to read against taenia, ureter."
+    },
+    "ureter": {
+      "hex": "#ddc7c0",
+      "atlas": "#e6cfc8",
+      "why": "Ureter: pale pinkish-white muscular tube. Nudged: L* -3, to read against taenia, the hover outline (near-white)."
+    },
+    "bladder": {
+      "hex": "#deb0a5",
+      "atlas": "#dfb1a6",
+      "why": "Urinary bladder: pale pink. Nudged: L* -0.5, to read against ureter."
+    },
+    "thyroid": {
+      "hex": "#9b3d35",
+      "why": "Thyroid: red-brown (very vascular)."
+    },
+    "parathyroid": {
+      "hex": "#b98a4c",
+      "why": "Parathyroid glands: yellow-brown, caramel."
+    },
+    "suprarenal": {
+      "hex": "#d69a3c",
+      "why": "Suprarenal glands: yellow-orange cortex."
+    },
+    "adenohypophysis": {
+      "hex": "#b07a6c",
+      "why": "Anterior pituitary: reddish grey-pink."
+    },
+    "neurohypophysis": {
+      "hex": "#cdb7a6",
+      "why": "Posterior pituitary: paler grey-white (neural tissue)."
+    },
+    "pineal": {
+      "hex": "#b8968c",
+      "why": "Pineal gland: grey-pink."
+    }
+  },
+  "ids": {
+    "accessory_pancreatic_duct": "pancreatic_duct",
+    "accessory_parotid_gland_left": "salivary",
+    "accessory_parotid_gland_right": "salivary",
+    "adenohypophysis": "adenohypophysis",
+    "anal_canal": "colon",
+    "bile_duct": "bile_duct",
+    "colon": "colon",
+    "duodenum": "duodenum",
+    "epiglottis": "epiglottis",
+    "gallbladder": "gallbladder",
+    "gingiva": "gingiva",
+    "ileum": "jejunum",
+    "inferior_parathyroid_gland_left": "parathyroid",
+    "inferior_parathyroid_gland_right": "parathyroid",
+    "jejunum": "jejunum",
+    "kidney_left": "kidney",
+    "kidney_right": "kidney",
+    "liver": "liver",
+    "lung_left": "lung",
+    "lung_right": "lung",
+    "nasal_cavity_mucosa": "nasal_mucosa",
+    "neurohypophysis": "neurohypophysis",
+    "oesophagus": "oesophagus",
+    "pancreas": "pancreas",
+    "pancreatic_duct": "pancreatic_duct",
+    "parotid_duct_left": "salivary_duct",
+    "parotid_duct_right": "salivary_duct",
+    "parotid_gland_left": "salivary",
+    "parotid_gland_right": "salivary",
+    "pharynx": "pharynx",
+    "pineal_gland": "pineal",
+    "rectum": "colon",
+    "renal_pelvis_left": "renal_pelvis",
+    "renal_pelvis_right": "renal_pelvis",
+    "soft_palate": "soft_palate",
+    "stomach": "stomach",
+    "stomach_mucosa": "stomach_mucosa",
+    "sublingual_gland_left": "salivary",
+    "sublingual_gland_right": "salivary",
+    "submandibular_duct_left": "salivary_duct",
+    "submandibular_duct_right": "salivary_duct",
+    "submandibular_gland_left": "salivary",
+    "submandibular_gland_right": "salivary",
+    "superior_parathyroid_gland_left": "parathyroid",
+    "superior_parathyroid_gland_right": "parathyroid",
+    "suprarenal_gland_left": "suprarenal",
+    "suprarenal_gland_right": "suprarenal",
+    "thyroid_gland": "thyroid",
+    "tongue": "tongue",
+    "ureter_left": "ureter",
+    "ureter_right": "ureter",
+    "urinary_bladder": "bladder"
+  },
+  "partTypes": {
+    "band": "taenia"
+  },
+  "kinds": {
+    "duct": "airway"
+  }
+}

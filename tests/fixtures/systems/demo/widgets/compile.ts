@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { buildSearchData, type SearchData } from "../../../../../src/content/search";
 import type { SearchRow } from "../../../../../src/content/searchDocuments";
 import { compileSoftLayer, type SoftLayerContent } from "../../../../../src/content/softCompile";
+import { colourHexes, resolveColours, type ColourRow, type ColourTable } from "../../../../../src/content/structureColours";
 import { lazySearchDocuments } from "../../../../../scripts/lib/search-data";
 import { encodeEdges } from "../../../../../src/graph/codec";
 import { shipEdges } from "../../../../../src/graph/ship";
@@ -52,7 +53,9 @@ export function compileWidgets(files: Map<string, string> = readWidgetFiles()): 
   const g = widgetGraph(Object.fromEntries(Object.entries(content.entries).map(([id, e]) => [id, e.fm])));
   if (g.errors.length > 0) throw new Error(`widgets: ${g.errors.join("; ")}`);
   const shipped = shipEdges(g.edges, { eager: EAGER_LAYER, lazy: [W], layerOf: (id) => (kinds.has(id) ? W : undefined), isSymmetric: (t) => DEMO_GRAPH_REGISTRY.types.some((x) => x.id === t && x.symmetric) });
-  return { ...content, edges: encodeEdges(shipped[W] ?? []) };
+  // Its per-structure colours (M20 DN), resolved by the app's generic rule over its ID table.
+  const table = JSON.parse(readFileSync(join(root, widgetsContent.colours!), "utf8")) as ColourTable;
+  return { ...content, edges: encodeEdges(shipped[W] ?? []), colours: colourHexes(resolveColours(table, rows as unknown as ColourRow[])) };
 }
 
 /** The layer's sidebar root, from its `byKind` spec. */

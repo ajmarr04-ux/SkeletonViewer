@@ -344,6 +344,8 @@ dialog.manual-share form { margin-top: 12px; text-align: right; }
 .legend-swatch { flex: none; width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgb(0 0 0 / 0.5); }
 /* The tint chips' patterned swatches (M14 CB: larger, so the marks read; PATTERN_SWATCH_SIZE_CSS). */
 .legend-swatch-pattern { width: 20px; height: 20px; }
+/* A per-structure layer's strip of its colours (M20 DN): wider, so each band reads. */
+.legend-swatch-strip { width: 28px; }
 /* Beside a patterned chip, a plain one sits centred in the same 20 px column, so the names line up. */
 .legend-key:has(.legend-swatch-pattern) .legend-swatch:not(.legend-swatch-pattern) { margin: 0 3px; }
 /* Layer colours and the origin / insertion / antagonist chips (M9): a key, not buttons. */

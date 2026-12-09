@@ -10,6 +10,8 @@ export const organsContent = defineLayerContent({
   searchChunk: "virtual:skeleton-search-organs",
   idsFile: "content/organ-ids.json",
   contentPending: "M17",
+  // Natural colours (M20 DN–DO): one swatch per tissue, the readability nudges recorded in the table and the M20 plan.
+  colours: "content/organs/colours.json",
   // Twins whose anatomy differs, written by hand on both sides (M17 CY): the right lung has three lobes; the left
   // superior lobe holds the lingula; the right main bronchus is shorter and steeper; the right inferior lobar bronchus
   // comes off the intermediate bronchus; on the left the anterior and medial basal bronchi share the anteromedial trunk.

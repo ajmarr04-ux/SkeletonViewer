@@ -144,6 +144,8 @@ export function Isolation({ scene, onStats }: { scene: SkeletonScene | null; onS
     const drawnPatches = { origin: [] as string[], insertion: [] as string[] };
     /** The tissue batches the view was last applied to: new ones (a layer loaded, a LOD swap) get every colour afresh. */
     const applied = new Set<LayerBatches>();
+    /** The per-structure layers set to Uniform when the colours were last written (M20 DN): a change repaints every batch. */
+    let uniform = useViewer.getState().uniformColours;
     const counts: IsolationStats["layers"] = {};
     const apply = () => {
       const st = useViewer.getState();
@@ -159,12 +161,17 @@ export function Isolation({ scene, onStats }: { scene: SkeletonScene | null; onS
       const previous = [...focusIds, ...joint, ...tinted, ...dimmed];
       applyLayerView(EAGER_LAYER, scene.skeleton, scene.ghost, view, previous, base, boneAccent(), boneTint(), boneDimmed);
       const batches = useLayerBatches.getState();
+      if (st.uniformColours !== uniform) {
+        uniform = st.uniformColours;
+        applied.clear();
+      }
       for (const layer of LAZY_LAYERS) {
         const b = batches[layer];
         if (!b) continue;
         const fresh = !applied.has(b);
         if (fresh) {
           applyBaseColours(b.solid, b.base);
+          if (b.ghostColours) applyBaseColours(b.ghost, b.base);
           applied.add(b);
         }
         counts[layer] = applyLayerView(layer, b.solid, b.ghost, view, previous, b.base, b.accent, b.tint, b.dimmed);
@@ -289,6 +296,7 @@ export function Isolation({ scene, onStats }: { scene: SkeletonScene | null; onS
         s.hovered !== prev.hovered ||
         s.joint !== prev.joint ||
         s.colourMode !== prev.colourMode ||
+        s.uniformColours !== prev.uniformColours ||
         s.layers !== prev.layers ||
         s.hidden !== prev.hidden ||
         s.budgetHeld !== prev.budgetHeld ||

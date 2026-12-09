@@ -189,6 +189,11 @@ export type ViewerDebugApi = {
   instanceColour: (id: string) => [number, number, number] | null;
   /** The role pattern on a structure's instance in the solid batch (M14 BX), or null if not loaded. */
   instancePattern: (id: string) => Pattern | null;
+  /**
+   * A lazy structure's colour as its batch draws it, lighting and AO aside (the material times the instance colour,
+   * sRGB hex): in the solid batch, or with `ghost` the ghost batch (M20 DN). Null if not loaded.
+   */
+  drawnColour: (id: string, ghost?: boolean) => string | null;
   /** Is the structure drawn in its layer's solid batch right now (batch on and instance visible)? Null if not loaded. */
   solidNow: (id: string) => boolean | null;
   /** How many candidates the last label layout was given, after thinning (M13 plan decision 12). */
@@ -1022,6 +1027,16 @@ export function CameraRig({ skeleton, debug, bench = null }: Props) {
           if (!sk || i === undefined) return null;
           const c = sk.mesh.getColorAt(i, new Color());
           return [c.r, c.g, c.b];
+        },
+        drawnColour: (id, ghost) => {
+          const b = Object.values(useLayerBatches.getState()).find((x) => x?.solid.instanceOf.has(id));
+          const sk = b && (ghost ? b.ghost : b.solid);
+          const i = sk?.instanceOf.get(id);
+          if (!sk || i === undefined) return null;
+          const material = (sk.mesh.material as unknown as { color: Color }).color;
+          // A batch with no instance colours (a ghost of a layer drawn in one colour) is its material.
+          const c = (sk.mesh as unknown as { _colorsTexture: unknown })._colorsTexture ? sk.mesh.getColorAt(i, new Color()) : new Color(1, 1, 1);
+          return `#${c.multiply(material).getHexString()}`;
         },
         instancePattern: (id) => {
           const sk = [live.current.skeleton, ...live.current.layerGeoms.map((g) => g.batch)].find((b) => b?.instanceOf.has(id));

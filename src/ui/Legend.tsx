@@ -5,20 +5,32 @@ const LEGEND_GAP_PX = 8;
 import { useGraphVersion } from "../content/appGraph";
 import { viewOf } from "../scene/isolation";
 import { usePatchBatch } from "../scene/layerRegistry";
-import { REGIONS, regionColour } from "../scene/regionColours";
+import { parseHex, REGIONS, regionColour, toLab } from "../scene/regionColours";
+import { keyStrip } from "../content/structureColours";
+import { softContentOf } from "../content/softContentLoader";
 import { markColour, PATTERN_OF, PATTERN_SWATCH_CSS, PATTERN_SWATCH_SIZE_CSS, patternPath, type Pattern } from "../scene/patterns";
 import { TINT_COLOURS, TINT_NAMES, TINT_ROLES, type TintRole } from "../scene/tints";
 import { hasMesh, isMuscleKind, isolateGroup } from "../state/selection";
 import { useViewer, type ViewerState } from "../state/store";
 import { type Layer } from "../state/url";
-import { EAGER_LAYER, LAYER_IDS, layerDescriptor, pausesRegionColours } from "../systems/registry";
+import { EAGER_LAYER, LAYER_IDS, LAZY_LAYERS, layerDescriptor, pausesRegionColours, type LazyLayerId } from "../systems/registry";
 import { capColour } from "../scene/material";
 import { SECTION_WORDS } from "../state/section";
 
-/** A layer's colour-key entry: its descriptor's colour, named by `keyLabel` or its label. */
-const layerKey = (l: Layer): { name: string; colour: string } => {
+const lightness = (hex: string) => toLab(parseHex(hex))[0];
+
+/**
+ * A layer's colour-key entry: its descriptor's colour, named by `keyLabel` or its label. A per-structure layer drawn
+ * in its Natural colours (M20 DN) shows "<name>: natural colours" with a strip of them once its content has loaded.
+ */
+const layerKey = (l: Layer, uniform: ReadonlySet<string>): { name: string; colour: string; strip?: string[] } => {
   const d = layerDescriptor(l);
-  return { name: d.colour.keyLabel ?? d.label, colour: d.colour.material };
+  const name = d.colour.keyLabel ?? d.label;
+  if (d.colour.mode !== "per-structure" || uniform.has(l) || !(LAZY_LAYERS as readonly string[]).includes(l)) return { name, colour: d.colour.material };
+  const colours = softContentOf(l as LazyLayerId)?.colours;
+  if (!colours) return { name, colour: d.colour.material };
+  const strip = keyStrip(Object.values(colours), lightness);
+  return { name: `${name}: natural colours`, colour: strip[0] ?? d.colour.material, strip };
 };
 
 let cache: { key: unknown[]; out: string } | null = null;
@@ -39,10 +51,10 @@ export function tintsInUse(s: Pick<ViewerState, "sel" | "tier" | "antagonists" |
   return out;
 }
 
-/** One colour-key chip: a layer or a tint (with its pattern, M14 BX). */
-export type KeyItem = { key: string; name: string; colour: string; pattern: Pattern };
+/** One colour-key chip: a layer or a tint (with its pattern, M14 BX); a per-structure layer's a strip of its colours (M20 DN). */
+export type KeyItem = { key: string; name: string; colour: string; pattern: Pattern; strip?: readonly string[] };
 
-type KeyState = Parameters<typeof tintsInUse>[0] & Pick<ViewerState, "layers" | "section">;
+type KeyState = Parameters<typeof tintsInUse>[0] & Pick<ViewerState, "layers" | "section" | "uniformColours">;
 
 /**
  * The Section row (M18 plan decision 10): the plane's name, its swatch the cut face's colour on the eager layer
@@ -58,7 +70,7 @@ export function keyItems(s: KeyState, version: number, failed: boolean): KeyItem
   const shown = LAYER_IDS.filter((l) => s.layers[l] !== "off");
   const tints = tintsInUse(s, version, failed);
   return [
-    ...(shown.length > 1 ? shown.map((l) => ({ key: `layer-${l}`, ...layerKey(l), pattern: "none" as const })) : []),
+    ...(shown.length > 1 ? shown.map((l) => ({ key: `layer-${l}`, ...layerKey(l, s.uniformColours), pattern: "none" as const })) : []),
     ...((tints ? tints.split(",") : []) as TintRole[]).map((r) => ({ key: `tint-${r}`, name: TINT_NAMES[r], colour: TINT_COLOURS[r], pattern: PATTERN_OF[r] })),
     ...(s.section ? [sectionKeyItem(s.section.mode)] : []),
   ];
@@ -66,6 +78,12 @@ export function keyItems(s: KeyState, version: number, failed: boolean): KeyItem
 
 /** A swatch: the colour, and over it the pattern's marks in the darker shade, at the swatch period (the pattern's look; its size on screen depends on the zoom). */
 function Swatch({ item }: { item: KeyItem }) {
+  if (item.strip && item.strip.length > 1) {
+    // Equal vertical bands, dark to light: the strip of a per-structure layer's colours.
+    const step = 100 / item.strip.length;
+    const bands = item.strip.map((c, i) => `${c} ${(i * step).toFixed(2)}% ${((i + 1) * step).toFixed(2)}%`).join(", ");
+    return <span className="legend-swatch legend-swatch-strip" style={{ background: `linear-gradient(to right, ${bands})` }} aria-hidden="true" data-strip={item.strip.join(",")} />;
+  }
   if (item.pattern === "none") return <span className="legend-swatch" style={{ background: item.colour }} aria-hidden="true" />;
   const id = `legend-pattern-${item.pattern}`;
   const s = PATTERN_SWATCH_CSS;
@@ -99,7 +117,8 @@ export function Legend() {
   const systemPaused = useViewer((s) => pausesRegionColours(s.layers));
   const paused = tintRoles.length > 0 || systemPaused;
   const sectionMode = useViewer((s) => s.section?.mode ?? null);
-  const items = useMemo(() => keyItems(useViewer.getState(), version, failed), [tints, layers, version, failed, sectionMode]);
+  const uniform = useViewer((s) => s.uniformColours);
+  const items = useMemo(() => keyItems(useViewer.getState(), version, failed), [tints, layers, version, failed, sectionMode, uniform]);
   const shown = regions || items.length > 0;
   const box = useRef<HTMLElement>(null);
   const toolbarLeft = useViewer((s) => s.toolbarLeft);
