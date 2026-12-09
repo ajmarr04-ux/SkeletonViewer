@@ -1,6 +1,12 @@
-# Milestone 20 Plan: Natural organ colours (first sessions), then the lymphatic system
+# Milestone 20 Plan: Natural organ colours (first sessions), then the lymphatic system (SPEC-circulatory M20)
 
-Source of truth for the colour sessions: the user's request of 2026-12-08 (quoted in the goal below). The lymphatic sessions follow from a spec that doesn't exist yet (`docs/HANDOVER-M19.md` is its input). `SPEC-organs.md`, the earlier specs, `CLAUDE.md`'s ground rules and `docs/WORKFLOW_NEW.md` still apply. QUESTIONS continue at **160**. **No subagents.**
+Sources of truth:
+- **The colour sessions (DN–DP, done):** the user's request of 2026-12-08, quoted in the goal below.
+- **The lymphatic sessions (DQ onward):** `SPEC-circulatory.md` (M20–M23), §11 M20, with §3, §4.1, §5.1, §6.1–6.2, §7.1–7.2 and §9.
+
+`SPEC-circulatory.md` wins over the earlier specs where they conflict. `CLAUDE.md`'s ground rules and `docs/WORKFLOW_NEW.md` still apply. QUESTIONS continue at **160**.
+
+Subagents: none in the colour sessions. In the lymphatic sessions, only the `content-writer` batches for the lymph nodes (spec §2.6, §6.2): pilot one batch first, run at most 3 at once, and record the tokens.
 
 ## Goal (the colour sessions)
 
@@ -30,6 +36,25 @@ Organs and organ parts get realistic colours, one per structure, instead of the 
 - draw calls unchanged;
 - the colour table rides in the organs' lazy content chunk, not the main chunk.
 
+## Goal (the lymphatic sessions, spec §11 M20)
+
+The third system, lymphatic, small on purpose: it proves the platform takes a third system and gives the stomach its spleen neighbour (QUESTIONS 155). It is built on three generic pieces, each tested on an existing layer or the fixture before it is used:
+
+- **Brief entries (§6.1):** a kind may allow `bodyWords: { full, brief }`, and each file declares `entry: brief | full`. The old `{ min, max }` form stays valid. The panel drops the Functions list for a brief entry unless one is given. Validation checks the matching range.
+- **Cavity precedence (§5.1):** `cavity: true` on the 7 cavity regions. When a structure passes the share test in a cavity and in a wall or limb that both admit its system, the cavity wins. Every region except `perineum` admits `lymphatic` and `cardiovascular`. `golden/regions.json` stays identical for every existing ID.
+- **Region-target edges (§7.1):** `drains_lymph_from` may point at a body region key. A test shows that such an edge compiles and shows as a link that focuses the region.
+
+**The lymphatic system:**
+- one layer, `lymph_nodes` ("Lymphatic"), with a new code, Off by default, chunked as a single file, coloured `#afb4c8`;
+- kinds `lymph_node` (one ID per node group, sided; inconstant ones get a badge) and `lymphoid_organ` (the spleen, the thymus as a no-mesh parent of its two lobes, the palatine tonsils);
+- the mapping (`src/systems/lymphatic/mapping/generate_lymph_ids.py`), the build (high 70k, low 25k; the spleen not decimated), descriptors, edges (`part_of_lymphoid_organ`, `drains_lymph_from`, `lymph_adjacent_to`), adjacency (stomach ↔ spleen must be found), tier rules, panels, tree, search;
+- content: about 6 full entries written in the main session, and about 55 brief lymph-node entries by `content-writer` (2 batches, pilot first).
+
+**Nothing else changes:**
+- existing goldens stay identical; new IDs' entries are written only with the user's approval;
+- no regression with the new layer Off;
+- main chunk ≤ 519.7 kB (§2.4).
+
 ## Progress
 
 | Session | Kind | Serial task (one sentence) | Fan-out | Inputs | Done when | Status |
@@ -38,7 +63,13 @@ Organs and organ parts get realistic colours, one per structure, instead of the 
 | DN | design | Generic per-structure colours: descriptor option, content table and resolver, lazy-chunk shipping, instance and ghost colours, Settings, legend strip, screenshot key, fixture proof | none | the request, part 1 | unit tests, the colours e2e and the fixture test pass; goldens identical | **Done** (2026-12-09). See DN notes |
 | DO | design | The organ palette, the touching-pair rule and report (`npm run colours:report`), the nudges, the colour-vision test changes | none | the request, parts 2–4 | 0 failing pairs; `tests/colourVision.test.ts` passes with no threshold changed | **Done** (2026-12-09), waiting for approval. See DO notes |
 | DP | routine | Report back with screenshots (`assets/audit/organ-colours/`); after approval, the omenta, STATUS §10 and `docs/ADDING-A-SYSTEM.md`, then ship | none | DN, DO | the user approves; docs updated; `/m20/` live | **Done** (2026-12-09): approved (palette, kidney), omenta added; see DP notes |
-| (lymphatic) | — | From a new spec | — | `docs/HANDOVER-M19.md` | — | Not started |
+| (spec) | — | `SPEC-circulatory.md` added; this plan's lymphatic sessions | none | the user's spec | spec in the repo; sessions below | **Done** (2026-12-09) |
+| DQ | design | Generic brief entries (§6.1): the `bodyWords` pair, `entry` in front matter, the panel and validation, tested on the fixture | none | §6.1 | tests pass; existing kinds and goldens unchanged | Not started |
+| DR | design | Generic cavity precedence (§5.1) and the new `admits` (every region but `perineum`); `cavity: true` on the 7 cavities | none | §5 | `golden/regions.json` unchanged; precedence tested | Not started |
+| DS | design | Lymphatic audit and mapping (`generate_lymph_ids.py` → `content/lymph-ids.json`, `assets/mapping/lymph-to-id.json`), `build.json`, the build (§4.1) | none | §3, §4.1, HANDOVER §6 | 164 meshes mapped, every exclusion with a reason; models under budget; `check-models` passes | Not started |
+| DT | design | Descriptors (layer, kinds, colour, tree, search, panels with the Inconstant badge), edge types, region-target edges, tier rules, adjacency (stomach ↔ spleen) | none | §3, §7.1–7.2, §9 | colour-vision passes; adjacency finds stomach ↔ spleen (closes QUESTIONS 155); region-target edge test | Not started |
+| DU | routine | Content: the full entries (main session), then the `content-writer` pilot batch of lymph nodes (brief), checked in full, brief fixed | pilot (1 batch) | §6.2 | `validate-content` passes; pilot tokens recorded | Not started |
+| DV | routine | The remaining lymph-node batch, synonyms, new goldens (the user's approval), full checks, `/m20/` | 1 batch | DU | goldens approved; exit criteria ticked | Not started |
 
 ## Exit criteria (the colour sessions)
 
@@ -49,6 +80,16 @@ Organs and organ parts get realistic colours, one per structure, instead of the 
 - [x] All goldens unchanged (none changed).
 - [x] The user approves the palette and the screenshots (2026-12-09).
 - [x] STATUS §10 and `docs/ADDING-A-SYSTEM.md` describe the option (step 15).
+- [ ] **Hosted copy is live and linked below**: `/m20/`.
+
+## Exit criteria (the lymphatic sessions, spec §11 M20)
+
+- [x] The M19 freeze and handover (`m19` at `f269971`). `.claude/agents/` holds only `content-writer.md`: `mesh-auditor.md` and `verifier.md` are already gone.
+- [ ] Generic brief entries (§6.1) with tests; existing kinds unchanged.
+- [ ] Generic cavity precedence (§5.1); `golden/regions.json` unchanged.
+- [ ] The lymphatic mapping, build, descriptors, edges, adjacency (stomach ↔ spleen found), region-target edges, content (the `content-writer` pilot and batches), panels, tree, search, colour.
+- [ ] New goldens approved.
+- [ ] Main chunk ≤ 519.7 kB; no regression with the layer Off; registry isolation allowlist empty.
 - [ ] **Hosted copy is live and linked below**: `/m20/`.
 
 ## Decisions made in this plan (say if any should change)

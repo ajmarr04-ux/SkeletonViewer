@@ -1,7 +1,7 @@
-# Handoff: written 2026-12-09, M20 DN–DP done (natural organ colours shipped)
+# Handoff: written 2026-12-09, M20 DN–DP done; the M20–M23 spec added
 
-## Next: the lymphatic sessions of M20
-They need a spec first: `docs/HANDOVER-M19.md` is its input. The colour sessions are done; see `docs/PLAN-milestone-20.md`.
+## Next: M20 session DQ (generic brief entries)
+The spec for M20–M23 is `SPEC-circulatory.md` (lymphatic in M20; cardiovascular in M21–M23). The lymphatic sessions DQ–DV are in `docs/PLAN-milestone-20.md`. Start with DQ, the generic brief entries (spec §6.1).
 
 ## State
 - The natural colours are approved and merged to `main`, and `/m20/` follows `main` until it is frozen. They cover the organs (32 swatches) and the membranes (the omenta yellow).
