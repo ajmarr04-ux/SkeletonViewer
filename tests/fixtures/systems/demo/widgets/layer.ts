@@ -39,6 +39,9 @@ const PANEL = [
   },
 ] as const satisfies readonly PanelSection[];
 
+/** The levers' panel (M20 DQ): the same, plus a full-only "Uses" list that a brief entry drops unless it lists some. */
+const LEVER_PANEL = [...PANEL, { title: "Uses", testId: "uses", render: "list", field: "uses", fullOnly: true, empty: "No uses listed." }] as const satisfies readonly PanelSection[];
+
 const chrome = (label: string): PanelChrome => ({
   typeLine: () => label,
   badges: () => ["Widgets", label],
@@ -48,8 +51,8 @@ const chrome = (label: string): PanelChrome => ({
   unwritten: "all-sections",
 });
 
-const kind = <I extends string>(id: I, label: string, many: string, labelPriority: number) =>
-  ({ id, label, noun: { one: label.toLowerCase(), many }, labelPriority, searchFields: ["name", "common"], tiers: TIERS, panel: PANEL, chrome: chrome(label) }) as const;
+const kind = <I extends string>(id: I, label: string, many: string, labelPriority: number, panel: readonly PanelSection[] = PANEL) =>
+  ({ id, label, noun: { one: label.toLowerCase(), many }, labelPriority, searchFields: ["name", "common"], tiers: TIERS, panel, chrome: chrome(label) }) as const;
 
 export const widgets = defineLayer({
   id: "widgets",
@@ -82,7 +85,7 @@ export const widgets = defineLayer({
     nodeName: (kindLabel: string, assembly: string) => `${kindLabel}: ${assembly}`,
   },
   // Below every real kind (the organs system's end at 11, M16 CQ).
-  kinds: [kind("gear", "Gear", "gears", 12), kind("spring", "Spring", "springs", 13), kind("lever", "Lever", "levers", 14)],
+  kinds: [kind("gear", "Gear", "gears", 12), kind("spring", "Spring", "springs", 13), kind("lever", "Lever", "levers", 14, LEVER_PANEL)],
 });
 
 /** The 12 structures: four of each kind, `widget_<kind>_<n>`. */

@@ -8,6 +8,7 @@
 import ids from "../../content/ids.json";
 import type { Graph } from "../graph/graph";
 import { appGraph } from "../content/appGraph";
+import { entryOf } from "../content/entryLength";
 import { indexNode, isEagerId, lazyEntry, layerOfId } from "../content/index";
 import { LAYER_IDS, kindDescriptor, layerLabel, type KindId } from "../systems/registry";
 import type { LinksOrder, PanelChrome, PanelContext, PanelSection } from "../systems/types";
@@ -209,9 +210,14 @@ function groupByLayer(links: readonly PanelLink[]): { layer: string; title: stri
   });
 }
 
+/** A field holds something: not null, empty text or an empty list. */
+const given = (v: unknown): boolean => v !== undefined && v !== null && v !== "" && !(Array.isArray(v) && v.length === 0);
+
 function sectionModel(s: PanelSection, ctx: PanelContext, g: Graph): SectionModel | null {
   const common: Common = { title: s.title, testId: s.testId, empty: s.empty };
   const r = ctx.record;
+  // A brief entry's panel drops a full-only section it doesn't fill (M20 DQ).
+  if ((s.render === "text" || s.render === "list") && s.fullOnly && r && entryOf(r) === "brief" && !given(r[s.field])) return null;
   switch (s.render) {
     case "text": {
       const own = r?.[s.field] as string | null | undefined;

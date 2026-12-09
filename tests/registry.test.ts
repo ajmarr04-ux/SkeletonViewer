@@ -3,6 +3,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { formatLayers, parseLayers, type LayerModes } from "../src/state/url";
+import { wordRanges } from "../src/content/entryLength";
 import { CONTENT_REGISTRY, DEPTH_FILE, bodyWordsOf, schemaForKind } from "../src/systems/registry.content";
 import {
   DEBUG_CODES,
@@ -100,8 +101,8 @@ describe("registry", () => {
       expect(Object.keys(c.kinds).sort(), l.id).toEqual(l.kinds.map((k) => k.id).sort());
       for (const k of l.kinds) {
         expect(schemaForKind(k.id), k.id).not.toBeNull();
-        const w = bodyWordsOf(k.id)!;
-        expect(w.min, k.id).toBeLessThan(w.max);
+        // One range, or a range per entry length (M20 DQ); each a real range.
+        for (const w of Object.values(wordRanges(bodyWordsOf(k.id)!))) expect(w.min, k.id).toBeLessThan(w.max);
       }
       // Only the depth layer has a depth table.
       expect("depthFile" in c, l.id).toBe(l.id === DEPTH_LAYER);

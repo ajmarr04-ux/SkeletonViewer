@@ -64,7 +64,7 @@ The third system, lymphatic, small on purpose: it proves the platform takes a th
 | DO | design | The organ palette, the touching-pair rule and report (`npm run colours:report`), the nudges, the colour-vision test changes | none | the request, parts 2–4 | 0 failing pairs; `tests/colourVision.test.ts` passes with no threshold changed | **Done** (2026-12-09), waiting for approval. See DO notes |
 | DP | routine | Report back with screenshots (`assets/audit/organ-colours/`); after approval, the omenta, STATUS §10 and `docs/ADDING-A-SYSTEM.md`, then ship | none | DN, DO | the user approves; docs updated; `/m20/` live | **Done** (2026-12-09): approved (palette, kidney), omenta added; see DP notes |
 | (spec) | — | `SPEC-circulatory.md` added; this plan's lymphatic sessions | none | the user's spec | spec in the repo; sessions below | **Done** (2026-12-09) |
-| DQ | design | Generic brief entries (§6.1): the `bodyWords` pair, `entry` in front matter, the panel and validation, tested on the fixture | none | §6.1 | tests pass; existing kinds and goldens unchanged | Not started |
+| DQ | design | Generic brief entries (§6.1): the `bodyWords` pair, `entry` in front matter, the panel and validation, tested on the fixture | none | §6.1 | tests pass; existing kinds and goldens unchanged | **Done** (2026-12-09). See DQ notes |
 | DR | design | Generic cavity precedence (§5.1) and the new `admits` (every region but `perineum`); `cavity: true` on the 7 cavities | none | §5 | `golden/regions.json` unchanged; precedence tested | Not started |
 | DS | design | Lymphatic audit and mapping (`generate_lymph_ids.py` → `content/lymph-ids.json`, `assets/mapping/lymph-to-id.json`), `build.json`, the build (§4.1) | none | §3, §4.1, HANDOVER §6 | 164 meshes mapped, every exclusion with a reason; models under budget; `check-models` passes | Not started |
 | DT | design | Descriptors (layer, kinds, colour, tree, search, panels with the Inconstant badge), edge types, region-target edges, tier rules, adjacency (stomach ↔ spleen) | none | §3, §7.1–7.2, §9 | colour-vision passes; adjacency finds stomach ↔ spleen (closes QUESTIONS 155); region-target edge test | Not started |
@@ -85,7 +85,7 @@ The third system, lymphatic, small on purpose: it proves the platform takes a th
 ## Exit criteria (the lymphatic sessions, spec §11 M20)
 
 - [x] The M19 freeze and handover (`m19` at `f269971`). `.claude/agents/` holds only `content-writer.md`: `mesh-auditor.md` and `verifier.md` are already gone.
-- [ ] Generic brief entries (§6.1) with tests; existing kinds unchanged.
+- [x] Generic brief entries (§6.1) with tests; existing kinds unchanged (DQ).
 - [ ] Generic cavity precedence (§5.1); `golden/regions.json` unchanged.
 - [ ] The lymphatic mapping, build, descriptors, edges, adjacency (stomach ↔ spleen found), region-target edges, content (the `content-writer` pilot and batches), panels, tree, search, colour.
 - [ ] New goldens approved.
@@ -204,6 +204,13 @@ Material colours (sRGB, before lighting and AO). "Atlas" is the colour chosen fr
 - oropharynx against submandibular gland: 3.7 under deuteranopia.
 
 All are listed in `assets/build/REPORT-colours.md`.
+
+## DQ notes
+
+- **Generic:** `src/content/entryLength.ts` (pure, no zod): `BodyWords` = `{ min, max }` or `{ full, brief }`; `summaryLengthErrors` (a pair-form kind's file must declare `entry`; a one-range kind's file may not be `brief`; the summary held to its entry's range; the one-range error line is word for word M8's); `entryOf` for the panel. `KindContent.bodyWords` takes either form; `validate-content` (`softValidate.ts`) calls `summaryLengthErrors`. A schema that allows brief entries adds `entry: entryField` (`src/content/schema.ts`).
+- **Panel:** `fullOnly?: true` on a `text` or `list` section: left out of a brief entry's panel unless its field is given (the spec's "Functions unless one is given"). The model names no field: the lymph node kind will mark its Functions `fullOnly`. An unwritten entry isn't known to be brief, so it keeps every section.
+- **Fixture:** the levers take `{ full: 1–40, brief: 1–12 }`, `entry` and an optional `uses` list (a full-only "Uses" section on their panel): lever 1 full with uses, lever 3 brief with uses, levers 2 and 4 brief without. `tests/fixture.test.ts` (ranges, the four error lines, the schema, the panel) and `tests/e2e/fixture.spec.ts` (Uses shown for lever 1, absent for lever 2).
+- **Unchanged:** every existing kind keeps its one range; goldens identical; the bones' validator (`bones/validate.ts`) untouched.
 
 ## DN notes
 

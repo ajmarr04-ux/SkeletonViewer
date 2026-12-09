@@ -69,6 +69,10 @@ import { registerSoftContent, resetSoftContent } from "../src/content/softConten
 import { resetAppGraph, tiers } from "../src/content/appGraph";
 import { relatedAt } from "../src/scene/isolation";
 import { panelModel, type SectionModel } from "../src/panel/model";
+import { allowsBrief, summaryLengthErrors, wordRanges } from "../src/content/entryLength";
+import { splitFrontMatter } from "../src/content/frontmatter";
+import { wordCount } from "../src/content/schema";
+import { widgetsContent } from "./fixtures/systems/demo/widgets/content";
 import { nodeMembers, isSoftNode } from "../src/tree/types";
 import { EDGE_TYPES, REGIONS, TREE_ROOTS, TREE_SYSTEMS, hasTier, tierWording, treeSystemOf, type LazyLayerId } from "../src/systems/registry";
 
@@ -282,6 +286,35 @@ describe("the graph, tiers, panel and tree (M12 plan decision 14)", () => {
     expect(() => compileWidgets(files)).toThrow(/widget_lever_4\.md: drives\.0/);
   });
 
+  it("brief entries are generic (M20 DQ): the levers' pair of ranges, each file's entry, the matching range checked", () => {
+    const files = readWidgetFiles();
+    const check = (name: string, text: string) => {
+      const { data, body } = splitFrontMatter(text);
+      const k = (data as { kind: string }).kind;
+      return summaryLengthErrors(`${name}.md`, k, widgetsContent.kinds[k as keyof typeof widgetsContent.kinds].bodyWords, data as Record<string, unknown>, wordCount(body));
+    };
+    // Every widget file passes: the gears and springs on their one range, the levers on the range their entry names.
+    expect([...files].flatMap(([n, t]) => check(n, t))).toEqual([]);
+    expect(allowsBrief(widgetsContent.kinds.gear.bodyWords)).toBe(false);
+    expect(wordRanges(widgetsContent.kinds.lever.bodyWords)).toEqual({ full: { min: 1, max: 40 }, brief: { min: 1, max: 12 } });
+    const lever4 = files.get("widget_lever_4")!;
+    // Brief, its summary is held to the brief range; full, the same words pass.
+    const long = lever4.replace(/---\n([^-]+)$/, "---\nA lever that nothing drives and that meshes with nothing at all, ever.\n");
+    expect(check("widget_lever_4", long)).toEqual(["widget_lever_4.md: summary is 13 words (1 to 12 for lever, brief)"]);
+    expect(check("widget_lever_4", long.replace("entry: brief", "entry: full"))).toEqual([]);
+    // A pair-form kind's file must say which; a one-range kind's can't be brief; nothing else is an entry length.
+    expect(check("widget_lever_4", lever4.replace("entry: brief\n", ""))).toEqual(["widget_lever_4.md: declares no entry (full or brief); lever allows both"]);
+    const gear = files.get("widget_gear_1")!.replace("reviewed: false\n", "reviewed: false\nentry: brief\n");
+    expect(check("widget_gear_1", gear)).toEqual(["widget_gear_1.md: entry is brief, but gear has no brief entries"]);
+    expect(check("widget_lever_4", lever4.replace("entry: brief", "entry: short"))).toEqual(["widget_lever_4.md: entry is short; it must be full or brief"]);
+    // The schema takes `entry` on the levers only, and only the two values.
+    files.set("widget_lever_4", lever4.replace("entry: brief", "entry: short"));
+    expect(() => compileWidgets(files)).toThrow(/widget_lever_4\.md: entry/);
+    files.set("widget_lever_4", lever4);
+    files.set("widget_gear_1", gear);
+    expect(() => compileWidgets(files)).toThrow(/widget_gear_1\.md/);
+  });
+
   describe("with the widgets in the ID index and their chunk loaded", () => {
     beforeAll(() => {
       setIndex(readIndexData(fixtureRegistry));
@@ -354,6 +387,15 @@ describe("the graph, tiers, panel and tree (M12 plan decision 14)", () => {
       const lone = panelModel("widget_lever_4", { content: (l) => (l === W ? chunk : null), opposite: () => null })!;
       expect(lone.sections.map((s) => (s.render === "links" ? s.links : s.render === "grouped-links" ? s.groups!.flatMap((g) => g.links) : "text"))).toEqual(["text", [], []]);
       expect(lone.sections.map((s) => s.empty)).toEqual([undefined, "Meshes with nothing.", "Drives nothing and is driven by nothing."]);
+      // Brief entries (M20 DQ): the levers' full-only "Uses" list is shown for a full entry and for a brief one that lists
+      // uses; a brief entry that lists none drops it (the others are kept, as for every entry).
+      const uses = (id: string) => panelModel(id, { content: (l) => (l === W ? chunk : null), opposite: () => null })!.sections.find((s) => s.testId === "uses");
+      expect(uses("widget_lever_1")).toMatchObject({ render: "list", items: ["prying", "lifting"] });
+      expect(uses("widget_lever_3")).toMatchObject({ render: "list", items: ["tipping"] });
+      expect(uses("widget_lever_2")).toBeUndefined();
+      expect(lone.sections.map((s) => s.testId)).toEqual(["summary", "meshes", "drive"]);
+      // Unwritten, it isn't known to be brief: every section stays.
+      expect(panelModel("widget_lever_2", { content: () => null, opposite: () => null })!.sections.map((s) => s.testId)).toEqual(["summary", "meshes", "drive", "uses"]);
       // Before its chunk has loaded: every section, unwritten.
       const early = panelModel("widget_gear_2", { content: () => null, opposite: () => null })!;
       expect(early.written).toBe(false);

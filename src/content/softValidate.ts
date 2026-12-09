@@ -11,6 +11,7 @@ import { wordCount } from "./schema";
 import { zodLines } from "./validate";
 import { LAZY_LAYERS, type LazyLayerId } from "../systems/registry";
 import type { EntryCheck, LayerCheck } from "../systems/contentTypes";
+import { summaryLengthErrors } from "./entryLength";
 import { bodyWordsOf, contentFolder, entryCheckOf, layerContent, schemaForKind } from "../systems/registry.content";
 import { jointsSchema, movementsSchema, type SoftFm } from "./softSchema";
 
@@ -158,8 +159,7 @@ export function validateSoftContent(input: SoftContentInput, opts: SoftContentOp
       if (d.side !== entry.side) errors.push(`${where}: side is ${d.side}; soft-ids.json says ${entry.side}`);
       if (d.name !== entry.name) errors.push(`${where}: name is "${d.name}"; soft-ids.json says "${entry.name}"`);
       const words = wordCount(split.body);
-      const range = bodyWordsOf(entry.kind)!;
-      if (words < range.min || words > range.max) errors.push(`${where}: summary is ${words} words (${range.min} to ${range.max} for ${entry.kind})`);
+      errors.push(...summaryLengthErrors(where, entry.kind, bodyWordsOf(entry.kind)!, d as unknown as Record<string, unknown>, words));
       parsed.set(name, d);
       errors.push(...(entryCheckOf(entry.kind)?.(d, entryCtx(where, entry)) ?? []));
     }

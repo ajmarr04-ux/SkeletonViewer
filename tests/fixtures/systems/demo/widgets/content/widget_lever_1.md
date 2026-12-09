@@ -8,5 +8,7 @@ assembly: null
 meshesWith: []
 drives: []
 reviewed: false
+entry: full
+uses: [prying, lifting]
 ---
 A lever driven by gear 1.

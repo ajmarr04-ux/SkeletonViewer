@@ -4,6 +4,7 @@
 // layers' `content.ts` files import this; never the main chunk.
 
 import type { z } from "zod";
+import type { BodyWords } from "../content/entryLength";
 import type { Edge, GraphNode } from "../graph/types";
 import type { Patch } from "./types";
 
@@ -79,8 +80,12 @@ export type LayerCheck = {
 /** A kind's front matter schema and summary length (spec §4; M8 plan decision 5). */
 export type KindContent = {
   schema: z.ZodType;
-  /** Words in the summary (the body below the front matter). */
-  bodyWords: { readonly min: number; readonly max: number };
+  /**
+   * Words in the summary (the body below the front matter): one range, or (M20 DQ, SPEC-circulatory §6.1) a range
+   * per entry length, `{ full, brief }`; then each file declares `entry: full | brief` (its schema must allow the
+   * field) and is held to that range (`summaryLengthErrors`, `src/content/entryLength.ts`).
+   */
+  bodyWords: BodyWords;
   /** The edges one entry's front matter declares (spec §4.1; parsed by `schema` first). */
   edges?: (fm: never) => readonly Edge[];
   /** Cross-file checks of one entry (parsed by `schema` first), as error lines (M12 plan decision 13). */

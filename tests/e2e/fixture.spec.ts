@@ -100,6 +100,16 @@ test("a widget's panel shows its links from the graph, its tiers follow its rule
   await expect(panel.getByTestId("attached-driven-by").getByRole("button")).toHaveText(["Spring 2"]);
   // The bones' "Show attached muscles" belongs to their section, not to every grouped-links section.
   await expect(panel.getByTestId("show-attached")).toHaveCount(0);
+  // Brief entries (M20 DQ): a full lever shows its full-only "Uses" list; a brief lever that lists none drops it.
+  await page.evaluate(() => window.__viewer!.select("widget_lever_1"));
+  await expect(panel).toHaveAttribute("data-id", "widget_lever_1");
+  await expect(panel.getByTestId("section-uses")).toContainText("prying");
+  await page.evaluate(() => window.__viewer!.select("widget_lever_2"));
+  await expect(panel).toHaveAttribute("data-id", "widget_lever_2");
+  await expect(panel.getByTestId("section-summary")).toContainText("A lever driven by gear 2.");
+  await expect(panel.getByTestId("section-uses")).toHaveCount(0);
+  await page.evaluate(() => window.__viewer!.select("widget_gear_2"));
+  await expect(panel).toHaveAttribute("data-id", "widget_gear_2");
 
   const solid = (ids: string[]) => page.evaluate((list) => Object.fromEntries(list.map((id) => [id, window.__viewer!.solidNow(id)])), ids);
   const all = ["widget_gear_1", "widget_gear_2", "widget_gear_3", "widget_gear_4", "widget_lever_2", "widget_spring_2", "widget_lever_4"];

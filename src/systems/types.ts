@@ -133,6 +133,8 @@ export type PanelSection = SectionBase &
         format: "html" | "prose" | "line";
         /** While the field is empty, the parent's (a part's innervation), marked as inherited. */
         inherit?: "parent";
+        /** Left out of a brief entry's panel (`entry: brief`, M20 DQ) unless the field is given. */
+        fullOnly?: true;
       }
     | {
         render: "list";
@@ -143,6 +145,8 @@ export type PanelSection = SectionBase &
         count?: { field: string; toggle: string };
         /** Display labels for the field's values (an organ's `organSystem` keys → "Respiratory"); a value without one is shown as written. */
         labels?: Readonly<Record<string, string>>;
+        /** Left out of a brief entry's panel (`entry: brief`, M20 DQ) unless the field is given: a brief entry's Functions (SPEC-circulatory §6.1). */
+        fullOnly?: true;
       }
     | {
         render: "links";
