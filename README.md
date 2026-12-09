@@ -28,7 +28,7 @@ muscles, ligaments and cartilage, per [`SPEC-musculoskeletal.md`](SPEC-musculosk
 | 17: Organs: descriptors, relationships and content (edge types, tier rules, geometric neighbours, panels, tree, presets, search, the organs' content) | https://ajmarr04-ux.github.io/SkeletonViewer/m17/ | Live (frozen at `179c62e`; [plan](docs/PLAN-milestone-17.md)) |
 | 18: Cross-sections (a cutting plane through every layer, filled cuts, the "Thorax in section" preset) | https://ajmarr04-ux.github.io/SkeletonViewer/m18/ | Live (frozen at `9de3f6c`; [plan](docs/PLAN-milestone-18.md)) |
 | 19: Polish and measurement (device benches and the desktop budget, accessibility on the new UI, the organs in STATUS and ADDING-A-SYSTEM) | https://ajmarr04-ux.github.io/SkeletonViewer/m19/ | Live (frozen at `f269971`; [plan](docs/PLAN-milestone-19.md)) |
-| 20: Natural organ colours (each organ its own colour, Natural / Uniform in Settings), then the lymphatic system | https://ajmarr04-ux.github.io/SkeletonViewer/m20/ | Not live yet ([plan](docs/PLAN-milestone-20.md)) |
+| 20: Natural organ colours (each organ its own colour, Natural / Uniform in Settings), then the lymphatic system | https://ajmarr04-ux.github.io/SkeletonViewer/m20/ | Live, follows `main` until frozen ([plan](docs/PLAN-milestone-20.md)) |
 
 Known issues and requested changes for later milestones: [`docs/BACKLOG.md`](docs/BACKLOG.md).
 

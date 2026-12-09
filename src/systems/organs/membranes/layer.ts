@@ -17,7 +17,8 @@ export const membranes = defineLayer({
   // Spec §7.3 starts at #e3d6b4, which fails against the bone ivory (ΔE2000 4.4–4.7) and, ghosted, against the dimmed muscles and tendons.
   // M16 plan decision 4: the nearest colour (by ΔE2000 from the start) that passes every pair, the future-system proposals included,
   // is ΔE 35 away (tests/fixtures/future-colours.json, `registered`).
-  colour: { material: "#8faae0", debug: "#8faae0" },
+  // M20 DP: per structure (content/membranes/colours.json): the omenta fatty yellow, the rest this blue; Uniform in Settings draws all blue.
+  colour: { material: "#8faae0", debug: "#8faae0", mode: "per-structure", settingLabel: "Membrane colours" },
   models: {
     file: "membranes",
     eager: false,

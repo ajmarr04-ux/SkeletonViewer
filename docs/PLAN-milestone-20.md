@@ -37,7 +37,7 @@ Organs and organ parts get realistic colours, one per structure, instead of the 
 | (handover) | routine | Freeze `m19` at the #42 merge (`f269971`), `current` 20, this plan | none | `docs/HANDOVER-M19.md` | `m19` frozen, plan written | **Done** (2026-12-09) |
 | DN | design | Generic per-structure colours: descriptor option, content table and resolver, lazy-chunk shipping, instance and ghost colours, Settings, legend strip, screenshot key, fixture proof | none | the request, part 1 | unit tests, the colours e2e and the fixture test pass; goldens identical | **Done** (2026-12-09). See DN notes |
 | DO | design | The organ palette, the touching-pair rule and report (`npm run colours:report`), the nudges, the colour-vision test changes | none | the request, parts 2–4 | 0 failing pairs; `tests/colourVision.test.ts` passes with no threshold changed | **Done** (2026-12-09), waiting for approval. See DO notes |
-| DP | routine | Report back with screenshots (`assets/audit/organ-colours/`); after approval, STATUS §10 and `docs/ADDING-A-SYSTEM.md`, then ship | none | DN, DO | the user approves; docs updated; `/m20/` live | **Waiting for the user's approval** |
+| DP | routine | Report back with screenshots (`assets/audit/organ-colours/`); after approval, the omenta, STATUS §10 and `docs/ADDING-A-SYSTEM.md`, then ship | none | DN, DO | the user approves; docs updated; `/m20/` live | **Done** (2026-12-09): approved (palette, kidney), omenta added; see DP notes |
 | (lymphatic) | — | From a new spec | — | `docs/HANDOVER-M19.md` | — | Not started |
 
 ## Exit criteria (the colour sessions)
@@ -47,8 +47,8 @@ Organs and organ parts get realistic colours, one per structure, instead of the 
 - [x] Every touching organ↔organ and organ↔membrane pair passes ΔE2000 ≥ 8 and ΔL* ≥ 6, as a test (`tests/colourVision.test.ts`) and in `npm run check` (`colours:report -- --check`).
 - [x] Every swatch is held to the focus accent, hover outline, role tints and patterns, and the ghost and dimmed forms; no threshold weakened.
 - [x] All goldens unchanged (none changed).
-- [ ] The user approves the palette and the screenshots.
-- [ ] STATUS §10 and `docs/ADDING-A-SYSTEM.md` describe the option.
+- [x] The user approves the palette and the screenshots (2026-12-09).
+- [x] STATUS §10 and `docs/ADDING-A-SYSTEM.md` describe the option (step 15).
 - [ ] **Hosted copy is live and linked below**: `/m20/`.
 
 ## Decisions made in this plan (say if any should change)
@@ -67,7 +67,7 @@ Organs and organ parts get realistic colours, one per structure, instead of the 
    - the colon's portions;
    - the pharynx's three parts;
    - the salivary glands with each other.
-3. **Membranes stay uniform** (`#8faae0`): the user asked to propose, not decide. **Proposal:** give the greater and lesser omenta a fatty yellow (about `#e8cf8a`), because in the abdomen the omentum is what you see first and it is yellow in life. Everything else in membranes stays blue: pleura, pericardium and peritoneum are thin, glistening and colourless, so the uniform layer colour says "membrane" better than any natural colour would. Not built; it needs the user's yes.
+3. **Membranes** (the user approved the proposal, 2026-12-09): the greater and lesser omenta are fatty yellow (`#e8cf8a`), because in the abdomen the omentum is what you see first and it is yellow in life. The pleura, mesocolon and meso-appendix keep the layer blue (`#8faae0`): they are thin, glistening and nearly colourless, so the uniform layer colour says "membrane" better than any natural colour would. The membranes layer is per-structure too (`content/membranes/colours.json`), so Settings has "Membrane colours: Natural / Uniform" and Uniform draws all five blue. Every omentum pair passes with no nudge.
 4. **Settings, not URL:** `skeleton-viewer:uniform-colours` is a comma list of layers set to Uniform. A shared link shows the reader's own choice. Screenshots use the current choice, and the legend says which.
 5. **Ghosts carry the structure's colour** (ghost batches gained instance colours). A ghosted organ is still recognisable, and draw calls don't change.
 6. **Against other systems** the pairs are reported, not gated (474 measured, the closest 10 in the report). None is unreadable:
@@ -114,6 +114,13 @@ Material colours (sRGB, before lighting and AO). "Atlas" is the colour chosen fr
 | adenohypophysis | `#b07a6c` | same | `adenohypophysis` | Anterior pituitary: reddish grey-pink. |
 | neurohypophysis | `#cdb7a6` | same | `neurohypophysis` | Posterior pituitary: paler grey-white (neural tissue). |
 | pineal | `#b8968c` | same | `pineal_gland` | Pineal gland: grey-pink. |
+
+### Membranes (2 swatches, `content/membranes/colours.json`)
+
+| Swatch | Drawn | Assigned to | Why |
+| --- | --- | --- | --- |
+| serosa | `#8faae0` | `kind membrane` (pleura, mesocolon, meso-appendix) | Thin, glistening, nearly colourless in life: they keep the membranes layer's blue (M16 plan decision 4). |
+| omentum | `#e8cf8a` | `greater_omentum`, `lesser_omentum` | Fat-laden folds of peritoneum, yellow in life. |
 
 ## The nudges (lightness first, then saturation, the smallest step that clears every touching pair)
 
@@ -180,6 +187,12 @@ All are listed in `assets/build/REPORT-colours.md`.
 - **Tests:**
   - `tests/e2e/colours.spec.ts` (drawn colours, the legend, Settings → Uniform, the URL unchanged, reload, ghosts);
   - `tests/colourVision.test.ts`.
+
+## DP notes
+
+- **Approval** (2026-12-09): the user approved the palette and the screenshots, and the kidney's hue step, and asked for the omenta yellow (decision 3).
+- **Membranes:** `colour.mode: "per-structure"` with `settingLabel` "Membrane colours"; table `content/membranes/colours.json` (kind default blue, the two omenta by ID). The colour report now covers both layers of the organs system (34 swatches, 250 held pairs, 0 failing); the omenta's closest touching pair is the lesser omentum against the bile duct (ΔE 18.6). `tests/e2e/colours.spec.ts` checks the omenta, the pleura and Uniform.
+- **Docs:** STATUS §10 (per-structure colours, the touching rule, the cap rule); `docs/ADDING-A-SYSTEM.md` step 15 (natural colours, with the fixture's table).
 
 ## DO notes
 

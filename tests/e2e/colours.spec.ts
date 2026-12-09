@@ -57,3 +57,19 @@ test("the organs are drawn in their natural colours, solid and ghosted; Uniform 
   expect(near(await drawn(page, "stomach", true), hex("stomach"))).toBe(true);
   expect(near(await drawn(page, "liver_segment_iv", true), hex("liver"))).toBe(true);
 });
+
+test("the membranes: the omenta fatty yellow, the serous membranes the layer blue; Uniform draws all blue (M20 DP)", async ({ page }) => {
+  test.setTimeout(180_000);
+  const membranes = JSON.parse(readFileSync(new URL("../../content/membranes/colours.json", import.meta.url), "utf8")) as typeof table;
+  await page.goto("./?lod=low&debug&layers=b:on,p:on");
+  await expect(page.getByTestId("debug")).toHaveAttribute("data-complete", "true", { timeout: 60_000 });
+  await expect(page.getByTestId("layers-report").locator("[data-layer=membranes]")).toHaveAttribute("data-nodes", /\d+/, { timeout: 120_000 });
+  const blue = membranes.swatches.serosa!.hex;
+  expect(near(await drawn(page, "greater_omentum"), membranes.swatches[membranes.ids.greater_omentum!]!.hex)).toBe(true);
+  expect(near(await drawn(page, "lesser_omentum"), membranes.swatches.omentum!.hex)).toBe(true);
+  expect(near(await drawn(page, "pleura"), blue)).toBe(true);
+  await expect(page.getByTestId("legend-key").locator("[data-key=layer-membranes]")).toContainText("Membranes: natural colours");
+  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByTestId("colours-membranes").getByRole("radio", { name: /Uniform/ }).check();
+  await expect.poll(() => drawn(page, "greater_omentum")).toBe(blue);
+});
