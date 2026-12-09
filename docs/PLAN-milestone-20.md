@@ -72,8 +72,8 @@ Organs and organ parts get realistic colours, one per structure, instead of the 
 5. **Ghosts carry the structure's colour** (ghost batches gained instance colours). A ghosted organ is still recognisable, and draw calls don't change.
 6. **Against other systems** the pairs are reported, not gated (474 measured, the closest 10 in the report). None is unreadable:
    - the closest are the thin salivary ducts and the colon's mesocolic taenia against bone (ΔE 3.5 to 4.7). Those contacts lie through tissue or on the far side of a wall, and the bones are usually ghosted when the organs are on;
-   - liver against the diaphragm: ΔE 16.4, ΔL* 18.9;
-   - kidney against the psoas: ΔE 8.3;
+   - liver against the diaphragm: ΔE 12.8, ΔL* 14.4;
+   - kidney against the psoas and diaphragm: held to the full rule (ΔE ≥ 8, ΔL* ≥ 6) by a hue step (below);
    - tongue against the muscle colour: ΔE 8.3, nudged so.
 
 ## The palette (32 swatches)
@@ -85,29 +85,29 @@ Material colours (sRGB, before lighting and AO). "Atlas" is the colour chosen fr
 | lung | `#cb8882` | `#d9958f` | `lung_left`, `lung_right` | Fresh lung is pink (air-filled alveoli over a capillary bed); every lobe of one lung shares it, the fissures show as seams. |
 | airway | `#e4cfc7` | `#e8d3cb` | `kind duct` | Trachea and bronchi: cartilage rings under a thin mucosa read pale pinkish-white. |
 | epiglottis | `#e6c3b6` | same | `epiglottis` | Elastic cartilage under mucosa: pale pink, a little warmer than the airway. |
-| nasal_mucosa | `#ae5d56` | `#c8746c` | `nasal_cavity_mucosa` | Respiratory mucosa over the conchae is very vascular: red-pink. |
+| nasal_mucosa | `#ad5c55` | `#c8746c` | `nasal_cavity_mucosa` | Respiratory mucosa over the conchae is very vascular: red-pink. |
 | pharynx | `#ee9d95` | `#c4807a` | `pharynx` | Pharyngeal mucosa: muted pink-red; its three portions share it. |
 | tongue | `#ca625d` | `#b5504c` | `tongue` | Muscle under a thin mucosa: red-pink. |
-| gingiva | `#c78c8a` | `#d88e8c` | `gingiva` | Healthy gum: coral pink, paler than the tongue. |
-| soft_palate | `#c8726a` | `#c77871` | `soft_palate` | Palatal mucosa over muscle: pink-red, between the pharynx and the tongue; the uvula shares it. |
+| gingiva | `#c98785` | `#d88e8c` | `gingiva` | Healthy gum: coral pink, paler than the tongue. |
+| soft_palate | `#cb6d66` | `#c77871` | `soft_palate` | Palatal mucosa over muscle: pink-red, between the pharynx and the tongue; the uvula shares it. |
 | salivary | `#e0bda2` | `#d9b69b` | `accessory_parotid_gland_left`, `accessory_parotid_gland_right`, `parotid_gland_left`, `parotid_gland_right`, `sublingual_gland_left`, `sublingual_gland_right`, `submandibular_gland_left`, `submandibular_gland_right` | Parotid, submandibular and sublingual glands: lobulated, pale tan-pink. |
 | salivary_duct | `#e6d9c7` | `#ecdfcd` | `parotid_duct_left`, `parotid_duct_right`, `submandibular_duct_left`, `submandibular_duct_right` | Salivary ducts: thin-walled, pale cream-white. |
-| oesophagus | `#b17264` | `#c98879` | `oesophagus` | Oesophagus (adventitia over muscle): dull pink-salmon. |
-| stomach | `#d18676` | same | `stomach` | Stomach serosa: salmon pink. |
-| stomach_mucosa | `#b55456` | `#b9585a` | `stomach_mucosa` | Gastric mucosa with its rugae: redder and darker than the serosa. |
+| oesophagus | `#b27365` | `#c98879` | `oesophagus` | Oesophagus (adventitia over muscle): dull pink-salmon. |
+| stomach | `#d68473` | `#d18676` | `stomach` | Stomach serosa: salmon pink. |
+| stomach_mucosa | `#b95356` | `#b9585a` | `stomach_mucosa` | Gastric mucosa with its rugae: redder and darker than the serosa. |
 | duodenum | `#d8a27a` | same | `duodenum` | Duodenum: pale salmon-tan (retroperitoneal, fat around it). |
 | jejunum | `#d1867a` | `#d58a7e` | `ileum`, `jejunum` | Jejunum: pink, thick-walled and vascular. |
-| colon | `#9d8571` | `#bfa48e` | `anal_canal`, `colon`, `rectum` | Colon: greyer tan-pink than the small bowel; every portion and the appendix share it. |
-| taenia | `#eddac1` | `#e3cfb3` | `partType band` | Taeniae coli: pale longitudinal muscle bands, lighter than the colon wall. |
-| liver | `#71291f` | `#7d3429` | `liver` | Liver: dark red-brown; its eight segments share it, the seams show the boundaries. |
+| colon | `#9e856f` | `#bfa48e` | `anal_canal`, `colon`, `rectum` | Colon: greyer tan-pink than the small bowel; every portion and the appendix share it. |
+| taenia | `#ead9c3` | `#e3cfb3` | `partType band` | Taeniae coli: pale longitudinal muscle bands, lighter than the colon wall. |
+| liver | `#813126` | `#7d3429` | `liver` | Liver: dark red-brown; its eight segments share it, the seams show the boundaries. |
 | gallbladder | `#4f7a40` | same | `gallbladder` | Gallbladder: green from the bile seen through its wall. |
 | bile_duct | `#93a058` | `#8c9a4e` | `bile_duct` | Bile duct: yellow-green, lighter than the gallbladder. |
 | pancreas | `#dcc08c` | same | `pancreas` | Pancreas: pale yellow-tan, lobulated. |
-| pancreatic_duct | `#ffedbc` | `#ecdcb2` | `accessory_pancreatic_duct`, `pancreatic_duct` | Pancreatic ducts: paler cream than the pancreas they run in. |
-| kidney | `#913f33` | `#8e3d31` | `kidney_left`, `kidney_right` | Kidney: red-brown. |
-| renal_pelvis | `#d5b77d` | `#e8c98e` | `renal_pelvis_left`, `renal_pelvis_right` | Renal pelvis: pale, set in the yellow fat of the renal sinus. |
-| ureter | `#ddc7c0` | `#e6cfc8` | `ureter_left`, `ureter_right` | Ureter: pale pinkish-white muscular tube. |
-| bladder | `#deb0a5` | `#dfb1a6` | `urinary_bladder` | Urinary bladder: pale pink. |
+| pancreatic_duct | `#fdedc2` | `#ecdcb2` | `accessory_pancreatic_duct`, `pancreatic_duct` | Pancreatic ducts: paler cream than the pancreas they run in. |
+| kidney | `#8e4c36` | `#8e3d31` | `kidney_left`, `kidney_right` | Kidney: red-brown. |
+| renal_pelvis | `#d2b47a` | `#e8c98e` | `renal_pelvis_left`, `renal_pelvis_right` | Renal pelvis: pale, set in the yellow fat of the renal sinus. |
+| ureter | `#dcc5be` | `#e6cfc8` | `ureter_left`, `ureter_right` | Ureter: pale pinkish-white muscular tube. |
+| bladder | `#dcaea3` | `#dfb1a6` | `urinary_bladder` | Urinary bladder: pale pink. |
 | thyroid | `#9b3d35` | same | `thyroid_gland` | Thyroid: red-brown (very vascular). |
 | parathyroid | `#b98a4c` | same | `inferior_parathyroid_gland_left`, `inferior_parathyroid_gland_right`, `superior_parathyroid_gland_left`, `superior_parathyroid_gland_right` | Parathyroid glands: yellow-brown, caramel. |
 | suprarenal | `#d69a3c` | same | `suprarenal_gland_left`, `suprarenal_gland_right` | Suprarenal glands: yellow-orange cortex. |
@@ -121,31 +121,37 @@ Material colours (sRGB, before lighting and AO). "Atlas" is the colour chosen fr
 | --- | --- | --- |
 | lung | `#d9958f` → `#cb8882` | L* -5, to read against the membranes |
 | airway | `#e8d3cb` → `#e4cfc7` | L* -1.5, to read against the hover outline (near-white) |
-| nasal_mucosa | `#c8746c` → `#ae5d56` | L* -9, to read against gingiva, soft palate |
+| nasal_mucosa | `#c8746c` → `#ad5c55` | L* -9.5, to read against gingiva, soft palate |
 | pharynx | `#c4807a` → `#ee9d95` | L* +12, chroma ×1.15, to read against gingiva, oesophagus, soft palate |
 | tongue | `#b5504c` → `#ca625d` | L* +7, to read against the muscles around it (muscle layer colour) |
-| gingiva | `#d88e8c` → `#c78c8a` | L* -2.5, chroma ×0.8, to read against pharynx |
-| soft_palate | `#c77871` → `#c8726a` | L* -1.5, chroma ×1.1, to read against gingiva |
+| gingiva | `#d88e8c` → `#c98785` | L* -3.5, chroma ×0.9, to read against pharynx |
+| soft_palate | `#c77871` → `#cb6d66` | L* -2, chroma ×1.2, to read against gingiva |
 | salivary | `#d9b69b` → `#e0bda2` | L* +2.5, to read against pharynx |
 | salivary_duct | `#ecdfcd` → `#e6d9c7` | L* -2, to read against the hover outline (near-white) |
-| oesophagus | `#c98879` → `#b17264` | L* -8.5, to read against lung, parathyroid, stomach |
-| stomach_mucosa | `#b9585a` → `#b55456` | L* -1.5, to read against oesophagus |
+| oesophagus | `#c98879` → `#b27365` | L* -8, to read against lung, parathyroid, stomach |
+| stomach | `#d18676` → `#d68473` | chroma ×1.1, to read against oesophagus |
+| stomach_mucosa | `#b9585a` → `#b95356` | L* -1, chroma ×1.05, to read against oesophagus |
 | jejunum | `#d58a7e` → `#d1867a` | L* -1.5, to read against duodenum, the membranes |
-| colon | `#bfa48e` → `#9d8571` | L* -12, chroma ×0.95, to read against the membranes, jejunum, bile duct, duodenum, stomach |
-| taenia | `#e3cfb3` → `#eddac1` | L* +4, chroma ×0.9, to read against pancreas, ureter |
-| liver | `#7d3429` → `#71291f` | L* -4.5, to read against kidney |
+| colon | `#bfa48e` → `#9e856f` | L* -12, to read against the membranes, jejunum, renal pelvis, bile duct, bladder, duodenum, stomach |
+| taenia | `#e3cfb3` → `#ead9c3` | L* +3.5, chroma ×0.8, to read against pancreas, ureter |
+| liver | `#7d3429` → `#813126` | chroma ×1.1, to read against its neighbours; kept at its life lightness so its section cap (×0.4) still reads against the background |
 | bile_duct | `#8c9a4e` → `#93a058` | L* +2.5, chroma ×0.95, to read against colon |
-| pancreatic_duct | `#ecdcb2` → `#ffedbc` | L* +6, chroma ×1.15, to read against taenia, pancreas |
-| kidney | `#8e3d31` → `#913f33` | L* +1, to read against liver |
-| renal_pelvis | `#e8c98e` → `#d5b77d` | L* -6.5, to read against taenia, ureter |
-| ureter | `#e6cfc8` → `#ddc7c0` | L* -3, to read against taenia, the hover outline (near-white) |
-| bladder | `#dfb1a6` → `#deb0a5` | L* -0.5, to read against ureter |
+| pancreatic_duct | `#ecdcb2` → `#fdedc2` | L* +6, to read against taenia, pancreas |
+| kidney | `#8e3d31` → `#8e4c36` | L* +5 and the hue turned a little toward brown (b* +6), to read against the liver and against the psoas and diaphragm it lies on (no lightness-and-saturation step alone separates liver, kidney and muscle) |
+| renal_pelvis | `#e8c98e` → `#d2b47a` | L* -7.5, to read against taenia, ureter |
+| ureter | `#e6cfc8` → `#dcc5be` | L* -3.5, to read against taenia, the hover outline (near-white) |
+| bladder | `#dfb1a6` → `#dcaea3` | L* -1, to read against ureter |
 
 **Found while nudging:**
 - A greedy pass left pairs failing, so the steps were chosen by a small search, with the hover outline (`#f1f3f4`, full and dimmed) and the muscle colour as extra constraints.
 - Four atlas colours were redesigned rather than pushed far: renal pelvis (yellow sinus fat), ureter (pinkish-white), duodenum (salmon-tan), colon (greyer tan).
 
-**Under colour-vision deficiency:** 28 held pairs fall below ΔE 8 under deuteranopia or protanopia, but their ΔL* still holds. The worst:
+**Found by the section e2e (DO):**
+- The liver nudged dark (`#71291f`, L* 27) lost its section cap: × 0.4 left it 7.5 ΔE from its own surface and too close to the background for `expectCap`. Nothing held the swatches to M18's cap rule, so `tests/sectionClip.test.ts` now does: every per-structure swatch's cap must be ≥ 8 from its surface and from the background, under all three visions.
+- The liver went back to its life lightness. The kidney could then not sit between the liver and the muscle red by lightness and saturation alone, so it took a small hue step toward brown (`#8e4c36`). That is the one nudge outside "lightness, then saturation".
+- The fixture's ID swatch "brass" (`#9c7a1c`) became "copper" (`#b3541e`): a yellow cap turned green, not blue, under the selection accent (the fixture's section e2e).
+
+**Under colour-vision deficiency:** 30 held pairs fall below ΔE 8 under deuteranopia or protanopia, but their ΔL* still holds. The worst:
 - jejunum against colon: 3.5 under protanopia;
 - oropharynx against submandibular gland: 3.7 under deuteranopia.
 

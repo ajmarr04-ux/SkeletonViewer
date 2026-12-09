@@ -16,9 +16,9 @@
       "why": "Elastic cartilage under mucosa: pale pink, a little warmer than the airway."
     },
     "nasal_mucosa": {
-      "hex": "#ae5d56",
+      "hex": "#ad5c55",
       "atlas": "#c8746c",
-      "why": "Respiratory mucosa over the conchae is very vascular: red-pink. Nudged: L* -9, to read against gingiva, soft palate."
+      "why": "Respiratory mucosa over the conchae is very vascular: red-pink. Nudged: L* -9.5, to read against gingiva, soft palate."
     },
     "pharynx": {
       "hex": "#ee9d95",
@@ -31,14 +31,14 @@
       "why": "Muscle under a thin mucosa: red-pink. Nudged: L* +7, to read against the muscles around it (muscle layer colour)."
     },
     "gingiva": {
-      "hex": "#c78c8a",
+      "hex": "#c98785",
       "atlas": "#d88e8c",
-      "why": "Healthy gum: coral pink, paler than the tongue. Nudged: L* -2.5, chroma ×0.8, to read against pharynx."
+      "why": "Healthy gum: coral pink, paler than the tongue. Nudged: L* -3.5, chroma ×0.9, to read against pharynx."
     },
     "soft_palate": {
-      "hex": "#c8726a",
+      "hex": "#cb6d66",
       "atlas": "#c77871",
-      "why": "Palatal mucosa over muscle: pink-red, between the pharynx and the tongue; the uvula shares it. Nudged: L* -1.5, chroma ×1.1, to read against gingiva."
+      "why": "Palatal mucosa over muscle: pink-red, between the pharynx and the tongue; the uvula shares it. Nudged: L* -2, chroma ×1.2, to read against gingiva."
     },
     "salivary": {
       "hex": "#e0bda2",
@@ -51,18 +51,19 @@
       "why": "Salivary ducts: thin-walled, pale cream-white. Nudged: L* -2, to read against the hover outline (near-white)."
     },
     "oesophagus": {
-      "hex": "#b17264",
+      "hex": "#b27365",
       "atlas": "#c98879",
-      "why": "Oesophagus (adventitia over muscle): dull pink-salmon. Nudged: L* -8.5, to read against lung, parathyroid, stomach."
+      "why": "Oesophagus (adventitia over muscle): dull pink-salmon. Nudged: L* -8, to read against lung, parathyroid, stomach."
     },
     "stomach": {
-      "hex": "#d18676",
-      "why": "Stomach serosa: salmon pink."
+      "hex": "#d68473",
+      "atlas": "#d18676",
+      "why": "Stomach serosa: salmon pink. Nudged: chroma ×1.1, to read against oesophagus."
     },
     "stomach_mucosa": {
-      "hex": "#b55456",
+      "hex": "#b95356",
       "atlas": "#b9585a",
-      "why": "Gastric mucosa with its rugae: redder and darker than the serosa. Nudged: L* -1.5, to read against oesophagus."
+      "why": "Gastric mucosa with its rugae: redder and darker than the serosa. Nudged: L* -1, chroma ×1.05, to read against oesophagus."
     },
     "duodenum": {
       "hex": "#d8a27a",
@@ -74,19 +75,19 @@
       "why": "Jejunum: pink, thick-walled and vascular. Nudged: L* -1.5, to read against duodenum, the membranes."
     },
     "colon": {
-      "hex": "#9d8571",
+      "hex": "#9e856f",
       "atlas": "#bfa48e",
-      "why": "Colon: greyer tan-pink than the small bowel; every portion and the appendix share it. Nudged: L* -12, chroma ×0.95, to read against the membranes, jejunum, bile duct, duodenum, stomach."
+      "why": "Colon: greyer tan-pink than the small bowel; every portion and the appendix share it. Nudged: L* -12, to read against the membranes, jejunum, renal pelvis, bile duct, bladder, duodenum, stomach."
     },
     "taenia": {
-      "hex": "#eddac1",
+      "hex": "#ead9c3",
       "atlas": "#e3cfb3",
-      "why": "Taeniae coli: pale longitudinal muscle bands, lighter than the colon wall. Nudged: L* +4, chroma ×0.9, to read against pancreas, ureter."
+      "why": "Taeniae coli: pale longitudinal muscle bands, lighter than the colon wall. Nudged: L* +3.5, chroma ×0.8, to read against pancreas, ureter."
     },
     "liver": {
-      "hex": "#71291f",
+      "hex": "#813126",
       "atlas": "#7d3429",
-      "why": "Liver: dark red-brown; its eight segments share it, the seams show the boundaries. Nudged: L* -4.5, to read against kidney."
+      "why": "Liver: dark red-brown; its eight segments share it, the seams show the boundaries. Nudged: chroma ×1.1, to read against its neighbours; kept at its life lightness so its section cap (×0.4) still reads against the background."
     },
     "gallbladder": {
       "hex": "#4f7a40",
@@ -102,29 +103,29 @@
       "why": "Pancreas: pale yellow-tan, lobulated."
     },
     "pancreatic_duct": {
-      "hex": "#ffedbc",
+      "hex": "#fdedc2",
       "atlas": "#ecdcb2",
-      "why": "Pancreatic ducts: paler cream than the pancreas they run in. Nudged: L* +6, chroma ×1.15, to read against taenia, pancreas."
+      "why": "Pancreatic ducts: paler cream than the pancreas they run in. Nudged: L* +6, to read against taenia, pancreas."
     },
     "kidney": {
-      "hex": "#913f33",
+      "hex": "#8e4c36",
       "atlas": "#8e3d31",
-      "why": "Kidney: red-brown. Nudged: L* +1, to read against liver."
+      "why": "Kidney: red-brown. Nudged: L* +5 and the hue turned a little toward brown (b* +6), to read against the liver and against the psoas and diaphragm it lies on (no lightness-and-saturation step alone separates liver, kidney and muscle)."
     },
     "renal_pelvis": {
-      "hex": "#d5b77d",
+      "hex": "#d2b47a",
       "atlas": "#e8c98e",
-      "why": "Renal pelvis: pale, set in the yellow fat of the renal sinus. Nudged: L* -6.5, to read against taenia, ureter."
+      "why": "Renal pelvis: pale, set in the yellow fat of the renal sinus. Nudged: L* -7.5, to read against taenia, ureter."
     },
     "ureter": {
-      "hex": "#ddc7c0",
+      "hex": "#dcc5be",
       "atlas": "#e6cfc8",
-      "why": "Ureter: pale pinkish-white muscular tube. Nudged: L* -3, to read against taenia, the hover outline (near-white)."
+      "why": "Ureter: pale pinkish-white muscular tube. Nudged: L* -3.5, to read against taenia, the hover outline (near-white)."
     },
     "bladder": {
-      "hex": "#deb0a5",
+      "hex": "#dcaea3",
       "atlas": "#dfb1a6",
-      "why": "Urinary bladder: pale pink. Nudged: L* -0.5, to read against ureter."
+      "why": "Urinary bladder: pale pink. Nudged: L* -1, to read against ureter."
     },
     "thyroid": {
       "hex": "#9b3d35",

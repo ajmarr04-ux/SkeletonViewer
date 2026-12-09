@@ -417,7 +417,7 @@ describe("per-structure colours on the fixture layer (M20 DN): the option is gen
     const colours = compileWidgets().colours!;
     expect(Object.keys(colours).sort()).toEqual([...WIDGET_IDS].sort());
     const table = JSON.parse(readFileSync(new URL("./fixtures/systems/demo/widgets/colours.json", import.meta.url), "utf8")) as { swatches: Record<string, { hex: string }> };
-    expect(colours.widget_gear_1).toBe(table.swatches.brass!.hex);
+    expect(colours.widget_gear_1).toBe(table.swatches.copper!.hex);
     expect(colours.widget_gear_2).toBe(table.swatches.gear!.hex);
     expect(new Set(Object.values(colours)).size).toBe(4);
   });
@@ -432,7 +432,7 @@ describe("per-structure colours on the fixture layer (M20 DN): the option is gen
       },
     });
     const table = colourTable(layers);
-    expect(table.filter((e) => e.layer === W && e.role === "structure").map((e) => e.name).sort()).toEqual(["widgets:@brass", "widgets:@gear", "widgets:@lever", "widgets:@spring"]);
+    expect(table.filter((e) => e.layer === W && e.role === "structure").map((e) => e.name).sort()).toEqual(["widgets:@copper", "widgets:@gear", "widgets:@lever", "widgets:@spring"]);
     expect(table.filter((e) => e.layer === W && e.role === "ghost" && e.structure)).toHaveLength(12);
   });
 });

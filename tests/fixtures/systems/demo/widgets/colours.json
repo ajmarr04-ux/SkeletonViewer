@@ -13,13 +13,13 @@
       "hex": "#c48ad0",
       "why": "A purple, far from both."
     },
-    "brass": {
-      "hex": "#9c7a1c",
-      "why": "One gear by ID: the ID's swatch wins over its kind's."
+    "copper": {
+      "hex": "#b3541e",
+      "why": "One gear by ID: the ID's swatch wins over its kind's (red-dominant, so its cap takes the selection accent as the section e2e asks; a yellow brass did not)."
     }
   },
   "ids": {
-    "widget_gear_1": "brass"
+    "widget_gear_1": "copper"
   },
   "kinds": {
     "gear": "gear",
