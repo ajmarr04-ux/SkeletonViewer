@@ -8,7 +8,10 @@ import { CAP_SHADE, capColour, SCENE_BACKGROUND } from "../src/scene/material";
 import { deltaE2000, linearToSrgb, parseHex, simulateCvd, srgbToLinear, toLab, type Rgb } from "../src/scene/regionColours";
 import { clippedMaterials, clipRayToSection, clipWithSection, keptBySection, OUTLINE_SECTION_OFFSET, SECTION_PLANES, sectionPlaneNow, setSectionPlane } from "../src/scene/sectionClip";
 import { cutCentroid, keptStretch, type Plane, type Vec3 } from "../src/state/section";
-import { LAYER_IDS, layerDescriptor } from "../src/systems/registry";
+import { LAYER_IDS, LAZY_LAYERS, layerDescriptor } from "../src/systems/registry";
+import { layerContent } from "../src/systems/registry.content";
+import type { ColourTable } from "../src/content/structureColours";
+import { readJson } from "../scripts/lib/content-files";
 
 const PLANE: Plane = { normal: [0, -1, 0], constant: 0.5 };
 
@@ -102,6 +105,22 @@ describe("cap colours (M18 decision 8): the layer colour darkened, lit flat", ()
       expect(dE(cap(c), parseHex(c)), `${id} cap vs surface`).toBeGreaterThanOrEqual(8);
       expect(dE(cap(c), parseHex(SCENE_BACKGROUND)), `${id} cap vs background`).toBeGreaterThanOrEqual(8);
     }
+  });
+
+  // M20 DO: a per-structure layer's every colour is a surface with a cap of its own (found by the liver's
+  // section e2e: a liver dark enough lost its cap against the background).
+  it("every per-structure swatch's cap is ΔE2000 ≥ 8 from its own surface and from the background, under all three visions", () => {
+    let n = 0;
+    for (const layer of LAZY_LAYERS) {
+      const file = layerContent(layer)?.colours;
+      if (!file) continue;
+      for (const [name, s] of Object.entries((readJson(file) as ColourTable).swatches)) {
+        expect(dE(cap(s.hex), parseHex(s.hex)), `${layer} ${name} cap vs surface`).toBeGreaterThanOrEqual(8);
+        expect(dE(cap(s.hex), parseHex(SCENE_BACKGROUND)), `${layer} ${name} cap vs background`).toBeGreaterThanOrEqual(8);
+        n++;
+      }
+    }
+    if (LAZY_LAYERS.some((l) => layerDescriptor(l).colour.mode === "per-structure")) expect(n).toBeGreaterThan(0);
   });
 
   it("two layers' caps side by side stay ΔE2000 ≥ 7 (darkening brings the light layers closer; their surfaces, ≥ 8 apart, are beside them)", () => {

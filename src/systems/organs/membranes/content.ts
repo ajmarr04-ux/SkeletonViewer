@@ -9,5 +9,7 @@ export const membranesContent = defineLayerContent({
   searchChunk: "virtual:skeleton-search-membranes",
   idsFile: "content/organ-ids.json",
   contentPending: "M17",
+  // Natural colours (M20 DP): the serous membranes keep the layer blue, the omenta are fatty yellow.
+  colours: "content/membranes/colours.json",
   kinds: { membrane: { schema: membraneSchema, bodyWords: WORDS.membrane, edges: membraneEdges, validate: checkMembrane } },
 });

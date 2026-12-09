@@ -122,6 +122,12 @@ export type LayerContent = {
   listedKeys?: readonly string[];
   /** The attachment patches its overlay draws (M9 plan decision 6), shipped in the layer's content chunk for the tints (M12 plan decision 8). */
   patches?: (readJson: (rel: string) => unknown) => Record<string, Patch>;
+  /**
+   * The colour table of a layer whose descriptor has `colour.mode: "per-structure"` (M20 DN; repository path, a
+   * `ColourTable`, `src/content/structureColours.ts`): resolved over the layer's ID table and shipped in its content
+   * chunk as `colours`.
+   */
+  colours?: string;
 };
 
 /** A system's authoring half: edges from files that aren't one structure's front matter, the non-structure nodes, rules across its layers. */

@@ -30,6 +30,8 @@ export type LayerBatches = {
   accent: Color;
   /** Instance colours of the origin, insertion and antagonist tints in this layer's material (M9). */
   tint: Record<TintRole, Color>;
+  /** The ghost batch carries each structure's own colour too (a per-structure layer, M20 DN): repainted with `base`. */
+  ghostColours?: boolean;
 };
 
 /**

@@ -41,6 +41,8 @@ export type SoftLayerContent = {
   patches?: Record<string, Patch>;
   /** Names of the joints this layer's structures name (actions, `joint`), for the panel (M9 plan decision 9); added by `withShipped`. */
   joints?: Record<string, string>;
+  /** A per-structure layer's colours, ID → sRGB hex (M20 DN, `LayerContent.colours`); added by `withShipped`. */
+  colours?: Record<string, string>;
 };
 
 export type SoftCompileDeps = {
@@ -91,7 +93,12 @@ export function compileSoftLayer(layer: LazyLayerId, files: Map<string, string>,
  */
 export function withShipped(
   layers: Record<LazyLayerId, SoftLayerContent>,
-  deps: { edges: Record<LazyLayerId, EdgeWire>; patches: Partial<Record<LazyLayerId, Record<string, Patch>>>; jointNames: Record<string, string> },
+  deps: {
+    edges: Record<LazyLayerId, EdgeWire>;
+    patches: Partial<Record<LazyLayerId, Record<string, Patch>>>;
+    jointNames: Record<string, string>;
+    colours?: Partial<Record<LazyLayerId, Record<string, string>>>;
+  },
 ): Record<LazyLayerId, SoftLayerContent> {
   const names = deps.jointNames;
   const joints = (c: SoftLayerContent) => {
@@ -106,7 +113,8 @@ export function withShipped(
   const out = {} as Record<LazyLayerId, SoftLayerContent>;
   for (const [layer, c] of Object.entries(layers) as [LazyLayerId, SoftLayerContent][]) {
     const patches = deps.patches[layer];
-    out[layer] = { ...c, edges: deps.edges[layer], ...(patches ? { patches } : {}), joints: joints(c) };
+    const colours = deps.colours?.[layer];
+    out[layer] = { ...c, edges: deps.edges[layer], ...(patches ? { patches } : {}), joints: joints(c), ...(colours ? { colours } : {}) };
   }
   return out;
 }

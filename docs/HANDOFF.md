@@ -1,12 +1,12 @@
-# Handoff: written 2026-12-08 at the end of M19 DJ
+# Handoff: written 2026-12-09, M20 DN–DP done (natural organ colours shipped)
 
-## Next: a new spec
-M19 is finished: DI to DM are done, and DJ ran on the user's bench figures (every link at the display's rate). The desktop budget is now **2.0 M**, so every layer On draws 1,809,608 triangles uncapped on desktop. Stencil capping wasn't built, because QUESTIONS 158 is unanswered. The figures and the reasons are in `docs/PLAN-milestone-19.md` (DJ notes) and STATUS §12.
-
-There's no M20 spec. `docs/HANDOVER-M19.md` is the input for whoever writes the next one (heart and vessels, nervous system, lymphoid).
+## Next: the lymphatic sessions of M20
+They need a spec first: `docs/HANDOVER-M19.md` is its input. The colour sessions are done; see `docs/PLAN-milestone-20.md`.
 
 ## State
-- `main` has M19 up to DM (#40, #41). The DJ commit and `docs/HANDOVER-M19.md` are on `claude/keen-clarke-32a10a` and still need to be merged.
-- `deploy/pages.json`: `current` 19, `m19` not frozen (`/m19/` follows `main`). Freeze `m19` at the next milestone's handover, from that merge commit.
-- `/m19/` is live (the user ran the bench on it): the plan's box is ticked and README row 19 says "Live".
-- QUESTIONS: 1–159; the next is 160. Open: 140, 156–159, and the content review (every organ file is `reviewed: false`).
+- The natural colours are approved and merged to `main`, and `/m20/` follows `main` until it is frozen. They cover the organs (32 swatches) and the membranes (the omenta yellow).
+- `deploy/pages.json`: `current` 20; `m19` frozen at `f269971`.
+- Main chunk: about 506 kB (M19: 504.7 kB). The colour tables are only in the lazy content chunks.
+- Goldens: none changed.
+- QUESTIONS: 1–159; the next is 160.
+- A new per-structure layer follows `docs/ADDING-A-SYSTEM.md` step 15.

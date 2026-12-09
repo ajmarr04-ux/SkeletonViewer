@@ -39,5 +39,7 @@ export const widgetsContent = defineLayerContent({
   build: "tests/fixtures/systems/demo/widgets/build.json",
   searchChunk: "virtual:skeleton-search-widgets",
   idsFile: "tests/fixtures/systems/demo/widgets/ids.json",
+  // Per-structure colours (M20 DN): the generic option on a second system.
+  colours: "tests/fixtures/systems/demo/widgets/colours.json",
   kinds: { gear: kind("gear"), spring: kind("spring"), lever: kind("lever") },
 });

@@ -76,7 +76,7 @@ function drawLabels(ctx: CanvasRenderingContext2D, layout: ReturnType<typeof use
   }
 }
 
-type LegendRow = Pick<KeyItem, "name" | "colour" | "pattern">;
+type LegendRow = Pick<KeyItem, "name" | "colour" | "pattern" | "strip">;
 
 /** A canvas pattern of a tint's marks at the swatch period in image pixels (`scale` = the canvas's pixel ratio). */
 function marksPattern(ctx: CanvasRenderingContext2D, p: Pattern, colour: string, scale: number): CanvasPattern | null {
@@ -116,6 +116,12 @@ function drawLegend(ctx: CanvasRenderingContext2D, scale: number, imageH: number
     // Centred in the swatch column (the widest swatch's), so the names line up.
     const sx = x + pad + (text - 8 - z) / 2;
     ctx.fillRect(sx, ry - z / 2, z, z);
+    // A per-structure layer's strip (M20 DN): equal vertical bands, as the legend draws it.
+    if (r.strip && r.strip.length > 1)
+      r.strip.forEach((c, k) => {
+        ctx.fillStyle = c;
+        ctx.fillRect(sx + (k * z) / r.strip!.length, ry - z / 2, z / r.strip!.length, z);
+      });
     const marks = r.pattern === "none" ? null : marksPattern(ctx, r.pattern, r.colour, scale);
     if (marks) {
       ctx.fillStyle = marks;

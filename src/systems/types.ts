@@ -13,8 +13,16 @@ export type Lod = "low" | "high";
 
 /** Colours of a layer (spec §7; M14 extends this). */
 export type ColourSpec = {
-  /** Material colour (sRGB). */
+  /** Material colour (sRGB): the layer's one colour, and with `mode: "per-structure"` its Uniform setting. */
   material: string;
+  /**
+   * "per-structure" (M20 DN): each structure is drawn in its own colour, from the colour table its content half
+   * names (`LayerContent.colours`), shipped in the layer's content chunk; Settings offers Natural (the table) and
+   * Uniform (`material`). Absent: the layer's one colour (and its shades).
+   */
+  mode?: "per-structure";
+  /** With `mode: "per-structure"`: the Settings row's label ("Organ colours"). */
+  settingLabel?: string;
   /** The colour key's entry name, when it isn't the layer's label. */
   keyLabel?: string;
   /** Flat colour in M6's debug layer view (`?debug&layers=…`). */

@@ -1,0 +1,20 @@
+{
+  "$comment": "The membranes' natural colours (M20 DP, approved by the user): the serous membranes keep the layer's blue, which says 'membrane' better than their own near-colourless sheen would; the omenta carry fat and are yellow in life, and are what you see first in the abdomen.",
+  "swatches": {
+    "serosa": {
+      "hex": "#8faae0",
+      "why": "Pleura, mesocolon and meso-appendix: thin, glistening, nearly colourless in life, so they keep the membranes layer's blue (M16 plan decision 4)."
+    },
+    "omentum": {
+      "hex": "#e8cf8a",
+      "why": "Greater and lesser omentum: fat-laden folds of peritoneum, yellow in life."
+    }
+  },
+  "ids": {
+    "greater_omentum": "omentum",
+    "lesser_omentum": "omentum"
+  },
+  "kinds": {
+    "membrane": "serosa"
+  }
+}
