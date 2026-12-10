@@ -160,13 +160,32 @@ def settle_curve(obj, state, bevel_res, max_angle, cap, caps=True):
     return tris, br, angles[min(step, len(angles) - 1)], step, res
 
 
-def rebuild_curves(names, cfg):
+def curves_per_lod(cfg):
+    """True when build.json's `curves` block sets each LOD (`high`/`low`, M21 DW);
+    False for the single form (one rebuild, both LODs decimated from it, M16 CO) or no block."""
+    return cfg is not None and "high" in cfg
+
+
+def curve_setting(cfg, lod):
+    """The curve stage's settings for one LOD: the single block as it is, or the
+    block's shared fields (cap, fillCaps, boundsTol…) overridden by that LOD's
+    (sides, maxAngle, and optionally its own boundsTol)."""
+    if not curves_per_lod(cfg):
+        return cfg
+    return {**{k: v for k, v in cfg.items() if k not in ("high", "low")}, **cfg[lod]}
+
+
+def rebuild_curves(names, cfg, memo=None):
     """The build's curve stage: rebuild every CURVE object among `names` in the
     open file (in memory; the source is never saved) by build.json's `curves`
     block (sides, maxAngle, cap, fillCaps), so extract_open then reads the
     rebuilt meshes. Mesh objects are left alone. Linked duplicates share their
     curve data and are rebuilt once. Returns the manifest's rows by name.
-    cfg None with a curve among `names` fails loudly."""
+    cfg None with a curve among `names` fails loudly.
+
+    `memo` (a dict, kept by the caller between calls) holds each curve's
+    untouched source state and row, so a second rebuild of the same open file
+    (the low LOD's, M21 DW) follows the source's rules, not the first rebuild's."""
     curves = [bpy.data.objects[n] for n in names if bpy.data.objects[n].type == "CURVE"]
     if not curves:
         return {}
@@ -179,16 +198,19 @@ def rebuild_curves(names, cfg):
     sides_of = calibrate_sides()
     bevel_res = bevel_resolution_for(sides_of, cfg["sides"])
     dg = bpy.context.evaluated_depsgraph_get()
+    memo = {} if memo is None else memo
     rows, done = {}, {}
     for o in curves:
         cu = o.data
         if cu.name in done:  # linked duplicate: its data is already rebuilt
             rows[o.name] = dict(rows[done[cu.name]], sharedWith=done[cu.name])
             continue
-        source_tris = tris_of(o, dg)
-        source = {"tris": source_tris, "bevelMode": cu.bevel_mode, "fillCaps": cu.use_fill_caps,
-                  "bevelResolution": cu.bevel_resolution, "resolutionU": cu.resolution_u}
-        tris, br, angle, step, res = settle_curve(o, curve_state(o), bevel_res, cfg["maxAngle"],
+        if cu.name not in memo:
+            memo[cu.name] = (curve_state(o), {"tris": tris_of(o, dg), "bevelMode": cu.bevel_mode,
+                                              "fillCaps": cu.use_fill_caps, "bevelResolution": cu.bevel_resolution,
+                                              "resolutionU": cu.resolution_u})
+        state, source = memo[cu.name]
+        tris, br, angle, step, res = settle_curve(o, state, bevel_res, cfg["maxAngle"],
                                                   cfg["cap"], cfg["fillCaps"])
         rows[o.name] = {"source": source, "splines": len(cu.splines), "tris": tris,
                         "bevel": "round" if cu.bevel_mode == "ROUND" else "profile",
@@ -202,6 +224,53 @@ def rebuild_curves(names, cfg):
         f"({sum(r['source']['tris'] for r in rows.values())} -> {sum(r['tris'] for r in rows.values())} tris; "
         f"capped {sum(r['capped'] for r in rows.values())}, still over the cap {over})")
     return rows
+
+
+def resample_polyline(pts, step):
+    """Points every `step` along a polyline (by arc length) plus its end; the first point first.
+
+    `pts` is a list of 3-vectors (numpy rows); a polyline of zero length gives its one point."""
+    pts = np.asarray(pts, dtype=np.float64)
+    seg = np.linalg.norm(np.diff(pts, axis=0), axis=1)
+    cum = np.concatenate([[0.0], np.cumsum(seg)])
+    total = cum[-1]
+    if total <= 0:
+        return pts[:1]
+    at = np.arange(0.0, total, step)
+    if total - at[-1] > 1e-9:
+        at = np.append(at, total)
+    return np.stack([np.interp(at, cum, pts[:, k]) for k in range(3)], axis=1)
+
+
+def centreline(obj, step):
+    """The curve's path (each spline's centre; bevel, taper and caps ignored)
+    sampled every `step` m by arc length, plus both ends, in world space and
+    glTF Y-up coordinates: one list of [x, y, z] per spline (M21 DW, for
+    centreline membership, SPEC-circulatory.md §5.2). Bezier segments are
+    sampled at BEZIER_SAMPLES; poly splines are used as they are; any other
+    spline type fails loudly. Read from the source's control points, so it
+    is the same whatever the curve stage set."""
+    m = np.array(obj.matrix_world, dtype=np.float64)
+    out = []
+    for sp in obj.data.splines:
+        if sp.type == "BEZIER":
+            bp = sp.bezier_points
+            n = len(bp)
+            poly = [bp[0].co.copy()] if n == 1 else []
+            for i in range(n if sp.use_cyclic_u else n - 1):
+                a, b = bp[i], bp[(i + 1) % n]
+                seg = interpolate_bezier(a.co, a.handle_right, b.handle_left, b.co, BEZIER_SAMPLES)
+                poly.extend(seg if not poly else seg[1:])
+        elif sp.type == "POLY":
+            poly = [Vector(p.co[:3]) for p in sp.points]
+            if sp.use_cyclic_u and poly:
+                poly.append(poly[0].copy())
+        else:
+            raise SystemExit(f"{obj.name}: a {sp.type} spline; centreline samples need Bezier or poly splines")
+        local = np.array([list(p) for p in poly], dtype=np.float64)
+        world = local @ m[:3, :3].T + m[:3, 3]
+        out.append([[round(float(v), 5) for v in to_gltf(p)] for p in resample_polyline(world, step)])
+    return out
 
 
 # --------------------------------------------------------------------------
@@ -396,12 +465,18 @@ def world_coords(obj):
     return co @ m[:3, :3].T + m[:3, 3]
 
 
+def set_origin_to(obj, point):
+    """Move obj's origin to a world point (an object with an identity rotation and
+    scale, as every built object is); the vertices stay where they are in the world."""
+    shift = np.asarray(point, dtype=np.float64) - np.array(obj.matrix_world.translation)
+    obj.data.transform(Matrix.Translation(Vector((-shift).tolist())))
+    obj.location = Vector(np.asarray(point, dtype=np.float64).tolist())
+    bpy.context.view_layer.update()
+
+
 def set_origin_to_bounds_centre(obj):
     co = world_coords(obj)
-    centre = (co.min(0) + co.max(0)) / 2.0
-    obj.data.transform(Matrix.Translation(Vector((-centre).tolist())))
-    obj.location = Vector(centre.tolist())
-    bpy.context.view_layer.update()
+    set_origin_to(obj, (co.min(0) + co.max(0)) / 2.0)
 
 
 def raw_bounds(co, faces):
@@ -579,6 +654,25 @@ def ao_values(obj):
     v = np.empty(len(attr.data) * 4)
     attr.data.foreach_get("color", v)
     return v.reshape(-1, 4)[:, 0]
+
+
+def transfer_ao(src, dst):
+    """Give dst (the low LOD's rebuild of a curve-built structure, M21 DW) the AO
+    of src (the same structure's high rebuild) at its nearest vertex in world
+    space: the two are the same tube at two settings, so the occlusion carries over."""
+    from mathutils.kdtree import KDTree
+    sco, vals = world_coords(src), ao_values(src)
+    tree = KDTree(len(sco))
+    for i, c in enumerate(sco):
+        tree.insert(c.tolist(), i)
+    tree.balance()
+    attr = ensure_color_attr(dst)
+    out = np.empty((len(dst.data.vertices), 4))
+    for j, c in enumerate(world_coords(dst)):
+        v = vals[tree.find(c.tolist())[1]]
+        out[j] = (v, v, v, 1.0)
+    attr.data.foreach_set("color", out.ravel())
+    dst.data.update()
 
 
 def check_ao(objs, stage, min_spread):

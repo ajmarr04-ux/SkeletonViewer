@@ -51,7 +51,8 @@
     "maxAngle": 10,
     "cap": 10000,
     "fillCaps": true,
-    "boundsTol": 0.0005
+    "boundsTol": 0.0005,
+    "centrelineStep": 0.005
   },
   "cleanup": {
     "mergeDist": 1e-06,

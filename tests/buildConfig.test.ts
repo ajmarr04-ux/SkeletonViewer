@@ -5,7 +5,9 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { buildConfig, buildFileOf, lodBudget, parseBuildConfig } from "../scripts/lib/build-config";
+import { centrelineFile } from "../scripts/lib/model-checks";
 import type { BuildConfig } from "../src/systems/buildSchema";
+import type { LayerId } from "../src/systems/registry";
 import type { LayerDescriptor } from "../src/systems/types";
 import { FIXTURE_CONTENT } from "./fixtures/systems/registry.content";
 import { REGISTRY } from "./fixtures/systems/registry";
@@ -103,9 +105,27 @@ describe("parseBuildConfig rejects", () => {
     expect(() => parseBuildConfig(edit((c) => (c.curves = { ...curves, boundsTol: undefined })), "x")).toThrow(/boundsTol/);
     expect(() => parseBuildConfig(edit((c) => (c.curves = { ...curves, sides: 2 })), "x")).toThrow(/sides/);
     expect(() => parseBuildConfig(edit((c) => (c.curves = { ...curves, extra: 1 })), "x")).toThrow();
+    expect(() => parseBuildConfig(edit((c) => (c.curves = { ...curves, centrelineStep: 0.005 })), "x")).not.toThrow();
+    expect(() => parseBuildConfig(edit((c) => (c.curves = { ...curves, centrelineStep: 0 })), "x")).toThrow(/centrelineStep/);
     const fixture = JSON.parse(readFileSync("tests/fixtures/systems/demo/widgets/build.json", "utf8"));
     expect(() => parseBuildConfig(JSON.stringify(fixture), "x")).not.toThrow();
     expect(() => parseBuildConfig(JSON.stringify({ ...fixture, curves }), "x")).toThrow(/curves is for a Blender build/);
+  });
+  it("a curves block per LOD (M21 DW): high and low, or sides and maxAngle, never both or half", () => {
+    const shared = { cap: 10000, fillCaps: true, boundsTol: 0.0005 };
+    const perLod = { ...shared, high: { sides: 8, maxAngle: 10 }, low: { sides: 6, maxAngle: 20 } };
+    expect(() => parseBuildConfig(edit((c) => (c.curves = perLod)), "x")).not.toThrow();
+    expect(() => parseBuildConfig(edit((c) => (c.curves = { ...perLod, sides: 8, maxAngle: 10 })), "x")).toThrow(/not both/);
+    expect(() => parseBuildConfig(edit((c) => (c.curves = { ...shared, high: perLod.high })), "x")).toThrow(/not both/);
+    expect(() => parseBuildConfig(edit((c) => (c.curves = { ...shared, sides: 8 })), "x")).toThrow(/not both/);
+    expect(() => parseBuildConfig(edit((c) => (c.curves = shared)), "x")).toThrow(/not both/);
+    expect(() => parseBuildConfig(edit((c) => (c.curves = { ...perLod, low: { sides: 10, maxAngle: 20 } })), "x")).toThrow(/finer/);
+    expect(() => parseBuildConfig(edit((c) => (c.curves = { ...perLod, low: { sides: 6, maxAngle: 5 } })), "x")).toThrow(/finer/);
+    expect(() => parseBuildConfig(edit((c) => (c.curves = { ...perLod, low: { sides: 6 } })), "x")).toThrow(/maxAngle/);
+    expect(() => parseBuildConfig(edit((c) => (c.curves = { ...perLod, low: { ...perLod.low, boundsTol: 0.001 } })), "x")).not.toThrow();
+  });
+  it("names the centreline file after the manifest", () => {
+    expect(centrelineFile("widgets" as LayerId)).toBe("centrelines-widgets.json");
   });
   it("a weight rule with two matchers", () => {
     expect(() => parseBuildConfig(edit((c) => (c.files[0].weights = [{ kind: "x", idPrefix: "y", weight: 1 }])), "x")).toThrow();

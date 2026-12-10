@@ -6779,7 +6779,8 @@
    "maxAngle": 10,
    "cap": 10000,
    "fillCaps": true,
-   "boundsTol": 0.0005
+   "boundsTol": 0.0005,
+   "centrelineStep": 0.005
   },
   "objects": {
    "Accessory pancreatic duct": {
@@ -7610,6 +7611,11 @@
     "modifiers": []
    }
   }
+ },
+ "centrelines": {
+  "file": "centrelines-organs.json",
+  "stepM": 0.005,
+  "structures": 39
  },
  "seconds": 24.4
 }

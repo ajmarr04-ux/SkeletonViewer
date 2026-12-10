@@ -26,6 +26,8 @@ import pipeline_lib as pl  # noqa: E402
 
 DEPTH = 0.005  # bevel radius (m)
 CFG = {"sides": 8, "maxAngle": 10, "cap": 10000, "fillCaps": True, "boundsTol": 0.0005}
+PER_LOD = {"high": {"sides": 8, "maxAngle": 10}, "low": {"sides": 6, "maxAngle": 20, "boundsTol": 0.001},
+           "cap": 10000, "fillCaps": True, "boundsTol": 0.0005}
 TESTS = []
 
 
@@ -287,6 +289,152 @@ def subdivision_goes_off_other_modifiers_stay():
     ob.modifiers.new("solid", "SOLIDIFY")
     r = pl.rebuild_curves(["straight"], CFG)["straight"]
     eq(r["modifiers"], ["SOLIDIFY"], "modifiers left on")
+
+
+@test
+def centreline_samples_every_step_with_both_ends():
+    fresh()
+    ob = curve("straight", [(0, 0, 0), (0, 0, 0.1)])
+    (s,) = pl.centreline(ob, 0.005)
+    eq(len(s), 21, "0.1 m at 5 mm: 21 points, both ends")
+    eq(s[0], [0.0, 0.0, 0.0], "first end (glTF Y-up)")
+    eq(s[-1], [0.0, 0.1, 0.0], "last end: source +Z is glTF +Y")
+    # an uneven length keeps its end: 0.1 m at 30 mm gives 0, 30, 60, 90 and 100 mm
+    eq([round(p[1], 4) for p in pl.centreline(ob, 0.03)[0]], [0.0, 0.03, 0.06, 0.09, 0.1], "end kept")
+    # a quarter circle: spacing along the arc, every sample on the arc
+    fresh()
+    arc = quarter_circle("arc")
+    (q,) = pl.centreline(arc, 0.005)
+    pts = np.array(q)
+    gaps = np.linalg.norm(np.diff(pts, axis=0), axis=1)
+    assert gaps.max() <= 0.005 + 2e-5, gaps.max()  # samples are rounded to 0.01 mm
+    radii = np.hypot(pts[:, 0], pts[:, 2])  # source (x, y) is glTF (x, -z)
+    assert np.abs(radii - 0.05).max() < 0.0005, np.abs(radii - 0.05).max()  # the Bezier circle's own error
+    eq(len(q), math.ceil(math.pi / 2 * 0.05 / 0.005) + 1, "arc samples")
+    # the samples come from the control points, so a rebuild changes nothing
+    pl.rebuild_curves(["arc"], CFG)
+    eq(pl.centreline(arc, 0.005), [q], "same after the curve stage")
+
+
+@test
+def centreline_of_a_mirrored_duplicate_and_of_several_splines():
+    fresh()
+    a = curve("v.r", [(0.02, 0, 0), (0.02, 0, 0.05)])
+    b = bpy.data.objects.new("v.l", a.data)
+    b.matrix_world = Matrix.Scale(-1, 4, (1, 0, 0))
+    bpy.context.scene.collection.objects.link(b)
+    bpy.context.view_layer.update()
+    eq([p[0] for p in pl.centreline(b, 0.01)[0]], [-0.02] * 6, "mirrored in x")
+    sp = a.data.splines.new("POLY")
+    sp.points.add(1)
+    sp.points[0].co = (0, 0, 0, 1)
+    sp.points[1].co = (0, 0.02, 0, 1)
+    eq([len(s) for s in pl.centreline(a, 0.01)], [6, 3], "one list per spline (Bezier, then poly)")
+    eq(pl.centreline(a, 0.01)[1][-1], [0.0, 0.0, -0.02], "poly spline end: source +Y is glTF -Z")
+
+
+@test
+def a_second_setting_follows_the_source_rules():
+    """The low LOD's rebuild of the same open file (memo): the source's resolution ceiling and row, not the first rebuild's."""
+    fresh()
+    quarter_circle("arc")
+    memo = {}
+    high = pl.rebuild_curves(["arc"], pl.curve_setting(PER_LOD, "high"), memo)["arc"]
+    low = pl.rebuild_curves(["arc"], pl.curve_setting(PER_LOD, "low"), memo)["arc"]
+    eq((high["sides"], high["splineRes"]["max"]), (8, 9), "high: 8 sides, 90/10")
+    eq((low["sides"], low["splineRes"]["max"]), (6, 5), "low: 6 sides, 90/20 rounded up")
+    eq(low["tris"], 5 * 6 * 2 + 2 * 4, "low tris")
+    eq(low["source"], high["source"], "the source row is the untouched source's")
+    eq(pl.curve_setting(CFG, "low"), CFG, "the single form is the same for both LODs")
+    eq(pl.curve_setting(PER_LOD, "high")["boundsTol"], 0.0005, "shared boundsTol")
+    eq(pl.curve_setting(PER_LOD, "low")["boundsTol"], 0.001, "a LOD's own boundsTol wins")
+    eq(pl.curves_per_lod(CFG), False, "single form")
+    eq(pl.curves_per_lod(None), False, "no block")
+
+
+@test
+def origin_moves_and_ao_carries_over():
+    fresh()
+    quarter_circle("arc")
+    pl.rebuild_curves(["arc"], CFG)
+    hi_objs, _, _ = build(["arc"])
+    hi = hi_objs["arc"]
+    pl.set_origin_to_bounds_centre(hi)
+    before = pl.world_coords(hi).copy()
+    pl.set_origin_to(hi, (0.01, 0.02, 0.03))
+    assert np.abs(pl.world_coords(hi) - before).max() < 1e-7, "vertices stayed in the world (float32)"
+    eq([round(v, 6) for v in hi.location], [0.01, 0.02, 0.03], "origin moved (float32)")
+    attr = pl.ensure_color_attr(hi)
+    vals = np.linspace(0.2, 1.0, len(hi.data.vertices))
+    attr.data.foreach_set("color", np.repeat(vals, 4).tolist())
+    pl.rebuild_curves(["arc"], dict(CFG, sides=6, maxAngle=20))
+    lo_objs, _, _ = build(["arc"])
+    lo = lo_objs["arc"]
+    pl.transfer_ao(hi, lo)
+    got = pl.ao_values(lo)
+    eq(len(got), len(lo.data.vertices), "one value per vertex")
+    assert set(np.round(got, 2)) <= set(np.round(pl.ao_values(hi), 2)), "values from the high LOD"
+    assert got.max() - got.min() > 0.5, (got.min(), got.max())
+
+
+@test
+def a_per_lod_build_end_to_end():
+    """build_layer.build_file on a saved synthetic file: two curve-built structures and a mesh, curves per LOD, centrelines."""
+    import json
+    import tempfile
+    import build_layer as bl
+    tmp = tempfile.mkdtemp(prefix="skv-curve-test-")
+    fresh()
+    quarter_circle("arc")
+    curve("straight", [(0.1, 0, 0), (0.1, 0, 0.1)])
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.02, location=(-0.1, 0, 0))
+    bpy.context.active_object.name = "ball"
+    bpy.context.view_layer.update()
+    dg = bpy.context.evaluated_depsgraph_get()
+    audit = {"objects": []}
+    for o in bpy.data.objects:
+        ev = o.evaluated_get(dg)
+        me = ev.to_mesh()
+        co = np.array([o.matrix_world @ v.co for v in me.vertices])
+        ev.to_mesh_clear()
+        audit["objects"].append({"name": o.name, "bboxMin": co.min(0).tolist(), "bboxMax": co.max(0).tolist()})
+    src = os.path.join(tmp, "synthetic.blend")
+    bpy.ops.wm.save_as_mainfile(filepath=src)
+    ids = [{"id": i, "kind": "thing", "group": []} for i in ("arc_id", "straight_id", "ball_id")]
+    files = {"mapping.json": {"map": {"arc_id": ["arc"], "straight_id": ["straight"], "ball_id": ["ball"]}},
+             "ids.json": ids, "audit.json": audit}
+    for n, v in files.items():
+        with open(os.path.join(tmp, n), "w") as fh:
+            json.dump(v, fh)
+    cfg = {"source": {"mapping": os.path.join(tmp, "mapping.json"), "ids": os.path.join(tmp, "ids.json"),
+                      "audit": os.path.join(tmp, "audit.json"), "filter": None},
+           "curves": dict(PER_LOD, centrelineStep=0.005),
+           "cleanup": {"mergeDist": 1e-6, "holeMaxEdges": 16, "bboxTol": 1e-4, "orient": "volume"},
+           "ao": {"method": "raycast", "scope": "layer", "samples": 8, "distance": 0.05, "flipBelow": None},
+           "material": "m"}
+    f = {"stem": "things", "overlay": None, "mapKey": "map", "minTris": 50, "weights": [], "aoMinSpread": 0,
+         "lods": {"high": {"targetTris": 100000, "alpha": 1}, "low": {"targetTris": 300, "alpha": 1}}}
+    bl.build_file(src, tmp, tmp, "things", "synthetic build.json", cfg, f,
+                  {"name": "things", "manifest": "manifest-things.json"}, "raycast")
+    with open(os.path.join(tmp, "manifest-things.json")) as fh:
+        man = json.load(fh)
+    lods = {sid: {lod: o["lods"][lod]["tris"] for lod in ("high", "low")} for sid, o in man["objects"].items()}
+    eq(lods["arc_id"], {"high": 9 * 8 * 2 + 2 * 6, "low": 5 * 6 * 2 + 2 * 4}, "arc: each LOD its own rebuild")
+    eq(lods["straight_id"], {"high": 2 * 8 + 2 * 6, "low": 2 * 6 + 2 * 4}, "straight: each LOD its own rebuild")
+    eq(man["lods"]["low"]["curveBuiltTris"], 68 + 20, "low curve-built triangles")
+    assert lods["ball_id"]["low"] < lods["ball_id"]["high"], lods["ball_id"]  # the mesh takes the rest of the target
+    eq(man["lods"]["low"]["tris"], sum(v["low"] for v in lods.values()), "low total")
+    for sid in ("arc_id", "straight_id"):
+        h, l = (man["objects"][sid]["lods"][k] for k in ("high", "low"))
+        eq(h["origin"], l["origin"], f"{sid}: one origin for both LODs")
+    eq(set(man["curves"]["lowObjects"]), {"arc", "straight"}, "low rows")
+    eq(man["centrelines"], {"file": "centrelines-things.json", "stepM": 0.005, "structures": 2}, "manifest entry")
+    with open(os.path.join(tmp, "centrelines-things.json")) as fh:
+        cl = json.load(fh)
+    eq(sorted(cl["structures"]), ["arc_id", "straight_id"], "curve-built structures only")
+    eq(len(cl["structures"]["straight_id"][0]), 21, "straight: 21 samples")
+    for lod in ("high", "low"):
+        assert os.path.getsize(os.path.join(tmp, f"things-{lod}.glb")) > 0
 
 
 def main():

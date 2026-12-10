@@ -65,24 +65,47 @@ const compressSchema = z.strictObject({
   vp: z.number().int().min(8).max(16),
 });
 
+/** One setting of the curve stage. */
+const curveSetting = {
+  /** Sides of a round bevel (calibrated to `bevel_resolution`). An object (profile) bevel keeps its profile; only its length adapts. */
+  sides: z.number().int().min(3),
+  /** Degrees of turn per length segment: each spline's resolution is its sharpest Bezier segment's turn / maxAngle, at most the source's. */
+  maxAngle: z.number().gt(0).lte(180),
+};
+
+/** One LOD's setting in the per-LOD form: fewer sides move a tube's bounds further from the source's, so it may carry its own `boundsTol`. */
+const curveLodSetting = z.strictObject({ ...curveSetting, boundsTol: z.number().nonnegative().optional() });
+
 /**
  * The curve stage (SPEC-organs.md §4.4; M16 plan decision 8): bevelled curve
  * objects of the mapping are rebuilt with the M15 spike's rules before they are
  * converted to meshes and go through clean-up, origins, bounds and AO. Absent:
  * the layer has no curves (a curve object in its mapping then fails the build).
  * Blender builds only (`buildConfigErrors`).
+ *
+ * Two forms (SPEC-circulatory.md §4.4, M21 DW; exactly one, `buildConfigErrors`):
+ * - `sides` and `maxAngle`: one rebuild, and both LODs decimated from it like any mesh (M16);
+ * - `high` and `low`, a setting each: each LOD rebuilt from the source at its own
+ *   setting, and a curve-built structure never decimated (the LOD's target is shared
+ *   by the file's other structures). The low LOD's AO is carried over from the high one.
  */
 const curvesSchema = z.strictObject({
-  /** Sides of a round bevel (calibrated to `bevel_resolution`). An object (profile) bevel keeps its profile; only its length adapts. */
-  sides: z.number().int().min(3),
-  /** Degrees of turn per length segment: each spline's resolution is its sharpest Bezier segment's turn / maxAngle, at most the source's. */
-  maxAngle: z.number().gt(0).lte(180),
+  sides: curveSetting.sides.optional(),
+  maxAngle: curveSetting.maxAngle.optional(),
+  high: curveLodSetting.optional(),
+  low: curveLodSetting.optional(),
   /** Triangles per object: over it, a coarser angle (15° … 180°), then fewer sides, until it fits. */
   cap: count,
   /** Close each spline's ends (`use_fill_caps`). */
   fillCaps: z.boolean(),
-  /** Added to `cleanup.bboxTol` for a curve's bounds against the source curve's (m): the bevel change (M16 CL measured at most 0.34 mm). */
+  /** Added to `cleanup.bboxTol` for a curve's bounds against the source curve's (m): the bevel change (M16 CL measured at most 0.34 mm). A per-LOD setting's own `boundsTol` wins for that LOD. */
   boundsTol: z.number().nonnegative(),
+  /**
+   * Sample each curve-built structure's path every this many metres, plus its ends
+   * (SPEC-circulatory.md §5.2, M21 DW): written beside the manifest as
+   * `centrelines-<layer>.json` (`centrelineFile`), for centreline membership. Absent: none.
+   */
+  centrelineStep: z.number().positive().optional(),
 });
 
 const common = {
@@ -146,6 +169,15 @@ export function buildConfigErrors(c: BuildConfig, where: string): string[] {
     if ((b.cleanup.orient === "volume+ao") !== (b.ao.flipBelow !== null)) errors.push(`${where}: ao.flipBelow is set exactly when cleanup.orient is "volume+ao"`);
   }
   if ("generator" in c.source && c.curves !== undefined) errors.push(`${where}: curves is for a Blender build (a generator writes its own geometry)`);
+  const cv = c.curves;
+  if (cv) {
+    const single = cv.sides !== undefined || cv.maxAngle !== undefined;
+    const perLod = cv.high !== undefined || cv.low !== undefined;
+    if (single === perLod || (single && (cv.sides === undefined || cv.maxAngle === undefined)) || (perLod && (!cv.high || !cv.low)))
+      errors.push(`${where}: curves needs either sides and maxAngle (one setting) or high and low (one per LOD), not both`);
+    else if (cv.high && cv.low && (cv.low.sides > cv.high.sides || cv.low.maxAngle < cv.high.maxAngle))
+      errors.push(`${where}: curves.low is finer than curves.high (more sides or a smaller maxAngle)`);
+  }
   for (const f of c.files) if (f.lods.high.targetTris < f.lods.low.targetTris) errors.push(`${where}: ${f.stem}'s high target is below its low one`);
   return errors;
 }

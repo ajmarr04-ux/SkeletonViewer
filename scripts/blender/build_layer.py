@@ -25,6 +25,13 @@ For each file (a layer's own, then its overlays), in a fresh empty Blender file:
     step treats them like any mesh. Their bounds are checked against the
     source curve's within `bboxTol + curves.boundsTol`. A curve object with
     no `curves` block fails the build.
+    Per LOD (M21 DW, `curves.high` / `curves.low`): the curves are rebuilt
+    again at the low setting and the curve-built IDs extracted a second
+    time; those low objects are cleaned, given the high object's origin,
+    checked against the source (the low setting's `boundsTol`) and given
+    the high object's AO, and in step 5 every curve-built ID takes its own
+    LOD's rebuild undecimated. With `centrelineStep`, each curve-built ID's
+    path is sampled (step 7 writes centrelines-<layer>.json).
  1. Per ID of `mapping[mapKey]` (the layer's own file: filtered by
     `source.filter` against the ids file): the viewport-evaluated mesh of each
     source object, in world space, winding flipped where the world matrix
@@ -55,9 +62,9 @@ import bpy  # must be imported before bmesh/mathutils
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pipeline_lib import (  # noqa: E402
-    bake_ao_cycles, bake_ao_raycast, build_objects, check_ao, check_bounds, describe, export_glb,
-    extract_open, fix_orientation_by_ao, lod_budget, log, make_lod, raw_bounds, rebuild_curves,
-    set_origin_to_bounds_centre,
+    bake_ao_cycles, bake_ao_raycast, build_objects, centreline, check_ao, check_bounds, curve_setting,
+    curves_per_lod, describe, export_glb, extract_open, fix_orientation_by_ao, lod_budget, log, make_lod,
+    raw_bounds, rebuild_curves, set_origin_to, set_origin_to_bounds_centre, transfer_ao, world_coords,
 )
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -149,16 +156,33 @@ def build_file(src, out_dir, manifest_dir, layer_id, cfg_path, cfg, f, plan_file
 
     t_file = time.time()
     curves_cfg = cfg.get("curves")  # optional block: absent = no curve stage
+    per_lod = curves_per_lod(curves_cfg)
     if curves_cfg is not None:
-        for key in ("sides", "maxAngle", "cap", "fillCaps", "boundsTol"):
+        for key in ("cap", "fillCaps", "boundsTol"):
             req(curves_cfg, key, f"{where} curves")
+        for lod in ("high", "low") if per_lod else ("",):
+            for key in ("sides", "maxAngle"):
+                req(curve_setting(curves_cfg, lod) if per_lod else curves_cfg, key, f"{where} curves {lod}".rstrip())
+    step = (curves_cfg or {}).get("centrelineStep")  # optional: absent = no centreline samples
 
     t0 = time.time()
     bpy.ops.wm.open_mainfile(filepath=src)
-    curve_rows = rebuild_curves([n for parts in idmap.values() for n in parts], curves_cfg)
+    names = [n for parts in idmap.values() for n in parts]
+    memo = {}
+    curve_rows = rebuild_curves(names, curve_setting(curves_cfg, "high"), memo)
     geo = extract_open(idmap)
-    log(f"[{name}] extracted {len(geo)} IDs in {time.time() - t0:.1f}s")
     curve_ids = {sid for sid, parts in idmap.items() if any(n in curve_rows for n in parts)}
+    centrelines = {}
+    if step is not None:  # read from the control points, so the same whatever the rebuild
+        for sid in sorted(curve_ids):
+            centrelines[sid] = [s for n in idmap[sid] if n in curve_rows
+                                for s in centreline(bpy.data.objects[n], step)]
+    geo_low, low_rows = {}, {}
+    if per_lod and curve_ids:  # the low LOD's curves: rebuilt from the source at their own setting
+        low_rows = rebuild_curves(names, curve_setting(curves_cfg, "low"), memo)
+        geo_low = extract_open({sid: idmap[sid] for sid in curve_ids})
+    log(f"[{name}] extracted {len(geo)} IDs in {time.time() - t0:.1f}s"
+        + (f" (and {len(geo_low)} curve-built IDs at the low setting)" if geo_low else ""))
 
     # fresh, empty file: the source is gone from memory and never saved
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -177,8 +201,21 @@ def build_file(src, out_dir, manifest_dir, layer_id, cfg_path, cfg, f, plan_file
 
     for o in objs.values():
         set_origin_to_bounds_centre(o)
-    shrunk = check_bounds(objs, raw, idmap, by_name, tol, what=f"{name} structure",
-                          extra_tol={sid: curves_cfg["boundsTol"] for sid in curve_ids})
+    extra_tol = {sid: curve_setting(curves_cfg, "high")["boundsTol"] for sid in curve_ids}
+    shrunk = check_bounds(objs, raw, idmap, by_name, tol, what=f"{name} structure", extra_tol=extra_tol)
+    low_objs, low_clog = {}, {}
+    if geo_low:  # cleaned and checked like the high ones; origin where the high LOD's is
+        low_coll = bpy.data.collections.new("low-curves")
+        scene.collection.children.link(low_coll)
+        raw_low = {sid: raw_bounds(co, faces) for sid, (co, faces) in geo_low.items()}
+        low_objs, low_clog = build_objects(geo_low, low_coll, req(cleanup, "mergeDist", where),
+                                           req(cleanup, "holeMaxEdges", where))
+        del geo_low
+        for sid, o in low_objs.items():
+            set_origin_to(o, objs[sid].matrix_world.translation)
+        low_tol = curve_setting(curves_cfg, "low")["boundsTol"]
+        check_bounds(low_objs, raw_low, idmap, by_name, tol, what=f"{name} low-LOD curve",
+                     extra_tol={sid: low_tol for sid in low_objs})
 
     t0 = time.time()
     ao_used = ao_override or req(ao, "method", where)
@@ -200,6 +237,8 @@ def build_file(src, out_dir, manifest_dir, layer_id, cfg_path, cfg, f, plan_file
     ao_secs = time.time() - t0
     log(f"[{name}] AO ({ao_used}) in {ao_secs:.1f}s")
     ao_stats = check_ao(objs, f"{name} after bake", min_spread)
+    for sid, o in low_objs.items():
+        transfer_ao(objs[sid], o)
 
     counts = {sid: len(o.data.polygons) for sid, o in objs.items()}
     source_tris = sum(counts.values())
@@ -207,6 +246,11 @@ def build_file(src, out_dir, manifest_dir, layer_id, cfg_path, cfg, f, plan_file
     # free the stable IDs for the exported LOD objects (Blender names are unique)
     for sid, o in objs.items():
         o.name = o.data.name = f"{sid}__base"
+    for sid, o in low_objs.items():
+        o.name = o.data.name = f"{sid}__low"
+    # With curves set per LOD, a curve-built structure is never decimated: each LOD
+    # takes its own rebuild as it is, and the LOD's target is shared by the rest.
+    fixed = curve_ids if per_lod else set()
     manifest = {
         "generator": "scripts/blender/build_layer.py",
         "layer": name,
@@ -233,14 +277,27 @@ def build_file(src, out_dir, manifest_dir, layer_id, cfg_path, cfg, f, plan_file
     }
     if curve_rows:  # only files with curves carry the key (parity for the others)
         manifest["curves"] = {"settings": curves_cfg, "objects": curve_rows}
+        if per_lod:
+            manifest["curves"]["lowObjects"] = low_rows
+            manifest["curves"]["lowCleanup"] = low_clog
+    if centrelines:
+        cl_name = plan_file["manifest"].replace("manifest", "centrelines", 1)
+        manifest["centrelines"] = {"file": cl_name, "stepM": step, "structures": len(centrelines)}
     for lod in ("high", "low"):
         spec = req(req(f, "lods", where), lod, where)
         target, alpha = req(spec, "targetTris", where), req(spec, "alpha", where)
-        eff = min(target, source_tris)
-        budget = lod_budget(counts, weights, eff, alpha, min_tris)
+        srcs = {sid: (low_objs[sid] if lod == "low" and sid in low_objs else o) for sid, o in objs.items()}
+        fixed_tris = sum(len(srcs[sid].data.polygons) for sid in fixed)
+        rest = {sid: n for sid, n in counts.items() if sid not in fixed}
+        eff = min(target, fixed_tris + sum(rest.values()))
+        if rest and eff - fixed_tris <= 0:
+            raise SystemExit(f"{where}: {lod} target {target} leaves nothing for the meshes after "
+                             f"{fixed_tris} curve-built triangles")
+        budget = lod_budget(rest, weights, eff - fixed_tris, alpha, min_tris) if rest else {}
+        budget.update({sid: len(srcs[sid].data.polygons) for sid in fixed})
         coll = bpy.data.collections.new(lod)
         scene.collection.children.link(coll)
-        lobjs = make_lod(objs, budget, coll)
+        lobjs = make_lod(srcs, budget, coll)
         check_ao(lobjs, f"{name} {lod} LOD", min_spread)
         path = os.path.join(out_dir, f"{f['stem']}-{lod}.glb")
         export_glb(lobjs, path)
@@ -252,6 +309,7 @@ def build_file(src, out_dir, manifest_dir, layer_id, cfg_path, cfg, f, plan_file
         manifest["lods"][lod] = {"file": os.path.basename(path), "targetTris": eff,
                                  "plannedTargetTris": target, "tris": tris,
                                  "alpha": alpha, "minTrisPerObject": min_tris,
+                                 **({"curveBuiltTris": fixed_tris} if fixed else {}),
                                  "classWeights": class_weights(rules),
                                  "bytesUncompressed": os.path.getsize(path)}
         log(f"[{name}] {lod}: {tris} tris (target {eff}) -> {path} "
@@ -262,6 +320,16 @@ def build_file(src, out_dir, manifest_dir, layer_id, cfg_path, cfg, f, plan_file
             bpy.data.meshes.remove(me)
         bpy.data.collections.remove(coll)
     manifest["seconds"] = round(time.time() - t_file, 1)
+    if centrelines:  # compact, one structure per line (thousands of points: kept out of the manifest)
+        cl_path = os.path.join(manifest_dir, manifest["centrelines"]["file"])
+        rows = [f"{json.dumps(sid)}: {json.dumps(v, separators=(',', ':'))}" for sid, v in centrelines.items()]
+        head = {"generator": "scripts/blender/build_layer.py", "layer": name, "stepM": step,
+                "coordinateSystem": manifest["coordinateSystem"],
+                "format": "per structure, one list of [x, y, z] samples per spline (m)"}
+        with open(cl_path, "w") as fh:
+            fh.write("{\n" + ",\n".join(f"{json.dumps(k)}: {json.dumps(v)}" for k, v in head.items())
+                     + ',\n"structures": {\n' + ",\n".join(rows) + "\n}}\n")
+        log(f"[{name}] wrote {cl_path} ({len(centrelines)} structures, step {step} m)")
     path = os.path.join(manifest_dir, plan_file["manifest"])
     with open(path, "w") as fh:
         json.dump(manifest, fh, indent=1)
