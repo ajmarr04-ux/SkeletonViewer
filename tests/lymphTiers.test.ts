@@ -113,6 +113,7 @@ describe("lymphatic panels", () => {
     expect(section("lateral_axillary_nodes_left", "drains-lymph-from")!.links).toEqual([{ id: "upper_limb_left", label: "Upper limb (left)", region: true }]);
     expect(section("subpyloric_nodes", "drains-lymph-from")!.links!.map((l) => [l.id, l.region])).toEqual([
       ["duodenum", undefined],
+      ["right_gastro_omental_nodes", undefined], // from the written file (content/lymph/subpyloric_nodes.md, DU)
       ["stomach", undefined],
     ]);
     expect(panel("subpyloric_nodes").badges).toEqual(["Lymphatic", "Lymph node", "Inconstant"]);

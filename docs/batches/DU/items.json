@@ -1,0 +1,939 @@
+[
+ {
+  "n": 1,
+  "batch": "P",
+  "id": "bucinator_node_left",
+  "name": "Bucinator node",
+  "side": "left",
+  "group": "head",
+  "file": "content/lymph/bucinator_node_left.md"
+ },
+ {
+  "n": 2,
+  "batch": "P",
+  "id": "infra_auricular_nodes_left",
+  "name": "Infra-auricular nodes",
+  "side": "left",
+  "group": "head",
+  "file": "content/lymph/infra_auricular_nodes_left.md"
+ },
+ {
+  "n": 3,
+  "batch": "P",
+  "id": "intraglandular_parotid_nodes_left",
+  "name": "Intraglandular parotid nodes",
+  "side": "left",
+  "group": "head",
+  "file": "content/lymph/intraglandular_parotid_nodes_left.md"
+ },
+ {
+  "n": 4,
+  "batch": "P",
+  "id": "mandibular_node_left",
+  "name": "Mandibular node",
+  "side": "left",
+  "group": "head",
+  "file": "content/lymph/mandibular_node_left.md"
+ },
+ {
+  "n": 5,
+  "batch": "P",
+  "id": "mastoid_nodes_left",
+  "name": "Mastoid nodes",
+  "side": "left",
+  "group": "head",
+  "file": "content/lymph/mastoid_nodes_left.md"
+ },
+ {
+  "n": 6,
+  "batch": "P",
+  "id": "nasolabial_node_left",
+  "name": "Nasolabial node",
+  "side": "left",
+  "group": "head",
+  "file": "content/lymph/nasolabial_node_left.md"
+ },
+ {
+  "n": 7,
+  "batch": "P",
+  "id": "occipital_nodes_left",
+  "name": "Occipital nodes",
+  "side": "left",
+  "group": "head",
+  "file": "content/lymph/occipital_nodes_left.md"
+ },
+ {
+  "n": 8,
+  "batch": "P",
+  "id": "pre_auricular_nodes_left",
+  "name": "Pre-auricular nodes",
+  "side": "left",
+  "group": "head",
+  "file": "content/lymph/pre_auricular_nodes_left.md"
+ },
+ {
+  "n": 9,
+  "batch": "P",
+  "id": "superficial_parotid_nodes_left",
+  "name": "Superficial parotid nodes",
+  "side": "left",
+  "group": "head",
+  "file": "content/lymph/superficial_parotid_nodes_left.md"
+ },
+ {
+  "n": 10,
+  "batch": "P",
+  "id": "anterior_inferior_jugular_nodes_left",
+  "name": "Anterior inferior jugular nodes",
+  "side": "left",
+  "group": "neck",
+  "file": "content/lymph/anterior_inferior_jugular_nodes_left.md"
+ },
+ {
+  "n": 11,
+  "batch": "P",
+  "id": "inferior_deep_lateral_cervical_nodes_left",
+  "name": "Inferior deep lateral cervical nodes",
+  "side": "left",
+  "group": "neck",
+  "file": "content/lymph/inferior_deep_lateral_cervical_nodes_left.md"
+ },
+ {
+  "n": 12,
+  "batch": "P",
+  "id": "jugulodigastric_node_left",
+  "name": "Jugulodigastric node",
+  "side": "left",
+  "group": "neck",
+  "file": "content/lymph/jugulodigastric_node_left.md"
+ },
+ {
+  "n": 13,
+  "batch": "P",
+  "id": "lateral_superior_jugular_node_left",
+  "name": "Lateral superior jugular node",
+  "side": "left",
+  "group": "neck",
+  "file": "content/lymph/lateral_superior_jugular_node_left.md"
+ },
+ {
+  "n": 14,
+  "batch": "P",
+  "id": "paratracheal_cervical_nodes",
+  "name": "Paratracheal cervical nodes",
+  "side": "midline",
+  "group": "neck",
+  "file": "content/lymph/paratracheal_cervical_nodes.md"
+ },
+ {
+  "n": 15,
+  "batch": "P",
+  "id": "pretracheal_nodes_left",
+  "name": "Pretracheal nodes",
+  "side": "left",
+  "group": "neck",
+  "file": "content/lymph/pretracheal_nodes_left.md"
+ },
+ {
+  "n": 16,
+  "batch": "P",
+  "id": "retropharyngeal_nodes_left",
+  "name": "Retropharyngeal nodes",
+  "side": "left",
+  "group": "neck",
+  "file": "content/lymph/retropharyngeal_nodes_left.md"
+ },
+ {
+  "n": 17,
+  "batch": "P",
+  "id": "submandibular_nodes_left",
+  "name": "Submandibular nodes",
+  "side": "left",
+  "group": "neck",
+  "file": "content/lymph/submandibular_nodes_left.md"
+ },
+ {
+  "n": 18,
+  "batch": "P",
+  "id": "submental_nodes_left",
+  "name": "Submental nodes",
+  "side": "left",
+  "group": "neck",
+  "file": "content/lymph/submental_nodes_left.md"
+ },
+ {
+  "n": 19,
+  "batch": "P",
+  "id": "superficial_anterior_cervical_nodes",
+  "name": "Superficial anterior cervical nodes",
+  "side": "midline",
+  "group": "neck",
+  "file": "content/lymph/superficial_anterior_cervical_nodes.md"
+ },
+ {
+  "n": 20,
+  "batch": "P",
+  "id": "superficial_lateral_cervical_nodes_left",
+  "name": "Superficial lateral cervical nodes",
+  "side": "left",
+  "group": "neck",
+  "file": "content/lymph/superficial_lateral_cervical_nodes_left.md"
+ },
+ {
+  "n": 21,
+  "batch": "P",
+  "id": "supraclavicular_nodes_left",
+  "name": "Supraclavicular nodes",
+  "side": "left",
+  "group": "neck",
+  "file": "content/lymph/supraclavicular_nodes_left.md"
+ },
+ {
+  "n": 22,
+  "batch": "P",
+  "id": "thyroid_nodes_left",
+  "name": "Thyroid nodes",
+  "side": "left",
+  "group": "neck",
+  "file": "content/lymph/thyroid_nodes_left.md"
+ },
+ {
+  "n": 23,
+  "batch": "P",
+  "id": "anterior_axillary_nodes_left",
+  "name": "Anterior axillary nodes",
+  "side": "left",
+  "group": "upper_limb",
+  "file": "content/lymph/anterior_axillary_nodes_left.md"
+ },
+ {
+  "n": 24,
+  "batch": "P",
+  "id": "apical_axillary_nodes_left",
+  "name": "Apical axillary nodes",
+  "side": "left",
+  "group": "upper_limb",
+  "file": "content/lymph/apical_axillary_nodes_left.md"
+ },
+ {
+  "n": 25,
+  "batch": "P",
+  "id": "brachial_nodes_left",
+  "name": "Brachial nodes",
+  "side": "left",
+  "group": "upper_limb",
+  "file": "content/lymph/brachial_nodes_left.md"
+ },
+ {
+  "n": 26,
+  "batch": "P",
+  "id": "central_axillary_nodes_left",
+  "name": "Central axillary nodes",
+  "side": "left",
+  "group": "upper_limb",
+  "file": "content/lymph/central_axillary_nodes_left.md"
+ },
+ {
+  "n": 27,
+  "batch": "P",
+  "id": "cubital_nodes_left",
+  "name": "Cubital nodes",
+  "side": "left",
+  "group": "upper_limb",
+  "file": "content/lymph/cubital_nodes_left.md"
+ },
+ {
+  "n": 28,
+  "batch": "P",
+  "id": "infraclavicular_nodes_left",
+  "name": "Infraclavicular nodes",
+  "side": "left",
+  "group": "upper_limb",
+  "file": "content/lymph/infraclavicular_nodes_left.md"
+ },
+ {
+  "n": 29,
+  "batch": "P",
+  "id": "interpectoral_nodes_left",
+  "name": "Interpectoral nodes",
+  "side": "left",
+  "group": "upper_limb",
+  "file": "content/lymph/interpectoral_nodes_left.md"
+ },
+ {
+  "n": 30,
+  "batch": "P",
+  "id": "lateral_axillary_nodes_left",
+  "name": "Lateral axillary nodes",
+  "side": "left",
+  "group": "upper_limb",
+  "file": "content/lymph/lateral_axillary_nodes_left.md"
+ },
+ {
+  "n": 31,
+  "batch": "P",
+  "id": "posterior_axillary_nodes_left",
+  "name": "Posterior axillary nodes",
+  "side": "left",
+  "group": "upper_limb",
+  "file": "content/lymph/posterior_axillary_nodes_left.md"
+ },
+ {
+  "n": 32,
+  "batch": "P",
+  "id": "supratrochlear_nodes_left",
+  "name": "Supratrochlear nodes",
+  "side": "left",
+  "group": "upper_limb",
+  "file": "content/lymph/supratrochlear_nodes_left.md"
+ },
+ {
+  "n": 33,
+  "batch": "A",
+  "id": "brachiocephalic_nodes",
+  "name": "Brachiocephalic nodes",
+  "side": "midline",
+  "group": "thorax",
+  "file": "content/lymph/brachiocephalic_nodes.md"
+ },
+ {
+  "n": 34,
+  "batch": "A",
+  "id": "inferior_tracheobronchial_nodes",
+  "name": "Inferior tracheobronchial nodes",
+  "side": "midline",
+  "group": "thorax",
+  "file": "content/lymph/inferior_tracheobronchial_nodes.md"
+ },
+ {
+  "n": 35,
+  "batch": "A",
+  "id": "intercostal_nodes_left",
+  "name": "Intercostal nodes",
+  "side": "left",
+  "group": "thorax",
+  "file": "content/lymph/intercostal_nodes_left.md"
+ },
+ {
+  "n": 36,
+  "batch": "A",
+  "id": "intrapulmonary_nodes",
+  "name": "Intrapulmonary nodes",
+  "side": "midline",
+  "group": "thorax",
+  "file": "content/lymph/intrapulmonary_nodes.md"
+ },
+ {
+  "n": 37,
+  "batch": "A",
+  "id": "juxta_oesophageal_nodes",
+  "name": "Juxta-oesophageal nodes",
+  "side": "midline",
+  "group": "thorax",
+  "file": "content/lymph/juxta_oesophageal_nodes.md"
+ },
+ {
+  "n": 38,
+  "batch": "A",
+  "id": "lateral_pericardial_nodes",
+  "name": "Lateral pericardial nodes",
+  "side": "midline",
+  "group": "thorax",
+  "file": "content/lymph/lateral_pericardial_nodes.md"
+ },
+ {
+  "n": 39,
+  "batch": "A",
+  "id": "node_of_arch_of_azygos_vein",
+  "name": "Node of arch of azygos vein",
+  "side": "midline",
+  "group": "thorax",
+  "file": "content/lymph/node_of_arch_of_azygos_vein.md"
+ },
+ {
+  "n": 40,
+  "batch": "A",
+  "id": "node_of_ligamentum_arteriosum",
+  "name": "Node of ligamentum arteriosum",
+  "side": "midline",
+  "group": "thorax",
+  "file": "content/lymph/node_of_ligamentum_arteriosum.md"
+ },
+ {
+  "n": 41,
+  "batch": "A",
+  "id": "paratracheal_thoracic_nodes",
+  "name": "Paratracheal thoracic nodes",
+  "side": "midline",
+  "group": "thorax",
+  "file": "content/lymph/paratracheal_thoracic_nodes.md"
+ },
+ {
+  "n": 42,
+  "batch": "A",
+  "id": "prepericardial_nodes",
+  "name": "Prepericardial nodes",
+  "side": "midline",
+  "group": "thorax",
+  "file": "content/lymph/prepericardial_nodes.md"
+ },
+ {
+  "n": 43,
+  "batch": "A",
+  "id": "prevertebral_nodes",
+  "name": "Prevertebral nodes",
+  "side": "midline",
+  "group": "thorax",
+  "file": "content/lymph/prevertebral_nodes.md"
+ },
+ {
+  "n": 44,
+  "batch": "A",
+  "id": "superior_diaphragmatic_nodes",
+  "name": "Superior diaphragmatic nodes",
+  "side": "midline",
+  "group": "thorax",
+  "file": "content/lymph/superior_diaphragmatic_nodes.md"
+ },
+ {
+  "n": 45,
+  "batch": "A",
+  "id": "superior_tracheobronchial_nodes",
+  "name": "Superior tracheobronchial nodes",
+  "side": "midline",
+  "group": "thorax",
+  "file": "content/lymph/superior_tracheobronchial_nodes.md"
+ },
+ {
+  "n": 46,
+  "batch": "A",
+  "id": "appendicular_nodes",
+  "name": "Appendicular nodes",
+  "side": "midline",
+  "group": "abdomen",
+  "file": "content/lymph/appendicular_nodes.md"
+ },
+ {
+  "n": 47,
+  "batch": "A",
+  "id": "central_superior_mesenteric_nodes",
+  "name": "Central superior mesenteric nodes",
+  "side": "midline",
+  "group": "abdomen",
+  "file": "content/lymph/central_superior_mesenteric_nodes.md"
+ },
+ {
+  "n": 48,
+  "batch": "A",
+  "id": "coeliac_nodes",
+  "name": "Coeliac nodes",
+  "side": "midline",
+  "group": "abdomen",
+  "file": "content/lymph/coeliac_nodes.md"
+ },
+ {
+  "n": 49,
+  "batch": "A",
+  "id": "cystic_node",
+  "name": "Cystic node",
+  "side": "midline",
+  "group": "abdomen",
+  "file": "content/lymph/cystic_node.md"
+ },
+ {
+  "n": 50,
+  "batch": "A",
+  "id": "ileocolic_nodes",
+  "name": "Ileocolic nodes",
+  "side": "midline",
+  "group": "abdomen",
+  "file": "content/lymph/ileocolic_nodes.md"
+ },
+ {
+  "n": 51,
+  "batch": "A",
+  "id": "inferior_diaphragmatic_nodes",
+  "name": "Inferior diaphragmatic nodes",
+  "side": "midline",
+  "group": "abdomen",
+  "file": "content/lymph/inferior_diaphragmatic_nodes.md"
+ },
+ {
+  "n": 52,
+  "batch": "A",
+  "id": "inferior_epigastric_nodes_left",
+  "name": "Inferior epigastric nodes",
+  "side": "left",
+  "group": "abdomen",
+  "file": "content/lymph/inferior_epigastric_nodes_left.md"
+ },
+ {
+  "n": 53,
+  "batch": "A",
+  "id": "inferior_pancreatic_nodes",
+  "name": "Inferior pancreatic nodes",
+  "side": "midline",
+  "group": "abdomen",
+  "file": "content/lymph/inferior_pancreatic_nodes.md"
+ },
+ {
+  "n": 54,
+  "batch": "A",
+  "id": "intermediate_lumbar_nodes",
+  "name": "Intermediate lumbar nodes",
+  "side": "midline",
+  "group": "abdomen",
+  "file": "content/lymph/intermediate_lumbar_nodes.md"
+ },
+ {
+  "n": 55,
+  "batch": "A",
+  "id": "juxta_intestinal_mesenteric_nodes",
+  "name": "Juxta-intestinal mesenteric nodes",
+  "side": "midline",
+  "group": "abdomen",
+  "file": "content/lymph/juxta_intestinal_mesenteric_nodes.md"
+ },
+ {
+  "n": 56,
+  "batch": "A",
+  "id": "lateral_aortic_nodes",
+  "name": "Lateral aortic nodes",
+  "side": "midline",
+  "group": "abdomen",
+  "file": "content/lymph/lateral_aortic_nodes.md"
+ },
+ {
+  "n": 57,
+  "batch": "A",
+  "id": "lateral_caval_nodes",
+  "name": "Lateral caval nodes",
+  "side": "midline",
+  "group": "abdomen",
+  "file": "content/lymph/lateral_caval_nodes.md"
+ },
+ {
+  "n": 58,
+  "batch": "A",
+  "id": "left_colic_nodes",
+  "name": "Left colic nodes",
+  "side": "midline",
+  "group": "abdomen",
+  "file": "content/lymph/left_colic_nodes.md"
+ },
+ {
+  "n": 59,
+  "batch": "A",
+  "id": "middle_colic_nodes",
+  "name": "Middle colic nodes",
+  "side": "midline",
+  "group": "abdomen",
+  "file": "content/lymph/middle_colic_nodes.md"
+ },
+ {
+  "n": 60,
+  "batch": "A",
+  "id": "paracolic_superior_mesenteric_nodes",
+  "name": "Paracolic superior mesenteric nodes",
+  "side": "midline",
+  "group": "abdomen",
+  "file": "content/lymph/paracolic_superior_mesenteric_nodes.md"
+ },
+ {
+  "n": 61,
+  "batch": "A",
+  "id": "pre_aortic_nodes",
+  "name": "Pre-aortic nodes",
+  "side": "midline",
+  "group": "abdomen",
+  "file": "content/lymph/pre_aortic_nodes.md"
+ },
+ {
+  "n": 62,
+  "batch": "A",
+  "id": "precaecal_nodes",
+  "name": "Precaecal nodes",
+  "side": "midline",
+  "group": "abdomen",
+  "file": "content/lymph/precaecal_nodes.md"
+ },
+ {
+  "n": 63,
+  "batch": "A",
+  "id": "precaval_nodes",
+  "name": "Precaval nodes",
+  "side": "midline",
+  "group": "abdomen",
+  "file": "content/lymph/precaval_nodes.md"
+ },
+ {
+  "n": 64,
+  "batch": "A",
+  "id": "retro_aortic_nodes",
+  "name": "Retro-aortic nodes",
+  "side": "midline",
+  "group": "abdomen",
+  "file": "content/lymph/retro_aortic_nodes.md"
+ },
+ {
+  "n": 65,
+  "batch": "A",
+  "id": "retrocaecal_nodes",
+  "name": "Retrocaecal nodes",
+  "side": "midline",
+  "group": "abdomen",
+  "file": "content/lymph/retrocaecal_nodes.md"
+ },
+ {
+  "n": 66,
+  "batch": "A",
+  "id": "retrocaval_nodes",
+  "name": "Retrocaval nodes",
+  "side": "midline",
+  "group": "abdomen",
+  "file": "content/lymph/retrocaval_nodes.md"
+ },
+ {
+  "n": 67,
+  "batch": "A",
+  "id": "retropyloric_nodes",
+  "name": "Retropyloric nodes",
+  "side": "midline",
+  "group": "abdomen",
+  "inconstant": true,
+  "file": "content/lymph/retropyloric_nodes.md"
+ },
+ {
+  "n": 68,
+  "batch": "A",
+  "id": "right_colic_nodes",
+  "name": "Right colic nodes",
+  "side": "midline",
+  "group": "abdomen",
+  "file": "content/lymph/right_colic_nodes.md"
+ },
+ {
+  "n": 69,
+  "batch": "A",
+  "id": "right_gastric_nodes",
+  "name": "Right gastric nodes",
+  "side": "midline",
+  "group": "abdomen",
+  "file": "content/lymph/right_gastric_nodes.md"
+ },
+ {
+  "n": 70,
+  "batch": "A",
+  "id": "right_gastro_omental_nodes",
+  "name": "Right gastro-omental nodes",
+  "side": "midline",
+  "group": "abdomen",
+  "file": "content/lymph/right_gastro_omental_nodes.md"
+ },
+ {
+  "n": 71,
+  "batch": "A",
+  "id": "sigmoid_nodes",
+  "name": "Sigmoid nodes",
+  "side": "midline",
+  "group": "abdomen",
+  "file": "content/lymph/sigmoid_nodes.md"
+ },
+ {
+  "n": 72,
+  "batch": "A",
+  "id": "splenic_nodes",
+  "name": "Splenic nodes",
+  "side": "midline",
+  "group": "abdomen",
+  "file": "content/lymph/splenic_nodes.md"
+ },
+ {
+  "n": 73,
+  "batch": "A",
+  "id": "superior_pancreatic_nodes",
+  "name": "Superior pancreatic nodes",
+  "side": "midline",
+  "group": "abdomen",
+  "file": "content/lymph/superior_pancreatic_nodes.md"
+ },
+ {
+  "n": 74,
+  "batch": "A",
+  "id": "superior_pancreaticoduodenal_nodes",
+  "name": "Superior pancreaticoduodenal nodes",
+  "side": "midline",
+  "group": "abdomen",
+  "file": "content/lymph/superior_pancreaticoduodenal_nodes.md"
+ },
+ {
+  "n": 75,
+  "batch": "A",
+  "id": "suprapyloric_node",
+  "name": "Suprapyloric node",
+  "side": "midline",
+  "group": "abdomen",
+  "inconstant": true,
+  "file": "content/lymph/suprapyloric_node.md"
+ },
+ {
+  "n": 76,
+  "batch": "B",
+  "id": "inferior_gluteal_nodes_left",
+  "name": "Inferior gluteal nodes",
+  "side": "left",
+  "group": "pelvis",
+  "file": "content/lymph/inferior_gluteal_nodes_left.md"
+ },
+ {
+  "n": 77,
+  "batch": "B",
+  "id": "intermediate_common_iliac_nodes",
+  "name": "Intermediate common iliac nodes",
+  "side": "midline",
+  "group": "pelvis",
+  "file": "content/lymph/intermediate_common_iliac_nodes.md"
+ },
+ {
+  "n": 78,
+  "batch": "B",
+  "id": "intermediate_external_iliac_nodes_left",
+  "name": "Intermediate external iliac nodes",
+  "side": "left",
+  "group": "pelvis",
+  "file": "content/lymph/intermediate_external_iliac_nodes_left.md"
+ },
+ {
+  "n": 79,
+  "batch": "B",
+  "id": "intermediate_lacunar_node_left",
+  "name": "Intermediate lacunar node",
+  "side": "left",
+  "group": "pelvis",
+  "inconstant": true,
+  "file": "content/lymph/intermediate_lacunar_node_left.md"
+ },
+ {
+  "n": 80,
+  "batch": "B",
+  "id": "lateral_common_iliac_nodes",
+  "name": "Lateral common iliac nodes",
+  "side": "midline",
+  "group": "pelvis",
+  "file": "content/lymph/lateral_common_iliac_nodes.md"
+ },
+ {
+  "n": 81,
+  "batch": "B",
+  "id": "lateral_lacunar_node_left",
+  "name": "Lateral lacunar node",
+  "side": "left",
+  "group": "pelvis",
+  "inconstant": true,
+  "file": "content/lymph/lateral_lacunar_node_left.md"
+ },
+ {
+  "n": 82,
+  "batch": "B",
+  "id": "lateral_sacral_nodes_left",
+  "name": "Lateral sacral nodes",
+  "side": "left",
+  "group": "pelvis",
+  "file": "content/lymph/lateral_sacral_nodes_left.md"
+ },
+ {
+  "n": 83,
+  "batch": "B",
+  "id": "lateral_vesical_nodes_left",
+  "name": "Lateral vesical nodes",
+  "side": "left",
+  "group": "pelvis",
+  "file": "content/lymph/lateral_vesical_nodes_left.md"
+ },
+ {
+  "n": 84,
+  "batch": "B",
+  "id": "medial_common_iliac_nodes",
+  "name": "Medial common iliac nodes",
+  "side": "midline",
+  "group": "pelvis",
+  "file": "content/lymph/medial_common_iliac_nodes.md"
+ },
+ {
+  "n": 85,
+  "batch": "B",
+  "id": "medial_external_iliac_nodes_left",
+  "name": "Medial external iliac nodes",
+  "side": "left",
+  "group": "pelvis",
+  "file": "content/lymph/medial_external_iliac_nodes_left.md"
+ },
+ {
+  "n": 86,
+  "batch": "B",
+  "id": "medial_lacunar_node_left",
+  "name": "Medial lacunar node",
+  "side": "left",
+  "group": "pelvis",
+  "inconstant": true,
+  "file": "content/lymph/medial_lacunar_node_left.md"
+ },
+ {
+  "n": 87,
+  "batch": "B",
+  "id": "median_sacral_nodes",
+  "name": "Median sacral nodes",
+  "side": "midline",
+  "group": "pelvis",
+  "file": "content/lymph/median_sacral_nodes.md"
+ },
+ {
+  "n": 88,
+  "batch": "B",
+  "id": "obturator_nodes_left",
+  "name": "Obturator nodes",
+  "side": "left",
+  "group": "pelvis",
+  "file": "content/lymph/obturator_nodes_left.md"
+ },
+ {
+  "n": 89,
+  "batch": "B",
+  "id": "pararectal_nodes",
+  "name": "Pararectal nodes",
+  "side": "midline",
+  "group": "pelvis",
+  "file": "content/lymph/pararectal_nodes.md"
+ },
+ {
+  "n": 90,
+  "batch": "B",
+  "id": "postvesical_nodes",
+  "name": "Postvesical nodes",
+  "side": "midline",
+  "group": "pelvis",
+  "file": "content/lymph/postvesical_nodes.md"
+ },
+ {
+  "n": 91,
+  "batch": "B",
+  "id": "prevesical_nodes",
+  "name": "Prevesical nodes",
+  "side": "midline",
+  "group": "pelvis",
+  "file": "content/lymph/prevesical_nodes.md"
+ },
+ {
+  "n": 92,
+  "batch": "B",
+  "id": "subaortic_nodes",
+  "name": "Subaortic nodes",
+  "side": "midline",
+  "group": "pelvis",
+  "file": "content/lymph/subaortic_nodes.md"
+ },
+ {
+  "n": 93,
+  "batch": "B",
+  "id": "superior_gluteal_nodes_left",
+  "name": "Superior gluteal nodes",
+  "side": "left",
+  "group": "pelvis",
+  "file": "content/lymph/superior_gluteal_nodes_left.md"
+ },
+ {
+  "n": 94,
+  "batch": "B",
+  "id": "anterior_tibial_node_left",
+  "name": "Anterior tibial node",
+  "side": "left",
+  "group": "lower_limb",
+  "inconstant": true,
+  "file": "content/lymph/anterior_tibial_node_left.md"
+ },
+ {
+  "n": 95,
+  "batch": "B",
+  "id": "deep_popliteal_nodes_left",
+  "name": "Deep popliteal nodes",
+  "side": "left",
+  "group": "lower_limb",
+  "file": "content/lymph/deep_popliteal_nodes_left.md"
+ },
+ {
+  "n": 96,
+  "batch": "B",
+  "id": "fibular_node_left",
+  "name": "Fibular node",
+  "side": "left",
+  "group": "lower_limb",
+  "inconstant": true,
+  "file": "content/lymph/fibular_node_left.md"
+ },
+ {
+  "n": 97,
+  "batch": "B",
+  "id": "inferior_superficial_inguinal_nodes_left",
+  "name": "Inferior superficial inguinal nodes",
+  "side": "left",
+  "group": "lower_limb",
+  "file": "content/lymph/inferior_superficial_inguinal_nodes_left.md"
+ },
+ {
+  "n": 98,
+  "batch": "B",
+  "id": "intermediate_deep_inguinal_node_left",
+  "name": "Intermediate deep inguinal node",
+  "side": "left",
+  "group": "lower_limb",
+  "inconstant": true,
+  "file": "content/lymph/intermediate_deep_inguinal_node_left.md"
+ },
+ {
+  "n": 99,
+  "batch": "B",
+  "id": "posterior_tibial_node_left",
+  "name": "Posterior tibial node",
+  "side": "left",
+  "group": "lower_limb",
+  "inconstant": true,
+  "file": "content/lymph/posterior_tibial_node_left.md"
+ },
+ {
+  "n": 100,
+  "batch": "B",
+  "id": "proximal_deep_inguinal_node_left",
+  "name": "Proximal deep inguinal node",
+  "side": "left",
+  "group": "lower_limb",
+  "inconstant": true,
+  "file": "content/lymph/proximal_deep_inguinal_node_left.md"
+ },
+ {
+  "n": 101,
+  "batch": "B",
+  "id": "superficial_popliteal_nodes_left",
+  "name": "Superficial popliteal nodes",
+  "side": "left",
+  "group": "lower_limb",
+  "file": "content/lymph/superficial_popliteal_nodes_left.md"
+ },
+ {
+  "n": 102,
+  "batch": "B",
+  "id": "superolateral_superficial_inguinal_nodes_left",
+  "name": "Superolateral superficial inguinal nodes",
+  "side": "left",
+  "group": "lower_limb",
+  "file": "content/lymph/superolateral_superficial_inguinal_nodes_left.md"
+ },
+ {
+  "n": 103,
+  "batch": "B",
+  "id": "superomedial_superficial_inguinal_nodes_left",
+  "name": "Superomedial superficial inguinal nodes",
+  "side": "left",
+  "group": "lower_limb",
+  "file": "content/lymph/superomedial_superficial_inguinal_nodes_left.md"
+ }
+]

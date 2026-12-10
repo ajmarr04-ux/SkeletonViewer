@@ -322,6 +322,16 @@ describe("real soft-tissue content", () => {
     expect(opp("humerus_left")).toBe("humerus_right");
     expect(opp("vertebral_column")).toBeNull();
   });
+
+  it("mirrors sided body region keys (M20 DU: what a lymph node drains), never the midline ones", () => {
+    const opp = makeOpposite();
+    expect(opp("forearm_left")).toBe("forearm_right");
+    expect(opp("upper_limb_left")).toBe("upper_limb_right");
+    expect(opp("pleural_cavity_right")).toBe("pleural_cavity_left");
+    expect(opp("face")).toBeNull();
+    const left = "---\nid: cubital_nodes_left\nkind: lymph_node\nside: left\ndrainsFrom: [forearm_left, face]\n---\nThe left forearm.\n";
+    expect(mirrorFile(left, "cubital_nodes_left", opp)).toContain("drainsFrom:\n  - forearm_right\n  - face\n");
+  });
   it("derives jaw-closing synergists and jaw-opening antagonists (session Y)", () => {
     const m = compileSoftFromDisk("muscles");
     expect(m.derived!.synergists.temporalis_left).toEqual(expect.arrayContaining(["masseter_left", "medial_pterygoid_left"]));

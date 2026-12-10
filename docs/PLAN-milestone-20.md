@@ -68,8 +68,8 @@ The third system, lymphatic, small on purpose: it proves the platform takes a th
 | DR | design | Generic cavity precedence (§5.1) and the new `admits` (every region but `perineum`); `cavity: true` on the 7 cavities | none | §5 | `golden/regions.json` unchanged; precedence tested | **Done** (2026-12-10). See DR notes |
 | DS | design | Lymphatic audit and mapping (`generate_lymph_ids.py` → `content/lymph-ids.json`, `assets/mapping/lymph-to-id.json`), `build.json`, the build (§4.1) | none | §3, §4.1, HANDOVER §6 | 164 meshes mapped, every exclusion with a reason; models under budget; `check-models` passes | **Done** (2026-12-10); goldens approved and written. See DS notes |
 | DT | design | Descriptors (layer, kinds, colour, tree, search, panels with the Inconstant badge), edge types, region-target edges, tier rules, adjacency (stomach ↔ spleen) | none | §3, §7.1–7.2, §9 | colour-vision passes; adjacency finds stomach ↔ spleen (closes QUESTIONS 155); region-target edge test | Done |
-| DU | routine | Content: the full entries (main session), then the `content-writer` pilot batch of lymph nodes (brief), checked in full, brief fixed | pilot (1 batch) | §6.2 | `validate-content` passes; pilot tokens recorded | Not started |
-| DV | routine | The remaining lymph-node batch, synonyms, new goldens (the user's approval), full checks, `/m20/` | 1 batch | DU | goldens approved; exit criteria ticked | Not started |
+| DU | routine | Content: the full entries (main session), then the `content-writer` pilot batch of lymph nodes (brief), checked in full, brief fixed | pilot (1 batch) | §6.2 | `validate-content` passes; pilot tokens recorded | **Done** (2026-12-10); lymph goldens wait for DV. See DU notes |
+| DV | routine | The remaining two lymph-node batches (A: thorax and abdomen, 43; B: pelvis and lower limb, 28; changed in DU, see its notes), synonyms, new goldens (the user's approval), full checks, `/m20/` | 2 batches | DU | goldens approved; exit criteria ticked | Not started |
 
 ## Exit criteria (the colour sessions)
 
@@ -204,6 +204,21 @@ Material colours (sRGB, before lighting and AO). "Atlas" is the colour chosen fr
 - oropharynx against submandibular gland: 3.7 under deuteranopia.
 
 All are listed in `assets/build/REPORT-colours.md`.
+
+## DU notes
+
+- **Lymphoid organs (main session):** `content/lymph/spleen.md`, `thymus.md`, `lobe_of_thymus_left.md`, `palatine_tonsil_left.md`; the right lobe and tonsil mirrored. Full entries with functions.
+- **Examples for the brief:** `parasternal_nodes_left.md` (a sided node) and `subpyloric_nodes.md` (midline, inconstant), written in the main session, so they are out of DV's batches.
+- **Plan change: 105 node files, not about 55.** The spec's estimate counted one side only; there are 53 left and 52 midline node IDs. So: the pilot P (head, neck, upper limb: 32), then in DV batch A (thorax and abdomen: 43) and batch B (pelvis and lower limb: 28). The item list is `docs/batches/DU/items.json`, the brief `docs/batches/DU/BRIEF.md`.
+- **Pilot P:** 32 files, 58,921 subagent tokens (6 tool uses, 70 s). Validation passed. All 32 were read in full. Fixes:
+  - the two deep cervical sub-groups: the anterior inferior jugular nodes had been written as superficial nodes on the anterior jugular vein (they are deep, on the front of the lower internal jugular vein); the lateral superior jugular node had drainage `[neck]`, now `[head, neck]` (QUESTIONS 162);
+  - the intraglandular parotid nodes given their Latin;
+  - the retropharyngeal nodes also drain the back of the nasal cavity and the soft palate;
+  - the submandibular nodes list the facial and submental groups that the pilot's own files say send lymph to them.
+  Six questions merged into QUESTIONS 162–165 (two kept as drafting notes).
+- **Brief fixed for DV:** a paragraph on TA2 sub-groups (the iliac, inguinal and lacunar ones in batches A and B), chains listed both ways, organs with no ID (the reproductive organs, the larynx) and the abdomen, pelvis and lower-limb region keys, and a margin under the 35-word limit.
+- **Generic fix: the mirror swaps sided region keys.** `makeOpposite` (`scripts/lib/content-files.ts`) mapped structure and joint IDs only, so a right node kept `forearm_left`, and `validate-content` failed on the mirrored files. It now also maps a region key with a side suffix to its twin; midline keys stay. Test: `tests/softContent.test.ts`. The organs' test builders now pass the region keys to `validateSoftContent` too, as `validate-content` does.
+- **Goldens:** 72 `panels` entries (the 72 written files) and 30 `tiers` entries change, all lymph IDs; nothing else. As planned, they are written in DV with the user's approval, so `npm run check` fails only on the six tests that read them (golden tiers and panels, graphShip ×3, graphTiers).
 
 ## DT notes
 

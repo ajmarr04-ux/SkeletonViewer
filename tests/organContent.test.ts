@@ -12,8 +12,8 @@ import { checkNoJointLists, validateSoftContent } from "../src/content/softValid
 import { splitFrontMatter } from "../src/content/frontmatter";
 import { edgeTypeIndex } from "../src/graph/edgeTypes";
 import type { Edge } from "../src/graph/types";
-import { EDGE_TYPES, LAZY_LAYERS, layerDescriptor, type LazyLayerId } from "../src/systems/registry";
-import { compileContentGraph } from "../src/systems/registry.content";
+import { EDGE_TYPES, LAZY_LAYERS, layerDescriptor, REGIONS, type LazyLayerId } from "../src/systems/registry";
+import { compileContentGraph, regionKeysOf } from "../src/systems/registry.content";
 
 const words = (n: number) => Array.from({ length: n }, (_, i) => `word${i}`).join(" ");
 const file = (fm: Record<string, unknown>, n = 50) => `---\n${stringify(fm, { lineWidth: 0 }).trimEnd()}\n---\n${words(n)}\n`;
@@ -55,6 +55,7 @@ function validate(fms: Record<string, Record<string, unknown>>): string[] {
       movements: readJson("content/movements.json"),
       muscleHierarchy: readJson("content/muscle-hierarchy.json"),
       opposite: makeOpposite(softIds),
+      regions: regionKeysOf(readJson(REGIONS.volumesFile)),
       questions: readFileSync(join(root, "content/QUESTIONS.md"), "utf8"),
     },
     { allowMissingSoft: true },
@@ -117,6 +118,7 @@ describe("twins (M17 CY): hand-written pairs and right-side structures with no t
         movements: readJson("content/movements.json"),
         muscleHierarchy: readJson("content/muscle-hierarchy.json"),
         opposite: makeOpposite(softIds),
+        regions: regionKeysOf(readJson(REGIONS.volumesFile)),
         questions: readFileSync(join(root, "content/QUESTIONS.md"), "utf8"),
       },
       { allowMissingSoft: true },

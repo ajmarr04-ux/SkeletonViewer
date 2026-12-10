@@ -1,25 +1,25 @@
-# Handoff: written 2026-12-10 at the end of M20 DT (goldens approved)
+# Handoff: written 2026-12-10 at the end of M20 DU
 
 ## Next session
-DU (routine): the lymphatic content. The full entries first (the spleen, the thymus and its lobes, the tonsils: lymphoid organs, full only), then the `content-writer` pilot batch of lymph nodes (brief entries), checked in full, the brief fixed (`SPEC-circulatory.md` §6.2; plan `docs/PLAN-milestone-20.md`).
-Done when: `validate-content` passes; the pilot's tokens are recorded.
+DV (routine): the two remaining lymph-node batches with `content-writer` (A: thorax and abdomen, 43; B: pelvis and lower limb, 28; at most 3 at once, both can run together), checked; synonyms; mirror; remove `contentPending`; new goldens (the user's approval); full checks; `/m20/` (plan `docs/PLAN-milestone-20.md`).
+Done when: goldens approved; exit criteria ticked.
 
 ## State
-- DT done (see the plan's DT notes):
-  - generic `toRegion` edges, tested on the fixture (`sits_in`);
-  - the lymphatic edge types, schemas, tiers, panels (Inconstant badge), search and tree;
-  - `adjacency-lymph.json` (851 pairs; spleen ↔ stomach found; QUESTIONS 155 closed).
-- Goldens approved and written: only lymph IDs changed (163 tiers and 164 panels entries). `npm run check` passes (1,111 tests). Fixture e2e: 14 passed; the app's layers and smoke e2e passed.
-- Main chunk 508.8 kB (cap 519.7).
-- QUESTIONS: 1–161, the next is 162. 160 is open, with its default.
+- DU done (see the plan's DU notes):
+  - the lymphoid organs and two example nodes written by hand;
+  - pilot batch P (32 nodes, 58,921 tokens), read in full and fixed;
+  - the brief fixed for DV;
+  - the mirror now swaps sided region keys.
+- `npm run check`: fails only on the six tests that read the goldens (golden tiers and panels, graphShip ×3, graphTiers). A dump showed only lymph IDs differ: 72 panels and 30 tiers entries. Written in DV with approval, after the rest of the content.
+- Open fan-out work: DV batches A and B: `docs/batches/DU/items.json` (`batch` A, B), brief `docs/batches/DU/BRIEF.md`.
+- QUESTIONS: 1–165, the next is 166.
 
 ## Waiting on the user
-- QUESTIONS 160 (default: separate IDs). Nothing is blocked on it.
+- QUESTIONS 160 and 162–165 have defaults; nothing is blocked on them.
 
 ## Things the next session must know
-- Content goes in `content/lymph/` (the layer's `folder`). Front matter:
-  - a node: `entry: brief|full`, `group` = the ID table's group, `drainsFrom` (structure IDs or body region keys, same side), `inconstant: true` only where the ID table has it;
-  - a lymphoid organ: `functions`, plus `parts`/`parent`/`partType` exactly as `content/lymph-ids.json`.
-- Remove `contentPending` from `src/systems/lymphatic/lymph_nodes/content.ts` once every file is written (DV).
-- Writing content changes the lymph IDs' panel goldens again (written in DV with the user's approval). Existing IDs' entries must not change.
-- The stomach doesn't list the spleen: `lymph_adjacent_to` ships only with the lymphatic system. Showing it from the organs is a planned golden change, not for M20.
+- Dispatch: "Brief: docs/batches/DU/BRIEF.md. Your batch: docs/batches/DU/items.json, entries with batch A (or B). Write doubts to docs/batches/DU/questions-<letter>.md."
+- After the batches: `npm run content:mirror`, then `validate-content`. Read the sub-group files (iliac, inguinal, lacunar) closely: the pilot's one real error was a sub-group.
+- Synonyms (`content/synonyms.json`) for the lymph IDs ("Virchow's node", "tonsils", "jugulodigastric/tonsillar node" …) are DV's.
+- Remove `contentPending` from `src/systems/lymphatic/lymph_nodes/content.ts` once every file is written (the warning then goes).
+- Existing IDs' golden entries must not change; dump and compare before asking for approval.
