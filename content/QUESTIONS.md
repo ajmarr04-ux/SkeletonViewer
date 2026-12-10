@@ -309,4 +309,4 @@ Drafting notes, no answer needed unless one reads wrong: every file is `reviewed
     - (b) Refit the thoracic volumes (`content/regions/regions.json`). This also moves organs, a golden change for existing IDs.
     - (c) Accept the placements for now and revisit them with the region-target edges in DT.
 
-    Default until answered: (c).
+    **Answered (2026-12-10): (a).** `content/regions/overrides.json` corrects 31 lymph structures (31 regions added, 35 removed, each with a reason), and the thymus inherits `mediastinum` from its lobes. The ileocolic nodes stay in `abdominal_cavity_upper`: the source itself places them there, so it isn't a box error.

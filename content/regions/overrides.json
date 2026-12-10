@@ -1,6 +1,162 @@
 {
- "$comment": "Hand overrides of body-region membership (M13 plan decision 4; SPEC-platform \u00a76.2). Each entry: {id, region, reason}; the reason is one line. `npm run regions` applies them; validate-content checks that each names a real structure and fine region and changes something. BL's policy: bones only, where a region's box reaches a bone that anatomy places elsewhere; soft tissue keeps what its vertices say.",
- "add": [],
+ "$comment": "Hand overrides of body-region membership (M13 plan decision 4; SPEC-platform \u00a76.2). Each entry: {id, region, reason}; the reason is one line. `npm run regions` applies them; validate-content checks that each names a real structure and fine region and changes something. BL's policy: bones, where a region's box reaches a bone that anatomy places elsewhere, and since M20 DS (QUESTIONS 161, the user's choice) lymph structures, the same way; other soft tissue keeps what its vertices say.",
+ "add": [
+  {
+   "id": "lobe_of_thymus_left",
+   "region": "mediastinum",
+   "reason": "The thymus lies in the superior and anterior mediastinum; the thoracic wall's and left pleural cavity's boxes reach over it."
+  },
+  {
+   "id": "lobe_of_thymus_right",
+   "region": "mediastinum",
+   "reason": "The thymus lies in the superior and anterior mediastinum; the thoracic wall's and left pleural cavity's boxes reach over it."
+  },
+  {
+   "id": "brachiocephalic_nodes",
+   "region": "mediastinum",
+   "reason": "The brachiocephalic nodes lie in the superior mediastinum, beside the brachiocephalic veins, up to the root of the neck; the right pleural cavity's box reaches over them."
+  },
+  {
+   "id": "prepericardial_nodes",
+   "region": "mediastinum",
+   "reason": "Pericardial nodes lie in the mediastinum, against the pericardium; the right pleural cavity's and the neck's boxes reach over them."
+  },
+  {
+   "id": "lateral_pericardial_nodes",
+   "region": "mediastinum",
+   "reason": "Pericardial nodes lie in the mediastinum, against the pericardium; the right pleural cavity's and the neck's boxes reach over them."
+  },
+  {
+   "id": "node_of_ligamentum_arteriosum",
+   "region": "mediastinum",
+   "reason": "The node of the ligamentum arteriosum lies in the superior mediastinum, under the aortic arch; the left pleural cavity's box reaches over it."
+  },
+  {
+   "id": "parasternal_nodes_left",
+   "region": "thoracic_wall",
+   "reason": "The parasternal nodes lie in the anterior thoracic wall, along the internal thoracic vessels; the pleural cavity's box reaches over them."
+  },
+  {
+   "id": "parasternal_nodes_right",
+   "region": "thoracic_wall",
+   "reason": "The parasternal nodes lie in the anterior thoracic wall, along the internal thoracic vessels; the pleural cavity's box reaches over them."
+  },
+  {
+   "id": "intercostal_nodes_right",
+   "region": "thoracic_wall",
+   "reason": "The intercostal nodes lie in the posterior intercostal spaces, in the thoracic wall (as the left ones are placed); the right pleural cavity's box reaches over them."
+  },
+  {
+   "id": "intercostal_nodes_right",
+   "region": "back_thoracic",
+   "reason": "The intercostal nodes lie in the posterior intercostal spaces, in the thoracic wall (as the left ones are placed); the right pleural cavity's box reaches over them."
+  },
+  {
+   "id": "anterior_axillary_nodes_left",
+   "region": "thoracic_wall",
+   "reason": "Axillary and pectoral nodes lie in the axilla and the pectoral region, outside the pleura; the pleural cavity's box reaches over them."
+  },
+  {
+   "id": "anterior_axillary_nodes_left",
+   "region": "shoulder_left",
+   "reason": "Axillary and pectoral nodes lie in the axilla and the pectoral region, outside the pleura; the pleural cavity's box reaches over them."
+  },
+  {
+   "id": "anterior_axillary_nodes_right",
+   "region": "thoracic_wall",
+   "reason": "Axillary and pectoral nodes lie in the axilla and the pectoral region, outside the pleura; the pleural cavity's box reaches over them."
+  },
+  {
+   "id": "anterior_axillary_nodes_right",
+   "region": "shoulder_right",
+   "reason": "Axillary and pectoral nodes lie in the axilla and the pectoral region, outside the pleura; the pleural cavity's box reaches over them."
+  },
+  {
+   "id": "infraclavicular_nodes_left",
+   "region": "thoracic_wall",
+   "reason": "Axillary and pectoral nodes lie in the axilla and the pectoral region, outside the pleura; the pleural cavity's box reaches over them."
+  },
+  {
+   "id": "infraclavicular_nodes_left",
+   "region": "shoulder_left",
+   "reason": "Axillary and pectoral nodes lie in the axilla and the pectoral region, outside the pleura; the pleural cavity's box reaches over them."
+  },
+  {
+   "id": "infraclavicular_nodes_right",
+   "region": "thoracic_wall",
+   "reason": "Axillary and pectoral nodes lie in the axilla and the pectoral region, outside the pleura; the pleural cavity's box reaches over them."
+  },
+  {
+   "id": "infraclavicular_nodes_right",
+   "region": "shoulder_right",
+   "reason": "Axillary and pectoral nodes lie in the axilla and the pectoral region, outside the pleura; the pleural cavity's box reaches over them."
+  },
+  {
+   "id": "interpectoral_nodes_left",
+   "region": "thoracic_wall",
+   "reason": "Axillary and pectoral nodes lie in the axilla and the pectoral region, outside the pleura; the pleural cavity's box reaches over them."
+  },
+  {
+   "id": "interpectoral_nodes_left",
+   "region": "shoulder_left",
+   "reason": "Axillary and pectoral nodes lie in the axilla and the pectoral region, outside the pleura; the pleural cavity's box reaches over them."
+  },
+  {
+   "id": "interpectoral_nodes_right",
+   "region": "thoracic_wall",
+   "reason": "Axillary and pectoral nodes lie in the axilla and the pectoral region, outside the pleura; the pleural cavity's box reaches over them."
+  },
+  {
+   "id": "interpectoral_nodes_right",
+   "region": "shoulder_right",
+   "reason": "Axillary and pectoral nodes lie in the axilla and the pectoral region, outside the pleura; the pleural cavity's box reaches over them."
+  },
+  {
+   "id": "apical_axillary_nodes_left",
+   "region": "thoracic_wall",
+   "reason": "Axillary nodes lie in the axilla, outside the pleura; the pleural cavity's box reaches over them."
+  },
+  {
+   "id": "apical_axillary_nodes_left",
+   "region": "shoulder_left",
+   "reason": "Axillary nodes lie in the axilla, outside the pleura; the pleural cavity's box reaches over them."
+  },
+  {
+   "id": "apical_axillary_nodes_left",
+   "region": "arm_left",
+   "reason": "Axillary nodes lie in the axilla, outside the pleura; the pleural cavity's box reaches over them."
+  },
+  {
+   "id": "apical_axillary_nodes_right",
+   "region": "thoracic_wall",
+   "reason": "Axillary nodes lie in the axilla, outside the pleura; the pleural cavity's box reaches over them."
+  },
+  {
+   "id": "apical_axillary_nodes_right",
+   "region": "shoulder_right",
+   "reason": "Axillary nodes lie in the axilla, outside the pleura; the pleural cavity's box reaches over them."
+  },
+  {
+   "id": "apical_axillary_nodes_right",
+   "region": "arm_right",
+   "reason": "Axillary nodes lie in the axilla, outside the pleura; the pleural cavity's box reaches over them."
+  },
+  {
+   "id": "superior_diaphragmatic_nodes",
+   "region": "thoracic_wall",
+   "reason": "The superior diaphragmatic nodes lie on the thoracic surface of the diaphragm; the upper abdominal cavity's box reaches up under the dome."
+  },
+  {
+   "id": "inferior_diaphragmatic_nodes",
+   "region": "abdominal_cavity_upper",
+   "reason": "The inferior diaphragmatic nodes lie on the abdominal surface of the diaphragm, along the inferior phrenic arteries; the thoracic wall's box reaches down over them."
+  },
+  {
+   "id": "retrocaecal_nodes",
+   "region": "abdominal_cavity_lower",
+   "reason": "The retrocaecal nodes lie behind the caecum, in the right iliac fossa (as the precaecal nodes are placed); the walls' and the right hip's boxes reach over them."
+  }
+ ],
  "remove": [
   {
    "id": "malleus_left",
@@ -316,6 +472,181 @@
    "id": "articularis_genus_right",
    "region": "hip_gluteal_right",
    "reason": "No mesh; it inherits the femur's regions, but it lies above the knee (distal thigh), not at the hip."
+  },
+  {
+   "id": "lobe_of_thymus_left",
+   "region": "pleural_cavity_left",
+   "reason": "The thymus lies in the superior and anterior mediastinum; the thoracic wall's and left pleural cavity's boxes reach over it."
+  },
+  {
+   "id": "lobe_of_thymus_right",
+   "region": "thoracic_wall",
+   "reason": "The thymus lies in the superior and anterior mediastinum; the thoracic wall's and left pleural cavity's boxes reach over it."
+  },
+  {
+   "id": "spleen",
+   "region": "retroperitoneum",
+   "reason": "The spleen is intraperitoneal, in the left upper quadrant; the retroperitoneum's box reaches its posterior surface."
+  },
+  {
+   "id": "anterior_inferior_jugular_nodes_left",
+   "region": "pleural_cavity_left",
+   "reason": "Cervical nodes lie in the neck; the pleural cavity's box reaches up over the root of the neck."
+  },
+  {
+   "id": "anterior_inferior_jugular_nodes_right",
+   "region": "pleural_cavity_right",
+   "reason": "Cervical nodes lie in the neck; the pleural cavity's box reaches up over the root of the neck."
+  },
+  {
+   "id": "inferior_deep_lateral_cervical_nodes_left",
+   "region": "pleural_cavity_left",
+   "reason": "Cervical nodes lie in the neck; the pleural cavity's box reaches up over the root of the neck."
+  },
+  {
+   "id": "inferior_deep_lateral_cervical_nodes_right",
+   "region": "pleural_cavity_right",
+   "reason": "Cervical nodes lie in the neck; the pleural cavity's box reaches up over the root of the neck."
+  },
+  {
+   "id": "supraclavicular_nodes_left",
+   "region": "pleural_cavity_left",
+   "reason": "Cervical nodes lie in the neck; the pleural cavity's box reaches up over the root of the neck."
+  },
+  {
+   "id": "supraclavicular_nodes_right",
+   "region": "pleural_cavity_right",
+   "reason": "Cervical nodes lie in the neck; the pleural cavity's box reaches up over the root of the neck."
+  },
+  {
+   "id": "paratracheal_cervical_nodes",
+   "region": "thoracic_wall",
+   "reason": "Cervical nodes lie in the neck; the thoracic wall's box reaches up over the root of the neck."
+  },
+  {
+   "id": "superficial_anterior_cervical_nodes",
+   "region": "thoracic_wall",
+   "reason": "Cervical nodes lie in the neck; the thoracic wall's box reaches up over the root of the neck."
+  },
+  {
+   "id": "pretracheal_nodes_left",
+   "region": "thoracic_wall",
+   "reason": "Cervical nodes lie in the neck; the thoracic wall's box reaches up over the root of the neck."
+  },
+  {
+   "id": "pretracheal_nodes_right",
+   "region": "thoracic_wall",
+   "reason": "Cervical nodes lie in the neck; the thoracic wall's box reaches up over the root of the neck."
+  },
+  {
+   "id": "brachiocephalic_nodes",
+   "region": "pleural_cavity_right",
+   "reason": "The brachiocephalic nodes lie in the superior mediastinum, beside the brachiocephalic veins, up to the root of the neck; the right pleural cavity's box reaches over them."
+  },
+  {
+   "id": "prepericardial_nodes",
+   "region": "anterior_neck",
+   "reason": "Pericardial nodes lie in the mediastinum, against the pericardium; the right pleural cavity's and the neck's boxes reach over them."
+  },
+  {
+   "id": "prepericardial_nodes",
+   "region": "pleural_cavity_right",
+   "reason": "Pericardial nodes lie in the mediastinum, against the pericardium; the right pleural cavity's and the neck's boxes reach over them."
+  },
+  {
+   "id": "lateral_pericardial_nodes",
+   "region": "pleural_cavity_right",
+   "reason": "Pericardial nodes lie in the mediastinum, against the pericardium; the right pleural cavity's and the neck's boxes reach over them."
+  },
+  {
+   "id": "node_of_ligamentum_arteriosum",
+   "region": "pleural_cavity_left",
+   "reason": "The node of the ligamentum arteriosum lies in the superior mediastinum, under the aortic arch; the left pleural cavity's box reaches over it."
+  },
+  {
+   "id": "parasternal_nodes_left",
+   "region": "pleural_cavity_left",
+   "reason": "The parasternal nodes lie in the anterior thoracic wall, along the internal thoracic vessels; the pleural cavity's box reaches over them."
+  },
+  {
+   "id": "parasternal_nodes_right",
+   "region": "pleural_cavity_right",
+   "reason": "The parasternal nodes lie in the anterior thoracic wall, along the internal thoracic vessels; the pleural cavity's box reaches over them."
+  },
+  {
+   "id": "intercostal_nodes_right",
+   "region": "pleural_cavity_right",
+   "reason": "The intercostal nodes lie in the posterior intercostal spaces, in the thoracic wall (as the left ones are placed); the right pleural cavity's box reaches over them."
+  },
+  {
+   "id": "anterior_axillary_nodes_left",
+   "region": "pleural_cavity_left",
+   "reason": "Axillary and pectoral nodes lie in the axilla and the pectoral region, outside the pleura; the pleural cavity's box reaches over them."
+  },
+  {
+   "id": "anterior_axillary_nodes_right",
+   "region": "pleural_cavity_right",
+   "reason": "Axillary and pectoral nodes lie in the axilla and the pectoral region, outside the pleura; the pleural cavity's box reaches over them."
+  },
+  {
+   "id": "infraclavicular_nodes_left",
+   "region": "pleural_cavity_left",
+   "reason": "Axillary and pectoral nodes lie in the axilla and the pectoral region, outside the pleura; the pleural cavity's box reaches over them."
+  },
+  {
+   "id": "infraclavicular_nodes_right",
+   "region": "pleural_cavity_right",
+   "reason": "Axillary and pectoral nodes lie in the axilla and the pectoral region, outside the pleura; the pleural cavity's box reaches over them."
+  },
+  {
+   "id": "interpectoral_nodes_left",
+   "region": "pleural_cavity_left",
+   "reason": "Axillary and pectoral nodes lie in the axilla and the pectoral region, outside the pleura; the pleural cavity's box reaches over them."
+  },
+  {
+   "id": "interpectoral_nodes_right",
+   "region": "pleural_cavity_right",
+   "reason": "Axillary and pectoral nodes lie in the axilla and the pectoral region, outside the pleura; the pleural cavity's box reaches over them."
+  },
+  {
+   "id": "apical_axillary_nodes_left",
+   "region": "pleural_cavity_left",
+   "reason": "Axillary nodes lie in the axilla, outside the pleura; the pleural cavity's box reaches over them."
+  },
+  {
+   "id": "apical_axillary_nodes_right",
+   "region": "pleural_cavity_right",
+   "reason": "Axillary nodes lie in the axilla, outside the pleura; the pleural cavity's box reaches over them."
+  },
+  {
+   "id": "superior_diaphragmatic_nodes",
+   "region": "abdominal_cavity_upper",
+   "reason": "The superior diaphragmatic nodes lie on the thoracic surface of the diaphragm; the upper abdominal cavity's box reaches up under the dome."
+  },
+  {
+   "id": "inferior_diaphragmatic_nodes",
+   "region": "thoracic_wall",
+   "reason": "The inferior diaphragmatic nodes lie on the abdominal surface of the diaphragm, along the inferior phrenic arteries; the thoracic wall's box reaches down over them."
+  },
+  {
+   "id": "inferior_diaphragmatic_nodes",
+   "region": "abdominal_wall",
+   "reason": "The inferior diaphragmatic nodes lie on the abdominal surface of the diaphragm, along the inferior phrenic arteries; the thoracic wall's box reaches down over them."
+  },
+  {
+   "id": "retrocaecal_nodes",
+   "region": "abdominal_wall",
+   "reason": "The retrocaecal nodes lie behind the caecum, in the right iliac fossa (as the precaecal nodes are placed); the walls' and the right hip's boxes reach over them."
+  },
+  {
+   "id": "retrocaecal_nodes",
+   "region": "posterior_abdominal_wall",
+   "reason": "The retrocaecal nodes lie behind the caecum, in the right iliac fossa (as the precaecal nodes are placed); the walls' and the right hip's boxes reach over them."
+  },
+  {
+   "id": "retrocaecal_nodes",
+   "region": "hip_gluteal_right",
+   "reason": "The retrocaecal nodes lie behind the caecum, in the right iliac fossa (as the precaecal nodes are placed); the walls' and the right hip's boxes reach over them."
   }
  ]
 }

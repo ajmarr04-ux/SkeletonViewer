@@ -1,4 +1,4 @@
-# Handoff: written 2026-12-10 at the end of M20 DS
+# Handoff: written 2026-12-10 at the end of M20 DS (goldens approved)
 
 ## Next session
 DT (design): the lymphatic descriptors (layer, kinds, colour, tree, search, panels with the Inconstant badge), edge types (`part_of_lymphoid_organ`, `drains_lymph_from`, `lymph_adjacent_to`), region-target edges, tier rules, adjacency (stomach ↔ spleen) (`SPEC-circulatory.md` §3, §7.1–7.2, §9).
@@ -6,15 +6,14 @@ Done when: colour-vision passes; adjacency finds stomach ↔ spleen (closes QUES
 
 ## State
 - DS done: the audit (`assets/audit/REPORT-lymph.md`), the mapping (`content/lymph-ids.json`, 164 IDs; `assets/mapping/lymph-to-id.json`), the build (`public/models/lymph-{high,low}.glb`, 69,902 and 24,920 triangles), the minimal registration (system `lymphatic`, layer `lymph_nodes`, code `y`, placeholder kinds, `contentPending: "M20 DU"`), `AdjacencySpec.targets`. See the plan's DS notes.
-- `npm run check`: everything passes except the goldens (`tests/golden.test.ts`, and `tests/graphTiers.test.ts` "covers every ID the golden holds"), which wait for the user's approval of the new IDs' entries. All differences are additive, and no existing ID's entry changed (the DS notes list them).
-- QUESTIONS: 1–161; the next is 162. 160 is the nested node sub-groups; 161 is the lymph structures placed in the wrong region by the thoracic boxes.
+- Goldens approved and written: 1,414 IDs; every difference was additive, and no existing ID's entry changed. `npm run check`: pass (1,096 tests).
+- QUESTIONS 161 answered (a): `content/regions/overrides.json` corrects 31 lymph structures (the thymus inherits the mediastinum).
+- QUESTIONS: 1–161; the next is 162. 160 (nested node sub-groups) is open, with its default.
 - Main chunk 507.9 kB (cap 519.7).
 - `deploy/pages.json`: `current` 20; `m19` frozen at `f269971`.
 
 ## Waiting on the user
-- **Approve the new golden entries** (164 lymphatic IDs in tiers, panels and regions; the "diaphragm" search; `lymph_nodes: "off"` in every URL state; the new tree root). On approval: `npm run golden -- --write --force`, then `npm run check`, then commit. Otherwise DT starts by doing it.
-- QUESTIONS 161 (the region misplacements): (a) per-ID overrides for lymph structures, (b) refit the thoracic boxes (a golden change for organs), (c) accept until DT (the default).
-- QUESTIONS 160 (default: separate IDs).
+- QUESTIONS 160 (default: separate IDs). Nothing is blocked on it.
 
 ## Things the next session must know
 - The goldens are rewritten again in DT/DV once the real kinds, tiers and panels replace the placeholders.

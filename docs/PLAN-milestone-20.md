@@ -66,7 +66,7 @@ The third system, lymphatic, small on purpose: it proves the platform takes a th
 | (spec) | — | `SPEC-circulatory.md` added; this plan's lymphatic sessions | none | the user's spec | spec in the repo; sessions below | **Done** (2026-12-09) |
 | DQ | design | Generic brief entries (§6.1): the `bodyWords` pair, `entry` in front matter, the panel and validation, tested on the fixture | none | §6.1 | tests pass; existing kinds and goldens unchanged | **Done** (2026-12-09). See DQ notes |
 | DR | design | Generic cavity precedence (§5.1) and the new `admits` (every region but `perineum`); `cavity: true` on the 7 cavities | none | §5 | `golden/regions.json` unchanged; precedence tested | **Done** (2026-12-10). See DR notes |
-| DS | design | Lymphatic audit and mapping (`generate_lymph_ids.py` → `content/lymph-ids.json`, `assets/mapping/lymph-to-id.json`), `build.json`, the build (§4.1) | none | §3, §4.1, HANDOVER §6 | 164 meshes mapped, every exclusion with a reason; models under budget; `check-models` passes | **Done** (2026-12-10); the new IDs' golden entries wait on the user. See DS notes |
+| DS | design | Lymphatic audit and mapping (`generate_lymph_ids.py` → `content/lymph-ids.json`, `assets/mapping/lymph-to-id.json`), `build.json`, the build (§4.1) | none | §3, §4.1, HANDOVER §6 | 164 meshes mapped, every exclusion with a reason; models under budget; `check-models` passes | **Done** (2026-12-10); goldens approved and written. See DS notes |
 | DT | design | Descriptors (layer, kinds, colour, tree, search, panels with the Inconstant badge), edge types, region-target edges, tier rules, adjacency (stomach ↔ spleen) | none | §3, §7.1–7.2, §9 | colour-vision passes; adjacency finds stomach ↔ spleen (closes QUESTIONS 155); region-target edge test | Not started |
 | DU | routine | Content: the full entries (main session), then the `content-writer` pilot batch of lymph nodes (brief), checked in full, brief fixed | pilot (1 batch) | §6.2 | `validate-content` passes; pilot tokens recorded | Not started |
 | DV | routine | The remaining lymph-node batch, synonyms, new goldens (the user's approval), full checks, `/m20/` | 1 batch | DU | goldens approved; exit criteria ticked | Not started |
@@ -231,14 +231,18 @@ All are listed in `assets/build/REPORT-colours.md`.
 - **Adjacency: `AdjacencySpec.targets`.** Registering the layer made `adjacency-organs.json` stale: the organs would gain 39 pairs with lymph structures, changing 29 existing organs' tiers and panels.
   - The spec gives the lymph nodes their own `lymph_adjacent_to` (DT). So `targets` (default every layer) now scopes what a system measures against. The organs list the six layers of M17, and their file is byte-identical.
   - The 39 pairs include stomach ↔ spleen and mesocolon, left kidney and left suprarenal ↔ spleen, which is DT's check.
-- **Regions:** `npm run regions` places all 164 new IDs. Precedence drops the walls and limbs for 93 of them, and no existing structure moves. The pleural cavities' and thoracic wall's boxes misplace the thymus and several thoracic, axillary and neck node groups (QUESTIONS 161; default: accept until DT).
+- **Regions:** `npm run regions` places all 164 new IDs. Precedence drops the walls and limbs for 93 of them, and no existing structure moves.
+  - The pleural cavities' and thoracic wall's boxes misplaced the thymus and several thoracic, axillary and neck node groups (QUESTIONS 161).
+  - The user chose (a): overrides for lymph structures. `content/regions/overrides.json` corrects 31 of them (31 regions added, 35 removed, a reason each), and the thymus inherits `mediastinum` from its lobes. Its policy comment now names lymph structures beside bones.
+  - The overrides apply after precedence. A correction that leaves a cavity also drops the walls (the retrocaecal nodes keep `abdominal_cavity_lower` and `pelvis`); one that leaves only walls restores them (the axillary nodes take `thoracic_wall` and the shoulder).
+  - The phone's Thorax at low is now 181,025 triangles (lymph nodes 8,858).
 - **Goldens:** every difference is additive.
   - `tiers` and `panels` gain the 164 new IDs.
   - `search`: the "diaphragm" query also finds the superior and inferior diaphragmatic nodes.
   - `urls`: every state gains `lymph_nodes: "off"`.
   - `tree`: one new root row, so each top row's `size` goes from 8 to 9, and the new rows are appended.
   - `regions`: each region gains its `lymph_nodes` members.
-  - No existing ID's entry changed. The goldens are not written: they wait on the user.
+  - No existing ID's entry changed. The user approved them, and they were written after the QUESTIONS 161 overrides (`npm run golden -- --write --force`). `npm run check` passes (1,096 tests).
 - **Main chunk:** 507.9 kB (gzip -9 over `index` and its modulepreloads; M19 504.7 kB), under 519.7 kB.
 
 ## DR notes

@@ -128,8 +128,8 @@ describe("parity: today's content never triggers the governor", () => {
   });
   it("the phone's Thorax: every layer at low stays under the phone budget (SPEC-organs §9, M19 decision 3)", () => {
     const thorax = LAYER_IDS.map((id) => ({ id, low: regionTriangles(id, "low", "thorax") }));
-    // M19 DI: bones 27,303, cartilage 23,072, ligaments 9,026, muscles 83,536, organs 21,400, membranes 7,830; M20 DS: lymph nodes 10,230.
-    expect(thorax.reduce((a, t) => a + t.low, 0)).toBe(182_397);
+    // M19 DI: bones 27,303, cartilage 23,072, ligaments 9,026, muscles 83,536, organs 21,400, membranes 7,830; M20 DS: lymph nodes 8,858, after the QUESTIONS 161 overrides.
+    expect(thorax.reduce((a, t) => a + t.low, 0)).toBe(181_025);
     expect(thorax.reduce((a, t) => a + t.low, 0)).toBeLessThan(PHONE_BUDGET);
   });
   it("a region's totals are the members' (smaller than the whole layer)", () => {
