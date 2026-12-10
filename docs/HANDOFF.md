@@ -1,23 +1,20 @@
-# Handoff: written 2026-12-10 at the end of M20 DV
+# Handoff: written 2026-12-10 after the M21 handover
 
 ## Next session
-M20 is finished on the branch `claude/keen-clarke-32a10a`. Before merging, the user (or a session) merges it to `main` after `npm run check` in a fresh clone (CLAUDE.md: git-ignored files can hide failures). Deploy then rebuilds `/m20/`, which follows `main` until frozen.
-Then the **M21 handover** (CLAUDE.md "Milestone handover"): freeze `m20` at the merge commit in `deploy/pages.json`, set `current` to 21, confirm `/m20/` is live, then tick "Hosted copy is live" (both lists in `docs/PLAN-milestone-20.md`) and update `README.md`. Write `docs/PLAN-milestone-21.md` from `SPEC-circulatory.md` §11 M21 (the cardiovascular system begins).
+DW (design): generic curve settings per LOD (`curves.high` / `curves.low` in `build.json`, the old single block still valid) and centreline samples (every 5 mm plus the ends) from the curve stage. Prove both on the organs and the synthetic curve tests. Plan: `docs/PLAN-milestone-21.md`.
+Done when: the organs' models are identical (`npm run models:parity`); `npm run test:blender` passes; samples are written (plan decision 3: in the manifest, or a sibling file if too large).
 
 ## State
-- DV done (see the plan's DV notes):
-  - lymph batches A and B were written, read in full and fixed; the right side was mirrored;
-  - `contentPending` was removed (every lymph structure is written);
-  - synonyms were added for 14 lymph IDs;
-  - the goldens were approved and written (lymph IDs only).
-- `npm run check` passes. Full Playwright run: 231 passed; the 2 failures were stale `End`-key expectations, fixed and passing on re-run. Bench: no regression. Main chunk 508.5 kB (≤ 519.7).
-- `STATUS.md` §1–2 are updated for the lymphatic system; the phase's full STATUS / ADDING-A-SYSTEM update is due at M23.
-- QUESTIONS: 1–168, the next is 169. 166–168 (DV) have defaults.
+- M20 is done, merged (#44) and frozen at `2b98cd5`; `/m20/` was confirmed live by the user. `deploy/pages.json` `current` is 21; `README.md` has the M21 row.
+- `docs/PLAN-milestone-21.md`: sessions DW–EC, the exit criteria and plan decisions 1–6.
+- The branch `claude/keen-clarke-32a10a` was restarted from `main` after the merge.
+- QUESTIONS: 1–168, the next is 169.
 
 ## Waiting on the user
-- Merging this branch to `main` (and saying when `/m20/` is live).
+- Plan decisions 1–6 (say if any should change).
 - QUESTIONS 160, 162–168 have defaults; nothing is blocked on them.
 
 ## Things the next session must know
-- `docs/batches/DU/` (brief and items) can stay as the record, or be deleted at the handover.
-- The tree's last rows are now the lymphatic system's: any e2e that walks the sidebar with `End` must expect `lymph_nodes` (and the cardiovascular system will move it again).
+- Run `bash scripts/setup-blender.sh` first (DW runs Blender).
+- Gates in M21: the heart report-back (DY), the duct membership goldens (EB), the user bench (EC).
+- `docs/batches/DU/` is M20's record of the lymph-node brief; DW can leave it.
