@@ -10,7 +10,6 @@ export const lymphNodesContent = defineLayerContent({
   build: "src/systems/lymphatic/lymph_nodes/build.json",
   searchChunk: "virtual:skeleton-search-lymph_nodes",
   idsFile: "content/lymph-ids.json",
-  contentPending: "M20 DU",
   kinds: {
     lymphoid_organ: { schema: lymphoidOrganSchema, bodyWords: WORDS.lymphoid_organ, edges: lymphoidOrganEdges, validate: checkLymphoidOrgan },
     lymph_node: { schema: lymphNodeSchema, bodyWords: WORDS.lymph_node, edges: lymphNodeEdges, validate: checkLymphNode },

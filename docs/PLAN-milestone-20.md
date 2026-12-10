@@ -205,6 +205,18 @@ Material colours (sRGB, before lighting and AO). "Atlas" is the colour chosen fr
 
 All are listed in `assets/build/REPORT-colours.md`.
 
+## DV notes
+
+- **Batches A and B** (`content-writer`, in parallel, the DU brief unchanged): A 43 files (61,053 subagent tokens, 6 tool uses, 94 s), B 28 files (59,385 tokens, 7 tool uses, 87 s). Both validated. Every file was read by the main session; the sub-group files (iliac, inguinal, lacunar) were checked against TA2 and read correctly. Fixes:
+  - the lateral aortic nodes list the three common iliac groups, which say they send lymph there (the chain both ways);
+  - the intermediate lumbar nodes no longer receive the lateral aortic and lateral caval nodes (not standard); they drain the posterior abdominal wall to the lumbar trunks.
+  Thirteen questions merged into QUESTIONS 167–168; 166 is the synonyms'.
+- **Mirror:** 22 right-side files; `validate-content` 0 warnings (every lymph structure written), so `contentPending` is gone from the lymph nodes' content half.
+- **Synonyms:** 14 lymph IDs (`content/synonyms.json`): thymus gland, tonsil, tonsillar node, Virchow's and Troisier's node, node of Rouvière, the axillary groups' old names (pectoral, subscapular, humeral, deltopectoral), Rotter's, epitrochlear, Calot's/Lund, para-aortic, Cloquet's/Rosenmüller. The search golden is unchanged.
+- **Goldens:** dumped to scratch and compared by key: 96 `tiers` and 164 `panels` entries change, all lymph IDs; `search`, `urls`, `tree` and `regions` unchanged.
+- **Main chunk** (`gzip -9` over `index` plus its modulepreloads): 508.5 kB, under 519.7 kB.
+- `docs:tables` re-run (the lymph edge counts).
+
 ## DU notes
 
 - **Lymphoid organs (main session):** `content/lymph/spleen.md`, `thymus.md`, `lobe_of_thymus_left.md`, `palatine_tonsil_left.md`; the right lobe and tonsil mirrored. Full entries with functions.

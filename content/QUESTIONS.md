@@ -320,3 +320,21 @@ Drafting notes, no answer needed unless one reads wrong: the lymphoid organs (sp
 163. **Brachial nodes beside the lateral axillary nodes.** Some references treat "brachial nodes" as another name for the lateral axillary nodes, but the source has a mesh for each (the brachial mesh lies at the top of the arm beside the axilla). They are written as two groups: the brachial nodes along the brachial vessels, draining the deep arm, forearm and hand to the lateral axillary nodes. Default: keep both as written.
 164. **Cubital and supratrochlear nodes.** TA treats the supratrochlear nodes as the superficial cubital nodes (see 160: the source parents one to the other's mesh). They are written as two groups with the same territory (the ulnar side of the forearm and hand). Default: keep both.
 165. **The left supraclavicular (Virchow's) node.** The clinical note doesn't mention the left-sided sign of abdominal cancer, because notes are mirrored to the right file. Writing it would make the supraclavicular nodes a hand-written twin (`handWrittenTwins`). Default: keep the generic note on both sides.
+
+## Lymphatic: content (Milestone 20, session DV)
+
+The thorax, abdomen, pelvis and lower-limb nodes were written by two `content-writer` batches (A and B), read in full by the main session and corrected: the lateral aortic nodes now list the three common iliac groups (the chain both ways), and the intermediate lumbar nodes no longer receive the lateral aortic and lateral caval nodes (not standard). All `reviewed: false`.
+
+166. **Eponym synonyms on a paired ID match both sides.** `content/synonyms.json` gives `supraclavicular_nodes_left` "Virchow's node" and "Troisier's node", but the right twin takes the left's terms, so a search finds both sides although the eponym names the left node. The same applies to "node of Rouvière" (lateral retropharyngeal) and "Cloquet's node" (proximal deep inguinal), which are fine on either side. Default: keep (the search shows the left first by order). The alternative: drop the two supraclavicular eponyms.
+167. **Thoracic and lumbar nodes with general drainage.** The writer couldn't confirm a territory beyond the region, so these name only a region or the diaphragm:
+    - the lateral pericardial nodes (`mediastinum`), the node of the arch of the azygos vein (`mediastinum`) and the prevertebral nodes (`back_thoracic`);
+    - the prepericardial nodes (the diaphragm's front part);
+    - the precaval, retro-aortic, retrocaval and intermediate lumbar nodes (`posterior_abdominal_wall`).
+
+    Also unconfirmed: whether TA2 files the prepericardial, lateral pericardial and juxta-oesophageal nodes under the superior diaphragmatic nodes (not said in the text), and the Latin `Nodi lymphoidei paracolici`. The cystic node has no clinical note. Default: keep as written.
+168. **Pelvic nodes with an ID-less source.** The lateral external iliac and internal iliac nodes have no ID, so:
+    - the lateral common iliac nodes list only `pelvic_cavity` (and name those groups in the text);
+    - the lacunar nodes list only the proximal deep inguinal node;
+    - the subaortic nodes list only `pelvic_cavity`.
+
+    Also unconfirmed: the lateral sacral nodes use `pelvis` for the pelvic wall, and the obturator nodes list only the bladder and `pelvic_cavity`. Default: keep as written.
