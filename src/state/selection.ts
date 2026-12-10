@@ -145,6 +145,8 @@ export async function isolateGroup(key: string): Promise<void> {
  * select it, turning the structure's layer on, as any selection does.
  */
 export async function selectLink(id: string): Promise<void> {
+  // M20 DT: a link to a body region (a `toRegion` edge's target) focuses the region.
+  if (!isKnownId(id) && isRegionKey(id)) return chooseRegion(id);
   selectObject(id);
 }
 

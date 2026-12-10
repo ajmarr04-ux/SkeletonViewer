@@ -133,6 +133,8 @@ export type PanelSection = SectionBase &
         format: "html" | "prose" | "line";
         /** While the field is empty, the parent's (a part's innervation), marked as inherited. */
         inherit?: "parent";
+        /** Left out of a brief entry's panel (`entry: brief`, M20 DQ) unless the field is given. */
+        fullOnly?: true;
       }
     | {
         render: "list";
@@ -143,6 +145,8 @@ export type PanelSection = SectionBase &
         count?: { field: string; toggle: string };
         /** Display labels for the field's values (an organ's `organSystem` keys → "Respiratory"); a value without one is shown as written. */
         labels?: Readonly<Record<string, string>>;
+        /** Left out of a brief entry's panel (`entry: brief`, M20 DQ) unless the field is given: a brief entry's Functions (SPEC-circulatory §6.1). */
+        fullOnly?: true;
       }
     | {
         render: "links";
@@ -218,7 +222,7 @@ export type PanelContext = {
   /** A structure's (or graph node's) name. */
   nameOf(id: string): string;
   /** A link to a structure, labelled under this one (side only when it differs). */
-  link(id: string): { id: string; label: string };
+  link(id: string): { id: string; label: string; region?: true };
   /** A landmark's written name on a structure (from that structure's layer content), if loaded. */
   landmarkName(structure: string, landmark: string): string | undefined;
   /** A graph node's name (a joint), else the ID in words. */

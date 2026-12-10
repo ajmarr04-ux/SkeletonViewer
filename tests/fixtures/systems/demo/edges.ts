@@ -7,4 +7,6 @@ import type { EdgeTypeDescriptor } from "../../../../src/graph/types";
 export const DEMO_EDGES = [
   { id: "meshes_with", label: "meshes with", inverse: null, symmetric: true },
   { id: "drives", label: "drives", inverse: "driven by", symmetric: false },
+  // M20 DT: a type whose target may be a body region (`toRegion`), the generic piece the lymph nodes' drainage uses.
+  { id: "sits_in", label: "sits in", inverse: "holds widget", symmetric: false, toRegion: true },
 ] as const satisfies readonly EdgeTypeDescriptor[];

@@ -38,9 +38,9 @@ test("the demo layer is turned on from its system group, loads 12 instances, is 
 
   await openPanel(page);
   // Its own system group, after the real ones (musculoskeletal, organs since
-  // M16 CQ), with a group control.
+  // M16 CQ, lymphatic since M20 DS), with a group control.
   const headers = page.locator(".layer-system");
-  await expect(headers).toHaveCount(3);
+  await expect(headers).toHaveCount(4);
   await expect(page.getByTestId("system-demo-toggle")).toHaveText(/Demo/);
   await expect(page.getByTestId("system-demo-off")).toBeChecked();
   await page.getByTestId("layer-widgets-on").check();
@@ -100,6 +100,16 @@ test("a widget's panel shows its links from the graph, its tiers follow its rule
   await expect(panel.getByTestId("attached-driven-by").getByRole("button")).toHaveText(["Spring 2"]);
   // The bones' "Show attached muscles" belongs to their section, not to every grouped-links section.
   await expect(panel.getByTestId("show-attached")).toHaveCount(0);
+  // Brief entries (M20 DQ): a full lever shows its full-only "Uses" list; a brief lever that lists none drops it.
+  await page.evaluate(() => window.__viewer!.select("widget_lever_1"));
+  await expect(panel).toHaveAttribute("data-id", "widget_lever_1");
+  await expect(panel.getByTestId("section-uses")).toContainText("prying");
+  await page.evaluate(() => window.__viewer!.select("widget_lever_2"));
+  await expect(panel).toHaveAttribute("data-id", "widget_lever_2");
+  await expect(panel.getByTestId("section-summary")).toContainText("A lever driven by gear 2.");
+  await expect(panel.getByTestId("section-uses")).toHaveCount(0);
+  await page.evaluate(() => window.__viewer!.select("widget_gear_2"));
+  await expect(panel).toHaveAttribute("data-id", "widget_gear_2");
 
   const solid = (ids: string[]) => page.evaluate((list) => Object.fromEntries(list.map((id) => [id, window.__viewer!.solidNow(id)])), ids);
   const all = ["widget_gear_1", "widget_gear_2", "widget_gear_3", "widget_gear_4", "widget_lever_2", "widget_spring_2", "widget_lever_4"];
@@ -136,6 +146,30 @@ test("a widget's panel shows its links from the graph, its tiers follow its rule
   await row("widgets.gear").click();
   await row("widgets.gear.rear_train").click();
   await expect(row("widget_gear_4")).toHaveText(/Gear 4/);
+  expect(errors).toEqual([]);
+});
+
+// M20 DT: a link to a body region (a `toRegion` edge's target) is named after
+// the region, and a click focuses it, as the region picker does.
+test("a region-target link focuses the body region", async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("./?lod=low&debug&layers=b:on,w:on");
+  await bonesShown(page);
+  await expect(page.getByTestId("layers-report").locator("[data-layer=widgets]")).toHaveAttribute("data-nodes", String(WIDGETS.length), { timeout: 60_000 });
+  const panel = page.getByTestId("info-panel");
+  await page.evaluate(() => window.__viewer!.select("widget_lever_1"));
+  await expect(panel).toHaveAttribute("data-id", "widget_lever_1");
+  const link = panel.getByTestId("section-sits-in").getByRole("button", { name: "Thigh (left)" });
+  await expect(link).toHaveAttribute("title", "Focus this region");
+  await link.click();
+  await expect(page).toHaveURL(/reg=thigh_left/);
+  // As choosing it in the region picker: the region is announced and the selection gives way to it; Back returns.
+  await expect(page.getByTestId("announcer")).toHaveText(/Body region: thigh \(left\)\./);
+  await page.goBack();
+  await expect(page).not.toHaveURL(/reg=/);
+  await expect(panel).toHaveAttribute("data-id", "widget_lever_1");
   expect(errors).toEqual([]);
 });
 
@@ -284,7 +318,7 @@ test("search filter chips: one per system, a chip filters by system, All restore
   await expect(chips).toHaveCount(0); // only the bones' index so far: one system
   await page.getByTestId("search-input").fill("2");
   await expect(chips).toBeVisible({ timeout: 15_000 });
-  await expect(chips.getByRole("radio")).toHaveCount(4); // All, Musculoskeletal, Organs (M16 CQ), Demo
+  await expect(chips.getByRole("radio")).toHaveCount(5); // All, Musculoskeletal, Organs (M16 CQ), Lymphatic (M20 DS), Demo
   await expect(page.getByTestId("search-chip-all")).toBeChecked();
   const ids = () => page.getByTestId("search-results").getByRole("option").evaluateAll((els) => els.map((e) => e.getAttribute("data-id")!));
   const isWidget = (id: string) => id.startsWith("widget") || id.startsWith("widgets.");
@@ -298,6 +332,8 @@ test("search filter chips: one per system, a chip filters by system, All restore
   await expect(page.getByTestId("announcer")).toHaveText(`Search limited to Demo. ${n} ${n === 1 ? "result" : "results"}.`);
   // Keyboard: the arrows move within the group.
   await page.getByTestId("search-chip-demo").focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.getByTestId("search-chip-lymphatic")).toBeChecked();
   await page.keyboard.press("ArrowLeft");
   await expect(page.getByTestId("search-chip-organs")).toBeChecked();
   await page.keyboard.press("ArrowLeft");
@@ -335,11 +371,11 @@ test("the sidebar has a row per system; the demo's tree chunk loads only when it
   const row = (key: string) => tree.locator(`[data-key="${key}"]`);
   const ms = row("system:musculoskeletal");
   const demo = row("system:demo");
-  // The organs system (M16 CQ) sits between them.
-  for (const [r, label, pos] of [[ms, "Musculoskeletal", "1"], [row("system:organs"), "Organs", "2"], [demo, "Demo", "3"]] as const) {
+  // The organs (M16 CQ) and lymphatic (M20 DS) systems sit between them.
+  for (const [r, label, pos] of [[ms, "Musculoskeletal", "1"], [row("system:organs"), "Organs", "2"], [row("system:lymphatic"), "Lymphatic", "3"], [demo, "Demo", "4"]] as const) {
     await expect(r).toHaveAttribute("aria-level", "1");
     await expect(r).toHaveAttribute("aria-posinset", pos);
-    await expect(r).toHaveAttribute("aria-setsize", "3");
+    await expect(r).toHaveAttribute("aria-setsize", "4");
     await expect(r).toHaveAttribute("aria-expanded", "true");
     await expect(r).toHaveText(new RegExp(`^.${label}$`));
   }

@@ -21,6 +21,9 @@ export function wordCount(markdown: string): number {
  * an entry with `label` and `members` (left or midline muscle IDs) defines a
  * set of its own, for a group the hierarchy doesn't have ("quadriceps").
  */
+/** A file's entry length (M20 DQ, SPEC-circulatory §6.1), for the schemas of kinds whose `bodyWords` has both. */
+export const entryField = z.enum(["full", "brief"]);
+
 export const groupSynonymSchema = z.strictObject({
   terms: z.array(z.string()).min(1),
   label: z.string().min(1).optional(),

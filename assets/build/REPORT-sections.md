@@ -14,6 +14,7 @@ A cut structure's cap is its own back faces (v1, plan decision 7), so a cut read
 | Muscles | 477 | 32 | 24 |
 | Organs | 98 | 12 | 8 |
 | Membranes | 5 | 0 | 0 |
+| Lymphatic | 163 | 0 | 0 |
 
 ## Bones
 
@@ -114,5 +115,9 @@ A cut structure's cap is its own back faces (v1, plan decision 7), so a cut read
 | Inferior lobe of lung (right) | `inferior_lobe_lung_right` | 11 | 2 | 2 | 6,555 |
 
 ## Membranes
+
+Every mesh is closed: every cut shows a whole cap.
+
+## Lymphatic
 
 Every mesh is closed: every cut shows a whole cap.

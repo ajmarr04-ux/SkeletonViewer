@@ -8,7 +8,9 @@
 import ids from "../../content/ids.json";
 import type { Graph } from "../graph/graph";
 import { appGraph } from "../content/appGraph";
+import { entryOf } from "../content/entryLength";
 import { indexNode, isEagerId, lazyEntry, layerOfId } from "../content/index";
+import { regionInfo } from "../regions/index";
 import { LAYER_IDS, kindDescriptor, layerLabel, type KindId } from "../systems/registry";
 import type { LinksOrder, PanelChrome, PanelContext, PanelSection } from "../systems/types";
 
@@ -46,7 +48,15 @@ export function recordIn(content: LayerContent | null | undefined, id: string): 
 }
 
 /** A link in a section: what it selects, its label, and an optional detail and joint highlight. */
-export type PanelLink = { id: string; label: string; detail?: string; node?: string; joint?: { a: string; b: string; name: string } };
+export type PanelLink = {
+  id: string;
+  label: string;
+  detail?: string;
+  node?: string;
+  joint?: { a: string; b: string; name: string };
+  /** A body region (M20 DT: a `toRegion` edge's target): selecting it focuses the region. */
+  region?: true;
+};
 /** One row of an actions table: "Elbow joint · extension · prime mover". */
 export type ActionRow = { joint: string; movement: string; role: string };
 
@@ -111,7 +121,7 @@ export const words = (snake: string): string => snake.replace(/_/g, " ");
 /** A structure's label under a focus: its name, the side only when it differs (a midline focus shows both sides); none for kinds whose name says it. */
 export function structureLabel(id: string, focusSide: Side): string {
   const e = indexEntry(id);
-  if (!e) return indexNode(id)?.name ?? id;
+  if (!e) return indexNode(id)?.name ?? regionInfo(id)?.name ?? id;
   if (e.side === "midline" || e.side === focusSide || kindDescriptor(e.kind as KindId).sideInName === false) return e.name;
   return `${e.name} (${e.side})`;
 }
@@ -141,8 +151,8 @@ function contextOf(e: IndexEntry, inputs: PanelInputs): PanelContext {
     partType: e.partType,
     record: recordIn(own, e.id),
     recordOf: (id) => recordIn(own, id),
-    link: (id) => ({ id, label: structureLabel(id, e.side) }),
-    nameOf: (id) => indexEntry(id)?.name ?? indexNode(id)?.name ?? id,
+    link: (id) => (indexEntry(id) || indexNode(id) || !regionInfo(id) ? { id, label: structureLabel(id, e.side) } : { id, label: structureLabel(id, e.side), region: true }),
+    nameOf: (id) => indexEntry(id)?.name ?? indexNode(id)?.name ?? regionInfo(id)?.name ?? id,
     landmarkName(structure, landmark) {
       if (inputs.landmarkName) return inputs.landmarkName(structure, landmark);
       const layer = layerOfId(structure);
@@ -209,9 +219,14 @@ function groupByLayer(links: readonly PanelLink[]): { layer: string; title: stri
   });
 }
 
+/** A field holds something: not null, empty text or an empty list. */
+const given = (v: unknown): boolean => v !== undefined && v !== null && v !== "" && !(Array.isArray(v) && v.length === 0);
+
 function sectionModel(s: PanelSection, ctx: PanelContext, g: Graph): SectionModel | null {
   const common: Common = { title: s.title, testId: s.testId, empty: s.empty };
   const r = ctx.record;
+  // A brief entry's panel drops a full-only section it doesn't fill (M20 DQ).
+  if ((s.render === "text" || s.render === "list") && s.fullOnly && r && entryOf(r) === "brief" && !given(r[s.field])) return null;
   switch (s.render) {
     case "text": {
       const own = r?.[s.field] as string | null | undefined;

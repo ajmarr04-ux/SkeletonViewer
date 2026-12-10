@@ -15,6 +15,9 @@ const ribs = (side: "left" | "right") => Array.from({ length: 12 }, (_, i) => `r
 
 const ADJACENCY = {
     sources: ["organs", "membranes"],
+    // M20 DS: the layers measured in M17. The lymphatic structures measure their own neighbours (`lymph_adjacent_to`,
+    // M20 DT: the spleen ↔ stomach pair of QUESTIONS 155 is theirs), so the organs' `adjacent_to` doesn't change.
+    targets: ["bones", "muscles", "ligaments", "cartilage", "organs", "membranes"],
     out: "assets/build/adjacency-organs.json",
     report: "assets/build/REPORT-adjacency.md",
     overrides: "content/organs/adjacency-overrides.json",
@@ -30,7 +33,6 @@ const ADJACENCY = {
       { label: "Left kidney ↔ quadratus lumborum", a: ["kidney_left"], b: ["quadratus_lumborum_left"], question: 154 },
       { label: "Right kidney ↔ quadratus lumborum", a: ["kidney_right"], b: ["quadratus_lumborum_right"], question: 154 },
       { label: "Liver ↔ diaphragm", a: ["liver"], b: ["diaphragm"] },
-      { label: "Stomach ↔ spleen", a: ["stomach"], b: [], absent: "the spleen is lymphoid and isn't built yet (spec §6.3)", question: 155 },
       { label: "Thyroid ↔ trachea", a: ["thyroid_gland"], b: ["trachea"] },
     ],
 } as const satisfies AdjacencySpec;

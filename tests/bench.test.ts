@@ -56,7 +56,7 @@ describe("label layout times (plan step 12)", () => {
 });
 
 describe("benchLayersState (M7 step 9)", () => {
-  const off = { cartilage: "off", ligaments: "off", muscles: "off", organs: "off", membranes: "off" } as const;
+  const off = { cartilage: "off", ligaments: "off", muscles: "off", organs: "off", membranes: "off", lymph_nodes: "off" } as const;
   const ready = (lod: "low" | "high") => ({ status: "ready" as const, lod, fetching: null });
   it("is ready at once with every soft-tissue layer off", () => {
     expect(benchLayersState(off, {}, "high")).toBe("ready");
@@ -77,8 +77,8 @@ describe("benchLayersState (M7 step 9)", () => {
 
 describe("benchLayersLabel", () => {
   it("names the layers drawn and the depth", () => {
-    expect(benchLayersLabel({ bones: "on", cartilage: "off", ligaments: "off", muscles: "ghost", organs: "off", membranes: "off" }, 1)).toBe("bones on · muscles ghost (depth 1)");
-    expect(benchLayersLabel({ bones: "on", cartilage: "on", ligaments: "on", muscles: "on", organs: "off", membranes: "off" }, 0)).toBe("bones on · cartilage on · ligaments on · muscles on");
-    expect(benchLayersLabel({ bones: "off", cartilage: "off", ligaments: "off", muscles: "off", organs: "off", membranes: "off" }, 0)).toBe("none");
+    expect(benchLayersLabel({ bones: "on", cartilage: "off", ligaments: "off", muscles: "ghost", organs: "off", membranes: "off", lymph_nodes: "off" }, 1)).toBe("bones on · muscles ghost (depth 1)");
+    expect(benchLayersLabel({ bones: "on", cartilage: "on", ligaments: "on", muscles: "on", organs: "off", membranes: "off", lymph_nodes: "off" }, 0)).toBe("bones on · cartilage on · ligaments on · muscles on");
+    expect(benchLayersLabel({ bones: "off", cartilage: "off", ligaments: "off", muscles: "off", organs: "off", membranes: "off", lymph_nodes: "off" }, 0)).toBe("none");
   });
 });

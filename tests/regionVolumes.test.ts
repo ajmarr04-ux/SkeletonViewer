@@ -199,6 +199,36 @@ describe("the authoring file", () => {
     expect("admits" in v.regions[0]!).toBe(false);
   });
 
+  it("checks plannedSystems (M20 DR): admits may name them before they are registered; one registered, duplicated or admitted nowhere is an error", () => {
+    const systems = new Set(["alpha"]);
+    const good = structuredClone(tiny);
+    good.plannedSystems = ["beta"];
+    good.regions[1]!.admits = ["alpha", "beta"];
+    expect(checkRegionsFile(good, meshIds, new Set(), systems)).toEqual([]);
+    expect(checkRegionsFile({ ...good, plannedSystems: undefined }, meshIds, new Set(), systems)).toEqual(["hand_{side}: admits unknown system beta"]);
+    expect(checkRegionsFile({ ...good, plannedSystems: [] }, meshIds, new Set(), systems)).toEqual(["hand_{side}: admits unknown system beta", "plannedSystems must be a non-empty list of system IDs (leave it out when none is planned)"]);
+    expect(checkRegionsFile({ ...good, plannedSystems: ["beta", "beta", "gamma"] }, meshIds, new Set(), systems)).toEqual(["plannedSystems lists a system twice", "plannedSystems: no region admits gamma"]);
+    expect(checkRegionsFile(good, meshIds, new Set(), new Set(["alpha", "beta"]))).toEqual(["plannedSystems: beta is registered now; take it out of the list"]);
+  });
+
+  it("checks cavity and yieldsToCavity (M20 DR): fine regions only, true, never both; copied through to the volumes", () => {
+    const good = structuredClone(tiny);
+    good.regions[0]!.cavity = true;
+    good.regions[1]!.yieldsToCavity = true;
+    expect(checkRegionsFile(good, meshIds)).toEqual([]);
+    const bad = structuredClone(good);
+    (bad.regions[0] as { cavity?: unknown }).cavity = false;
+    bad.regions[1]!.cavity = true;
+    (bad.coarse[0] as { cavity?: boolean }).cavity = true;
+    expect(checkRegionsFile(bad, meshIds)).toEqual(["coarse trunk: cavity belongs on fine regions", "core: cavity must be true (leave it out otherwise)", "hand_{side}: a cavity can't yield to cavities"]);
+    const { regions } = expandRegions(good);
+    expect(regions.map((r) => [r.cavity, r.yieldsToCavity])).toEqual([[true, undefined], [undefined, true], [undefined, true]]);
+    const pts: Record<string, number[]> = { spine: [0, 0, 0, 0, 1, 0], rib_left: [0.1, 0.5, 0, 0.2, 0.6, 0.1], rib_right: [-0.1, 0.5, 0, -0.2, 0.6, 0.1], bone_left: rod([0.5, 1, 0], [0, 1, 0], 0.3), bone_right: rod([-0.5, 1, 0], [0, 1, 0], 0.3) };
+    const v = resolveRegions(good, (id) => pts[id]!, "");
+    expect(v.regions.map((r) => [r.cavity, r.yieldsToCavity])).toEqual([[true, undefined], [undefined, true], [undefined, true]]);
+    expect("yieldsToCavity" in v.regions[0]! || "cavity" in v.regions[1]!).toBe(false);
+  });
+
   it("resolves fits, literal shapes and the hash", () => {
     const file: RegionsFile = structuredClone(tiny);
     file.regions[0]!.shapes.push({ box: { center: [0, 2, 0], size: [0.2, 0.2, 0.2] }, reason: "test" });
@@ -234,14 +264,21 @@ describe("the committed files", () => {
     expect(checkRegionsFile(file, new Set(real.keys()))).toEqual([`core: anchor ${WIDGET_IDS[0]} is not a structure with a mesh`]);
     expect(structureSystems(fixtureRegistry).get(WIDGET_IDS[0]!)).toBe(widgets.system);
   });
-  it("admits (M16 plan decision 9): the walls, the perineum (M16 CS), the back and every limb region take the musculoskeletal system only; the cavities (M16 CR) the organs only; the rest every system", () => {
-    const only = (system: string) => volumes.regions.filter((r) => r.admits?.join() === system).map((r) => r.key);
+  it("admits (M16 plan decision 9, M20 DR): the walls, the back and every limb region take the musculoskeletal system and the two planned systems, the perineum (M16 CS) the musculoskeletal system only; the cavities (M16 CR) the organs and the two planned systems; the rest every system", () => {
+    const only = (system: string) => volumes.regions.filter((r) => r.admits?.[0] === system).map((r) => r.key);
+    const planned = ["lymphatic", "cardiovascular"];
+    // M20 DS: lymphatic is registered now, so only cardiovascular is still planned.
+    expect(file.plannedSystems).toEqual(["cardiovascular"]);
+    for (const r of volumes.regions.filter((r) => r.admits)) expect(r.admits, r.key).toEqual(r.key === "perineum" ? ["musculoskeletal"] : [r.admits![0], ...planned]);
     const trunk = ["thoracic_wall", "abdominal_wall", "posterior_abdominal_wall", "perineum", "back_thoracic", "back_lumbar", "back_sacral"]; // perineum: M16 CS (the user, keeping the bladder out)
     const limbs = volumes.regions.filter((r) => /^(upper|lower)_limb_/.test(r.coarse)).map((r) => r.key);
     const cavities = ["mediastinum", "pleural_cavity_left", "pleural_cavity_right", "abdominal_cavity_upper", "abdominal_cavity_lower", "retroperitoneum", "pelvic_cavity"];
     expect(only("musculoskeletal").sort()).toEqual([...trunk, ...limbs].sort());
     expect(only("organs").sort()).toEqual([...cavities].sort());
     expect(volumes.regions.filter((r) => r.admits).length).toBe(trunk.length + limbs.length + cavities.length);
+    // Cavity precedence (M20 DR): the cavities win over the walls, back and limbs (the perineum included); the head, neck and bony pelvis neither.
+    expect(volumes.regions.filter((r) => r.cavity).map((r) => r.key)).toEqual(cavities);
+    expect(volumes.regions.filter((r) => r.yieldsToCavity).map((r) => r.key).sort()).toEqual([...trunk, ...limbs].sort());
   });
   it("the resolved volumes list every fine region, each with shapes, and every coarse region in use", () => {
     const { regions, coarse } = expandRegions(file);

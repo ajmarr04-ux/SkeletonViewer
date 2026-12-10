@@ -8,5 +8,6 @@ assembly: null
 meshesWith: []
 drives: []
 reviewed: false
+entry: brief
 ---
 A lever that nothing drives and that meshes with nothing.

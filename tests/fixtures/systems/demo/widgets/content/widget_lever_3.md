@@ -8,5 +8,7 @@ assembly: null
 meshesWith: []
 drives: []
 reviewed: false
+entry: brief
+uses: [tipping]
 ---
 A lever driven by gear 3.

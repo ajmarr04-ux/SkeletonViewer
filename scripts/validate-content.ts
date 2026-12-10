@@ -15,7 +15,7 @@ import { admitsSystem, checkMembership, type LocatedInFile, type MemberRegion, t
 import { checkRegionsFile, type RegionsFile } from "../src/regions/volume";
 import { meshLayers, regionRows, structureSystems, takenKeys } from "./lib/region-files";
 import { EDGE_TYPES, LAZY_LAYERS, REGIONS, SYSTEM_IDS, layerDescriptor } from "../src/systems/registry";
-import { DEPTH_FILE } from "../src/systems/registry.content";
+import { DEPTH_FILE, regionKeysOf } from "../src/systems/registry.content";
 import {
   compileGraphFromDisk,
   glbNodeNames,
@@ -84,6 +84,7 @@ const soft = validateSoftContent(
     muscleHierarchy: readJson("content/muscle-hierarchy.json"),
     opposite: makeOpposite(softIds),
     questions: readFileSync(join(root, "content/QUESTIONS.md"), "utf8"),
+    regions: regionKeysOf(readJson(REGIONS.volumesFile)),
   },
   { allowMissingSoft },
 );

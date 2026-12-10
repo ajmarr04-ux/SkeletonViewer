@@ -1,0 +1,67 @@
+{
+  "source": {
+    "blend": "z-anatomy",
+    "collections": [
+      "6: Lymphoid organs"
+    ],
+    "mapping": "assets/mapping/lymph-to-id.json",
+    "ids": "content/lymph-ids.json",
+    "audit": "assets/audit/lymph.json",
+    "filter": {
+      "layer": "lymph_nodes"
+    }
+  },
+  "files": [
+    {
+      "stem": "lymph",
+      "overlay": null,
+      "mapKey": "map",
+      "lods": {
+        "high": {
+          "targetTris": 70000,
+          "maxMiB": 0.5,
+          "alpha": 0.9
+        },
+        "low": {
+          "targetTris": 25000,
+          "maxMiB": 0.3,
+          "alpha": 0.8
+        }
+      },
+      "minTris": 60,
+      "weights": [
+        {
+          "idPrefix": "spleen",
+          "weight": 100
+        },
+        {
+          "idPrefix": "lobe_of_thymus",
+          "weight": 2
+        },
+        {
+          "idPrefix": "palatine_tonsil",
+          "weight": 2
+        }
+      ],
+      "aoMinSpread": 0.03
+    }
+  ],
+  "chunking": "single",
+  "compress": {
+    "vp": 14
+  },
+  "cleanup": {
+    "mergeDist": 1e-06,
+    "holeMaxEdges": 16,
+    "bboxTol": 0.0001,
+    "orient": "volume+ao"
+  },
+  "ao": {
+    "method": "cycles",
+    "scope": "object",
+    "samples": 32,
+    "distance": 0.02,
+    "flipBelow": 0.3
+  },
+  "material": "bone"
+}

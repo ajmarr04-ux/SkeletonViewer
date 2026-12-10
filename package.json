@@ -11,6 +11,8 @@
     "audit-organs": ".cache/venv/bin/python -I src/systems/organs/mapping/audit_organs.py .cache/z-anatomy/Z-Anatomy/Startup.blend assets/audit/organs.json",
     "soft-ids": "python3 src/systems/musculoskeletal/mapping/generate_soft_ids.py",
     "organ-ids": "python3 src/systems/organs/mapping/generate_organ_ids.py",
+    "audit-lymph": ".cache/venv/bin/python -I src/systems/lymphatic/mapping/audit_lymph.py .cache/z-anatomy/Z-Anatomy/Startup.blend assets/audit/lymph.json",
+    "lymph-ids": "python3 src/systems/lymphatic/mapping/generate_lymph_ids.py",
     "check-models": "tsx scripts/check-models.ts",
     "models:parity": "tsx scripts/models/parity.ts",
     "test:blender": ".cache/venv/bin/python -I scripts/blender/test_curve_stage.py",

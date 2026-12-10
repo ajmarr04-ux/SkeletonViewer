@@ -11,6 +11,7 @@ import { wordCount } from "./schema";
 import { zodLines } from "./validate";
 import { LAZY_LAYERS, type LazyLayerId } from "../systems/registry";
 import type { EntryCheck, LayerCheck } from "../systems/contentTypes";
+import { summaryLengthErrors } from "./entryLength";
 import { bodyWordsOf, contentFolder, entryCheckOf, layerContent, schemaForKind } from "../systems/registry.content";
 import { jointsSchema, movementsSchema, type SoftFm } from "./softSchema";
 
@@ -50,6 +51,8 @@ export type SoftContentInput = {
   opposite: (id: string) => string | null;
   /** content/QUESTIONS.md, for the synergistOverrides rule. */
   questions: string;
+  /** The body region keys (fine and coarse; M20 DT: a field may name a region). Left out: none. */
+  regions?: readonly string[];
 };
 export type SoftContentOptions = {
   /** Plan decision 10: missing files (and the rules that need them) are counted, not failed. */
@@ -107,6 +110,7 @@ export function validateSoftContent(input: SoftContentInput, opts: SoftContentOp
     for (const j of js.data) if (j.side === "right" && !js.data.some((x) => x.id === j.id.replace(/_right$/, "_left"))) errors.push(`joints.json ${j.id}: no left-side twin`);
   }
   const isJoint = (id: string) => pairJoints.has(id) || functionalJoints.has(id);
+  const regionKeys = new Set(input.regions ?? []);
 
   const mv = movementsSchema.safeParse(input.movements);
   const movements = new Set<string>();
@@ -158,8 +162,7 @@ export function validateSoftContent(input: SoftContentInput, opts: SoftContentOp
       if (d.side !== entry.side) errors.push(`${where}: side is ${d.side}; soft-ids.json says ${entry.side}`);
       if (d.name !== entry.name) errors.push(`${where}: name is "${d.name}"; soft-ids.json says "${entry.name}"`);
       const words = wordCount(split.body);
-      const range = bodyWordsOf(entry.kind)!;
-      if (words < range.min || words > range.max) errors.push(`${where}: summary is ${words} words (${range.min} to ${range.max} for ${entry.kind})`);
+      errors.push(...summaryLengthErrors(where, entry.kind, bodyWordsOf(entry.kind)!, d as unknown as Record<string, unknown>, words));
       parsed.set(name, d);
       errors.push(...(entryCheckOf(entry.kind)?.(d, entryCtx(where, entry)) ?? []));
     }
@@ -179,6 +182,7 @@ export function validateSoftContent(input: SoftContentInput, opts: SoftContentOp
       known,
       ref: (field, id) => checkRef(where, field, id, entry),
       isJoint,
+      isRegion: (key) => regionKeys.has(key),
       eager: (id) => bones.has(id),
       landmarksOf: (id) => input.boneLandmarks.get(id),
       movements,

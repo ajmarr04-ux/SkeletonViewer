@@ -128,8 +128,9 @@ function input(over: Partial<SoftContentInput> = {}, files: Partial<Record<SoftL
     cartilage: { pad_left: file(meniscus()) },
     organs: {},
     membranes: {},
+    lymph_nodes: {},
   };
-  const merged = { muscles: { ...base.muscles, ...files.muscles }, ligaments: { ...base.ligaments, ...files.ligaments }, cartilage: { ...base.cartilage, ...files.cartilage }, organs: {}, membranes: {} };
+  const merged = { muscles: { ...base.muscles, ...files.muscles }, ligaments: { ...base.ligaments, ...files.ligaments }, cartilage: { ...base.cartilage, ...files.cartilage }, organs: {}, membranes: {}, lymph_nodes: {} };
   return {
     softIds: SOFT,
     boneIds: BONES,
@@ -143,6 +144,7 @@ function input(over: Partial<SoftContentInput> = {}, files: Partial<Record<SoftL
       cartilage: new Map(Object.entries(merged.cartilage)),
       organs: new Map(),
       membranes: new Map(),
+      lymph_nodes: new Map(),
     },
     meshes: {},
     articulations: [{ joint: "hinge_left" }, { joint: "hinge_right" }, { joint: "pair2_left" }, { joint: "pair2_right" }],
@@ -319,6 +321,16 @@ describe("real soft-tissue content", () => {
     expect(opp("triceps_brachii_long_head_left")).toBe("triceps_brachii_long_head_right");
     expect(opp("humerus_left")).toBe("humerus_right");
     expect(opp("vertebral_column")).toBeNull();
+  });
+
+  it("mirrors sided body region keys (M20 DU: what a lymph node drains), never the midline ones", () => {
+    const opp = makeOpposite();
+    expect(opp("forearm_left")).toBe("forearm_right");
+    expect(opp("upper_limb_left")).toBe("upper_limb_right");
+    expect(opp("pleural_cavity_right")).toBe("pleural_cavity_left");
+    expect(opp("face")).toBeNull();
+    const left = "---\nid: cubital_nodes_left\nkind: lymph_node\nside: left\ndrainsFrom: [forearm_left, face]\n---\nThe left forearm.\n";
+    expect(mirrorFile(left, "cubital_nodes_left", opp)).toContain("drainsFrom:\n  - forearm_right\n  - face\n");
   });
   it("derives jaw-closing synergists and jaw-opening antagonists (session Y)", () => {
     const m = compileSoftFromDisk("muscles");

@@ -265,6 +265,7 @@ Session AA: 58 left files (39 muscles, 19 parts; 58 mirrored), covering the shou
 
 154. **Kidney ↔ quadratus lumborum is not measured as a neighbour, on either side.** The nearest the kidney's surface comes to the muscle is **15.3 mm** on the left and **22.2 mm** on the right, with 0 % of samples within 4 mm (`REPORT-adjacency.md`, sanity checks). In the source the posterior surface of each kidney sits on psoas major (23 % left, 36 % right) and the diaphragm (12 %, left only), with the gap to the quadratus lumborum left for the perirenal fat and renal fascia, which aren't modelled. Anatomy texts list the quadratus lumborum among the kidney's posterior relations. Options: (a) leave it out, as measured (the default: no edge, so the kidney's tier 2 and the quadratus lumborum don't reach each other); (b) add both pairs in `content/organs/adjacency-overrides.json` with the reason "posterior relation across the renal fascia and perirenal fat, not modelled (15–22 mm in the source)"; (c) raise the distance for the organs system, which would add every other pair within that range as well (not recommended). Default until answered: (a). **Answered (M17 CW, 2026-12-04): (b).** Both pairs are in the overrides file with that reason.
 155. **Stomach ↔ spleen can't be measured: the spleen isn't built** (it is lymphoid, a later system; spec §6.3 expects it absent). The stomach's measured neighbours are the liver (segments II and III), pancreas, transverse colon, oesophagus, diaphragm, transversus abdominis and the omenta and mesocolon. When the lymphoid system is built, its content half's layers are measured against the organs by the same script (as any layer is), and this pair should appear; nothing is added before then. Default: (nothing to do now).
+     **Closed (M20 DT):** measured from the lymphatic side, the spleen lies against the stomach (44 % of its sampled vertices within 4 mm, nearest 0.03 mm), also its mucosa, the left kidney, the diaphragm, the greater omentum, the mesocolon, the left transversus abdominis and the splenic nodes (`assets/build/adjacency-lymph.json`, `REPORT-adjacency-lymph.md`). It is a `lymph_adjacent_to` edge, shipped in the lymphatic chunk only: the spleen's panel and tiers show the stomach, while the stomach's own panel and tiers are unchanged (existing goldens are frozen through M22, SPEC-circulatory §2.2). Showing the spleen from the stomach is a planned golden change for later.
 
 ## Organs: respiratory content (Milestone 17, session CY)
 
@@ -289,3 +290,51 @@ Drafting notes, no answer needed unless one reads wrong: every file is `reviewed
 ## Accessibility of the organs and sections (Milestone 19, session DK)
 
 159. **A preset whose layers are already as it sets them, with a group isolated, does nothing and says nothing.** Found by the DK announcement probe: with "Respiratory" pressed (the organs On, `grp=organs.respiratory`), pressing "Organs" (the organs On, the membranes Off, no group) changes no layer, and by M17 CU's rule a preset without a group leaves the isolation as it is; so the respiratory group stays isolated, "Respiratory" stays pressed, and the live region says nothing. A sighted user sees no change either. The same holds for any preset without a group after one with a group and the same modes. Options: (a) leave it (the default: the rule is documented in `applyLayerPreset`); (b) a preset without a group, region or section clears the isolation it finds when that isolation came from another preset's group (it then shows the whole layer and is announced as "Organs: organs only."); (c) say "Organs: already showing." when nothing changes, and change nothing else. Default until answered: (a).
+
+## Lymphatic: mapping (Milestone 20, session DS)
+
+160. **Two node sub-groups filed under a group's own mesh: separate IDs, no part relation.** The source parents the supratrochlear nodes to the cubital nodes' mesh, and the anterior inferior jugular nodes to the inferior deep lateral cervical nodes' mesh (each side). In Terminologia Anatomica both are subsets of their parent group, but their blobs are separate (8–50 mm from the parent's surface, boxes apart: `assets/audit/REPORT-lymph.md` §5). **Default:** each is its own `lymph_node` ID (`supratrochlear_nodes_{side}`, `anterior_inferior_jugular_nodes_{side}`), as the source has them (SPEC-circulatory §3: one ID per node group), with no part edge; the parent group's ID names only its own blobs. The alternative, if wanted: make the parent a group with the child as a part (a `parentOf` on the lymph node kind), which the spec doesn't plan.
+
+161. **Lymph nodes placed in the wrong body region by the region boxes.** `npm run regions` places each lymph structure by its vertices, with cavity precedence (M20 DR). The pleural cavities' and thoracic wall's boxes are wider than the pleurae, and the thymus and several node groups land in the wrong region (`assets/build/located-in.json`). The affected structures:
+    - The thymus's left lobe is in `pleural_cavity_left`, its right lobe in `thoracic_wall`, and neither is in the mediastinum.
+    - The anterior and apical axillary, infraclavicular, interpectoral and parasternal nodes are in a pleural cavity only.
+    - The supraclavicular, inferior deep lateral cervical and anterior inferior jugular nodes are in `anterior_neck` plus a pleural cavity.
+    - The brachiocephalic and prepericardial nodes are in `anterior_neck` plus `pleural_cavity_right`, and the lateral pericardial nodes in `pleural_cavity_right`, not the mediastinum.
+    - The right intercostal nodes are in `pleural_cavity_right`, the left ones in `thoracic_wall` and `back_thoracic`.
+    - The superior diaphragmatic nodes are in `abdominal_cavity_upper`, the inferior diaphragmatic nodes in `thoracic_wall` and `abdominal_wall`.
+    - The retrocaecal nodes reach `hip_gluteal_right`.
+    - The spleen is in `abdominal_cavity_upper` and `retroperitoneum`.
+
+    BL's policy allows overrides (`content/regions/overrides.json`) for bones only. Options:
+    - (a) Extend the override policy to lymph structures, with one reason per entry. This changes only the new IDs' entries.
+    - (b) Refit the thoracic volumes (`content/regions/regions.json`). This also moves organs, a golden change for existing IDs.
+    - (c) Accept the placements for now and revisit them with the region-target edges in DT.
+
+    **Answered (2026-12-10): (a).** `content/regions/overrides.json` corrects 31 lymph structures (31 regions added, 35 removed, each with a reason), and the thymus inherits `mediastinum` from its lobes. The ileocolic nodes stay in `abdominal_cavity_upper`: the source itself places them there, so it isn't a box error.
+
+## Lymphatic: content (Milestone 20, session DU)
+
+Drafting notes, no answer needed unless one reads wrong: the lymphoid organs (spleen, thymus, its lobes, the palatine tonsils) were written in the main session, the nodes of the head, neck and upper limb by the pilot `content-writer` batch, then checked in full. Every file is `reviewed: false`, with Latin and clinical notes from general knowledge. A territory with no ID (scalp, skin, breast, the limb) is a body region key in `drainsFrom` and named in the text. The pilot gave the intraglandular parotid nodes no Latin; the main session filled in `Nodi lymphoidei intraglandulares`. The larynx has no ID, so the pretracheal, paratracheal and thyroid nodes list only the trachea, the thyroid gland and the oesophagus.
+
+162. **The two deep cervical sub-groups have no Latin.** The source's "lateral superior jugular node" and "anterior inferior jugular nodes" match TA98's *Nodus lateralis* under the superior deep lateral cervical nodes and *Nodi anteriores* under the inferior ones. (The pilot first wrote the second as superficial nodes along the anterior jugular vein; corrected to deep nodes in front of the lower internal jugular vein.) The exact TA2 Latin isn't confirmed, and the drainage is given at chain level (head and upper neck; the upper deep nodes and the thyroid). Default: `latin: null` until checked against TA2.
+163. **Brachial nodes beside the lateral axillary nodes.** Some references treat "brachial nodes" as another name for the lateral axillary nodes, but the source has a mesh for each (the brachial mesh lies at the top of the arm beside the axilla). They are written as two groups: the brachial nodes along the brachial vessels, draining the deep arm, forearm and hand to the lateral axillary nodes. Default: keep both as written.
+164. **Cubital and supratrochlear nodes.** TA treats the supratrochlear nodes as the superficial cubital nodes (see 160: the source parents one to the other's mesh). They are written as two groups with the same territory (the ulnar side of the forearm and hand). Default: keep both.
+165. **The left supraclavicular (Virchow's) node.** The clinical note doesn't mention the left-sided sign of abdominal cancer, because notes are mirrored to the right file. Writing it would make the supraclavicular nodes a hand-written twin (`handWrittenTwins`). Default: keep the generic note on both sides.
+
+## Lymphatic: content (Milestone 20, session DV)
+
+The thorax, abdomen, pelvis and lower-limb nodes were written by two `content-writer` batches (A and B), read in full by the main session and corrected: the lateral aortic nodes now list the three common iliac groups (the chain both ways), and the intermediate lumbar nodes no longer receive the lateral aortic and lateral caval nodes (not standard). All `reviewed: false`.
+
+166. **Eponym synonyms on a paired ID match both sides.** `content/synonyms.json` gives `supraclavicular_nodes_left` "Virchow's node" and "Troisier's node", but the right twin takes the left's terms, so a search finds both sides although the eponym names the left node. The same applies to "node of Rouvière" (lateral retropharyngeal) and "Cloquet's node" (proximal deep inguinal), which are fine on either side. Default: keep (the search shows the left first by order). The alternative: drop the two supraclavicular eponyms.
+167. **Thoracic and lumbar nodes with general drainage.** The writer couldn't confirm a territory beyond the region, so these name only a region or the diaphragm:
+    - the lateral pericardial nodes (`mediastinum`), the node of the arch of the azygos vein (`mediastinum`) and the prevertebral nodes (`back_thoracic`);
+    - the prepericardial nodes (the diaphragm's front part);
+    - the precaval, retro-aortic, retrocaval and intermediate lumbar nodes (`posterior_abdominal_wall`).
+
+    Also unconfirmed: whether TA2 files the prepericardial, lateral pericardial and juxta-oesophageal nodes under the superior diaphragmatic nodes (not said in the text), and the Latin `Nodi lymphoidei paracolici`. The cystic node has no clinical note. Default: keep as written.
+168. **Pelvic nodes with an ID-less source.** The lateral external iliac and internal iliac nodes have no ID, so:
+    - the lateral common iliac nodes list only `pelvic_cavity` (and name those groups in the text);
+    - the lacunar nodes list only the proximal deep inguinal node;
+    - the subaortic nodes list only `pelvic_cavity`.
+
+    Also unconfirmed: the lateral sacral nodes use `pelvis` for the pelvic wall, and the obturator nodes list only the bladder and `pelvic_cavity`. Default: keep as written.

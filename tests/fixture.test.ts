@@ -61,7 +61,7 @@ import { GENERIC_WORDS, loadSearcher, mergeSearchers } from "../src/content/sear
 import { DEMO_GRAPH_REGISTRY, FIXTURE_GRAPH_REGISTRY } from "./fixtures/systems/registry.content";
 import { DEMO_EDGES } from "./fixtures/systems/demo/edges";
 import { MUSCULOSKELETAL_EDGES } from "../src/systems/musculoskeletal/edges";
-import { edgeCounts } from "../src/graph/compile";
+import { compileGraph, edgeCounts } from "../src/graph/compile";
 import { compileContentGraph } from "../src/systems/registry.content";
 import { setIndex } from "../src/content/index";
 import { readIndexData } from "../scripts/lib/index-plugin";
@@ -69,6 +69,10 @@ import { registerSoftContent, resetSoftContent } from "../src/content/softConten
 import { resetAppGraph, tiers } from "../src/content/appGraph";
 import { relatedAt } from "../src/scene/isolation";
 import { panelModel, type SectionModel } from "../src/panel/model";
+import { allowsBrief, summaryLengthErrors, wordRanges } from "../src/content/entryLength";
+import { splitFrontMatter } from "../src/content/frontmatter";
+import { wordCount } from "../src/content/schema";
+import { widgetsContent } from "./fixtures/systems/demo/widgets/content";
 import { nodeMembers, isSoftNode } from "../src/tree/types";
 import { EDGE_TYPES, REGIONS, TREE_ROOTS, TREE_SYSTEMS, hasTier, tierWording, treeSystemOf, type LazyLayerId } from "../src/systems/registry";
 
@@ -91,7 +95,7 @@ describe("fixture registry", () => {
   });
 
   it("the Layers panel: its own group after the musculoskeletal one, with a group mode", () => {
-    expect(SYSTEMS.map((s) => s.id)).toEqual(["musculoskeletal", "organs", "demo"]);
+    expect(SYSTEMS.map((s) => s.id)).toEqual(["musculoskeletal", "organs", "lymphatic", "demo"]);
     expect(layersOfSystem(DEMO)).toEqual([W]);
     expect(layersOfSystem("musculoskeletal" as SystemId)).not.toContain(W);
     expect(layerLabel(W)).toBe("Widgets");
@@ -206,9 +210,10 @@ describe("fixture files and the content side", () => {
 
   it("the ID table: the real entries unchanged, then the 12 widgets from the fixture's idsFile", () => {
     const realIds = JSON.parse(readFileSync("content/soft-ids.json", "utf8")) as { id: string }[];
-    expect([...idFiles(fixtureRegistry).keys()]).toEqual(["content/soft-ids.json", "content/organ-ids.json", "tests/fixtures/systems/demo/widgets/ids.json"]);
-    // M16 CQ: the organs' rows follow the musculoskeletal ones.
+    expect([...idFiles(fixtureRegistry).keys()]).toEqual(["content/soft-ids.json", "content/organ-ids.json", "content/lymph-ids.json", "tests/fixtures/systems/demo/widgets/ids.json"]);
+    // M16 CQ: the organs' rows follow the musculoskeletal ones; M20 DS: then the lymphatic rows.
     realIds.push(...(JSON.parse(readFileSync("content/organ-ids.json", "utf8")) as { id: string }[]));
+    realIds.push(...(JSON.parse(readFileSync("content/lymph-ids.json", "utf8")) as { id: string }[]));
     const all = readLayerIds(fixtureRegistry);
     expect(all.slice(0, realIds.length)).toEqual(realIds);
     expect(all.slice(realIds.length).map((e) => e.id)).toEqual([...WIDGET_IDS]);
@@ -251,7 +256,7 @@ describe("the graph, tiers, panel and tree (M12 plan decision 14)", () => {
 
   it("its edge types are registered through its system, and only there", () => {
     // The systems' types, then the body regions' located_in (M13), which no content compiles.
-    expect(EDGE_TYPES.slice(-3, -1)).toEqual([...DEMO_EDGES]);
+    expect(EDGE_TYPES.slice(-1 - DEMO_EDGES.length, -1)).toEqual([...DEMO_EDGES]);
     expect([...FIXTURE_GRAPH_REGISTRY.types, REGIONS.edgeType]).toEqual(EDGE_TYPES);
     expect(DEMO_GRAPH_REGISTRY.types).toEqual([...DEMO_EDGES]);
   });
@@ -262,10 +267,32 @@ describe("the graph, tiers, panel and tree (M12 plan decision 14)", () => {
     expect(edgeCounts(g.edges, DEMO_EDGES)).toEqual([
       ["meshes_with", 3],
       ["drives", 7],
+      ["sits_in", 1],
     ]);
     // Written from the other end, a symmetric edge is the same edge.
     const twice = widgetGraph({ ...fm, widget_gear_2: { ...(fm.widget_gear_2 as object), meshesWith: ["widget_gear_1", "widget_gear_3"] } });
     expect(twice.edges.filter((e) => e.type === "meshes_with")).toEqual(g.edges.filter((e) => e.type === "meshes_with"));
+  });
+
+  it("region-target edges (M20 DT): a `toRegion` type may point at a body region key; no other type may", () => {
+    const g = widgetGraph(fm);
+    expect(g.edges.filter((e) => e.type === "sits_in")).toEqual([{ from: "widget_lever_1", type: "sits_in", to: "thigh_left" }]);
+    // A coarse region is a key too.
+    const coarse = widgetGraph({ ...fm, widget_lever_2: { ...(fm.widget_lever_2 as object), sitsIn: ["lower_limb_left"] } });
+    expect(coarse.errors).toEqual([]);
+    // An unknown key, a region named by a type without `toRegion`, and a region as the source all fail.
+    const bad = widgetGraph({
+      ...fm,
+      widget_lever_2: { ...(fm.widget_lever_2 as object), sitsIn: ["no_such_region"] },
+      widget_lever_3: { ...(fm.widget_lever_3 as object), drives: ["thigh_left"] },
+    });
+    expect(bad.errors).toEqual([
+      "content/widgets/widget_lever_2.md: sits_in widget_lever_2 → no_such_region: no_such_region not known",
+      "content/widgets/widget_lever_3.md: drives widget_lever_3 → thigh_left: thigh_left not known",
+    ]);
+    expect(compileGraph({ nodes: ["a"], regions: ["thigh_left"], types: DEMO_EDGES, sources: [{ where: "x", edges: [{ from: "thigh_left", type: "sits_in", to: "a" }] }] }).errors).toEqual([
+      "x: sits_in thigh_left → a: thigh_left not known",
+    ]);
   });
 
   it("the compiler rejects a bad endpoint and an unregistered type", () => {
@@ -280,6 +307,35 @@ describe("the graph, tiers, panel and tree (M12 plan decision 14)", () => {
     const files = readWidgetFiles();
     files.set("widget_lever_4", files.get("widget_lever_4")!.replace("drives: []", "drives: [not_a_widget]"));
     expect(() => compileWidgets(files)).toThrow(/widget_lever_4\.md: drives\.0/);
+  });
+
+  it("brief entries are generic (M20 DQ): the levers' pair of ranges, each file's entry, the matching range checked", () => {
+    const files = readWidgetFiles();
+    const check = (name: string, text: string) => {
+      const { data, body } = splitFrontMatter(text);
+      const k = (data as { kind: string }).kind;
+      return summaryLengthErrors(`${name}.md`, k, widgetsContent.kinds[k as keyof typeof widgetsContent.kinds].bodyWords, data as Record<string, unknown>, wordCount(body));
+    };
+    // Every widget file passes: the gears and springs on their one range, the levers on the range their entry names.
+    expect([...files].flatMap(([n, t]) => check(n, t))).toEqual([]);
+    expect(allowsBrief(widgetsContent.kinds.gear.bodyWords)).toBe(false);
+    expect(wordRanges(widgetsContent.kinds.lever.bodyWords)).toEqual({ full: { min: 1, max: 40 }, brief: { min: 1, max: 12 } });
+    const lever4 = files.get("widget_lever_4")!;
+    // Brief, its summary is held to the brief range; full, the same words pass.
+    const long = lever4.replace(/---\n([^-]+)$/, "---\nA lever that nothing drives and that meshes with nothing at all, ever.\n");
+    expect(check("widget_lever_4", long)).toEqual(["widget_lever_4.md: summary is 13 words (1 to 12 for lever, brief)"]);
+    expect(check("widget_lever_4", long.replace("entry: brief", "entry: full"))).toEqual([]);
+    // A pair-form kind's file must say which; a one-range kind's can't be brief; nothing else is an entry length.
+    expect(check("widget_lever_4", lever4.replace("entry: brief\n", ""))).toEqual(["widget_lever_4.md: declares no entry (full or brief); lever allows both"]);
+    const gear = files.get("widget_gear_1")!.replace("reviewed: false\n", "reviewed: false\nentry: brief\n");
+    expect(check("widget_gear_1", gear)).toEqual(["widget_gear_1.md: entry is brief, but gear has no brief entries"]);
+    expect(check("widget_lever_4", lever4.replace("entry: brief", "entry: short"))).toEqual(["widget_lever_4.md: entry is short; it must be full or brief"]);
+    // The schema takes `entry` on the levers only, and only the two values.
+    files.set("widget_lever_4", lever4.replace("entry: brief", "entry: short"));
+    expect(() => compileWidgets(files)).toThrow(/widget_lever_4\.md: entry/);
+    files.set("widget_lever_4", lever4);
+    files.set("widget_gear_1", gear);
+    expect(() => compileWidgets(files)).toThrow(/widget_gear_1\.md/);
   });
 
   describe("with the widgets in the ID index and their chunk loaded", () => {
@@ -354,6 +410,18 @@ describe("the graph, tiers, panel and tree (M12 plan decision 14)", () => {
       const lone = panelModel("widget_lever_4", { content: (l) => (l === W ? chunk : null), opposite: () => null })!;
       expect(lone.sections.map((s) => (s.render === "links" ? s.links : s.render === "grouped-links" ? s.groups!.flatMap((g) => g.links) : "text"))).toEqual(["text", [], []]);
       expect(lone.sections.map((s) => s.empty)).toEqual([undefined, "Meshes with nothing.", "Drives nothing and is driven by nothing."]);
+      // Brief entries (M20 DQ): the levers' full-only "Uses" list is shown for a full entry and for a brief one that lists
+      // uses; a brief entry that lists none drops it (the others are kept, as for every entry).
+      const uses = (id: string) => panelModel(id, { content: (l) => (l === W ? chunk : null), opposite: () => null })!.sections.find((s) => s.testId === "uses");
+      expect(uses("widget_lever_1")).toMatchObject({ render: "list", items: ["prying", "lifting"] });
+      expect(uses("widget_lever_3")).toMatchObject({ render: "list", items: ["tipping"] });
+      expect(uses("widget_lever_2")).toBeUndefined();
+      expect(lone.sections.map((s) => s.testId)).toEqual(["summary", "meshes", "drive"]);
+      // Unwritten, it isn't known to be brief: every section stays.
+      expect(panelModel("widget_lever_2", { content: () => null, opposite: () => null })!.sections.map((s) => s.testId)).toEqual(["summary", "meshes", "drive", "uses"]);
+      // M20 DT: a region-target link is labelled with the region's name and marked as a region (a click focuses it).
+      const sits = panelModel("widget_lever_1", { content: (l) => (l === W ? chunk : null), opposite: () => null })!.sections.find((s) => s.testId === "sits-in");
+      expect(sits).toMatchObject({ render: "links", links: [{ id: "thigh_left", label: "Thigh (left)", region: true }] });
       // Before its chunk has loaded: every section, unwritten.
       const early = panelModel("widget_gear_2", { content: () => null, opposite: () => null })!;
       expect(early.written).toBe(false);
@@ -373,7 +441,7 @@ describe("the graph, tiers, panel and tree (M12 plan decision 14)", () => {
     expect(nodeMembers(root)).toEqual([...WIDGET_IDS]);
     // The sidebar's roots: the real ones in their order, then this one (the fixture build appends its built root to the
     // real tree, `fixtureTree` in ./fixtures/systems/vite.ts; tests/e2e/fixture.spec.ts opens it).
-    expect(TREE_ROOTS.map((r) => r.key)).toEqual(["muscles", "ligaments", "cartilage", "organs", "membranes", W]);
+    expect(TREE_ROOTS.map((r) => r.key)).toEqual(["muscles", "ligaments", "cartilage", "organs", "membranes", "lymph_nodes", W]);
     expect(TREE_ROOTS.at(-1)).toEqual({ key: W, label: "Widgets", name: "All widgets", system: "demo" });
   });
 
@@ -381,6 +449,7 @@ describe("the graph, tiers, panel and tree (M12 plan decision 14)", () => {
     expect(TREE_SYSTEMS).toEqual([
       { id: "musculoskeletal", label: "Musculoskeletal", eager: true, chunk: "virtual:skeleton-tree-musculoskeletal" },
       { id: "organs", label: "Organs", eager: false, chunk: "virtual:skeleton-tree-organs" },
+      { id: "lymphatic", label: "Lymphatic", eager: false, chunk: "virtual:skeleton-tree-lymphatic" },
       { id: "demo", label: "Demo", eager: false, chunk: "virtual:skeleton-tree-demo" },
     ]);
     expect(treeSystemOf("widgets.gear.rear_train")).toBe("demo");
@@ -393,12 +462,13 @@ describe("the graph, tiers, panel and tree (M12 plan decision 14)", () => {
     const rows = sidebarRows(all);
     const tops = rows.filter((r) => r.level === 1);
     expect(tops.map((r) => [r.key, r.pos, r.size])).toEqual([
-      ["system:musculoskeletal", 1, 3],
-      ["system:organs", 2, 3],
-      ["system:demo", 3, 3],
+      ["system:musculoskeletal", 1, 4],
+      ["system:organs", 2, 4],
+      ["system:lymphatic", 3, 4],
+      ["system:demo", 4, 4],
     ]);
     // The demo's row holds the widgets' root alone, at level 2, before its chunk loads.
-    expect(rows.slice(rows.indexOf(tops[2]!) + 1).map((r) => [r.key, r.level, r.parent, r.pos, r.size, r.count])).toEqual([[W, 2, "system:demo", 1, 1, null]]);
+    expect(rows.slice(rows.indexOf(tops[3]!) + 1).map((r) => [r.key, r.level, r.parent, r.pos, r.size, r.count])).toEqual([[W, 2, "system:demo", 1, 1, null]]);
     expect([treeLoaded("demo"), treeLoaded("musculoskeletal")]).toEqual([false, false]);
     registerSoftTree({ roots: [widgetsTree(chunk)], sets: [] });
     expect([treeLoaded("demo"), treeLoaded("musculoskeletal")]).toEqual([true, false]);

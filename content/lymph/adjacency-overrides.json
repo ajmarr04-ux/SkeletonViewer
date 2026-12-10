@@ -1,0 +1,5 @@
+{
+ "$comment": "Hand overrides of the lymphatic structures' measured neighbours (SPEC-circulatory §7.1; as content/organs/adjacency-overrides.json). Each entry: {a, b, reason}; the reason is one line; at least one of a and b is a lymphatic structure. `npm run adjacency` applies them and fails on one that names an unknown ID or changes nothing. A missing expected neighbour goes to content/QUESTIONS.md, never here from memory.",
+ "add": [],
+ "remove": []
+}

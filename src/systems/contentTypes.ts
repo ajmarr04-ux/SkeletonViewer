@@ -4,6 +4,7 @@
 // layers' `content.ts` files import this; never the main chunk.
 
 import type { z } from "zod";
+import type { BodyWords } from "../content/entryLength";
 import type { Edge, GraphNode } from "../graph/types";
 import type { Patch } from "./types";
 
@@ -53,6 +54,8 @@ export type EntryCheck = {
   ref: (field: string, id: string) => string[];
   /** A joint of articulations.json or joints.json. */
   isJoint: (id: string) => boolean;
+  /** A body region key (fine or coarse), for a field whose edge type has `toRegion` (M20 DT). */
+  isRegion: (key: string) => boolean;
   /** Is the ID an eager-layer structure (those have landmarks)? */
   eager: (id: string) => boolean;
   /** The landmark IDs of an eager structure's content file; undefined when it has none. */
@@ -79,8 +82,12 @@ export type LayerCheck = {
 /** A kind's front matter schema and summary length (spec §4; M8 plan decision 5). */
 export type KindContent = {
   schema: z.ZodType;
-  /** Words in the summary (the body below the front matter). */
-  bodyWords: { readonly min: number; readonly max: number };
+  /**
+   * Words in the summary (the body below the front matter): one range, or (M20 DQ, SPEC-circulatory §6.1) a range
+   * per entry length, `{ full, brief }`; then each file declares `entry: full | brief` (its schema must allow the
+   * field) and is held to that range (`summaryLengthErrors`, `src/content/entryLength.ts`).
+   */
+  bodyWords: BodyWords;
   /** The edges one entry's front matter declares (spec §4.1; parsed by `schema` first). */
   edges?: (fm: never) => readonly Edge[];
   /** Cross-file checks of one entry (parsed by `schema` first), as error lines (M12 plan decision 13). */
@@ -145,11 +152,20 @@ export type SystemContent = {
 /**
  * `npm run adjacency` for one system (M17 plan decision 6). Every structure
  * with a mesh in a `sources` layer is measured against every structure with a
- * mesh in every layer, on the committed high-LOD models.
+ * mesh in every `targets` layer (default every layer), on the committed
+ * high-LOD models.
  */
 export type AdjacencySpec = {
   /** The layers whose structures are measured (layer IDs of this system). */
   sources: readonly string[];
+  /**
+   * The layers measured against (layer IDs of any system; default every
+   * registered layer). M20 DS: the organs name the layers they were measured
+   * against in M17, so registering a layer (the lymph nodes) doesn't change
+   * their edges; whether they measure against it is decided with that
+   * system's own adjacency (M20 DT).
+   */
+  targets?: readonly string[];
   /** The generated edge file, the report and the hand overrides (repository paths). */
   out: string;
   report: string;

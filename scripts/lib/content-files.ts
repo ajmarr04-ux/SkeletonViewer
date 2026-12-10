@@ -12,8 +12,8 @@ import type { Edge } from "../../src/graph/types";
 import { compileSoftLayer, withShipped, type SoftCompileDeps, type SoftLayerContent } from "../../src/content/softCompile";
 import type { SoftIdEntry } from "../../src/content/softValidate";
 import type { IdEntry } from "../../src/content/validate";
-import { EAGER_LAYER, EDGE_TYPES, edgeTypeShipLayers, LAZY_LAYERS, layerOfKind, panelEdgeTypes, type LazyLayerId } from "../../src/systems/registry";
-import { compileContentGraph, contentFolder, layerContent } from "../../src/systems/registry.content";
+import { EAGER_LAYER, EDGE_TYPES, edgeTypeShipLayers, LAZY_LAYERS, layerOfKind, panelEdgeTypes, REGIONS, type LazyLayerId } from "../../src/systems/registry";
+import { compileContentGraph, contentFolder, layerContent, regionKeysOf } from "../../src/systems/registry.content";
 import type { Patch } from "../../src/systems/types";
 import type { LayerContent } from "../../src/systems/contentTypes";
 import { colourHexes, resolveColours, type ColourRow, type ColourTable, type Resolved } from "../../src/content/structureColours";
@@ -101,7 +101,9 @@ export function makeOpposite(soft: SoftIdEntry[] = readSoftIds()): (id: string) 
     ...(readJson("content/articulations.json") as { joint: string }[]).map((a) => a.joint),
     ...(readJson("content/joints.json") as { id: string }[]).map((j) => j.id),
   ];
-  for (const j of joints) {
+  // Body region keys too (M20 DU: a lymph node drains `forearm_left`; its right twin drains `forearm_right`).
+  const regions = existsSync(join(root, REGIONS.volumesFile)) ? regionKeysOf(readJson(REGIONS.volumesFile)) : [];
+  for (const j of [...joints, ...regions]) {
     const m = /_(left|right)$/.exec(j);
     if (m) bySide.set(j, m[1]!);
   }

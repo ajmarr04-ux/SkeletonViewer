@@ -5,6 +5,7 @@
 // and kinds.
 
 import type { z } from "zod";
+import type { BodyWords } from "../content/entryLength";
 import { compileGraph, type CompiledGraph, type EdgeRule, type EdgeSource } from "../graph/compile";
 import type { Edge, EdgeTypeDescriptor, GraphNode } from "../graph/types";
 import type { EntryCheck, GraphContext, KindContent, LayerContent, SystemContent } from "./contentTypes";
@@ -13,10 +14,12 @@ import { bonesContent } from "./musculoskeletal/bones/content";
 import { cartilageContent } from "./musculoskeletal/cartilage/content";
 import { ligamentsContent } from "./musculoskeletal/ligaments/content";
 import { musclesContent } from "./musculoskeletal/muscles/content";
+import { lymphaticContent } from "./lymphatic/content";
+import { lymphNodesContent } from "./lymphatic/lymph_nodes/content";
 import { organsContent as organsSystemContent } from "./organs/content";
 import { membranesContent } from "./organs/membranes/content";
 import { organsContent } from "./organs/organs/content";
-import { DEPTH_LAYER, EDGE_TYPES, REGISTRY, type LayerId } from "./registry";
+import { DEPTH_LAYER, EDGE_TYPES, REGIONS, REGISTRY, type LayerId } from "./registry";
 import type { LayerDescriptor } from "./types";
 
 export const CONTENT_REGISTRY = {
@@ -26,6 +29,7 @@ export const CONTENT_REGISTRY = {
   muscles: musclesContent,
   organs: organsContent,
   membranes: membranesContent,
+  lymph_nodes: lymphNodesContent,
 } as const satisfies Record<LayerId, LayerContent>;
 
 export const layerContent = (layer: LayerId): LayerContent => CONTENT_REGISTRY[layer];
@@ -38,8 +42,8 @@ const KINDS = new Map<string, KindContent>(Object.values(CONTENT_REGISTRY).flatM
 /** The front matter schema for a kind, or null for a kind no layer has. */
 export const schemaForKind = <T = unknown>(kind: string): z.ZodType<T> | null => (KINDS.get(kind)?.schema as z.ZodType<T> | undefined) ?? null;
 
-/** The summary's length in words for a kind. */
-export const bodyWordsOf = (kind: string): { min: number; max: number } | undefined => KINDS.get(kind)?.bodyWords;
+/** The summary's length in words for a kind: one range, or a range per entry length (M20 DQ). */
+export const bodyWordsOf = (kind: string): BodyWords | undefined => KINDS.get(kind)?.bodyWords;
 
 /** A kind's cross-file check of one parsed entry (M12 plan decision 13), or undefined for a kind with none. */
 export const entryCheckOf = (kind: string): ((fm: unknown, ctx: EntryCheck) => readonly string[]) | undefined =>
@@ -51,7 +55,7 @@ export const DEPTH_FILE: string = layerContent(DEPTH_LAYER).depthFile!;
 // --- The relationship graph from the authoring files (M12 plan decision 1) ---
 
 /** Each system's authoring half, in system order. */
-export const SYSTEM_CONTENT: readonly SystemContent[] = [musculoskeletalContent, organsSystemContent];
+export const SYSTEM_CONTENT: readonly SystemContent[] = [musculoskeletalContent, organsSystemContent, lymphaticContent];
 
 /** The app's registry, as the graph compiler reads it. */
 export const CONTENT_REAL: ContentRegistry = { layers: REGISTRY, content: CONTENT_REGISTRY, systems: SYSTEM_CONTENT, types: EDGE_TYPES };
@@ -75,7 +79,19 @@ export type ContentGraphInput = {
   /** Every structure ID with its kind (the ID tables). */
   structures: readonly { id: string; kind: string }[];
   readJson: (rel: string) => unknown;
+  /**
+   * The body region keys a `toRegion` edge may point at (M20 DT). Left out,
+   * they are read from the regions descriptor's volumes file when a registered
+   * type has `toRegion` (fine and coarse keys).
+   */
+  regions?: readonly string[];
 };
+
+/** Every fine and coarse key of a `region-volumes.json` (none for a file that isn't there). */
+export function regionKeysOf(volumes: unknown): string[] {
+  const v = volumes as { regions?: { key: string }[]; coarse?: { key: string }[] } | null;
+  return [...(v?.regions ?? []), ...(v?.coarse ?? [])].map((r) => r.key);
+}
 
 /**
  * Compile the graph: the systems' sources, then every entry's extracted edges
@@ -102,5 +118,6 @@ export function compileContentGraph(input: ContentGraphInput, reg: ContentRegist
     ...reg.layers.flatMap((l) => (reg.content[l.id]?.rules ?? []).map((r) => ({ where: `${l.id} rule ${r.name}`, derive: (e: readonly Edge[]) => r(e, ctx) }))),
     ...reg.systems.flatMap((s) => (s.rules ?? []).map((r) => ({ where: `${s.id} rule ${r.name}`, derive: (e: readonly Edge[]) => r(e, ctx) }))),
   ];
-  return { ...compileGraph({ nodes: ctx.nodes, types: reg.types, sources, rules }), joints };
+  const regions = input.regions ?? (reg.types.some((t) => t.toRegion) ? regionKeysOf(input.readJson(REGIONS.volumesFile)) : []);
+  return { ...compileGraph({ nodes: ctx.nodes, regions, types: reg.types, sources, rules }), joints };
 }

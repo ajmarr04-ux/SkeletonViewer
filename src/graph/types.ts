@@ -31,6 +31,14 @@ export type EdgeTypeDescriptor = {
    * other system's or the main chunk, so that system's views and chunks don't change.
    */
   shipsWithOwnSystem?: true;
+  /**
+   * Its target may be a body region key (a fine or coarse region of
+   * `region-volumes.json`) as well as a structure (M20 DT, SPEC-circulatory
+   * §7.1: a lymph node "drains the upper limb"). Regions are graph nodes at
+   * run time (the `regions` chunk); a panel link to one focuses the region, and
+   * the tier views leave it out (it is in no layer).
+   */
+  toRegion?: true;
 };
 
 /** A graph node that isn't a structure (a joint): named so the endpoint check passes and a panel can show it. */

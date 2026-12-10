@@ -3,6 +3,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { formatLayers, parseLayers, type LayerModes } from "../src/state/url";
+import { wordRanges } from "../src/content/entryLength";
 import { CONTENT_REGISTRY, DEPTH_FILE, bodyWordsOf, schemaForKind } from "../src/systems/registry.content";
 import {
   DEBUG_CODES,
@@ -60,11 +61,12 @@ describe("registry", () => {
 
   // Session AU: the kind tables moved onto the kind descriptors. These pin M10's orders.
   it("kinds: counted in M10's order (teeth as bones); labels' focus order; the layers with parts", () => {
-    expect(COUNT_ORDER).toEqual(["bone", "muscle", "muscle_part", "ligament", "cartilage", "disc", "meniscus", "membrane", "organ", "organ_part", "gland", "duct"]);
+    expect(COUNT_ORDER).toEqual(["bone", "muscle", "muscle_part", "ligament", "cartilage", "disc", "meniscus", "membrane", "organ", "organ_part", "gland", "duct", "lymphoid_organ", "lymph_node"]);
     expect(countKind("tooth")).toBe("bone");
-    expect(LABEL_ORDER).toEqual(["muscles", "ligaments", "cartilage", "bones", "membranes", "organs"]);
-    // The organs' parts since M17 CX (a lung's lobes); the muscles stay the layer of attachments and antagonists.
-    expect(REGISTRY.filter((l) => hasNestedParts(l.id)).map((l) => l.id)).toEqual(["muscles", "organs"]);
+    expect(LABEL_ORDER).toEqual(["muscles", "ligaments", "cartilage", "bones", "membranes", "organs", "lymph_nodes"]);
+    // The organs' parts since M17 CX (a lung's lobes), the thymus's lobes since M20 DT; the muscles stay the layer of
+    // attachments and antagonists.
+    expect(REGISTRY.filter((l) => hasNestedParts(l.id)).map((l) => l.id)).toEqual(["muscles", "organs", "lymph_nodes"]);
     expect(NESTED_LAYER).toBe("muscles");
     for (const l of REGISTRY)
       for (const k of l.kinds)
@@ -100,8 +102,8 @@ describe("registry", () => {
       expect(Object.keys(c.kinds).sort(), l.id).toEqual(l.kinds.map((k) => k.id).sort());
       for (const k of l.kinds) {
         expect(schemaForKind(k.id), k.id).not.toBeNull();
-        const w = bodyWordsOf(k.id)!;
-        expect(w.min, k.id).toBeLessThan(w.max);
+        // One range, or a range per entry length (M20 DQ); each a real range.
+        for (const w of Object.values(wordRanges(bodyWordsOf(k.id)!))) expect(w.min, k.id).toBeLessThan(w.max);
       }
       // Only the depth layer has a depth table.
       expect("depthFile" in c, l.id).toBe(l.id === DEPTH_LAYER);

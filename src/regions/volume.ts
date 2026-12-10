@@ -55,17 +55,25 @@ export type CoarseSpec = { key: string; name: string; sides?: boolean };
 /**
  * A fine region. `admits` (SPEC-organs §5.2, M16 CP): the system IDs whose
  * structures membership may place in it; left out, it admits every system.
- * Read only by membership (`src/regions/membership.ts`); the volumes ignore it.
+ * `cavity` and `yieldsToCavity` (SPEC-circulatory §5.1, M20 DR): when a
+ * structure passes the share test in a cavity and in a region that yields to
+ * cavities (a wall, the back, a limb), both admitting its system, the cavity
+ * wins. Read only by membership (`src/regions/membership.ts`); the volumes
+ * ignore them and copy them through.
  */
-export type RegionSpec = { key: string; name: string; coarse: string; sides?: boolean; admits?: string[]; shapes: ShapeSpec[] };
-export type RegionsFile = { threshold: number; coarse: CoarseSpec[]; regions: RegionSpec[] };
+export type RegionSpec = { key: string; name: string; coarse: string; sides?: boolean; admits?: string[]; cavity?: true; yieldsToCavity?: true; shapes: ShapeSpec[] };
+/** `plannedSystems` (M20 DR): system IDs `admits` may name before they are registered (SPEC-circulatory §5's admits are set once, ahead of the systems); one that is registered must leave the list. */
+export type RegionsFile = { threshold: number; plannedSystems?: string[]; coarse: CoarseSpec[]; regions: RegionSpec[] };
+/** The precedence flags, copied from the spec to the expanded and resolved regions. */
+export type CavityFlags = { cavity?: true; yieldsToCavity?: true };
+const cavityFlags = (r: CavityFlags): CavityFlags => ({ ...(r.cavity ? { cavity: true as const } : {}), ...(r.yieldsToCavity ? { yieldsToCavity: true as const } : {}) });
 
 /** An oriented box: centre, three orthonormal axes, half extents along them. */
 export type OBox = { type: "box"; center: Vec3; axes: [Vec3, Vec3, Vec3]; half: Vec3 };
 export type Capsule = { type: "capsule"; a: Vec3; b: Vec3; radius: number };
 export type Shape = OBox | Capsule;
 
-export type ResolvedRegion = { key: string; name: string; coarse: string; side: Side | null; admits?: string[]; shapes: Shape[]; literal: boolean };
+export type ResolvedRegion = { key: string; name: string; coarse: string; side: Side | null; admits?: string[]; shapes: Shape[]; literal: boolean } & CavityFlags;
 export type ResolvedCoarse = { key: string; name: string; side: Side | null };
 export type RegionVolumes = {
   $comment: string;
@@ -393,7 +401,7 @@ function sideShape(s: ShapeSpec, side: Side): ShapeSpec {
 }
 
 /** A fine region with its sides and `eachSide` shapes expanded; `side` drives `medial`/`lateral` pads. */
-export type ExpandedRegion = { key: string; name: string; coarse: string; side: Side | null; admits?: string[]; shapes: { spec: ShapeSpec; side: Side | null }[] };
+export type ExpandedRegion = { key: string; name: string; coarse: string; side: Side | null; admits?: string[]; shapes: { spec: ShapeSpec; side: Side | null }[] } & CavityFlags;
 
 /** Expand `{side}` templates: sided regions into one region per side, `eachSide` shapes into two shapes. */
 export function expandRegions(file: RegionsFile): { coarse: ResolvedCoarse[]; regions: ExpandedRegion[] } {
@@ -412,7 +420,7 @@ export function expandRegions(file: RegionsFile): { coarse: ResolvedCoarse[]; re
         }
         return [{ spec: side ? sideShape(s, side) : s, side }];
       });
-      regions.push({ key: sub(r.key), name: sub(r.name), coarse: sub(r.coarse), side, ...(r.admits ? { admits: [...r.admits] } : {}), shapes });
+      regions.push({ key: sub(r.key), name: sub(r.name), coarse: sub(r.coarse), side, ...(r.admits ? { admits: [...r.admits] } : {}), ...cavityFlags(r), shapes });
     }
   }
   return { coarse, regions };
@@ -423,7 +431,9 @@ export function expandRegions(file: RegionsFile): { coarse: ResolvedCoarse[]; re
  * not an existing ID or group key), coarse parents, `{side}` use, the threshold,
  * a reason on every literal shape, anchors that name known structures with a mesh
  * (any layer's), and `admits` (on fine regions only: a non-empty list of known
- * system IDs, each once; checked when `systems` is given).
+ * system IDs, each once; checked when `systems` is given; a `plannedSystems`
+ * entry counts as known until it is registered), `cavity` and `yieldsToCavity`
+ * (fine regions only, `true`, never both).
  */
 export function checkRegionsFile(
   file: RegionsFile,
@@ -432,6 +442,7 @@ export function checkRegionsFile(
   systems?: ReadonlySet<string>,
 ): string[] {
   const errors: string[] = [];
+  const planned = new Set(file.plannedSystems ?? []);
   for (const c of file.coarse) if ("admits" in c) errors.push(`coarse ${c.key}: admits belongs on fine regions`);
   for (const r of file.regions) {
     if (r.admits === undefined) continue;
@@ -440,7 +451,20 @@ export function checkRegionsFile(
       continue;
     }
     if (new Set(r.admits).size !== r.admits.length) errors.push(`${r.key}: admits lists a system twice`);
-    if (systems) for (const s of r.admits) if (!systems.has(s)) errors.push(`${r.key}: admits unknown system ${s}`);
+    if (systems) for (const s of r.admits) if (!systems.has(s) && !planned.has(s)) errors.push(`${r.key}: admits unknown system ${s}`);
+  }
+  if (file.plannedSystems !== undefined) {
+    if (!Array.isArray(file.plannedSystems) || file.plannedSystems.length === 0) errors.push("plannedSystems must be a non-empty list of system IDs (leave it out when none is planned)");
+    else {
+      if (planned.size !== file.plannedSystems.length) errors.push("plannedSystems lists a system twice");
+      if (systems) for (const s of planned) if (systems.has(s)) errors.push(`plannedSystems: ${s} is registered now; take it out of the list`);
+      for (const s of planned) if (!file.regions.some((r) => r.admits?.includes(s))) errors.push(`plannedSystems: no region admits ${s}`);
+    }
+  }
+  for (const c of file.coarse) for (const f of ["cavity", "yieldsToCavity"] as const) if (f in c) errors.push(`coarse ${c.key}: ${f} belongs on fine regions`);
+  for (const r of file.regions) {
+    for (const f of ["cavity", "yieldsToCavity"] as const) if (f in r && r[f] !== true) errors.push(`${r.key}: ${f} must be true (leave it out otherwise)`);
+    if (r.cavity && r.yieldsToCavity) errors.push(`${r.key}: a cavity can't yield to cavities`);
   }
   if (!(file.threshold > 0 && file.threshold < 1)) errors.push(`threshold ${file.threshold} is not between 0 and 1`);
   for (const c of file.coarse) if (c.sides !== !!c.key.includes("{side}") && (c.sides || c.key.includes("{side}"))) errors.push(`coarse ${c.key}: sides and {side} disagree`);
@@ -508,7 +532,7 @@ export function resolveRegions(
         throw new Error(`${r.key}: ${(e as Error).message}`);
       }
     });
-    return { key: r.key, name: r.name, coarse: r.coarse, side: r.side, ...(r.admits ? { admits: r.admits } : {}), shapes, literal };
+    return { key: r.key, name: r.name, coarse: r.coarse, side: r.side, ...(r.admits ? { admits: r.admits } : {}), ...cavityFlags(r), shapes, literal };
   });
   return {
     $comment: "Generated by scripts/regions/volumes.ts from content/regions/regions.json (npm run regions:volumes). Do not edit.",

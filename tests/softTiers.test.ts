@@ -160,7 +160,7 @@ describe("layer filter (plan decision 3)", () => {
   });
   const MODES: LayerMode[] = ["on", "ghost", "off"];
   const COMBOS: LayerModes[] = [];
-  for (const b of MODES) for (const m of MODES) for (const l of MODES) for (const c of MODES) COMBOS.push({ bones: b, muscles: m, ligaments: l, cartilage: c, organs: "off", membranes: "off" });
+  for (const b of MODES) for (const m of MODES) for (const l of MODES) for (const c of MODES) COMBOS.push({ bones: b, muscles: m, ligaments: l, cartilage: c, organs: "off", membranes: "off", lymph_nodes: "off" });
 
   it("every addition comes from a layer that is On or Ghost; every related structure of those layers is in", () => {
     const samples = ["femur_left", "scapula_left", "triceps_brachii_left", "triceps_brachii_long_head_left", "anterior_cruciate_ligament_left", "medial_meniscus_left", "costal_cartilage_1_left"];
@@ -169,7 +169,7 @@ describe("layer filter (plan decision 3)", () => {
         for (const tier of [1, 2] as const) {
           const got = relatedAt(id, tier, m);
           for (const x of got) expect(m[layerOf(x)!], `${id} t${tier} ${x}`).not.toBe("off");
-          const all = relatedAt(id, tier, { bones: "on", muscles: "on", ligaments: "on", cartilage: "on", organs: "on", membranes: "on" });
+          const all = relatedAt(id, tier, { bones: "on", muscles: "on", ligaments: "on", cartilage: "on", organs: "on", membranes: "on", lymph_nodes: "on" });
           expect(new Set(got)).toEqual(new Set(all.filter((x) => m[layerOf(x)!] !== "off")));
         }
   });

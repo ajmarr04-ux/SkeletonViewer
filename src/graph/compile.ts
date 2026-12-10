@@ -19,6 +19,8 @@ export type EdgeRule = { where: string; derive: (edges: readonly Edge[]) => read
 export type CompileInput = {
   /** Every ID an edge may name: structures and the non-structure nodes (joints). */
   nodes: Iterable<string>;
+  /** Body region keys: the target of an edge whose type has `toRegion` may be one of them (M20 DT). */
+  regions?: Iterable<string>;
   types: readonly EdgeTypeDescriptor[];
   sources: readonly EdgeSource[];
   /** Run in order, each seeing every edge before it. */
@@ -40,6 +42,7 @@ export const edgeKey = (e: Edge): string => `${e.from}\u0000${e.type}\u0000${e.t
 export function compileGraph(input: CompileInput): CompiledGraph {
   const types = edgeTypeIndex(input.types);
   const nodes = new Set(input.nodes);
+  const regions = new Set(input.regions ?? []);
   const edges: Edge[] = [];
   const where: string[] = [];
   const seen = new Set<string>();
@@ -49,7 +52,7 @@ export function compileGraph(input: CompileInput): CompiledGraph {
     const t = types.edgeType(e.type);
     if (!t) return void errors.push(`${from}: edge type ${e.type} is not registered`);
     if (t.derived && !derived) return void errors.push(`${from}: ${e.type} is derived and can't be written by a file`);
-    const missing = [e.from, e.to].filter((x) => !nodes.has(x));
+    const missing = [e.from, e.to].filter((x) => !nodes.has(x) && !(x === e.to && t.toRegion && regions.has(x)));
     if (missing.length > 0) return void errors.push(`${from}: ${e.type} ${e.from} → ${e.to}: ${[...new Set(missing)].join(", ")} not known`);
     if (e.from === e.to) return void errors.push(`${from}: ${e.type} ${e.from} → itself`);
     const stored: Edge = t.symmetric && e.to < e.from ? { ...e, from: e.to, to: e.from } : e;
