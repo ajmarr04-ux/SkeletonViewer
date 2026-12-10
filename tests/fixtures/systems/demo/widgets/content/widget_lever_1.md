@@ -10,5 +10,6 @@ drives: []
 reviewed: false
 entry: full
 uses: [prying, lifting]
+sitsIn: [thigh_left]
 ---
 A lever driven by gear 1.

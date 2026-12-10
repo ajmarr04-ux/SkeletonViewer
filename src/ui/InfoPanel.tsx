@@ -765,6 +765,8 @@ function LinkButton({ link, detail, joint }: { link: PanelLink; detail?: string;
       type="button"
       className="link-button"
       data-testid={`link-${link.id}`}
+      data-region={link.region ? "" : undefined}
+      title={link.region ? "Focus this region" : undefined}
       onClick={(e) => {
         const held = hold.current?.held;
         hold.current = null;

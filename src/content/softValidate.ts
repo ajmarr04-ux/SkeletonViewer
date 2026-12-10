@@ -51,6 +51,8 @@ export type SoftContentInput = {
   opposite: (id: string) => string | null;
   /** content/QUESTIONS.md, for the synergistOverrides rule. */
   questions: string;
+  /** The body region keys (fine and coarse; M20 DT: a field may name a region). Left out: none. */
+  regions?: readonly string[];
 };
 export type SoftContentOptions = {
   /** Plan decision 10: missing files (and the rules that need them) are counted, not failed. */
@@ -108,6 +110,7 @@ export function validateSoftContent(input: SoftContentInput, opts: SoftContentOp
     for (const j of js.data) if (j.side === "right" && !js.data.some((x) => x.id === j.id.replace(/_right$/, "_left"))) errors.push(`joints.json ${j.id}: no left-side twin`);
   }
   const isJoint = (id: string) => pairJoints.has(id) || functionalJoints.has(id);
+  const regionKeys = new Set(input.regions ?? []);
 
   const mv = movementsSchema.safeParse(input.movements);
   const movements = new Set<string>();
@@ -179,6 +182,7 @@ export function validateSoftContent(input: SoftContentInput, opts: SoftContentOp
       known,
       ref: (field, id) => checkRef(where, field, id, entry),
       isJoint,
+      isRegion: (key) => regionKeys.has(key),
       eager: (id) => bones.has(id),
       landmarksOf: (id) => input.boneLandmarks.get(id),
       movements,

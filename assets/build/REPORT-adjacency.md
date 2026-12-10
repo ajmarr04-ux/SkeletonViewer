@@ -17,7 +17,6 @@ Shares below are the larger way's; distances are the nearest sample's.
 | Left kidney ↔ quadratus lumborum | `kidney_left` | `quadratus_lumborum_left` override | added by hand (override) |
 | Right kidney ↔ quadratus lumborum | `kidney_right` | `quadratus_lumborum_right` override | added by hand (override) |
 | Liver ↔ diaphragm | `liver` | `liver_segment_i` → `diaphragm` 13 %, 2 mm; `liver_segment_ii` → `diaphragm` 45 %, 0.01 mm; `liver_segment_iii` → `diaphragm` 10 %, 1.06 mm; `liver_segment_iv` → `diaphragm` 18 %, 0.03 mm; `liver_segment_v` → `diaphragm` 16 %, 1.77 mm; `liver_segment_vi` → `diaphragm` 22 %, 3.58 mm; `liver_segment_vii` → `diaphragm` 49 %, 0.02 mm; `liver_segment_viii` → `diaphragm` 50 %, 0.01 mm | found |
-| Stomach ↔ spleen | `stomach` | not measurable | absent: the spleen is lymphoid and isn't built yet (spec §6.3) (QUESTIONS 155) |
 | Thyroid ↔ trachea | `thyroid_gland` | `trachea` 15 %, 0.84 mm | found |
 
 ## Pairs per layer

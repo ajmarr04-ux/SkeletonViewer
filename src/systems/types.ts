@@ -222,7 +222,7 @@ export type PanelContext = {
   /** A structure's (or graph node's) name. */
   nameOf(id: string): string;
   /** A link to a structure, labelled under this one (side only when it differs). */
-  link(id: string): { id: string; label: string };
+  link(id: string): { id: string; label: string; region?: true };
   /** A landmark's written name on a structure (from that structure's layer content), if loaded. */
   landmarkName(structure: string, landmark: string): string | undefined;
   /** A graph node's name (a joint), else the ID in words. */

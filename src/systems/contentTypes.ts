@@ -54,6 +54,8 @@ export type EntryCheck = {
   ref: (field: string, id: string) => string[];
   /** A joint of articulations.json or joints.json. */
   isJoint: (id: string) => boolean;
+  /** A body region key (fine or coarse), for a field whose edge type has `toRegion` (M20 DT). */
+  isRegion: (key: string) => boolean;
   /** Is the ID an eager-layer structure (those have landmarks)? */
   eager: (id: string) => boolean;
   /** The landmark IDs of an eager structure's content file; undefined when it has none. */

@@ -64,8 +64,9 @@ describe("registry", () => {
     expect(COUNT_ORDER).toEqual(["bone", "muscle", "muscle_part", "ligament", "cartilage", "disc", "meniscus", "membrane", "organ", "organ_part", "gland", "duct", "lymphoid_organ", "lymph_node"]);
     expect(countKind("tooth")).toBe("bone");
     expect(LABEL_ORDER).toEqual(["muscles", "ligaments", "cartilage", "bones", "membranes", "organs", "lymph_nodes"]);
-    // The organs' parts since M17 CX (a lung's lobes); the muscles stay the layer of attachments and antagonists.
-    expect(REGISTRY.filter((l) => hasNestedParts(l.id)).map((l) => l.id)).toEqual(["muscles", "organs"]);
+    // The organs' parts since M17 CX (a lung's lobes), the thymus's lobes since M20 DT; the muscles stay the layer of
+    // attachments and antagonists.
+    expect(REGISTRY.filter((l) => hasNestedParts(l.id)).map((l) => l.id)).toEqual(["muscles", "organs", "lymph_nodes"]);
     expect(NESTED_LAYER).toBe("muscles");
     for (const l of REGISTRY)
       for (const k of l.kinds)

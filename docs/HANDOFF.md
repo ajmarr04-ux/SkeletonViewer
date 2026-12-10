@@ -1,22 +1,27 @@
-# Handoff: written 2026-12-10 at the end of M20 DS (goldens approved)
+# Handoff: written 2026-12-10 at the end of M20 DT (golden checkpoint)
 
 ## Next session
-DT (design): the lymphatic descriptors (layer, kinds, colour, tree, search, panels with the Inconstant badge), edge types (`part_of_lymphoid_organ`, `drains_lymph_from`, `lymph_adjacent_to`), region-target edges, tier rules, adjacency (stomach ↔ spleen) (`SPEC-circulatory.md` §3, §7.1–7.2, §9).
-Done when: colour-vision passes; adjacency finds stomach ↔ spleen (closes QUESTIONS 155); region-target edge test (plan `docs/PLAN-milestone-20.md`).
+First: if the user approved the DT goldens, write them (`npm run golden -- --write --force`) and run `npm run check`.
+Then DU (routine): the lymphatic content. The full entries first (the spleen, the thymus and its lobes, the tonsils: lymphoid organs, full only), then the `content-writer` pilot batch of lymph nodes (brief entries), checked in full, the brief fixed (`SPEC-circulatory.md` §6.2; plan `docs/PLAN-milestone-20.md`).
+Done when: `validate-content` passes; the pilot's tokens are recorded.
 
 ## State
-- DS done: the audit (`assets/audit/REPORT-lymph.md`), the mapping (`content/lymph-ids.json`, 164 IDs; `assets/mapping/lymph-to-id.json`), the build (`public/models/lymph-{high,low}.glb`, 69,902 and 24,920 triangles), the minimal registration (system `lymphatic`, layer `lymph_nodes`, code `y`, placeholder kinds, `contentPending: "M20 DU"`), `AdjacencySpec.targets`. See the plan's DS notes.
-- Goldens approved and written: 1,414 IDs; every difference was additive, and no existing ID's entry changed. `npm run check`: pass (1,096 tests).
-- QUESTIONS 161 answered (a): `content/regions/overrides.json` corrects 31 lymph structures (the thymus inherits the mediastinum).
-- QUESTIONS: 1–161; the next is 162. 160 (nested node sub-groups) is open, with its default.
-- Main chunk 507.9 kB (cap 519.7).
-- `deploy/pages.json`: `current` 20; `m19` frozen at `f269971`.
+- DT done (see the plan's DT notes):
+  - generic `toRegion` edges, tested on the fixture (`sits_in`);
+  - the lymphatic edge types, schemas, tiers, panels (Inconstant badge), search and tree;
+  - `adjacency-lymph.json` (851 pairs; spleen ↔ stomach found; QUESTIONS 155 closed).
+- `npm run check` passes except the six tests that read the goldens (golden tiers and panels, graphShip ×3, graphTiers). A dump showed only lymph IDs differ: 163 tiers and 164 panels entries. Fixture e2e: 14 passed; the app's layers and smoke e2e passed.
+- Main chunk 508.8 kB (cap 519.7).
+- QUESTIONS: 1–161, the next is 162. 160 is open, with its default.
 
 ## Waiting on the user
+- Approval of the new IDs' golden entries (tiers and panels for the lymph IDs; nothing else changes).
 - QUESTIONS 160 (default: separate IDs). Nothing is blocked on it.
 
 ## Things the next session must know
-- The goldens are rewritten again in DT/DV once the real kinds, tiers and panels replace the placeholders.
-- The lymph node kind (DT) uses `bodyWords: { full: { min: 40, max: 80 }, brief: { min: 12, max: 35 } }`, `entry: entryField` in its schema, and Functions marked `fullOnly`.
-- `lymph_adjacent_to` is the lymph nodes' own adjacency (sources: `lymph_nodes`). The organs' `targets` exclude it on purpose, so the organs' `adjacent_to` stays as it was; DT decides whether that holds.
-- The layer's file stem is `lymph` (no `_` allowed); every tool reads it through `fileStem`.
+- Content goes in `content/lymph/` (the layer's `folder`). Front matter:
+  - a node: `entry: brief|full`, `group` = the ID table's group, `drainsFrom` (structure IDs or body region keys, same side), `inconstant: true` only where the ID table has it;
+  - a lymphoid organ: `functions`, plus `parts`/`parent`/`partType` exactly as `content/lymph-ids.json`.
+- Remove `contentPending` from `src/systems/lymphatic/lymph_nodes/content.ts` once every file is written (DV).
+- Writing content changes the lymph IDs' panel goldens again (written in DV with the user's approval). Existing IDs' entries must not change.
+- The stomach doesn't list the spleen: `lymph_adjacent_to` ships only with the lymphatic system. Showing it from the organs is a planned golden change, not for M20.

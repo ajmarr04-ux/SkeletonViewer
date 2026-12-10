@@ -61,7 +61,7 @@ import { GENERIC_WORDS, loadSearcher, mergeSearchers } from "../src/content/sear
 import { DEMO_GRAPH_REGISTRY, FIXTURE_GRAPH_REGISTRY } from "./fixtures/systems/registry.content";
 import { DEMO_EDGES } from "./fixtures/systems/demo/edges";
 import { MUSCULOSKELETAL_EDGES } from "../src/systems/musculoskeletal/edges";
-import { edgeCounts } from "../src/graph/compile";
+import { compileGraph, edgeCounts } from "../src/graph/compile";
 import { compileContentGraph } from "../src/systems/registry.content";
 import { setIndex } from "../src/content/index";
 import { readIndexData } from "../scripts/lib/index-plugin";
@@ -256,7 +256,7 @@ describe("the graph, tiers, panel and tree (M12 plan decision 14)", () => {
 
   it("its edge types are registered through its system, and only there", () => {
     // The systems' types, then the body regions' located_in (M13), which no content compiles.
-    expect(EDGE_TYPES.slice(-3, -1)).toEqual([...DEMO_EDGES]);
+    expect(EDGE_TYPES.slice(-1 - DEMO_EDGES.length, -1)).toEqual([...DEMO_EDGES]);
     expect([...FIXTURE_GRAPH_REGISTRY.types, REGIONS.edgeType]).toEqual(EDGE_TYPES);
     expect(DEMO_GRAPH_REGISTRY.types).toEqual([...DEMO_EDGES]);
   });
@@ -267,10 +267,32 @@ describe("the graph, tiers, panel and tree (M12 plan decision 14)", () => {
     expect(edgeCounts(g.edges, DEMO_EDGES)).toEqual([
       ["meshes_with", 3],
       ["drives", 7],
+      ["sits_in", 1],
     ]);
     // Written from the other end, a symmetric edge is the same edge.
     const twice = widgetGraph({ ...fm, widget_gear_2: { ...(fm.widget_gear_2 as object), meshesWith: ["widget_gear_1", "widget_gear_3"] } });
     expect(twice.edges.filter((e) => e.type === "meshes_with")).toEqual(g.edges.filter((e) => e.type === "meshes_with"));
+  });
+
+  it("region-target edges (M20 DT): a `toRegion` type may point at a body region key; no other type may", () => {
+    const g = widgetGraph(fm);
+    expect(g.edges.filter((e) => e.type === "sits_in")).toEqual([{ from: "widget_lever_1", type: "sits_in", to: "thigh_left" }]);
+    // A coarse region is a key too.
+    const coarse = widgetGraph({ ...fm, widget_lever_2: { ...(fm.widget_lever_2 as object), sitsIn: ["lower_limb_left"] } });
+    expect(coarse.errors).toEqual([]);
+    // An unknown key, a region named by a type without `toRegion`, and a region as the source all fail.
+    const bad = widgetGraph({
+      ...fm,
+      widget_lever_2: { ...(fm.widget_lever_2 as object), sitsIn: ["no_such_region"] },
+      widget_lever_3: { ...(fm.widget_lever_3 as object), drives: ["thigh_left"] },
+    });
+    expect(bad.errors).toEqual([
+      "content/widgets/widget_lever_2.md: sits_in widget_lever_2 → no_such_region: no_such_region not known",
+      "content/widgets/widget_lever_3.md: drives widget_lever_3 → thigh_left: thigh_left not known",
+    ]);
+    expect(compileGraph({ nodes: ["a"], regions: ["thigh_left"], types: DEMO_EDGES, sources: [{ where: "x", edges: [{ from: "thigh_left", type: "sits_in", to: "a" }] }] }).errors).toEqual([
+      "x: sits_in thigh_left → a: thigh_left not known",
+    ]);
   });
 
   it("the compiler rejects a bad endpoint and an unregistered type", () => {
@@ -397,6 +419,9 @@ describe("the graph, tiers, panel and tree (M12 plan decision 14)", () => {
       expect(lone.sections.map((s) => s.testId)).toEqual(["summary", "meshes", "drive"]);
       // Unwritten, it isn't known to be brief: every section stays.
       expect(panelModel("widget_lever_2", { content: () => null, opposite: () => null })!.sections.map((s) => s.testId)).toEqual(["summary", "meshes", "drive", "uses"]);
+      // M20 DT: a region-target link is labelled with the region's name and marked as a region (a click focuses it).
+      const sits = panelModel("widget_lever_1", { content: (l) => (l === W ? chunk : null), opposite: () => null })!.sections.find((s) => s.testId === "sits-in");
+      expect(sits).toMatchObject({ render: "links", links: [{ id: "thigh_left", label: "Thigh (left)", region: true }] });
       // Before its chunk has loaded: every section, unwritten.
       const early = panelModel("widget_gear_2", { content: () => null, opposite: () => null })!;
       expect(early.written).toBe(false);

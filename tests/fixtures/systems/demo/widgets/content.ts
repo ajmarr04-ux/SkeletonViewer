@@ -25,14 +25,19 @@ const base = (kind: string) =>
     drives: z.array(widgetId),
     reviewed: z.boolean(),
   });
-/** The levers allow brief entries (M20 DQ): each file declares `entry`, and may list `uses` (a full-only panel section). */
-const schema = (kind: string) => (kind === "lever" ? base(kind).extend({ entry: entryField, uses: z.array(z.string()).optional() }) : base(kind));
+/**
+ * The levers allow brief entries (M20 DQ): each file declares `entry`, and may list `uses` (a full-only panel
+ * section). M20 DT: a lever may sit in body regions (`sitsIn`, region keys: a `toRegion` edge type).
+ */
+const schema = (kind: string) =>
+  kind === "lever" ? base(kind).extend({ entry: entryField, uses: z.array(z.string()).optional(), sitsIn: z.array(z.string()).optional() }) : base(kind);
 export type WidgetFm = z.infer<ReturnType<typeof base>>;
 
-/** `meshesWith` → `meshes_with` (symmetric), `drives` → `drives`, as written. */
-export const widgetEdges = (fm: WidgetFm): Edge[] => [
+/** `meshesWith` → `meshes_with` (symmetric), `drives` → `drives`, a lever's `sitsIn` → `sits_in` (region keys), as written. */
+export const widgetEdges = (fm: WidgetFm & { sitsIn?: readonly string[] }): Edge[] => [
   ...fm.meshesWith.map((to) => ({ from: fm.id, type: "meshes_with", to })),
   ...fm.drives.map((to) => ({ from: fm.id, type: "drives", to })),
+  ...(fm.sitsIn ?? []).map((to) => ({ from: fm.id, type: "sits_in", to })),
 ];
 
 const kind = (k: string) => ({ schema: schema(k), bodyWords: { min: 1, max: 40 }, edges: widgetEdges });

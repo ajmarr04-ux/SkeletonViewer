@@ -15,13 +15,14 @@ import { encodeEdges } from "../../../../../src/graph/codec";
 import { shipEdges } from "../../../../../src/graph/ship";
 import type { CompiledGraph } from "../../../../../src/graph/compile";
 import { EAGER_LAYER, type LazyLayerId } from "../../../../../src/systems/registry";
-import { compileContentGraph } from "../../../../../src/systems/registry.content";
+import { compileContentGraph, regionKeysOf } from "../../../../../src/systems/registry.content";
 import { buildSoftTrees } from "../../../../../src/tree/build";
 import type { TreeEntry } from "../../../../../src/tree/leaves";
 import type { SoftTreeNode } from "../../../../../src/tree/types";
 import { DEMO_GRAPH_REGISTRY } from "../../registry.content";
 import { WIDGETS_DIR, widgetsContent } from "./content";
 import ids from "./ids.json" with { type: "json" };
+import volumes from "../../../../../assets/build/region-volumes.json" with { type: "json" };
 import { widgets } from "./layer";
 
 const root = join(import.meta.dirname, "../../../../..");
@@ -44,7 +45,8 @@ export function readWidgetFiles(): Map<string, string> {
 }
 
 /** The demo graph over some widgets' front matter (by ID). */
-export const widgetGraph = (fm: Readonly<Record<string, unknown>>): CompiledGraph => compileContentGraph({ fm, structures, readJson: noJson }, DEMO_GRAPH_REGISTRY);
+export const widgetGraph = (fm: Readonly<Record<string, unknown>>): CompiledGraph =>
+  compileContentGraph({ fm, structures, readJson: noJson, regions: regionKeysOf(volumes) }, DEMO_GRAPH_REGISTRY);
 
 /** The layer's content chunk: its entries and the edges it ships (all of them: every edge is between widgets). Throws on a refused edge. */
 export function compileWidgets(files: Map<string, string> = readWidgetFiles()): SoftLayerContent {

@@ -19,7 +19,7 @@ import { lymphNodesContent } from "./lymphatic/lymph_nodes/content";
 import { organsContent as organsSystemContent } from "./organs/content";
 import { membranesContent } from "./organs/membranes/content";
 import { organsContent } from "./organs/organs/content";
-import { DEPTH_LAYER, EDGE_TYPES, REGISTRY, type LayerId } from "./registry";
+import { DEPTH_LAYER, EDGE_TYPES, REGIONS, REGISTRY, type LayerId } from "./registry";
 import type { LayerDescriptor } from "./types";
 
 export const CONTENT_REGISTRY = {
@@ -79,7 +79,19 @@ export type ContentGraphInput = {
   /** Every structure ID with its kind (the ID tables). */
   structures: readonly { id: string; kind: string }[];
   readJson: (rel: string) => unknown;
+  /**
+   * The body region keys a `toRegion` edge may point at (M20 DT). Left out,
+   * they are read from the regions descriptor's volumes file when a registered
+   * type has `toRegion` (fine and coarse keys).
+   */
+  regions?: readonly string[];
 };
+
+/** Every fine and coarse key of a `region-volumes.json` (none for a file that isn't there). */
+export function regionKeysOf(volumes: unknown): string[] {
+  const v = volumes as { regions?: { key: string }[]; coarse?: { key: string }[] } | null;
+  return [...(v?.regions ?? []), ...(v?.coarse ?? [])].map((r) => r.key);
+}
 
 /**
  * Compile the graph: the systems' sources, then every entry's extracted edges
@@ -106,5 +118,6 @@ export function compileContentGraph(input: ContentGraphInput, reg: ContentRegist
     ...reg.layers.flatMap((l) => (reg.content[l.id]?.rules ?? []).map((r) => ({ where: `${l.id} rule ${r.name}`, derive: (e: readonly Edge[]) => r(e, ctx) }))),
     ...reg.systems.flatMap((s) => (s.rules ?? []).map((r) => ({ where: `${s.id} rule ${r.name}`, derive: (e: readonly Edge[]) => r(e, ctx) }))),
   ];
-  return { ...compileGraph({ nodes: ctx.nodes, types: reg.types, sources, rules }), joints };
+  const regions = input.regions ?? (reg.types.some((t) => t.toRegion) ? regionKeysOf(input.readJson(REGIONS.volumesFile)) : []);
+  return { ...compileGraph({ nodes: ctx.nodes, regions, types: reg.types, sources, rules }), joints };
 }

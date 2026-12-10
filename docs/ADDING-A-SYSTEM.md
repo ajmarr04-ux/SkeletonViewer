@@ -16,8 +16,8 @@ What to write for a new body system (vessels, nerves, lymphoid…), in order. Ea
 
 ## Descriptors
 
-3. **Edge types** (`src/systems/<system>/edges.ts`): `id`, `label`, `inverse`, `symmetric`, `derived`. IDs are new; never reuse another system's. A computed type that reaches other systems' structures (an organ lying against a bone) sets `shipsWithOwnSystem`, so it ships only in the new system's lazy chunks and never grows the main chunk or the other systems' chunks.
-   - Fixture: `tests/fixtures/systems/demo/edges.ts` (one symmetric type, one directed with an inverse label).
+3. **Edge types** (`src/systems/<system>/edges.ts`): `id`, `label`, `inverse`, `symmetric`, `derived`. IDs are new; never reuse another system's. A computed type that reaches other systems' structures (an organ lying against a bone) sets `shipsWithOwnSystem`, so it ships only in the new system's lazy chunks and never grows the main chunk or the other systems' chunks. A type whose target may be a body region (a lymph node draining the upper limb) sets `toRegion`: the region key is checked against the volumes, its panel link focuses the region, and tier views leave it out; the kind's `validate` checks the target with `ctx.isRegion`.
+   - Fixture: `tests/fixtures/systems/demo/edges.ts` (one symmetric type, one directed with an inverse label, one `toRegion`: the levers' `sits_in`).
    - Copy: `src/systems/organs/edges.ts` (five authored types and `adjacent_to`).
 
 4. **The system** (`src/systems/<system>/system.ts`): `id`, `label`, `edgeTypes`, `presets`. A preset sets layer modes; it may name another system's layers as context (Ghost), isolate a tree `group`, focus a body `region` and set a `section` (locked to the region). It is announced as one message and pressed only while all of it holds. A preset with none of these leaves the isolation as it is (QUESTIONS 159).
@@ -27,7 +27,8 @@ What to write for a new body system (vessels, nerves, lymphoid…), in order. Ea
 5. **Each layer's runtime half** (`src/systems/<system>/<layer>/layer.ts`): `id`, `system`, a new one-letter `code` (never reused), `label`, `ghostOrder`, `colour`, `models` (`file`, `eager: false`, `chunking`; a file stem can't contain `_`, so a layer ID like `lymph_nodes` takes a shorter stem, `lymph`, and every tool reads it through `fileStem`), `contentChunk`, `defaultSetting: "off"`, `tree`, and `kinds`, each with `noun`, `labelPriority`, `searchFields`, `tiers` (tier rules over the edge types), `panel` (sections) and `chrome`. Data and small pure functions only: this file is in the main chunk.
    - **Nouns** count structures in announcements, and kinds with the same noun are counted together; make each new noun distinct ("organ part" beside "muscle part": M19 DK).
    - **Parts:** a kind drawn as its parts gets `parentOf` (`childKind`, `maxParts`) for nested selection; its `chrome.noModelNote` is left out for such a parent. `partTypes` are one list across every system today (`PART_TYPES` in `src/systems/registry.ts`), so a new part type's ID must not repeat another's.
-   - **Tiers:** `follow` steps may be `transitive` (a duct's branching line up and its tree down) and may start `from` self, self+parts or the previous step.
+   - **Badges from front matter:** `chrome.badges` sees `ctx.record`, the written entry, so a flag the index doesn't carry (the lymph nodes' Inconstant) comes from the front matter, which `validate` holds equal to the ID table.
+   - **Tiers:** a forward `follow` step names the edge type's ID, a backward one its inverse label. A result that includes an organ brings its drawn parts. `follow` steps may be `transitive` (a duct's branching line up and its tree down) and may start `from` self, self+parts or the previous step.
    - **Panel:** `links` sections may be `groupBy: "layer"` (one heading per layer: "Lies against"); `list` sections may carry `labels` for their values.
    - **Tree:** `byField` builds the tree from an ID table field (the organ systems from `group`), with `sets` for named synonym sets (`<layer>.sets.<name>`).
    - Fixture: `tests/fixtures/systems/demo/widgets/layer.ts`.

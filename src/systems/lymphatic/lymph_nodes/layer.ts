@@ -1,22 +1,14 @@
 // The lymphatic layer (SPEC-circulatory.md §3): the lymph nodes, the spleen, the
-// thymus and the palatine tonsils of collection 6. Registered minimally in M20 DS
-// (placeholder kinds); the real kinds, tiers and panels are DT's.
+// thymus and the palatine tonsils of collection 6. Registered in M20 DS; the
+// real kinds since DT: tier rules (spec §7.2), panels (the Inconstant badge),
+// the tree by the ID table's group, search.
 import { defineLayer } from "../../types";
-import { placeholderKind } from "../placeholder";
+import { LYMPH_GROUP_LIST, LYMPH_PART_TYPE_LIST } from "../groups";
+import { LYMPH_NODE_SECTIONS, LYMPHOID_ORGAN_SECTIONS, lymphChrome } from "../panel";
+import { LYMPH_SEARCH } from "../search";
+import { LYMPH_NODE_TIERS, LYMPHOID_ORGAN_TIERS } from "../tiers";
 
 const LABEL = "Lymphatic";
-
-/** The ID table's `group` (src/systems/lymphatic/mapping/generate_lymph_ids.py), in tree order. */
-const GROUPS = [
-  { value: "lymphoid_organs", label: "Lymphoid organs", name: "Lymphoid organs" },
-  { value: "head", label: "Head", name: "Lymph nodes of the head" },
-  { value: "neck", label: "Neck", name: "Lymph nodes of the neck" },
-  { value: "thorax", label: "Thorax", name: "Thoracic lymph nodes" },
-  { value: "upper_limb", label: "Upper limb", name: "Lymph nodes of the upper limb" },
-  { value: "abdomen", label: "Abdomen", name: "Abdominal lymph nodes" },
-  { value: "pelvis", label: "Pelvis", name: "Pelvic lymph nodes" },
-  { value: "lower_limb", label: "Lower limb", name: "Lymph nodes of the lower limb" },
-] as const;
 
 export const lymphNodes = defineLayer({
   id: "lymph_nodes",
@@ -34,15 +26,37 @@ export const lymphNodes = defineLayer({
   },
   contentChunk: "virtual:skeleton-soft-content-lymph_nodes",
   defaultSetting: "off",
+  // Group → structure → lobes: the ID table's `group` (head, neck, thorax… and the lymphoid organs). Every row has
+  // one, so there's no `other` node.
   tree: {
     builder: "byField",
     root: { label: LABEL, name: "All lymphatic structures", order: 5 },
     field: "group",
-    values: GROUPS,
+    values: LYMPH_GROUP_LIST,
   },
   // Labels: after the organs (labelPriority 8–11); the many small nodes last.
   kinds: [
-    placeholderKind("lymphoid_organ", "Lymphoid organ", { one: "lymphoid organ", many: "lymphoid organs" }, 12, LABEL),
-    placeholderKind("lymph_node", "Lymph node", { one: "lymph node", many: "lymph nodes" }, 13, LABEL),
+    {
+      id: "lymphoid_organ",
+      label: "Lymphoid organ",
+      noun: { one: "lymphoid organ", many: "lymphoid organs" },
+      labelPriority: 12,
+      searchFields: LYMPH_SEARCH,
+      // The thymus is drawn as its two lobes (spec §3), which are lymphoid organs too (`partType: lobe`).
+      parentOf: { childKind: "lymphoid_organ", selection: "nested", maxParts: 2, via: { type: "part_of_lymphoid_organ" } },
+      tiers: LYMPHOID_ORGAN_TIERS,
+      panel: LYMPHOID_ORGAN_SECTIONS,
+      chrome: lymphChrome("Lymphoid organ", LABEL, LYMPH_PART_TYPE_LIST),
+    },
+    {
+      id: "lymph_node",
+      label: "Lymph node",
+      noun: { one: "lymph node", many: "lymph nodes" },
+      labelPriority: 13,
+      searchFields: LYMPH_SEARCH,
+      tiers: LYMPH_NODE_TIERS,
+      panel: LYMPH_NODE_SECTIONS,
+      chrome: lymphChrome("Lymph node", LABEL),
+    },
   ],
 });

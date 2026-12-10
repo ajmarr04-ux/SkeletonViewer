@@ -40,7 +40,12 @@ const PANEL = [
 ] as const satisfies readonly PanelSection[];
 
 /** The levers' panel (M20 DQ): the same, plus a full-only "Uses" list that a brief entry drops unless it lists some. */
-const LEVER_PANEL = [...PANEL, { title: "Uses", testId: "uses", render: "list", field: "uses", fullOnly: true, empty: "No uses listed." }] as const satisfies readonly PanelSection[];
+const LEVER_PANEL = [
+  ...PANEL,
+  { title: "Uses", testId: "uses", render: "list", field: "uses", fullOnly: true, empty: "No uses listed." },
+  // M20 DT: region-target links (a body region focuses on click).
+  { title: "Sits in", testId: "sits-in", render: "links", edges: "sits_in", omitEmpty: true },
+] as const satisfies readonly PanelSection[];
 
 const chrome = (label: string): PanelChrome => ({
   typeLine: () => label,
