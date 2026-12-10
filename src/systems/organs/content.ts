@@ -15,6 +15,8 @@ const ribs = (side: "left" | "right") => Array.from({ length: 12 }, (_, i) => `r
 
 const ADJACENCY = {
     sources: ["organs", "membranes"],
+    // M20 DS: the layers measured in M17; the lymph nodes' neighbours are M20 DT's.
+    targets: ["bones", "muscles", "ligaments", "cartilage", "organs", "membranes"],
     out: "assets/build/adjacency-organs.json",
     report: "assets/build/REPORT-adjacency.md",
     overrides: "content/organs/adjacency-overrides.json",

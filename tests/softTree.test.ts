@@ -167,22 +167,23 @@ describe("soft groups, registered", () => {
     expect(treeKey(rows2, opened, "triceps_brachii_left", "ArrowLeft")).toEqual({ kind: "close", key: "triceps_brachii_left" });
     expect(treeKey(rows2, opened, "triceps_brachii_long_head_left", "ArrowLeft")).toEqual({ kind: "focus", key: "triceps_brachii_left" });
     expect(rows2.find((r) => r.key === "muscles")!.count).toBe(nodeMembers(tree.roots[0]!).length);
-    expect(SOFT_ROOT_KEYS).toEqual(["muscles", "ligaments", "cartilage", "organs", "membranes"]);
+    expect(SOFT_ROOT_KEYS).toEqual(["muscles", "ligaments", "cartilage", "organs", "membranes", "lymph_nodes"]);
   });
   it("sidebar rows (M14 plan decision 6): one system row, the same forest one level down", () => {
     const [ms] = TREE_SYSTEMS;
-    // M16 CQ: the organs system's row follows, with its own chunk.
-    expect(TREE_SYSTEMS.map((s) => [s.label, s.eager])).toEqual([["Musculoskeletal", true], ["Organs", false]]);
+    // M16 CQ: the organs system's row follows, with its own chunk; M20 DS: then the lymphatic system's.
+    expect(TREE_SYSTEMS.map((s) => [s.label, s.eager])).toEqual([["Musculoskeletal", true], ["Organs", false], ["Lymphatic", false]]);
     expect(ms).toMatchObject({ label: "Musculoskeletal", eager: true, chunk: `virtual:skeleton-tree-${ms!.id}` });
     const sys = systemRowKey(ms!.id);
     const open = new Set([sys, ...TOP_KEYS, "muscles", "muscles.upper_limb", "muscles.upper_limb.arm", "muscles.upper_limb.arm.arm_posterior", "triceps_brachii_left"]);
     const forest = visibleRows(open);
     const rows = sidebarRows(open);
-    expect(rows[0]).toEqual({ key: sys, kind: "system", label: "Musculoskeletal", level: 1, parent: null, pos: 1, size: 2, count: null });
+    expect(rows[0]).toEqual({ key: sys, kind: "system", label: "Musculoskeletal", level: 1, parent: null, pos: 1, size: 3, count: null });
     // M16 CQ: the organs system's row follows the musculoskeletal forest, its roots under it.
     const next = rows.findIndex((r, i) => i > 0 && r.kind === "system");
-    expect(rows[next]).toMatchObject({ kind: "system", label: "Organs", level: 1, pos: 2, size: 2 });
-    expect(rows.slice(next + 1)).toEqual([]); // collapsed: its roots show when it opens
+    expect(rows[next]).toMatchObject({ kind: "system", label: "Organs", level: 1, pos: 2, size: 3 });
+    // M20 DS: collapsed, its roots show when it opens; the lymphatic system's row is last.
+    expect(rows.slice(next + 1)).toEqual([{ key: systemRowKey("lymphatic"), kind: "system", label: "Lymphatic", level: 1, parent: null, pos: 3, size: 3, count: null }]);
     const msRows = rows.slice(1, next);
     expect(msRows.map((r) => r.key)).toEqual(forest.slice(0, msRows.length).map((r) => r.key));
     // Under its system row a top row counts its own system's siblings (6), not the whole forest's (8).
@@ -196,7 +197,7 @@ describe("soft groups, registered", () => {
     expect(treeKey(rows, new Set(), "ligaments", "ArrowLeft")).toEqual({ kind: "focus", key: sys });
     expect(treeKey(rows, open, sys, "ArrowLeft")).toEqual({ kind: "close", key: sys });
     // Collapsed: the system rows alone.
-    expect(sidebarRows(new Set(TOP_KEYS)).map((r) => r.key)).toEqual([sys, systemRowKey(TREE_SYSTEMS[1]!.id)]);
+    expect(sidebarRows(new Set(TOP_KEYS)).map((r) => r.key)).toEqual([sys, systemRowKey(TREE_SYSTEMS[1]!.id), systemRowKey(TREE_SYSTEMS[2]!.id)]);
     // Each chunk holds its own system's lazy roots and sets (M16 CQ: two systems).
     expect(systemTree(ms!.id, tree)).toEqual({ roots: tree.roots.slice(0, 3), sets: tree.sets.filter((s) => s.root === "muscles") });
     expect(systemTree(TREE_SYSTEMS[1]!.id, tree).roots.map((r) => r.key)).toEqual(["organs", "membranes"]);

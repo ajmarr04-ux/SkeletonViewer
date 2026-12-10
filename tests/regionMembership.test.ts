@@ -333,10 +333,14 @@ describe("cavity precedence on the real data (M20 DR)", () => {
   it("every region but the perineum admits the lymphatic and cardiovascular systems", () => {
     for (const s of ["lymphatic", "cardiovascular"]) expect(regions.filter((r) => !admitsSystem(r, s)).map((r) => r.key), s).toEqual(["perineum"]);
   });
-  it("changes no existing structure: recomputed from the stored shares, with and without precedence, the same regions", () => {
+  // A system no cavity and no yielding region both admit (the musculoskeletal and organs systems) can't be touched by the rule.
+  const both = (s: string) => regions.some((r) => r.cavity && admitsSystem(r, s)) && regions.some((r) => r.yieldsToCavity && admitsSystem(r, s));
+  it("changes no structure of a system it can't touch (every M19 structure): recomputed from the stored shares, with and without precedence, the same regions", () => {
+    expect(["musculoskeletal", "organs"].map(both)).toEqual([false, false]);
+    expect(both("lymphatic")).toBe(true);
     let applied = 0;
     for (const [id, m] of Object.entries(real.structures)) {
-      if (!m.shares) continue;
+      if (!m.shares || both(systemOf.get(id)!)) continue;
       const shares = keys.map((k) => m.shares![k] ?? 0);
       const admitted = admittedMask(regions, systemOf.get(id)!);
       const without = memberIndices(shares, real.threshold, admitted);
@@ -389,7 +393,8 @@ describe("the shipped index (main chunk)", () => {
   it("whole-layer totals are the build manifests' (the governor's estimate, decision 10)", () => {
     const sum = LAYER_IDS.reduce((s, l) => s + regionTriangles(l, "high", null), 0);
     // The musculoskeletal 1,499,634 / 449,623 plus the organs and membranes (M16 CQ).
-    expect(sum).toBe(1_499_634 + 249_974 + 60_000);
-    expect(LAYER_IDS.reduce((s, l) => s + regionTriangles(l, "low", null), 0)).toBe(449_623 + 75_230 + 17_996);
+    // M20 DS: the lymph nodes (69,902 / 24,920).
+    expect(sum).toBe(1_499_634 + 249_974 + 60_000 + 69_902);
+    expect(LAYER_IDS.reduce((s, l) => s + regionTriangles(l, "low", null), 0)).toBe(449_623 + 75_230 + 17_996 + 24_920);
   });
 });

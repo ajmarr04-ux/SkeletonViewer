@@ -293,3 +293,20 @@ Drafting notes, no answer needed unless one reads wrong: every file is `reviewed
 ## Lymphatic: mapping (Milestone 20, session DS)
 
 160. **Two node sub-groups filed under a group's own mesh: separate IDs, no part relation.** The source parents the supratrochlear nodes to the cubital nodes' mesh, and the anterior inferior jugular nodes to the inferior deep lateral cervical nodes' mesh (each side). In Terminologia Anatomica both are subsets of their parent group, but their blobs are separate (8–50 mm from the parent's surface, boxes apart: `assets/audit/REPORT-lymph.md` §5). **Default:** each is its own `lymph_node` ID (`supratrochlear_nodes_{side}`, `anterior_inferior_jugular_nodes_{side}`), as the source has them (SPEC-circulatory §3: one ID per node group), with no part edge; the parent group's ID names only its own blobs. The alternative, if wanted: make the parent a group with the child as a part (a `parentOf` on the lymph node kind), which the spec doesn't plan.
+
+161. **Lymph nodes placed in the wrong body region by the region boxes.** `npm run regions` places each lymph structure by its vertices, with cavity precedence (M20 DR). The pleural cavities' and thoracic wall's boxes are wider than the pleurae, and the thymus and several node groups land in the wrong region (`assets/build/located-in.json`). The affected structures:
+    - The thymus's left lobe is in `pleural_cavity_left`, its right lobe in `thoracic_wall`, and neither is in the mediastinum.
+    - The anterior and apical axillary, infraclavicular, interpectoral and parasternal nodes are in a pleural cavity only.
+    - The supraclavicular, inferior deep lateral cervical and anterior inferior jugular nodes are in `anterior_neck` plus a pleural cavity.
+    - The brachiocephalic and prepericardial nodes are in `anterior_neck` plus `pleural_cavity_right`, and the lateral pericardial nodes in `pleural_cavity_right`, not the mediastinum.
+    - The right intercostal nodes are in `pleural_cavity_right`, the left ones in `thoracic_wall` and `back_thoracic`.
+    - The superior diaphragmatic nodes are in `abdominal_cavity_upper`, the inferior diaphragmatic nodes in `thoracic_wall` and `abdominal_wall`.
+    - The retrocaecal nodes reach `hip_gluteal_right`.
+    - The spleen is in `abdominal_cavity_upper` and `retroperitoneum`.
+
+    BL's policy allows overrides (`content/regions/overrides.json`) for bones only. Options:
+    - (a) Extend the override policy to lymph structures, with one reason per entry. This changes only the new IDs' entries.
+    - (b) Refit the thoracic volumes (`content/regions/regions.json`). This also moves organs, a golden change for existing IDs.
+    - (c) Accept the placements for now and revisit them with the region-target edges in DT.
+
+    Default until answered: (c).

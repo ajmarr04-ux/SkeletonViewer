@@ -66,7 +66,7 @@ The third system, lymphatic, small on purpose: it proves the platform takes a th
 | (spec) | — | `SPEC-circulatory.md` added; this plan's lymphatic sessions | none | the user's spec | spec in the repo; sessions below | **Done** (2026-12-09) |
 | DQ | design | Generic brief entries (§6.1): the `bodyWords` pair, `entry` in front matter, the panel and validation, tested on the fixture | none | §6.1 | tests pass; existing kinds and goldens unchanged | **Done** (2026-12-09). See DQ notes |
 | DR | design | Generic cavity precedence (§5.1) and the new `admits` (every region but `perineum`); `cavity: true` on the 7 cavities | none | §5 | `golden/regions.json` unchanged; precedence tested | **Done** (2026-12-10). See DR notes |
-| DS | design | Lymphatic audit and mapping (`generate_lymph_ids.py` → `content/lymph-ids.json`, `assets/mapping/lymph-to-id.json`), `build.json`, the build (§4.1) | none | §3, §4.1, HANDOVER §6 | 164 meshes mapped, every exclusion with a reason; models under budget; `check-models` passes | Not started |
+| DS | design | Lymphatic audit and mapping (`generate_lymph_ids.py` → `content/lymph-ids.json`, `assets/mapping/lymph-to-id.json`), `build.json`, the build (§4.1) | none | §3, §4.1, HANDOVER §6 | 164 meshes mapped, every exclusion with a reason; models under budget; `check-models` passes | **Done** (2026-12-10); the new IDs' golden entries wait on the user. See DS notes |
 | DT | design | Descriptors (layer, kinds, colour, tree, search, panels with the Inconstant badge), edge types, region-target edges, tier rules, adjacency (stomach ↔ spleen) | none | §3, §7.1–7.2, §9 | colour-vision passes; adjacency finds stomach ↔ spleen (closes QUESTIONS 155); region-target edge test | Not started |
 | DU | routine | Content: the full entries (main session), then the `content-writer` pilot batch of lymph nodes (brief), checked in full, brief fixed | pilot (1 batch) | §6.2 | `validate-content` passes; pilot tokens recorded | Not started |
 | DV | routine | The remaining lymph-node batch, synonyms, new goldens (the user's approval), full checks, `/m20/` | 1 batch | DU | goldens approved; exit criteria ticked | Not started |
@@ -204,6 +204,42 @@ Material colours (sRGB, before lighting and AO). "Atlas" is the colour chosen fr
 - oropharynx against submandibular gland: 3.7 under deuteranopia.
 
 All are listed in `assets/build/REPORT-colours.md`.
+
+## DS notes
+
+- **Audit:** `src/systems/lymphatic/mapping/audit_lymph.py` (`npm run audit-lymph`, Blender; `--report-only` rewrites the report from the JSON) → `assets/audit/lymph.json`, `REPORT-lymph.md`. Collection 6 has 164 geometry objects and 128,353 triangles, as HANDOVER §6 says: 158 node meshes, 5 lymphoid organs (the thymus's two lobes, the spleen, both palatine tonsils) and 1 lettering mesh. Every mesh is closed. 19 names are bracketed (inconstant). Five objects are built by geometry nodes and audited from the evaluated mesh. Expected counts are asserted, so a new object fails the run.
+- **Mapping:** `generate_lymph_ids.py` (`npm run lymph-ids`, no Blender) → `content/lymph-ids.json` (164 IDs: 158 `lymph_node`, 6 `lymphoid_organ`) and `assets/mapping/lymph-to-id.json`.
+  - 163 meshes are mapped. The thymus is a no-mesh parent whose parts are its two lobes.
+  - The one exclusion, the lettering mesh, has a reason.
+  - Sides come from the `.l`/`.r` suffix only. Bracketed names become `inconstant: true`.
+  - `group` is one of eight regional groups.
+  - The nested sub-groups are separate IDs (QUESTIONS 160).
+  - Tests: `tests/lymph-ids.test.ts`.
+- **Decision: registered now, minimally (as M16 CQ did for the organs).** `build-models`, `check-models`, `regions` and `adjacency` all enumerate the registry. So DS registers the system `lymphatic` (no edge types or presets yet) and the layer `lymph_nodes`, with `contentPending: "M20 DU"` and placeholder kinds (Summary panel, name search). DT replaces the kinds, tiers and panels.
+  - The layer: code `y`, `ghostOrder` 6 (the fixture moves to 7, its tree root to 6), colour `#afb4c8` with `dim` 0.4 (`future-colours.json` moves it to `registered`). The tree is `byField` on `group`. The kinds `lymphoid_organ` and `lymph_node` have `labelPriority` 12 and 13; the fixture's widgets move to 14–16.
+  - `lymphatic` left `plannedSystems` here, not in DT.
+- **Build:** `src/systems/lymphatic/lymph_nodes/build.json`, built with `npm run build-models -- --layer lymph_nodes --write-manifests`.
+  - Output: `public/models/lymph-{high,low}.glb`, `assets/build/manifest-lymph_nodes.json`.
+  - High: 69,902 triangles, 0.45 MB. Low: 24,920 triangles, 0.25 MB. Both pass `check-models` (max bounds drift 0.009 mm).
+  - The file stem is `lymph`, because a stem can't contain `_`.
+  - The spleen has weight 100, so it isn't decimated (1,330 triangles at both LODs, spec §4.1). The thymus's lobes and the tonsils have weight 2.
+  - `minTris` is 60: the source's smallest blob is 168 triangles, and a 168 floor put the low LOD over budget.
+  - `maxMiB` is 0.5 high and 0.3 low. `aoMinSpread` is 0.03: convex blobs barely occlude themselves (the AO spread is 0.044).
+- **Generic fixes found by the second registered file stem:**
+  - `DebugLayers.tsx` passed the layer ID to `layerUrl`; it now passes the descriptor's file.
+  - The `modelVersions` and size tests now key by `fileStem`.
+- **Adjacency: `AdjacencySpec.targets`.** Registering the layer made `adjacency-organs.json` stale: the organs would gain 39 pairs with lymph structures, changing 29 existing organs' tiers and panels.
+  - The spec gives the lymph nodes their own `lymph_adjacent_to` (DT). So `targets` (default every layer) now scopes what a system measures against. The organs list the six layers of M17, and their file is byte-identical.
+  - The 39 pairs include stomach ↔ spleen and mesocolon, left kidney and left suprarenal ↔ spleen, which is DT's check.
+- **Regions:** `npm run regions` places all 164 new IDs. Precedence drops the walls and limbs for 93 of them, and no existing structure moves. The pleural cavities' and thoracic wall's boxes misplace the thymus and several thoracic, axillary and neck node groups (QUESTIONS 161; default: accept until DT).
+- **Goldens:** every difference is additive.
+  - `tiers` and `panels` gain the 164 new IDs.
+  - `search`: the "diaphragm" query also finds the superior and inferior diaphragmatic nodes.
+  - `urls`: every state gains `lymph_nodes: "off"`.
+  - `tree`: one new root row, so each top row's `size` goes from 8 to 9, and the new rows are appended.
+  - `regions`: each region gains its `lymph_nodes` members.
+  - No existing ID's entry changed. The goldens are not written: they wait on the user.
+- **Main chunk:** 507.9 kB (gzip -9 over `index` and its modulepreloads; M19 504.7 kB), under 519.7 kB.
 
 ## DR notes
 

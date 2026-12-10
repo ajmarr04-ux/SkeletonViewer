@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import softIds from "../../content/soft-ids.json" with { type: "json" };
 import organIds from "../../content/organ-ids.json" with { type: "json" };
+import lymphIds from "../../content/lymph-ids.json" with { type: "json" };
 import softMap from "../../assets/mapping/soft-to-id.json" with { type: "json" };
 import { lodBudget } from "../../scripts/lib/build-config";
 import { LAYER_FILES, type LayerFile } from "../../scripts/lib/model-checks";
@@ -13,9 +14,10 @@ const EXPECTED_NODES: Record<LayerFile, number> = {
   cartilage: 0,
   organs: 0,
   membranes: 0,
+  lymph_nodes: 0,
   attachments: Object.keys((softMap as { attachments: Record<string, unknown> }).attachments).length,
 };
-for (const e of [...softIds, ...organIds] as { layer: LayerFile; meshAvailable: boolean }[]) {
+for (const e of [...softIds, ...organIds, ...lymphIds] as { layer: LayerFile; meshAvailable: boolean }[]) {
   if (e.meshAvailable) EXPECTED_NODES[e.layer]++;
 }
 

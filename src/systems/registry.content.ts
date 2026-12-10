@@ -14,6 +14,8 @@ import { bonesContent } from "./musculoskeletal/bones/content";
 import { cartilageContent } from "./musculoskeletal/cartilage/content";
 import { ligamentsContent } from "./musculoskeletal/ligaments/content";
 import { musclesContent } from "./musculoskeletal/muscles/content";
+import { lymphaticContent } from "./lymphatic/content";
+import { lymphNodesContent } from "./lymphatic/lymph_nodes/content";
 import { organsContent as organsSystemContent } from "./organs/content";
 import { membranesContent } from "./organs/membranes/content";
 import { organsContent } from "./organs/organs/content";
@@ -27,6 +29,7 @@ export const CONTENT_REGISTRY = {
   muscles: musclesContent,
   organs: organsContent,
   membranes: membranesContent,
+  lymph_nodes: lymphNodesContent,
 } as const satisfies Record<LayerId, LayerContent>;
 
 export const layerContent = (layer: LayerId): LayerContent => CONTENT_REGISTRY[layer];
@@ -52,7 +55,7 @@ export const DEPTH_FILE: string = layerContent(DEPTH_LAYER).depthFile!;
 // --- The relationship graph from the authoring files (M12 plan decision 1) ---
 
 /** Each system's authoring half, in system order. */
-export const SYSTEM_CONTENT: readonly SystemContent[] = [musculoskeletalContent, organsSystemContent];
+export const SYSTEM_CONTENT: readonly SystemContent[] = [musculoskeletalContent, organsSystemContent, lymphaticContent];
 
 /** The app's registry, as the graph compiler reads it. */
 export const CONTENT_REAL: ContentRegistry = { layers: REGISTRY, content: CONTENT_REGISTRY, systems: SYSTEM_CONTENT, types: EDGE_TYPES };

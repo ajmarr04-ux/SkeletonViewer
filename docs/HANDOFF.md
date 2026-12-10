@@ -1,18 +1,23 @@
-# Handoff: written 2026-12-10 at the end of M20 DR
+# Handoff: written 2026-12-10 at the end of M20 DS
 
 ## Next session
-DS (design): the lymphatic audit and mapping (`src/systems/lymphatic/mapping/generate_lymph_ids.py` → `content/lymph-ids.json`, `assets/mapping/lymph-to-id.json`), `build.json` and the build (`SPEC-circulatory.md` §3, §4.1; `docs/HANDOVER-M19.md` §6).
-Done when: 164 meshes mapped, every exclusion with a reason; models under budget; `check-models` passes (plan `docs/PLAN-milestone-20.md`).
+DT (design): the lymphatic descriptors (layer, kinds, colour, tree, search, panels with the Inconstant badge), edge types (`part_of_lymphoid_organ`, `drains_lymph_from`, `lymph_adjacent_to`), region-target edges, tier rules, adjacency (stomach ↔ spleen) (`SPEC-circulatory.md` §3, §7.1–7.2, §9).
+Done when: colour-vision passes; adjacency finds stomach ↔ spleen (closes QUESTIONS 155); region-target edge test (plan `docs/PLAN-milestone-20.md`).
 
 ## State
-- DR done: cavity precedence (`cavityPrecedence`, `cavityMask` in `src/regions/membership.ts`); `cavity: true` on the 7 cavities and `yieldsToCavity: true` on the 27 walls, back, perineum and limb regions; every `admits` list but the perineum's gained `lymphatic` and `cardiovascular`, allowed by `plannedSystems` in `content/regions/regions.json`. See the plan's DR notes.
-- `npm run check`: pass (1,080 tests).
-- Goldens: none changed. `located-in.json` changed only its `sourceHash`. QUESTIONS: 1–159; the next is 160.
+- DS done: the audit (`assets/audit/REPORT-lymph.md`), the mapping (`content/lymph-ids.json`, 164 IDs; `assets/mapping/lymph-to-id.json`), the build (`public/models/lymph-{high,low}.glb`, 69,902 and 24,920 triangles), the minimal registration (system `lymphatic`, layer `lymph_nodes`, code `y`, placeholder kinds, `contentPending: "M20 DU"`), `AdjacencySpec.targets`. See the plan's DS notes.
+- `npm run check`: everything passes except the goldens (`tests/golden.test.ts`, and `tests/graphTiers.test.ts` "covers every ID the golden holds"), which wait for the user's approval of the new IDs' entries. All differences are additive, and no existing ID's entry changed (the DS notes list them).
+- QUESTIONS: 1–161; the next is 162. 160 is the nested node sub-groups; 161 is the lymph structures placed in the wrong region by the thoracic boxes.
+- Main chunk 507.9 kB (cap 519.7).
 - `deploy/pages.json`: `current` 20; `m19` frozen at `f269971`.
 
 ## Waiting on the user
-- Optional: the DR decision to mark the regions that yield (`yieldsToCavity`) rather than treat every non-cavity region as a wall or limb (the plan's DR notes say why). Nothing is blocked on it.
+- **Approve the new golden entries** (164 lymphatic IDs in tiers, panels and regions; the "diaphragm" search; `lymph_nodes: "off"` in every URL state; the new tree root). On approval: `npm run golden -- --write --force`, then `npm run check`, then commit. Otherwise DT starts by doing it.
+- QUESTIONS 161 (the region misplacements): (a) per-ID overrides for lymph structures, (b) refit the thoracic boxes (a golden change for organs), (c) accept until DT (the default).
+- QUESTIONS 160 (default: separate IDs).
 
 ## Things the next session must know
-- When the lymphatic system is registered (DT), take `lymphatic` out of `plannedSystems` in `content/regions/regions.json`, or `regions:volumes` fails. `cardiovascular` stays until M21.
+- The goldens are rewritten again in DT/DV once the real kinds, tiers and panels replace the placeholders.
 - The lymph node kind (DT) uses `bodyWords: { full: { min: 40, max: 80 }, brief: { min: 12, max: 35 } }`, `entry: entryField` in its schema, and Functions marked `fullOnly`.
+- `lymph_adjacent_to` is the lymph nodes' own adjacency (sources: `lymph_nodes`). The organs' `targets` exclude it on purpose, so the organs' `adjacent_to` stays as it was; DT decides whether that holds.
+- The layer's file stem is `lymph` (no `_` allowed); every tool reads it through `fileStem`.

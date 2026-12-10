@@ -34,6 +34,7 @@ const ALL = [BONES, CARTILAGE, LIGAMENTS, MUSCLES];
 // M16 CQ: the organs system's layers (everything on is 1.81 M: over the old 1.5 M desktop budget, under M19 DJ's 2.0 M).
 const ORGANS = L("organs", 249_974, 75_230);
 const MEMBRANES = L("membranes", 60_000, 17_996);
+const LYMPH = L("lymph_nodes", 69_902, 24_920); // M20 DS: the spec's 70k / 25k
 /** The musculoskeletal layers On, every other system's Off (the store slice's tests). */
 const MSK_ON = Object.fromEntries(LAYER_IDS.map((l) => [l, systemOfLayer(l) === EAGER_SYSTEM ? "on" : "off"])) as typeof DEFAULT_MODES;
 const auto = { planLod: "high" as const, source: "auto" as const };
@@ -108,12 +109,12 @@ describe("helpers", () => {
 describe("parity: today's content never triggers the governor", () => {
   const real = LAYER_IDS.map((id) => ({ id, high: regionTriangles(id, "high", null), low: regionTriangles(id, "low", null) }));
   it("the index's whole-layer totals are the manifests'", () => {
-    expect(real).toEqual([...ALL, ORGANS, MEMBRANES]);
+    expect(real).toEqual([...ALL, ORGANS, MEMBRANES, LYMPH]);
   });
   it("everything on fits the 2.0 M desktop budget (M19 DJ), and was over the old 1.5 M one", () => {
     expect(DESKTOP_BUDGET).toBe(2_000_000);
-    expect(real.reduce((a, l) => a + l.high, 0)).toBe(1_809_608);
-    expect(govern({ ...auto, layers: real, budget: DESKTOP_BUDGET, caps: [] })).toEqual({ caps: [], drawn: 1_809_608, over: false });
+    expect(real.reduce((a, l) => a + l.high, 0)).toBe(1_879_510);
+    expect(govern({ ...auto, layers: real, budget: DESKTOP_BUDGET, caps: [] })).toEqual({ caps: [], drawn: 1_879_510, over: false });
     expect(govern({ ...auto, layers: real, budget: 1_500_000, caps: [] }).caps.length).toBeGreaterThan(0);
   });
   it("all four musculoskeletal layers fit both budgets", () => {
@@ -127,8 +128,8 @@ describe("parity: today's content never triggers the governor", () => {
   });
   it("the phone's Thorax: every layer at low stays under the phone budget (SPEC-organs §9, M19 decision 3)", () => {
     const thorax = LAYER_IDS.map((id) => ({ id, low: regionTriangles(id, "low", "thorax") }));
-    // M19 DI: bones 27,303, cartilage 23,072, ligaments 9,026, muscles 83,536, organs 21,400, membranes 7,830.
-    expect(thorax.reduce((a, t) => a + t.low, 0)).toBe(172_167);
+    // M19 DI: bones 27,303, cartilage 23,072, ligaments 9,026, muscles 83,536, organs 21,400, membranes 7,830; M20 DS: lymph nodes 10,230.
+    expect(thorax.reduce((a, t) => a + t.low, 0)).toBe(182_397);
     expect(thorax.reduce((a, t) => a + t.low, 0)).toBeLessThan(PHONE_BUDGET);
   });
   it("a region's totals are the members' (smaller than the whole layer)", () => {

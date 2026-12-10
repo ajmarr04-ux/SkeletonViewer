@@ -150,11 +150,20 @@ export type SystemContent = {
 /**
  * `npm run adjacency` for one system (M17 plan decision 6). Every structure
  * with a mesh in a `sources` layer is measured against every structure with a
- * mesh in every layer, on the committed high-LOD models.
+ * mesh in every `targets` layer (default every layer), on the committed
+ * high-LOD models.
  */
 export type AdjacencySpec = {
   /** The layers whose structures are measured (layer IDs of this system). */
   sources: readonly string[];
+  /**
+   * The layers measured against (layer IDs of any system; default every
+   * registered layer). M20 DS: the organs name the layers they were measured
+   * against in M17, so registering a layer (the lymph nodes) doesn't change
+   * their edges; whether they measure against it is decided with that
+   * system's own adjacency (M20 DT).
+   */
+  targets?: readonly string[];
   /** The generated edge file, the report and the hand overrides (repository paths). */
   out: string;
   report: string;

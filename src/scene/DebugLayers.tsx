@@ -13,7 +13,7 @@ import type { Bounds } from "../../scripts/lib/model-checks";
 import { DEBUG_LAYER_COLOURS, layerReport, loadLayerManifest, type LayerManifest, type LayerReport, type LayerFile } from "./debugLayers";
 import type { Lod } from "./lod";
 import { layerUrl } from "../layers/urls";
-import { OVERLAYS } from "../systems/registry";
+import { isOverlayId, layerDescriptor, OVERLAYS } from "../systems/registry";
 
 // M13: the body-region debug view rides in this chunk (see Viewer.tsx).
 export { debugRegionsView, disposeDebugRegions, parseDebugRegions } from "../regions/DebugRegions";
@@ -22,8 +22,11 @@ const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 
 type Loaded = { group: Group; report: LayerReport };
 
+/** A layer's or overlay's file stem (`ModelSpec.file`): not always its ID (the lymphatic layer's file is `lymph`, M20 DS). */
+const fileOf = (layer: LayerFile): string => (isOverlayId(layer) ? OVERLAYS.find((o) => o.id === layer)!.file : layerDescriptor(layer).models.file);
+
 async function loadLayer(layer: LayerFile, lod: Lod, material: MeshStandardMaterial): Promise<Loaded> {
-  const [gltf, manifest] = await Promise.all([loader.loadAsync(layerUrl(layer, lod)), loadLayerManifest(layer)]);
+  const [gltf, manifest] = await Promise.all([loader.loadAsync(layerUrl(fileOf(layer), lod)), loadLayerManifest(layer)]);
   const scene = gltf.scene;
   scene.name = `layer-${layer}-${lod}`;
   scene.updateMatrixWorld(true);
