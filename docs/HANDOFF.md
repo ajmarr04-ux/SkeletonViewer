@@ -1,25 +1,23 @@
-# Handoff: written 2026-12-10 at the end of M20 DU
+# Handoff: written 2026-12-10 at the end of M20 DV
 
 ## Next session
-DV (routine): the two remaining lymph-node batches with `content-writer` (A: thorax and abdomen, 43; B: pelvis and lower limb, 28; at most 3 at once, both can run together), checked; synonyms; mirror; remove `contentPending`; new goldens (the user's approval); full checks; `/m20/` (plan `docs/PLAN-milestone-20.md`).
-Done when: goldens approved; exit criteria ticked.
+M20 is finished on the branch `claude/keen-clarke-32a10a`. Before merging, the user (or a session) merges it to `main` after `npm run check` in a fresh clone (CLAUDE.md: git-ignored files can hide failures). Deploy then rebuilds `/m20/`, which follows `main` until frozen.
+Then the **M21 handover** (CLAUDE.md "Milestone handover"): freeze `m20` at the merge commit in `deploy/pages.json`, set `current` to 21, confirm `/m20/` is live, then tick "Hosted copy is live" (both lists in `docs/PLAN-milestone-20.md`) and update `README.md`. Write `docs/PLAN-milestone-21.md` from `SPEC-circulatory.md` §11 M21 (the cardiovascular system begins).
 
 ## State
-- DU done (see the plan's DU notes):
-  - the lymphoid organs and two example nodes written by hand;
-  - pilot batch P (32 nodes, 58,921 tokens), read in full and fixed;
-  - the brief fixed for DV;
-  - the mirror now swaps sided region keys.
-- `npm run check`: fails only on the six tests that read the goldens (golden tiers and panels, graphShip ×3, graphTiers). A dump showed only lymph IDs differ: 72 panels and 30 tiers entries. Written in DV with approval, after the rest of the content.
-- Open fan-out work: DV batches A and B: `docs/batches/DU/items.json` (`batch` A, B), brief `docs/batches/DU/BRIEF.md`.
-- QUESTIONS: 1–165, the next is 166.
+- DV done (see the plan's DV notes):
+  - lymph batches A and B were written, read in full and fixed; the right side was mirrored;
+  - `contentPending` was removed (every lymph structure is written);
+  - synonyms were added for 14 lymph IDs;
+  - the goldens were approved and written (lymph IDs only).
+- `npm run check` passes. Full Playwright run: 231 passed; the 2 failures were stale `End`-key expectations, fixed and passing on re-run. Bench: no regression. Main chunk 508.5 kB (≤ 519.7).
+- `STATUS.md` §1–2 are updated for the lymphatic system; the phase's full STATUS / ADDING-A-SYSTEM update is due at M23.
+- QUESTIONS: 1–168, the next is 169. 166–168 (DV) have defaults.
 
 ## Waiting on the user
-- QUESTIONS 160 and 162–165 have defaults; nothing is blocked on them.
+- Merging this branch to `main` (and saying when `/m20/` is live).
+- QUESTIONS 160, 162–168 have defaults; nothing is blocked on them.
 
 ## Things the next session must know
-- Dispatch: "Brief: docs/batches/DU/BRIEF.md. Your batch: docs/batches/DU/items.json, entries with batch A (or B). Write doubts to docs/batches/DU/questions-<letter>.md."
-- After the batches: `npm run content:mirror`, then `validate-content`. Read the sub-group files (iliac, inguinal, lacunar) closely: the pilot's one real error was a sub-group.
-- Synonyms (`content/synonyms.json`) for the lymph IDs ("Virchow's node", "tonsils", "jugulodigastric/tonsillar node" …) are DV's.
-- Remove `contentPending` from `src/systems/lymphatic/lymph_nodes/content.ts` once every file is written (the warning then goes).
-- Existing IDs' golden entries must not change; dump and compare before asking for approval.
+- `docs/batches/DU/` (brief and items) can stay as the record, or be deleted at the handover.
+- The tree's last rows are now the lymphatic system's: any e2e that walks the sidebar with `End` must expect `lymph_nodes` (and the cardiovascular system will move it again).

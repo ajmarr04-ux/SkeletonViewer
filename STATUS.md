@@ -12,7 +12,7 @@ Rewritten for the platform on 2026-11-29 (M15 session CI) and brought up to date
 
 ## 1. What the app is
 
-A static browser app (Vite, React, three.js, zustand) showing a 3D atlas of the adult human body: **1,250 structures** in two systems. The **musculoskeletal** system has 1,138 (206 bones, 32 teeth, 408 muscles, 129 muscle parts, 302 ligaments, 61 cartilages, discs and menisci), 1,072 of them with a mesh, plus 697 origin/insertion patches. The **organs** system has 112 (30 organs, 29 organ parts, 38 ducts, 10 glands, 5 membranes: the respiratory, digestive, urinary and endocrine organs and the peritoneal and pleural membranes), 103 with a mesh. Every structure has a content file (front matter plus a summary, all `reviewed: false`).
+A static browser app (Vite, React, three.js, zustand) showing a 3D atlas of the adult human body: **1,414 structures** in three systems. The **musculoskeletal** system has 1,138 (206 bones, 32 teeth, 408 muscles, 129 muscle parts, 302 ligaments, 61 cartilages, discs and menisci), 1,072 of them with a mesh, plus 697 origin/insertion patches. The **organs** system has 112 (30 organs, 29 organ parts, 38 ducts, 10 glands, 5 membranes: the respiratory, digestive, urinary and endocrine organs and the peritoneal and pleural membranes), 103 with a mesh. The **lymphatic** system (M20) has 164 (158 lymph node groups, 19 of them inconstant, and 6 lymphoid organs: the spleen, the thymus and its two lobes, the palatine tonsils), 163 with a mesh (the thymus is drawn as its lobes); the nodes have brief entries. Every structure has a content file (front matter plus a summary, all `reviewed: false`).
 
 You can select a structure, show its related structures in two tiers, isolate groups and body regions, turn layers On, Ghost or Off, peel muscles by depth, hide structures, cut the body with a section plane, search, read the info panel, colour bones by region, show labels, explode joints, take screenshots and share links. Everything is in the URL. It works by keyboard and touch and passes axe-core (WCAG 2.2 A/AA) on every UI state, the organs' and sections' included (M19 DK). Every layer, the organs' included, with or without a section, runs on a PC (high, uncapped) and an iPhone (the Thorax at low) at the display's frame rate (M19, §12).
 
@@ -24,9 +24,9 @@ The geometry is Z-Anatomy's `Startup.blend` (commit `71919ee`), built offline in
 
 | Term | What it is | Today | Where |
 | --- | --- | --- | --- |
-| **System** | A body system: a group header in the Layers panel and the sidebar, its own edge types and presets, one sidebar tree chunk | `musculoskeletal`, `organs` (the fixture adds `demo`) | `src/systems/<system>/system.ts`, `edges.ts`, `content.ts` |
-| **Layer** | One toggle (On / Ghost / Off), one set of model files, one content folder, one search index | musculoskeletal: `bones` (eager), `cartilage`, `ligaments`, `muscles`; organs: `organs`, `membranes` (all lazy but the bones) | `src/systems/<system>/<layer>/{layer,content}.ts`, `build.json` |
-| **Kind** | A type of structure inside a layer: its tier rules, panel, search fields, nouns | bones: `bone`, `tooth`; muscles: `muscle`, `muscle_part`; ligaments: `ligament`; cartilage: `cartilage`, `disc`, `meniscus`; organs: `organ`, `organ_part`, `duct`, `gland`; membranes: `membrane` | `KindDescriptor` in the layer's `layer.ts`, `KindContent` in its `content.ts` |
+| **System** | A body system: a group header in the Layers panel and the sidebar, its own edge types and presets, one sidebar tree chunk | `musculoskeletal`, `organs`, `lymphatic` (the fixture adds `demo`) | `src/systems/<system>/system.ts`, `edges.ts`, `content.ts` |
+| **Layer** | One toggle (On / Ghost / Off), one set of model files, one content folder, one search index | musculoskeletal: `bones` (eager), `cartilage`, `ligaments`, `muscles`; organs: `organs`, `membranes`; lymphatic: `lymph_nodes` (all lazy but the bones) | `src/systems/<system>/<layer>/{layer,content}.ts`, `build.json` |
+| **Kind** | A type of structure inside a layer: its tier rules, panel, search fields, nouns | bones: `bone`, `tooth`; muscles: `muscle`, `muscle_part`; ligaments: `ligament`; cartilage: `cartilage`, `disc`, `meniscus`; organs: `organ`, `organ_part`, `duct`, `gland`; membranes: `membrane`; lymph nodes: `lymph_node`, `lymphoid_organ` | `KindDescriptor` in the layer's `layer.ts`, `KindContent` in its `content.ts` |
 | **Overlay** | Extra geometry drawn for a layer's structures, not selectable | `attachments` (the muscles' patches) | `LayerDescriptor.overlays`, an extra file in the layer's `build.json` |
 | **Body regions** | A platform feature, not a system: 42 fine regions (10 coarse) with `located_in` membership; a fine region's `admits` says which systems it takes | 7 cavity regions admit the organs (and, planned, the lymphatic and cardiovascular systems); walls, back and limbs the musculoskeletal system (and the two planned); a cavity wins over a wall or limb (cavity precedence, M20 DR) | `src/systems/regions.ts`, `content/regions/`, §11 |
 | **Section** | A platform feature: one clipping plane through every layer, with caps | transverse, sagittal, coronal or Match view | `src/state/section.ts`, `src/scene/sectionClip.ts`, §7, §9 |
@@ -40,7 +40,7 @@ Every descriptor has **two halves**, so zod and the schemas stay out of the main
 
 **The fixture** (`tests/fixtures/systems/`) proves the registry is enough: a system `demo` with one layer `widgets` (code `w`, 12 generated boxes, two edge types of its own, tier rules, a panel, a `byKind` tree, a preset that isolates a group, "Springs in section" (a preset with a region and a section), a transitive tier 2, a search index, region chunking, a generator `build.json`). `vite build --mode fixture` swaps `registered.ts` for `tests/fixtures/systems/registry.ts` and builds `dist-fixture/`; Playwright's `fixture` project serves it on port 4175. The fixture registry carries the real systems too, so a new real system changes the fixture's tests as well. No file outside the fixture folder names it.
 
-**Goldens** (`tests/golden/`: `tiers`, `panels`, `urls`, `search`, `tree`, `regions`, for all 1,250 IDs) pin the behaviour. `npm run golden` compares them; they are never rewritten without the user's approval (the organs' entries were approved in M16 and M17). When a function moves, the harness's import changes, never the snapshot.
+**Goldens** (`tests/golden/`: `tiers`, `panels`, `urls`, `search`, `tree`, `regions`, for all 1,414 IDs) pin the behaviour. `npm run golden` compares them; they are never rewritten without the user's approval (the organs' entries were approved in M16 and M17, the lymphatic system's in M20). When a function moves, the harness's import changes, never the snapshot.
 
 ---
 
@@ -490,7 +490,7 @@ The musculoskeletal programme added +19.1 kB over M5, against the spec's +150 kB
 | Supported browsers | Chromium automated; PC Chrome and iPhone Safari by hand | The container has only Chromium |
 | Validation in CI | CI runs `npm run check`; **Playwright doesn't run in CI** (45+ minutes under software WebGL) | Run by hand each milestone |
 | Commit per phase | Milestones, each with a frozen `/m<N>/` | User requirement |
-| A reviewer | All 1,250 files `reviewed: false`, with the draft badge | Still open |
+| A reviewer | All 1,414 files `reviewed: false`, with the draft badge | Still open |
 
 ### The musculoskeletal spec (`SPEC-musculoskeletal.md`)
 

@@ -69,7 +69,7 @@ The third system, lymphatic, small on purpose: it proves the platform takes a th
 | DS | design | Lymphatic audit and mapping (`generate_lymph_ids.py` → `content/lymph-ids.json`, `assets/mapping/lymph-to-id.json`), `build.json`, the build (§4.1) | none | §3, §4.1, HANDOVER §6 | 164 meshes mapped, every exclusion with a reason; models under budget; `check-models` passes | **Done** (2026-12-10); goldens approved and written. See DS notes |
 | DT | design | Descriptors (layer, kinds, colour, tree, search, panels with the Inconstant badge), edge types, region-target edges, tier rules, adjacency (stomach ↔ spleen) | none | §3, §7.1–7.2, §9 | colour-vision passes; adjacency finds stomach ↔ spleen (closes QUESTIONS 155); region-target edge test | Done |
 | DU | routine | Content: the full entries (main session), then the `content-writer` pilot batch of lymph nodes (brief), checked in full, brief fixed | pilot (1 batch) | §6.2 | `validate-content` passes; pilot tokens recorded | **Done** (2026-12-10); lymph goldens wait for DV. See DU notes |
-| DV | routine | The remaining two lymph-node batches (A: thorax and abdomen, 43; B: pelvis and lower limb, 28; changed in DU, see its notes), synonyms, new goldens (the user's approval), full checks, `/m20/` | 2 batches | DU | goldens approved; exit criteria ticked | Not started |
+| DV | routine | The remaining two lymph-node batches (A: thorax and abdomen, 43; B: pelvis and lower limb, 28; changed in DU, see its notes), synonyms, new goldens (the user's approval), full checks, `/m20/` | 2 batches | DU | goldens approved; exit criteria ticked | **Done** (2026-12-10): goldens approved; `/m20/` goes live with the merge. See DV notes |
 
 ## Exit criteria (the colour sessions)
 
@@ -87,9 +87,9 @@ The third system, lymphatic, small on purpose: it proves the platform takes a th
 - [x] The M19 freeze and handover (`m19` at `f269971`). `.claude/agents/` holds only `content-writer.md`: `mesh-auditor.md` and `verifier.md` are already gone.
 - [x] Generic brief entries (§6.1) with tests; existing kinds unchanged (DQ).
 - [x] Generic cavity precedence (§5.1); `golden/regions.json` unchanged (DR).
-- [ ] The lymphatic mapping, build, descriptors, edges, adjacency (stomach ↔ spleen found), region-target edges, content (the `content-writer` pilot and batches), panels, tree, search, colour.
-- [ ] New goldens approved.
-- [ ] Main chunk ≤ 519.7 kB; no regression with the layer Off; registry isolation allowlist empty.
+- [x] The lymphatic mapping, build, descriptors, edges, adjacency (stomach ↔ spleen found), region-target edges, content (the `content-writer` pilot and batches), panels, tree, search, colour.
+- [x] New goldens approved (DS, DT, DV).
+- [x] Main chunk ≤ 519.7 kB; no regression with the layer Off; registry isolation allowlist empty (DV: 508.5 kB; bench bones 9.8 fps, four layers 3.1, M19 8.0–9.1 and 2.6–2.9; `files` empty).
 - [ ] **Hosted copy is live and linked below**: `/m20/`.
 
 ## Decisions made in this plan (say if any should change)
@@ -216,6 +216,10 @@ All are listed in `assets/build/REPORT-colours.md`.
 - **Goldens:** dumped to scratch and compared by key: 96 `tiers` and 164 `panels` entries change, all lymph IDs; `search`, `urls`, `tree` and `regions` unchanged.
 - **Main chunk** (`gzip -9` over `index` plus its modulepreloads): 508.5 kB, under 519.7 kB.
 - `docs:tables` re-run (the lymph edge counts).
+- **Goldens approved** by the user (2026-12-10) and written: `tiers.json` 96 lines, `panels.json` 164, nothing else. `npm run check` passes.
+- **Playwright** (full suite, 233 tests): 231 passed, 2 failed on the same stale expectation: `End` in the sidebar tree was expected to land on `membranes`, but since DS the lymphatic system's rows come last. Fixed in `keyboard.spec.ts` (M19 organs pass) and `soft-sidebar.spec.ts` (keyboard pass through the roots); both pass on re-run.
+- **Bench** (`npm run bench-container`, medians of 3): bones only 9.8 / 7.8 fps (median / 5th pct), the four musculoskeletal layers 3.1 / 2.1, draw calls 1 and 4; M19 8.0–9.1 and 2.6–2.9. No regression with the lymph layer Off.
+- **`STATUS.md`** §1 and §2 brought up to date (1,414 structures in three systems, the lymphatic layer and kinds, the goldens). The phase's full STATUS and ADDING-A-SYSTEM update is M23's (spec exit list).
 
 ## DU notes
 

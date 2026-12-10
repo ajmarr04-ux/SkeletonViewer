@@ -191,7 +191,9 @@ test("keyboard pass through the new roots: open, move in, open a muscle's parts,
   await page.getByTestId("sidebar-toggle").click();
   await page.keyboard.press("Tab"); // from the search field into the tree
   await expect(row(page, "axial")).toBeFocused();
-  await page.keyboard.press("End"); // the organs system's last root (M16 CQ)
+  await page.keyboard.press("End"); // the lymphatic system's root, last since M20 DS
+  await expect(row(page, "lymph_nodes")).toBeFocused();
+  for (let i = 0; i < 2; i++) await page.keyboard.press("ArrowUp"); // lymphatic system row, the organs system's last root (M16 CQ)
   await expect(row(page, "membranes")).toBeFocused();
   for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowUp"); // organs root, organs system row, cartilage
   await expect(row(page, "cartilage")).toBeFocused();
