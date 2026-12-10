@@ -11,6 +11,8 @@ import {
   admittedMask,
   admitsSystem,
   applyOverrides,
+  cavityMask,
+  cavityPrecedence,
   checkMembership,
   checkOverrides,
   inheritAll,
@@ -272,6 +274,83 @@ describe("admits on the real data (M16 CP)", () => {
     const byKey = new Map(volumes.regions.map((r) => [r.key, r]));
     const system = new Map<string, string>([...(ids as { id: string }[]).map((e) => [e.id, REGISTRY.find((l) => l.models.eager)!.system] as const), ...lazyEntries().map((e) => [e.id, REGISTRY.find((l) => l.id === e.layer)!.system] as const)]);
     for (const [id, m] of Object.entries(real.structures)) for (const r of m.regions) expect(admitsSystem(byKey.get(r)!, system.get(id)!), `${id} in ${r}`).toBe(true);
+  });
+});
+
+describe("cavity precedence (M20 DR, SPEC-circulatory §5.1)", () => {
+  // Three regions in a row along x: a wall (yields), a cavity, and a neutral region (neither), all in coarse "a".
+  const ROW: MemberRegion[] = [
+    { key: "wall", coarse: "a", yieldsToCavity: true, shapes: [box([-2, 0, 0], [1, 1, 1])] },
+    { key: "cavity", coarse: "a", cavity: true, shapes: [box([0, 0, 0], [1, 1, 1])] },
+    { key: "neutral", coarse: "a", shapes: [box([2, 0, 0], [1, 1, 1])] },
+  ];
+  const MASK = cavityMask(ROW);
+  it("the mask: cavity 1, yields -1, neither 0", () => {
+    expect(MASK).toEqual([-1, 1, 0]);
+  });
+  it("a cavity over the threshold drops the walls and limbs, never a neutral region", () => {
+    expect(cavityPrecedence([0, 1, 2], MASK)).toEqual([1, 2]);
+    expect(cavityPrecedence([0, 1], MASK)).toEqual([1]);
+    expect(cavityPrecedence([1, 2], MASK)).toEqual([1, 2]);
+  });
+  it("no cavity over the threshold: nothing dropped", () => {
+    expect(cavityPrecedence([0, 2], MASK)).toEqual([0, 2]);
+    expect(cavityPrecedence([0], MASK)).toEqual([0]);
+  });
+  it("memberIndices applies it to the regions over the threshold only, never to the single best", () => {
+    // 40 % wall, 40 % cavity, 20 % neutral.
+    expect(memberIndices([0.4, 0.4, 0.2], 0.15, undefined, MASK)).toEqual([1, 2]);
+    expect(memberIndices([0.4, 0.4, 0.2], 0.15)).toEqual([0, 1, 2]);
+    // Nothing over the threshold: the single best is a wall, and stays.
+    expect(memberIndices([0.1, 0.05, 0], 0.15, undefined, MASK)).toEqual([0]);
+    // A cavity under the threshold doesn't beat a wall over it.
+    expect(memberIndices([0.6, 0.1, 0], 0.15, undefined, MASK)).toEqual([0]);
+  });
+  it("only where both admit the system: a cavity that doesn't admit it can't win", () => {
+    const admits = [{ admits: ["s1", "s2"] }, { admits: ["s2"] }, {}];
+    expect(memberIndices([0.5, 0.5, 0], 0.15, admittedMask(admits, "s1"), MASK)).toEqual([0]);
+    expect(memberIndices([0.5, 0.5, 0], 0.15, admittedMask(admits, "s2"), MASK)).toEqual([1]);
+  });
+  it("from vertices: a structure straddling a wall and a cavity is in the cavity alone", () => {
+    const pts = [-2, 0, 0, -1.5, 0, 0, -0.5, 0, 0, 0, 0, 0, 0.5, 0, 0];
+    const { shares } = vertexShares(pts, ROW, ["a"]);
+    expect(memberIndices(shares, 0.15, undefined, cavityMask(ROW)).map((k) => ROW[k]!.key)).toEqual(["cavity"]);
+  });
+});
+
+describe("cavity precedence on the real data (M20 DR)", () => {
+  const volumes = JSON.parse(readFileSync(REGIONS.volumesFile, "utf8")) as RegionVolumes;
+  const regions = volumes.regions as MemberRegion[];
+  const mask = cavityMask(regions);
+  const keys = regions.map((r) => r.key);
+  const systemOf = new Map<string, string>([...(ids as { id: string }[]).map((e) => [e.id, REGISTRY.find((l) => l.models.eager)!.system] as const), ...lazyEntries().map((e) => [e.id, REGISTRY.find((l) => l.id === e.layer)!.system] as const)]);
+  it("the seven cavities, and the walls, back and limbs that yield to them", () => {
+    expect(regions.filter((r) => r.cavity).map((r) => r.key)).toEqual(["mediastinum", "pleural_cavity_left", "pleural_cavity_right", "abdominal_cavity_upper", "abdominal_cavity_lower", "retroperitoneum", "pelvic_cavity"]);
+    expect(regions.filter((r) => r.yieldsToCavity).length).toBe(27);
+    // The neck, head and bony pelvis admit every system and neither win nor yield: the trachea stays in the neck, the bladder in the pelvis.
+    for (const k of ["anterior_neck", "pelvis", "oral_cavity"]) expect(mask[keys.indexOf(k)], k).toBe(0);
+  });
+  it("every region but the perineum admits the lymphatic and cardiovascular systems", () => {
+    for (const s of ["lymphatic", "cardiovascular"]) expect(regions.filter((r) => !admitsSystem(r, s)).map((r) => r.key), s).toEqual(["perineum"]);
+  });
+  it("changes no existing structure: recomputed from the stored shares, with and without precedence, the same regions", () => {
+    let applied = 0;
+    for (const [id, m] of Object.entries(real.structures)) {
+      if (!m.shares) continue;
+      const shares = keys.map((k) => m.shares![k] ?? 0);
+      const admitted = admittedMask(regions, systemOf.get(id)!);
+      const without = memberIndices(shares, real.threshold, admitted);
+      expect(memberIndices(shares, real.threshold, admitted, mask), id).toEqual(without);
+      applied++;
+    }
+    expect(applied).toBe(1175);
+  });
+  it("a system admitted to both is held to it: the ascending colon's vertices, as a new system's, leave the walls and the hip", () => {
+    const m = real.structures["ascending_colon"]!;
+    const shares = keys.map((k) => m.shares![k] ?? 0);
+    const admitted = admittedMask(regions, "lymphatic");
+    expect(memberIndices(shares, real.threshold, admitted).map((k) => keys[k])).toEqual(["thoracic_wall", "abdominal_wall", "posterior_abdominal_wall", "abdominal_cavity_lower", "pelvis", "hip_gluteal_right"]);
+    expect(memberIndices(shares, real.threshold, admitted, mask).map((k) => keys[k])).toEqual(["abdominal_cavity_lower", "pelvis"]);
   });
 });
 

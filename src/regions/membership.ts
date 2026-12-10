@@ -6,8 +6,11 @@
 
 import { inShape, type Shape, type Vec3 } from "./volume";
 
-/** A fine region as membership reads it (from assets/build/region-volumes.json). `admits`: the systems it takes; left out, every system. */
-export type MemberRegion = { key: string; coarse: string; admits?: readonly string[]; shapes: Shape[] };
+/**
+ * A fine region as membership reads it (from assets/build/region-volumes.json). `admits`: the systems it takes; left
+ * out, every system. `cavity`, `yieldsToCavity`: cavity precedence (`cavityPrecedence`).
+ */
+export type MemberRegion = { key: string; coarse: string; admits?: readonly string[]; cavity?: true; yieldsToCavity?: true; shapes: Shape[] };
 
 // ------------------------------------------------------------ admits (SPEC-organs §5.2, M16 CP)
 
@@ -16,6 +19,21 @@ export const admitsSystem = (r: Pick<MemberRegion, "admits">, system: string): b
 
 /** Per fine region, in order: whether it admits the system. */
 export const admittedMask = (regions: readonly Pick<MemberRegion, "admits">[], system: string): boolean[] => regions.map((r) => admitsSystem(r, system));
+
+// ------------------------------------------------------------ cavity precedence (SPEC-circulatory §5.1, M20 DR)
+
+/** Per fine region, in order: 1 a cavity, -1 a region that yields to cavities (a wall, the back, a limb), 0 neither. */
+export const cavityMask = (regions: readonly Pick<MemberRegion, "cavity" | "yieldsToCavity">[]): number[] =>
+  regions.map((r) => (r.cavity ? 1 : r.yieldsToCavity ? -1 : 0));
+
+/**
+ * The regions a structure passed the share test in (indices), after cavity precedence: when one is a cavity, those
+ * that yield to cavities are dropped; every other region is kept. The caller passes only regions that admit the
+ * structure's system, so the rule only touches a system admitted to both a cavity and a wall or limb.
+ */
+export function cavityPrecedence(over: readonly number[], mask: readonly number[]): number[] {
+  return over.some((k) => mask[k] === 1) ? over.filter((k) => mask[k] !== -1) : [...over];
+}
 
 export type Override = { id: string; region: string; reason: string };
 /** content/regions/overrides.json. */
@@ -120,12 +138,14 @@ export function vertexShares(
  * its single best (if any share is above 0). Indices, ascending. With
  * `admitted` (`admittedMask`), only the regions that admit the structure's
  * system are candidates, for both rules: none admitted, none returned (never a
- * forced region). The shares themselves stay geometric.
+ * forced region). With `cavities` (`cavityMask`), cavity precedence applies to
+ * the regions over the threshold (`cavityPrecedence`); the single best is never
+ * changed by it. The shares themselves stay geometric.
  */
-export function memberIndices(shares: readonly number[], threshold: number, admitted?: readonly boolean[]): number[] {
+export function memberIndices(shares: readonly number[], threshold: number, admitted?: readonly boolean[], cavities?: readonly number[]): number[] {
   const ok = (k: number) => !admitted || admitted[k] === true;
   const over = shares.flatMap((s, k) => (s >= threshold && ok(k) ? [k] : []));
-  if (over.length > 0) return over;
+  if (over.length > 0) return cavities ? cavityPrecedence(over, cavities) : over;
   let best = -1;
   shares.forEach((s, k) => {
     if (s > 0 && ok(k) && (best < 0 || s > shares[best]!)) best = k;

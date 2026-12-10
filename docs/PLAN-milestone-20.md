@@ -65,7 +65,7 @@ The third system, lymphatic, small on purpose: it proves the platform takes a th
 | DP | routine | Report back with screenshots (`assets/audit/organ-colours/`); after approval, the omenta, STATUS §10 and `docs/ADDING-A-SYSTEM.md`, then ship | none | DN, DO | the user approves; docs updated; `/m20/` live | **Done** (2026-12-09): approved (palette, kidney), omenta added; see DP notes |
 | (spec) | — | `SPEC-circulatory.md` added; this plan's lymphatic sessions | none | the user's spec | spec in the repo; sessions below | **Done** (2026-12-09) |
 | DQ | design | Generic brief entries (§6.1): the `bodyWords` pair, `entry` in front matter, the panel and validation, tested on the fixture | none | §6.1 | tests pass; existing kinds and goldens unchanged | **Done** (2026-12-09). See DQ notes |
-| DR | design | Generic cavity precedence (§5.1) and the new `admits` (every region but `perineum`); `cavity: true` on the 7 cavities | none | §5 | `golden/regions.json` unchanged; precedence tested | Not started |
+| DR | design | Generic cavity precedence (§5.1) and the new `admits` (every region but `perineum`); `cavity: true` on the 7 cavities | none | §5 | `golden/regions.json` unchanged; precedence tested | **Done** (2026-12-10). See DR notes |
 | DS | design | Lymphatic audit and mapping (`generate_lymph_ids.py` → `content/lymph-ids.json`, `assets/mapping/lymph-to-id.json`), `build.json`, the build (§4.1) | none | §3, §4.1, HANDOVER §6 | 164 meshes mapped, every exclusion with a reason; models under budget; `check-models` passes | Not started |
 | DT | design | Descriptors (layer, kinds, colour, tree, search, panels with the Inconstant badge), edge types, region-target edges, tier rules, adjacency (stomach ↔ spleen) | none | §3, §7.1–7.2, §9 | colour-vision passes; adjacency finds stomach ↔ spleen (closes QUESTIONS 155); region-target edge test | Not started |
 | DU | routine | Content: the full entries (main session), then the `content-writer` pilot batch of lymph nodes (brief), checked in full, brief fixed | pilot (1 batch) | §6.2 | `validate-content` passes; pilot tokens recorded | Not started |
@@ -86,7 +86,7 @@ The third system, lymphatic, small on purpose: it proves the platform takes a th
 
 - [x] The M19 freeze and handover (`m19` at `f269971`). `.claude/agents/` holds only `content-writer.md`: `mesh-auditor.md` and `verifier.md` are already gone.
 - [x] Generic brief entries (§6.1) with tests; existing kinds unchanged (DQ).
-- [ ] Generic cavity precedence (§5.1); `golden/regions.json` unchanged.
+- [x] Generic cavity precedence (§5.1); `golden/regions.json` unchanged (DR).
 - [ ] The lymphatic mapping, build, descriptors, edges, adjacency (stomach ↔ spleen found), region-target edges, content (the `content-writer` pilot and batches), panels, tree, search, colour.
 - [ ] New goldens approved.
 - [ ] Main chunk ≤ 519.7 kB; no regression with the layer Off; registry isolation allowlist empty.
@@ -204,6 +204,15 @@ Material colours (sRGB, before lighting and AO). "Atlas" is the colour chosen fr
 - oropharynx against submandibular gland: 3.7 under deuteranopia.
 
 All are listed in `assets/build/REPORT-colours.md`.
+
+## DR notes
+
+- **Rule:** `cavityPrecedence` and `cavityMask` (`src/regions/membership.ts`, pure). `memberIndices` takes the mask as a fourth argument and applies the rule to the regions over the threshold, after `admits`: when one is a cavity, those that yield to cavities are dropped; the single-best fallback is never changed. `scripts/regions/membership.ts` and the fixture's `widgetsMembership` pass the mask; the report states the rule.
+- **Decision: "wall or limb" is marked, not inferred.** The spec names only `cavity: true`. Reading "wall or limb" as "every region that isn't a cavity" would have moved 20 organs today (the trachea and oesophagus out of `anterior_neck`; the colon, ureters, bladder and others out of `pelvis`), breaking `golden/regions.json`. So the regions that yield carry `yieldsToCavity: true`: the three walls, the three back regions, the perineum and the 20 limb regions (27). The head, neck and bony `pelvis` carry neither flag and are never dropped. Making the neck or the pelvis yield would be a golden change: they admit every system, so the organs they share with a cavity today would leave them.
+- **Admits:** every region with an `admits` list gains `lymphatic` and `cardiovascular`, except `perineum` (spec §5); regions without the list already admit every system. Neither system is registered yet, so `regions.json` gains `plannedSystems: ["lymphatic", "cardiovascular"]`: `checkRegionsFile` accepts those names, and fails when one is registered (take it out then: DT for `lymphatic`, M21 for `cardiovascular`) or admitted nowhere. The unknown-system check is otherwise unchanged.
+- **Checks:** `cavity`/`yieldsToCavity` on fine regions only, `true`, never both; copied through `expandRegions` and `resolveRegions` into `region-volumes.json`.
+- **Unchanged:** `located-in.json` changed only its `sourceHash` (and the fixture's copy likewise, regenerated); the region volumes changed only in `admits` and the flags; every golden identical. A test recomputes all 1,175 meshed structures from their stored shares with and without precedence and gets the same regions; another shows the rule working on real data (the ascending colon's vertices, as a lymphatic structure, drop the walls and the right hip and keep `abdominal_cavity_lower` and `pelvis`).
+- **Tests:** `tests/regionMembership.test.ts` (the rule, `memberIndices`, admits on both sides, vertices, the real data), `tests/regionVolumes.test.ts` (`plannedSystems`, the flags, the committed file's flags and admits).
 
 ## DQ notes
 

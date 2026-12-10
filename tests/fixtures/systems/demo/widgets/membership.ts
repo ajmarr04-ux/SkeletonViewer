@@ -6,7 +6,7 @@
 // computed with the app's own pure functions (src/regions/membership.ts) and
 // written by generate.ts to located-in.json, which the fixture's registry
 // option merges into the real file (scripts/lib/index-plugin.ts, `extraMembership`).
-import { admittedMask, memberIndices, triangleTotals, vertexShares, type LocatedInFile, type MemberRegion, type StructureMembership } from "../../../../../src/regions/membership";
+import { admittedMask, cavityMask, memberIndices, triangleTotals, vertexShares, type LocatedInFile, type MemberRegion, type StructureMembership } from "../../../../../src/regions/membership";
 import type { OBox, RegionVolumes, Vec3 } from "../../../../../src/regions/volume";
 import { WIDGET_IDS, widgets } from "./layer";
 import { demo } from "../system";
@@ -60,14 +60,15 @@ export function widgetsMembership(
   points: readonly ArrayLike<number>[],
   trianglesEach: number,
 ): Omit<LocatedInFile, "$comment"> {
-  const regions: MemberRegion[] = volumes.regions.map((r) => ({ key: r.key, coarse: r.coarse, admits: r.admits, shapes: r.shapes }));
+  const regions: MemberRegion[] = volumes.regions.map((r) => ({ key: r.key, coarse: r.coarse, admits: r.admits, ...(r.cavity ? { cavity: true as const } : {}), ...(r.yieldsToCavity ? { yieldsToCavity: true as const } : {}), shapes: r.shapes }));
   const coarseKeys = base.coarse.map((c) => c.key);
   const admitted = admittedMask(regions, widgets.system);
+  const cavities = cavityMask(regions);
   const structures: Record<string, StructureMembership> = {};
   WIDGET_IDS.forEach((id, i) => {
     const { shares, home } = vertexShares(points[i]!, regions, coarseKeys);
     const touched = Object.fromEntries(shares.flatMap((s, k) => (s > 0 ? [[regions[k]!.key, Math.round(s * 1000) / 1000]] : [])));
-    structures[id] = { regions: memberIndices(shares, volumes.threshold, admitted).map((k) => regions[k]!.key), shares: touched, home };
+    structures[id] = { regions: memberIndices(shares, volumes.threshold, admitted, cavities).map((k) => regions[k]!.key), shares: touched, home };
   });
   const tris = () => trianglesEach;
   return {
