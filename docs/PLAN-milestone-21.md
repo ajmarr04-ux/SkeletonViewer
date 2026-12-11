@@ -36,7 +36,7 @@ The cardiovascular system's geometry, built and placed, with no content yet:
 | (handover) | routine | Freeze `m20` at the #44 merge (`2b98cd5`), `current` 21, this plan | none | the user (`/m20/` live) | `m20` frozen, plan written | **Done** (2026-12-10) |
 | DW | design | Generic curve settings per LOD and centreline samples in the curve stage (schema, `pipeline_lib.py`, manifests, parity tool), proven on the organs and the synthetic curve tests | none | §4.4, §5.2 | organs' models identical (`models:parity`); `npm run test:blender` passes; samples written | **Done** (2026-12-10). See DW notes |
 | DX | design | Vessel mapping script: classes, sides, rule B, defect table, keep-list, `major.json`, `vessel-parents.json` (QUESTIONS from 169) | none | §3, §4.2, §6.2, HANDOVER §6 | every curve mapped or excluded with a reason; tests like `tests/lymph-ids.test.ts` | Not started |
-| DY | design | Heart mapping, register the cardiovascular system minimally (three layers, placeholder kinds), build the heart, the report-back screenshots and loop table | none | §3, §4.3 | report written; **gate: the user's decision on the open shells** | Not started |
+| DY | design | (Heart mapping done in DX.) Register the cardiovascular system minimally (three layers, placeholder kinds), build the heart, the report-back screenshots and loop table | none | §3, §4.3 | report written; **gate: the user's decision on the open shells** | Not started |
 | DZ | design | Region chunking for real layers (one batch per layer, chunks merged; picking, outlines, sections, governor), tested on the fixture | none | §4.5, STATUS §11 | fixture tests and new unit tests pass; draw calls unchanged | Not started |
 | EA | routine | Build the arteries and veins (per-LOD curves, region-chunked), tune `maxAngle`, the measured totals in the report, the arteries e2e (region view bytes, then whole body) | none | DW, DX, DZ | `check-models` passes; budgets recorded; e2e passes | Not started |
 | EB | design | Centreline membership (generic), the organs' duct changes listed, §5.3 shoulder re-measure (refit only if needed) | none | DW, EA, §5 | changes listed; **gate: the user approves the duct goldens** | Not started |
@@ -47,7 +47,7 @@ The order follows the dependencies: the pipeline first (DW), so the vessel build
 ## Exit criteria (spec §11 M21)
 
 - [x] The M20 freeze and handover (`m20` at `2b98cd5`).
-- [ ] The vessel and heart mapping, with the defect table and QUESTIONS entries; `vessel-parents.json`; `keep.json`; `major.json`.
+- [x] The vessel and heart mapping, with the defect table and QUESTIONS entries; `vessel-parents.json`; `keep.json`; `major.json`.
 - [ ] **Heart report-back** (§4.3), with the user's decision on the open shells.
 - [ ] Curve LODs per LOD (generic); centreline samples in the manifests; organs' parity.
 - [ ] Arteries and veins built and region-chunked; heart built.
@@ -68,6 +68,18 @@ The order follows the dependencies: the pipeline first (DW), so the vessel build
 ## Session notes
 
 (Each session adds its notes here, newest first.)
+
+### DX notes
+
+- **The audit first.** `src/systems/cardiovascular/mapping/audit_vessels.py` (`npm run audit-vessels`, Blender, about 60 s) writes `assets/audit/vessels.json` and `REPORT-vessels.md`: collection 5's 676 geometry objects (654 curves, the heart's 17 meshes under `Heart.g`, 5 vessel meshes), each with its class, sides by name (suffix, prefix, "of left/right lung|kidney") and by x, the source mesh's stats, and for a curve its splines, bevel, radius in the world (bevel depth × the mean point radius × scale: 0.34 mm at the 10th percentile, 0.85 median, 14.7 the ascending aorta), path length (121.3 m in all), the ends of its longest spline, and its rebuilt triangles at 8/10 and 6/20 (the pipeline's own rules). Its totals match HANDOVER §6 exactly: every curve 887,676 at 8 sides, rule A 640 and 851,208.
+- **The mapping.** `generate_vessel_ids.py` (`npm run vessel-ids`, no Blender) → `content/vessel-ids.json` (632 IDs: the no-mesh `heart`, 20 parts, 396 arteries, 215 veins; 625 with a mesh), `assets/mapping/vessel-to-id.json` (`map`, `missing`, `missingNoId`, `excluded`, `fine`, `policies`, `major`, `sourceGroups`, `notes`), `assets/mapping/vessel-parents.json`. One ID file for the system's three layers, as `organ-ids.json` holds two. Fields as the lymph IDs', plus `partType`/`valve` on the heart's parts and `major: true`. `group` is the circuit (arteries: pulmonary, coronary, systemic; veins: pulmonary, cardiac, portal, systemic; the heart). Every geometry object is mapped once or excluded with a reason; the script fails on anything its tables don't cover.
+- **The heart is mapped here, not in DY.** It is 17 table rows, and the "every object accounted for" check needs it. The heart is a no-mesh parent of 20 parts (4 chambers, 5 papillary muscles, 11 leaflets with `valve`), 3 of them no-mesh (QUESTIONS 174). The source has 9 leaflets, not the spec's 10. DY registers and builds it.
+- **Rule B can't reproduce HANDOVER's 41 / 114,320** (QUESTIONS 175): every 41-curve reading gives 106,684 or 117,396 triangles. Whole words: **37 fine curves (104,716); 603 kept, 746,492 triangles at 8 sides, 343,752 at 6** (0.46 of 8). `fine` keeps the list for a later option. `content/vessels/keep.json` is empty.
+- **Sides:** suffix, then a prefix unless it names the vessel (colic, coronary, gastric, gastro-omental: QUESTIONS 177), then "of left/right lung|kidney", written "… of lung" (QUESTIONS 176). Every named side agrees with its centroid, or lies within 5 mm of the midline on that side (7: the anterior ethmoidal, callosomarginal and medial occipital arteries, and the left common iliac vein). 13 lung vessels are unpaired by anatomy; 3 sides the source lacks are no-mesh IDs (QUESTIONS 172–173).
+- **Defects** (QUESTIONS 169–171): the 4 garbled names excluded; 3 children under the opposite side (the audit found `Cavernous sinus.l`, beyond the spec's two), marked `crossed` in `vessel-parents.json`; one spelling for the M1–M3 segments; a double dot.
+- **Major** (QUESTIONS 179): 173 (111 on the left or midline): 11 from or into the heart, the branchy, the organ-named, and 24 trunks in `content/vessels/major.json`; twins match. That is M22's full-entry list.
+- **For DY:** the kinds are `heart`, `heart_part`, `artery`, `vein`; `partType`s `chamber`, `papillary_muscle`, `leaflet` (new in `PART_TYPES`); the ID file carries `major` and `valve`, which the index's entry type will need to accept or drop. The heart layer's file is the 17 meshes in `map`.
+- **Tests:** `tests/vessel-ids.test.ts` (13). `npm run check` passes (1,129 tests).
 
 ### DW notes
 
