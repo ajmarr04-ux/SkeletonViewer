@@ -64,9 +64,10 @@ export const widgets = defineLayer({
   system: "demo",
   code: "w",
   label: "Widgets",
-  ghostOrder: 7,
-  // Chosen to clear M10's colour-vision table (re-run by tests/fixture.test.ts): ΔE2000 ≥ 9.9 from every colour it meets under all three visions, 3:1 on the legend, label text 4.5:1 over it.
-  colour: { material: "#dd2200", debug: "#dd2200", mode: "per-structure", settingLabel: "Widget colours" },
+  ghostOrder: 8,
+  // Chosen to clear M10's colour-vision table (re-run by tests/fixture.test.ts): ΔE2000 ≥ 9.6 from every colour it meets under all three visions, 3:1 on the legend, label text 4.5:1 over it.
+  // M21 DY: #dd2200 until the heart's red-orange (ΔE 6 under deuteranopia); the gears' swatch keeps it (colours.json).
+  colour: { material: "#f86808", debug: "#f86808", mode: "per-structure", settingLabel: "Widget colours" },
   models: {
     file: "widgets",
     eager: false,
@@ -80,7 +81,7 @@ export const widgets = defineLayer({
   // Kind, then assembly (an assembly of one widget needs no level).
   tree: {
     builder: "byKind",
-    root: { label: "Widgets", name: "All widgets", order: 6 },
+    root: { label: "Widgets", name: "All widgets", order: 7 },
     field: "assembly",
     kinds: [
       { kind: "gear", label: "Gears" },
@@ -90,7 +91,7 @@ export const widgets = defineLayer({
     nodeName: (kindLabel: string, assembly: string) => `${kindLabel}: ${assembly}`,
   },
   // Below every real kind (the organs system's end at 11, M16 CQ).
-  kinds: [kind("gear", "Gear", "gears", 14), kind("spring", "Spring", "springs", 15), kind("lever", "Lever", "levers", 16, LEVER_PANEL)],
+  kinds: [kind("gear", "Gear", "gears", 16), kind("spring", "Spring", "springs", 17), kind("lever", "Lever", "levers", 18, LEVER_PANEL)],
 });
 
 /** The 12 structures: four of each kind, `widget_<kind>_<n>`. */

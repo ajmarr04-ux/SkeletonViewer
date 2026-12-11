@@ -1,0 +1,613 @@
+{
+  "generatedBy": "src/systems/cardiovascular/mapping/shots/shots.ts",
+  "shots": {
+    "heart-front": {
+      "title": "Heart, anterior",
+      "camera": {
+        "target": [
+          0.023,
+          1.291,
+          0.025
+        ],
+        "from": [
+          0,
+          0,
+          1
+        ],
+        "height": 0.125,
+        "width": 0.135
+      },
+      "size": [
+        440,
+        420
+      ],
+      "panes": [
+        {
+          "label": "As the app draws it (one colour)",
+          "show": {
+            "right_atrium": "#d2603c",
+            "right_ventricle": "#d2603c",
+            "left_atrium": "#d2603c",
+            "left_ventricle": "#d2603c",
+            "anterior_papillary_muscle_of_right_ventricle": "#d2603c",
+            "inferior_papillary_muscle_of_right_ventricle": "#d2603c",
+            "septal_papillary_muscle_of_right_ventricle": "#d2603c",
+            "inferior_papillary_muscle_of_left_ventricle": "#d2603c",
+            "inferior_leaflet_of_right_atrioventricular_valve": "#d2603c",
+            "septal_leaflet_of_right_atrioventricular_valve": "#d2603c",
+            "anterior_semilunar_leaflet_of_pulmonary_valve": "#d2603c",
+            "left_semilunar_leaflet_of_pulmonary_valve": "#d2603c",
+            "right_semilunar_leaflet_of_pulmonary_valve": "#d2603c",
+            "posterior_leaflet_of_left_atrioventricular_valve": "#d2603c",
+            "left_coronary_leaflet": "#d2603c",
+            "non_coronary_leaflet": "#d2603c",
+            "right_coronary_leaflet": "#d2603c"
+          }
+        },
+        {
+          "label": "Chambers (blue right, orange left), papillary muscles grey, leaflets by valve",
+          "show": {
+            "right_atrium": "#56b4e9",
+            "right_ventricle": "#0072b2",
+            "left_atrium": "#e69f00",
+            "left_ventricle": "#d55e00",
+            "anterior_papillary_muscle_of_right_ventricle": "#999999",
+            "inferior_papillary_muscle_of_right_ventricle": "#999999",
+            "septal_papillary_muscle_of_right_ventricle": "#999999",
+            "inferior_papillary_muscle_of_left_ventricle": "#999999",
+            "inferior_leaflet_of_right_atrioventricular_valve": "#009e73",
+            "septal_leaflet_of_right_atrioventricular_valve": "#009e73",
+            "anterior_semilunar_leaflet_of_pulmonary_valve": "#cc79a7",
+            "left_semilunar_leaflet_of_pulmonary_valve": "#cc79a7",
+            "right_semilunar_leaflet_of_pulmonary_valve": "#cc79a7",
+            "posterior_leaflet_of_left_atrioventricular_valve": "#f0e442",
+            "left_coronary_leaflet": "#ffffff",
+            "non_coronary_leaflet": "#ffffff",
+            "right_coronary_leaflet": "#ffffff"
+          }
+        },
+        {
+          "label": "Open edges in yellow, drawn through the surface",
+          "show": {
+            "right_atrium": "#56b4e9",
+            "right_ventricle": "#0072b2",
+            "left_atrium": "#e69f00",
+            "left_ventricle": "#d55e00",
+            "anterior_papillary_muscle_of_right_ventricle": "#999999",
+            "inferior_papillary_muscle_of_right_ventricle": "#999999",
+            "septal_papillary_muscle_of_right_ventricle": "#999999",
+            "inferior_papillary_muscle_of_left_ventricle": "#999999",
+            "inferior_leaflet_of_right_atrioventricular_valve": "#009e73",
+            "septal_leaflet_of_right_atrioventricular_valve": "#009e73",
+            "anterior_semilunar_leaflet_of_pulmonary_valve": "#cc79a7",
+            "left_semilunar_leaflet_of_pulmonary_valve": "#cc79a7",
+            "right_semilunar_leaflet_of_pulmonary_valve": "#cc79a7",
+            "posterior_leaflet_of_left_atrioventricular_valve": "#f0e442",
+            "left_coronary_leaflet": "#ffffff",
+            "non_coronary_leaflet": "#ffffff",
+            "right_coronary_leaflet": "#ffffff"
+          },
+          "edges": "#ffe14d"
+        }
+      ]
+    },
+    "heart-left": {
+      "title": "Heart, from the patient's left",
+      "camera": {
+        "target": [
+          0.023,
+          1.291,
+          0.025
+        ],
+        "from": [
+          1,
+          0,
+          0
+        ],
+        "height": 0.125,
+        "width": 0.135
+      },
+      "size": [
+        440,
+        420
+      ],
+      "panes": [
+        {
+          "label": "As the app draws it (one colour)",
+          "show": {
+            "right_atrium": "#d2603c",
+            "right_ventricle": "#d2603c",
+            "left_atrium": "#d2603c",
+            "left_ventricle": "#d2603c",
+            "anterior_papillary_muscle_of_right_ventricle": "#d2603c",
+            "inferior_papillary_muscle_of_right_ventricle": "#d2603c",
+            "septal_papillary_muscle_of_right_ventricle": "#d2603c",
+            "inferior_papillary_muscle_of_left_ventricle": "#d2603c",
+            "inferior_leaflet_of_right_atrioventricular_valve": "#d2603c",
+            "septal_leaflet_of_right_atrioventricular_valve": "#d2603c",
+            "anterior_semilunar_leaflet_of_pulmonary_valve": "#d2603c",
+            "left_semilunar_leaflet_of_pulmonary_valve": "#d2603c",
+            "right_semilunar_leaflet_of_pulmonary_valve": "#d2603c",
+            "posterior_leaflet_of_left_atrioventricular_valve": "#d2603c",
+            "left_coronary_leaflet": "#d2603c",
+            "non_coronary_leaflet": "#d2603c",
+            "right_coronary_leaflet": "#d2603c"
+          }
+        },
+        {
+          "label": "Chambers (blue right, orange left), papillary muscles grey, leaflets by valve",
+          "show": {
+            "right_atrium": "#56b4e9",
+            "right_ventricle": "#0072b2",
+            "left_atrium": "#e69f00",
+            "left_ventricle": "#d55e00",
+            "anterior_papillary_muscle_of_right_ventricle": "#999999",
+            "inferior_papillary_muscle_of_right_ventricle": "#999999",
+            "septal_papillary_muscle_of_right_ventricle": "#999999",
+            "inferior_papillary_muscle_of_left_ventricle": "#999999",
+            "inferior_leaflet_of_right_atrioventricular_valve": "#009e73",
+            "septal_leaflet_of_right_atrioventricular_valve": "#009e73",
+            "anterior_semilunar_leaflet_of_pulmonary_valve": "#cc79a7",
+            "left_semilunar_leaflet_of_pulmonary_valve": "#cc79a7",
+            "right_semilunar_leaflet_of_pulmonary_valve": "#cc79a7",
+            "posterior_leaflet_of_left_atrioventricular_valve": "#f0e442",
+            "left_coronary_leaflet": "#ffffff",
+            "non_coronary_leaflet": "#ffffff",
+            "right_coronary_leaflet": "#ffffff"
+          }
+        },
+        {
+          "label": "Open edges in yellow, drawn through the surface",
+          "show": {
+            "right_atrium": "#56b4e9",
+            "right_ventricle": "#0072b2",
+            "left_atrium": "#e69f00",
+            "left_ventricle": "#d55e00",
+            "anterior_papillary_muscle_of_right_ventricle": "#999999",
+            "inferior_papillary_muscle_of_right_ventricle": "#999999",
+            "septal_papillary_muscle_of_right_ventricle": "#999999",
+            "inferior_papillary_muscle_of_left_ventricle": "#999999",
+            "inferior_leaflet_of_right_atrioventricular_valve": "#009e73",
+            "septal_leaflet_of_right_atrioventricular_valve": "#009e73",
+            "anterior_semilunar_leaflet_of_pulmonary_valve": "#cc79a7",
+            "left_semilunar_leaflet_of_pulmonary_valve": "#cc79a7",
+            "right_semilunar_leaflet_of_pulmonary_valve": "#cc79a7",
+            "posterior_leaflet_of_left_atrioventricular_valve": "#f0e442",
+            "left_coronary_leaflet": "#ffffff",
+            "non_coronary_leaflet": "#ffffff",
+            "right_coronary_leaflet": "#ffffff"
+          },
+          "edges": "#ffe14d"
+        }
+      ]
+    },
+    "heart-coronal": {
+      "title": "Heart in coronal section, seen from the front: everything in front of the plane removed, both sides of each surface drawn",
+      "camera": {
+        "target": [
+          0.023,
+          1.291,
+          0.025
+        ],
+        "from": [
+          0,
+          0,
+          1
+        ],
+        "height": 0.125,
+        "width": 0.135
+      },
+      "size": [
+        440,
+        420
+      ],
+      "panes": [
+        {
+          "label": "Cut 20 mm in front of the centre (through the right ventricle)",
+          "show": {
+            "right_atrium": "#56b4e9",
+            "right_ventricle": "#0072b2",
+            "left_atrium": "#e69f00",
+            "left_ventricle": "#d55e00",
+            "anterior_papillary_muscle_of_right_ventricle": "#999999",
+            "inferior_papillary_muscle_of_right_ventricle": "#999999",
+            "septal_papillary_muscle_of_right_ventricle": "#999999",
+            "inferior_papillary_muscle_of_left_ventricle": "#999999",
+            "inferior_leaflet_of_right_atrioventricular_valve": "#009e73",
+            "septal_leaflet_of_right_atrioventricular_valve": "#009e73",
+            "anterior_semilunar_leaflet_of_pulmonary_valve": "#cc79a7",
+            "left_semilunar_leaflet_of_pulmonary_valve": "#cc79a7",
+            "right_semilunar_leaflet_of_pulmonary_valve": "#cc79a7",
+            "posterior_leaflet_of_left_atrioventricular_valve": "#f0e442",
+            "left_coronary_leaflet": "#ffffff",
+            "non_coronary_leaflet": "#ffffff",
+            "right_coronary_leaflet": "#ffffff"
+          },
+          "clip": {
+            "normal": [
+              0,
+              0,
+              -1
+            ],
+            "constant": 0.045
+          },
+          "edges": "#ffe14d"
+        },
+        {
+          "label": "Cut through the centre (z 25 mm)",
+          "show": {
+            "right_atrium": "#56b4e9",
+            "right_ventricle": "#0072b2",
+            "left_atrium": "#e69f00",
+            "left_ventricle": "#d55e00",
+            "anterior_papillary_muscle_of_right_ventricle": "#999999",
+            "inferior_papillary_muscle_of_right_ventricle": "#999999",
+            "septal_papillary_muscle_of_right_ventricle": "#999999",
+            "inferior_papillary_muscle_of_left_ventricle": "#999999",
+            "inferior_leaflet_of_right_atrioventricular_valve": "#009e73",
+            "septal_leaflet_of_right_atrioventricular_valve": "#009e73",
+            "anterior_semilunar_leaflet_of_pulmonary_valve": "#cc79a7",
+            "left_semilunar_leaflet_of_pulmonary_valve": "#cc79a7",
+            "right_semilunar_leaflet_of_pulmonary_valve": "#cc79a7",
+            "posterior_leaflet_of_left_atrioventricular_valve": "#f0e442",
+            "left_coronary_leaflet": "#ffffff",
+            "non_coronary_leaflet": "#ffffff",
+            "right_coronary_leaflet": "#ffffff"
+          },
+          "clip": {
+            "normal": [
+              0,
+              0,
+              -1
+            ],
+            "constant": 0.025
+          },
+          "edges": "#ffe14d"
+        },
+        {
+          "label": "Cut 20 mm behind the centre (through the left atrium)",
+          "show": {
+            "right_atrium": "#56b4e9",
+            "right_ventricle": "#0072b2",
+            "left_atrium": "#e69f00",
+            "left_ventricle": "#d55e00",
+            "anterior_papillary_muscle_of_right_ventricle": "#999999",
+            "inferior_papillary_muscle_of_right_ventricle": "#999999",
+            "septal_papillary_muscle_of_right_ventricle": "#999999",
+            "inferior_papillary_muscle_of_left_ventricle": "#999999",
+            "inferior_leaflet_of_right_atrioventricular_valve": "#009e73",
+            "septal_leaflet_of_right_atrioventricular_valve": "#009e73",
+            "anterior_semilunar_leaflet_of_pulmonary_valve": "#cc79a7",
+            "left_semilunar_leaflet_of_pulmonary_valve": "#cc79a7",
+            "right_semilunar_leaflet_of_pulmonary_valve": "#cc79a7",
+            "posterior_leaflet_of_left_atrioventricular_valve": "#f0e442",
+            "left_coronary_leaflet": "#ffffff",
+            "non_coronary_leaflet": "#ffffff",
+            "right_coronary_leaflet": "#ffffff"
+          },
+          "clip": {
+            "normal": [
+              0,
+              0,
+              -1
+            ],
+            "constant": 0.005
+          },
+          "edges": "#ffe14d"
+        }
+      ]
+    },
+    "heart-valves": {
+      "title": "The leaflets by valve (tricuspid green, pulmonary pink, mitral yellow, aortic white); the anterior mitral and tricuspid leaflets are missing in the source",
+      "camera": {
+        "target": [
+          0.02,
+          1.3,
+          0.03
+        ],
+        "from": [
+          0,
+          1,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          -1
+        ],
+        "height": 0.075,
+        "width": 0.085
+      },
+      "size": [
+        420,
+        400
+      ],
+      "panes": [
+        {
+          "label": "From above (the base; anterior at the bottom)",
+          "show": {
+            "inferior_leaflet_of_right_atrioventricular_valve": "#009e73",
+            "septal_leaflet_of_right_atrioventricular_valve": "#009e73",
+            "anterior_semilunar_leaflet_of_pulmonary_valve": "#cc79a7",
+            "left_semilunar_leaflet_of_pulmonary_valve": "#cc79a7",
+            "right_semilunar_leaflet_of_pulmonary_valve": "#cc79a7",
+            "posterior_leaflet_of_left_atrioventricular_valve": "#f0e442",
+            "left_coronary_leaflet": "#ffffff",
+            "non_coronary_leaflet": "#ffffff",
+            "right_coronary_leaflet": "#ffffff"
+          }
+        },
+        {
+          "label": "From the front",
+          "show": {
+            "inferior_leaflet_of_right_atrioventricular_valve": "#009e73",
+            "septal_leaflet_of_right_atrioventricular_valve": "#009e73",
+            "anterior_semilunar_leaflet_of_pulmonary_valve": "#cc79a7",
+            "left_semilunar_leaflet_of_pulmonary_valve": "#cc79a7",
+            "right_semilunar_leaflet_of_pulmonary_valve": "#cc79a7",
+            "posterior_leaflet_of_left_atrioventricular_valve": "#f0e442",
+            "left_coronary_leaflet": "#ffffff",
+            "non_coronary_leaflet": "#ffffff",
+            "right_coronary_leaflet": "#ffffff"
+          },
+          "camera": {
+            "target": [
+              0.02,
+              1.3,
+              0.03
+            ],
+            "from": [
+              0,
+              0,
+              1
+            ],
+            "height": 0.075,
+            "width": 0.085
+          }
+        },
+        {
+          "label": "From the left",
+          "show": {
+            "inferior_leaflet_of_right_atrioventricular_valve": "#009e73",
+            "septal_leaflet_of_right_atrioventricular_valve": "#009e73",
+            "anterior_semilunar_leaflet_of_pulmonary_valve": "#cc79a7",
+            "left_semilunar_leaflet_of_pulmonary_valve": "#cc79a7",
+            "right_semilunar_leaflet_of_pulmonary_valve": "#cc79a7",
+            "posterior_leaflet_of_left_atrioventricular_valve": "#f0e442",
+            "left_coronary_leaflet": "#ffffff",
+            "non_coronary_leaflet": "#ffffff",
+            "right_coronary_leaflet": "#ffffff"
+          },
+          "camera": {
+            "target": [
+              0.02,
+              1.3,
+              0.03
+            ],
+            "from": [
+              1,
+              0,
+              0
+            ],
+            "height": 0.075,
+            "width": 0.085
+          }
+        }
+      ]
+    },
+    "heart-chambers-open": {
+      "title": "Each chamber alone with its open edges (yellow), from the front and slightly above",
+      "camera": {
+        "target": [
+          0.023,
+          1.291,
+          0.025
+        ],
+        "from": [
+          0.3,
+          0.4,
+          1
+        ],
+        "height": 0.125,
+        "width": 0.135
+      },
+      "size": [
+        360,
+        360
+      ],
+      "panes": [
+        {
+          "label": "right atrium",
+          "show": {
+            "right_atrium": "#56b4e9"
+          },
+          "edges": "#ffe14d"
+        },
+        {
+          "label": "right ventricle",
+          "show": {
+            "right_ventricle": "#0072b2"
+          },
+          "edges": "#ffe14d"
+        },
+        {
+          "label": "left atrium",
+          "show": {
+            "left_atrium": "#e69f00"
+          },
+          "edges": "#ffe14d"
+        },
+        {
+          "label": "left ventricle",
+          "show": {
+            "left_ventricle": "#d55e00"
+          },
+          "edges": "#ffe14d"
+        }
+      ]
+    },
+    "heart-chambers-open-back": {
+      "title": "Each chamber alone with its open edges (yellow), from behind and slightly below",
+      "camera": {
+        "target": [
+          0.023,
+          1.291,
+          0.025
+        ],
+        "from": [
+          -0.3,
+          -0.4,
+          -1
+        ],
+        "height": 0.125,
+        "width": 0.135
+      },
+      "size": [
+        360,
+        360
+      ],
+      "panes": [
+        {
+          "label": "right atrium",
+          "show": {
+            "right_atrium": "#56b4e9"
+          },
+          "edges": "#ffe14d"
+        },
+        {
+          "label": "right ventricle",
+          "show": {
+            "right_ventricle": "#0072b2"
+          },
+          "edges": "#ffe14d"
+        },
+        {
+          "label": "left atrium",
+          "show": {
+            "left_atrium": "#e69f00"
+          },
+          "edges": "#ffe14d"
+        },
+        {
+          "label": "left ventricle",
+          "show": {
+            "left_ventricle": "#d55e00"
+          },
+          "edges": "#ffe14d"
+        }
+      ]
+    }
+  },
+  "drawn": {
+    "heart-front": {
+      "title": "Heart, anterior",
+      "panes": {
+        "As the app draws it (one colour)": {
+          "triangles": 59990,
+          "openEdges": 0
+        },
+        "Chambers (blue right, orange left), papillary muscles grey, leaflets by valve": {
+          "triangles": 59990,
+          "openEdges": 0
+        },
+        "Open edges in yellow, drawn through the surface": {
+          "triangles": 59990,
+          "openEdges": 946
+        }
+      }
+    },
+    "heart-left": {
+      "title": "Heart, from the patient's left",
+      "panes": {
+        "As the app draws it (one colour)": {
+          "triangles": 59990,
+          "openEdges": 0
+        },
+        "Chambers (blue right, orange left), papillary muscles grey, leaflets by valve": {
+          "triangles": 59990,
+          "openEdges": 0
+        },
+        "Open edges in yellow, drawn through the surface": {
+          "triangles": 59990,
+          "openEdges": 946
+        }
+      }
+    },
+    "heart-coronal": {
+      "title": "Heart in coronal section, seen from the front: everything in front of the plane removed, both sides of each surface drawn",
+      "panes": {
+        "Cut 20 mm in front of the centre (through the right ventricle)": {
+          "triangles": 59990,
+          "openEdges": 946
+        },
+        "Cut through the centre (z 25 mm)": {
+          "triangles": 59990,
+          "openEdges": 946
+        },
+        "Cut 20 mm behind the centre (through the left atrium)": {
+          "triangles": 59990,
+          "openEdges": 946
+        }
+      }
+    },
+    "heart-valves": {
+      "title": "The leaflets by valve (tricuspid green, pulmonary pink, mitral yellow, aortic white); the anterior mitral and tricuspid leaflets are missing in the source",
+      "panes": {
+        "From above (the base; anterior at the bottom)": {
+          "triangles": 25559,
+          "openEdges": 0
+        },
+        "From the front": {
+          "triangles": 25559,
+          "openEdges": 0
+        },
+        "From the left": {
+          "triangles": 25559,
+          "openEdges": 0
+        }
+      }
+    },
+    "heart-chambers-open": {
+      "title": "Each chamber alone with its open edges (yellow), from the front and slightly above",
+      "panes": {
+        "right atrium": {
+          "triangles": 9373,
+          "openEdges": 219
+        },
+        "right ventricle": {
+          "triangles": 9240,
+          "openEdges": 300
+        },
+        "left atrium": {
+          "triangles": 2448,
+          "openEdges": 106
+        },
+        "left ventricle": {
+          "triangles": 9214,
+          "openEdges": 314
+        }
+      }
+    },
+    "heart-chambers-open-back": {
+      "title": "Each chamber alone with its open edges (yellow), from behind and slightly below",
+      "panes": {
+        "right atrium": {
+          "triangles": 9373,
+          "openEdges": 219
+        },
+        "right ventricle": {
+          "triangles": 9240,
+          "openEdges": 300
+        },
+        "left atrium": {
+          "triangles": 2448,
+          "openEdges": 106
+        },
+        "left ventricle": {
+          "triangles": 9214,
+          "openEdges": 314
+        }
+      }
+    }
+  }
+}

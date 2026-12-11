@@ -25,6 +25,8 @@ const weightSchema = z.union([
   z.strictObject({ kind: z.string(), weight: positive }),
   z.strictObject({ groupHas: z.string(), weight: positive }),
   z.strictObject({ idPrefix: z.string(), weight: positive }),
+  /** M21 DY: the ID table row's `partType` (the heart's leaflets). */
+  z.strictObject({ partType: z.string(), weight: positive }),
 ]);
 
 const fileSchema = z.strictObject({
@@ -124,8 +126,8 @@ export const blendBuildSchema = z.strictObject({
   cleanup: z.strictObject({
     /** Merge vertices by distance (m). */
     mergeDist: positive,
-    /** Holes with more boundary edges than this stay open. */
-    holeMaxEdges: count,
+    /** Holes with more boundary edges than this stay open; 0 fills none (M21 DY: the heart keeps the source's open shells until the user decides, SPEC-circulatory §4.3). */
+    holeMaxEdges: z.number().int().nonnegative(),
     /** World bounding box against the audit's (m). */
     bboxTol: positive,
     /** "volume": reverse a structure whose signed volume is negative; "volume+ao": then also reverse one that bakes darker than `ao.flipBelow` if that makes it lighter. */

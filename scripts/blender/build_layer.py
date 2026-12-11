@@ -45,7 +45,7 @@ For each file (a layer's own, then its overlays), in a fresh empty Blender file:
     if that lightens them. Checked against the file's `aoMinSpread`.
  5. Two LODs by Decimate (collapse): t = k * w * n^alpha, floored at
     `minTris`, the target capped at the file's source total, `weights`
-    first match wins (`kind`, `groupHas`, `idPrefix` over the ids entry).
+    first match wins (`kind`, `groupHas`, `idPrefix`, `partType` over the ids entry).
  6. Export <stem>-{high,low}.glb (+Y up, one node per ID, no materials).
  7. Write the manifest (triangles, bounds, centroid per ID per LOD, in glTF
     Y-up coordinates; AO, cleanup log).
@@ -69,7 +69,7 @@ from pipeline_lib import (  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 ORIENTS = ("volume", "volume+ao")
-MATCHERS = ("kind", "groupHas", "idPrefix")
+MATCHERS = ("kind", "groupHas", "idPrefix", "partType")
 
 
 def req(d, key, where):
@@ -111,6 +111,8 @@ def rule_matches(rule, e):
         return e["kind"] == rule[k]
     if k == "groupHas":
         return rule[k] in e["group"]
+    if k == "partType":
+        return e.get("partType") == rule[k]
     return e["id"].startswith(rule[k])
 
 

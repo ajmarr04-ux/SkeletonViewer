@@ -138,11 +138,11 @@ describe("labels for every kind (M10 plan decisions 1 and 2)", () => {
   });
 
   it("takes the selection's layer as the focus layer, else the topmost layer on", () => {
-    const modes = { bones: "on", cartilage: "off", ligaments: "on", muscles: "ghost", organs: "off", membranes: "off", lymph_nodes: "off" } as const;
+    const modes = { bones: "on", cartilage: "off", ligaments: "on", muscles: "ghost", organs: "off", membranes: "off", lymph_nodes: "off", heart: "off" } as const;
     expect(focusLayerOf("cartilage", modes)).toBe("cartilage");
     expect(focusLayerOf(null, modes)).toBe("ligaments");
     expect(focusLayerOf(null, { ...modes, muscles: "on" })).toBe("muscles");
-    expect(focusLayerOf(null, { bones: "on", cartilage: "off", ligaments: "off", muscles: "off", organs: "off", membranes: "off", lymph_nodes: "off" })).toBe("bones");
+    expect(focusLayerOf(null, { bones: "on", cartilage: "off", ligaments: "off", muscles: "off", organs: "off", membranes: "off", lymph_nodes: "off", heart: "off" })).toBe("bones");
   });
 });
 

@@ -9,8 +9,10 @@ import { decodeIndex, encodeIndex } from "../src/content/indexCodec";
 import { fixtureRegistry } from "./fixtures/systems/vite";
 import { WIDGET_IDS } from "./fixtures/systems/demo/widgets/layer";
 
-// Every lazy layer's ID file in registry order (M16 CQ: then content/organ-ids.json; M20 DS: then content/lymph-ids.json).
-const SOFT = ["content/soft-ids.json", "content/organ-ids.json", "content/lymph-ids.json"].flatMap((f) => JSON.parse(readFileSync(f, "utf8")) as { id: string; meshAvailable: boolean }[]);
+// Every lazy layer's ID file in registry order (M16 CQ: then content/organ-ids.json; M20 DS: then content/lymph-ids.json;
+// M21 DY: then content/vessel-ids.json's heart rows, the one cardiovascular layer registered so far).
+const read = (f: string) => JSON.parse(readFileSync(f, "utf8")) as { id: string; layer: string; meshAvailable: boolean }[];
+const SOFT = [...["content/soft-ids.json", "content/organ-ids.json", "content/lymph-ids.json"].flatMap(read), ...read("content/vessel-ids.json").filter((e) => e.layer === "heart")];
 
 describe("the ID index", () => {
   it("answers for every layer's structures at once", () => {

@@ -1,7 +1,6 @@
 {
   "$comment": "Body regions (M13; SPEC-platform §6.1; plan decisions 1-2). Authored: see content/regions/README.md. Each fine region's volume is one or more shapes, each fitted around named anchor structures (`fit`) or, with a `reason`, a literal `box`/`capsule`. `npm run regions:volumes` resolves them into assets/build/region-volumes.json. `admits` names the systems a region takes (left out: every system); `plannedSystems` may be named before they are registered (SPEC-circulatory §5). A `cavity` wins over the regions that `yieldsToCavity` (walls, back, limbs) when a structure passes the share test in both and both admit its system (M20 DR). Pads in metres; glTF axes (+Y superior, +Z anterior, +X the patient's left).",
   "threshold": 0.15,
-  "plannedSystems": ["cardiovascular"],
   "coarse": [
     {"key": "head", "name": "Head"},
     {"key": "neck", "name": "Neck"},

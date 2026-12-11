@@ -1,0 +1,63 @@
+{
+  "source": {
+    "blend": "z-anatomy",
+    "collections": [
+      "5: Cardiovascular system"
+    ],
+    "mapping": "assets/mapping/vessel-to-id.json",
+    "ids": "content/vessel-ids.json",
+    "audit": "assets/audit/vessels.json",
+    "filter": {
+      "layer": "heart"
+    }
+  },
+  "files": [
+    {
+      "stem": "heart",
+      "overlay": null,
+      "mapKey": "map",
+      "lods": {
+        "high": {
+          "targetTris": 60000,
+          "maxMiB": 0.5,
+          "alpha": 0.9
+        },
+        "low": {
+          "targetTris": 20000,
+          "maxMiB": 0.25,
+          "alpha": 0.8
+        }
+      },
+      "minTris": 300,
+      "weights": [
+        {
+          "partType": "leaflet",
+          "weight": 1.5
+        },
+        {
+          "partType": "papillary_muscle",
+          "weight": 1.5
+        }
+      ],
+      "aoMinSpread": 0.03
+    }
+  ],
+  "chunking": "single",
+  "compress": {
+    "vp": 14
+  },
+  "cleanup": {
+    "mergeDist": 1e-06,
+    "holeMaxEdges": 0,
+    "bboxTol": 0.0001,
+    "orient": "volume+ao"
+  },
+  "ao": {
+    "method": "cycles",
+    "scope": "object",
+    "samples": 32,
+    "distance": 0.02,
+    "flipBelow": 0.3
+  },
+  "material": "bone"
+}

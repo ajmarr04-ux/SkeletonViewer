@@ -1,5 +1,5 @@
 {
-  "note": "M14 plan decision 10: proposed base colours for future systems, recorded for the next spec and not shipped (nothing in src/ reads this). Checked by tests/futureColours.test.ts against the shipped pair rule, with colour-by-region paused while another system's layer is on (accepted by the user in BW). Hues to revisit later. Since M16 CQ the organs system is registered: its two layers moved to `registered` (their colours are the descriptors', checked by tests/colourVision.test.ts; the nearest neighbours recorded here with the proposals above in the table). Since M20 DS the lymphatic layer is registered too, with the proposed colour and dim.",
+  "note": "M14 plan decision 10: proposed base colours for future systems, recorded for the next spec and not shipped (nothing in src/ reads this). Checked by tests/futureColours.test.ts against the shipped pair rule, with colour-by-region paused while another system's layer is on (accepted by the user in BW). Hues to revisit later. Since M16 CQ the organs system is registered: its two layers moved to `registered` (their colours are the descriptors', checked by tests/colourVision.test.ts; the nearest neighbours recorded here with the proposals above in the table). Since M20 DS the lymphatic layer is registered too, with the proposed colour and dim. M21 DY registered the heart (never proposed here; its colour is checked against these proposals): the nerves' nearest under protanopia is now the heart.",
   "layers": [
     {
       "id": "arteries",
@@ -59,8 +59,8 @@
           "dE": 8
         },
         "protanopia": {
-          "pair": "muscles:tendon/dim:nerves",
-          "dE": 10.9
+          "pair": "heart/ghost:nerves@0.5",
+          "dE": 9.4
         }
       }
     }

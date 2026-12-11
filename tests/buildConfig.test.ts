@@ -42,7 +42,7 @@ describe("build.json agrees with each layer's descriptor (real layers and the fi
 
 function blendChecks(layer: LayerDescriptor, cfg: Extract<BuildConfig, { source: { blend: string } }>) {
   const src = cfg.source;
-  const rows = readJson(src.ids) as { id: string; kind: string; layer?: string; group: string[] }[];
+  const rows = readJson(src.ids) as { id: string; kind: string; layer?: string; group: string[]; partType?: string }[];
   const mine = src.filter ? rows.filter((r) => r.layer === src.filter!.layer) : rows;
   it("reads the layer's own ID table and rows", () => {
     expect(src.ids).toBe(FIXTURE_CONTENT[layer.id]!.idsFile ?? "content/ids.json");
@@ -60,6 +60,7 @@ function blendChecks(layer: LayerDescriptor, cfg: Extract<BuildConfig, { source:
       for (const w of f.weights ?? []) {
         if ("kind" in w) expect(kinds).toContain(w.kind);
         else if ("groupHas" in w) expect(mine.some((r) => r.group.includes(w.groupHas)), w.groupHas).toBe(true);
+        else if ("partType" in w) expect(mine.some((r) => r.partType === w.partType), w.partType).toBe(true);
         else expect(mine.some((r) => r.id.startsWith(w.idPrefix)), w.idPrefix).toBe(true);
       }
   });

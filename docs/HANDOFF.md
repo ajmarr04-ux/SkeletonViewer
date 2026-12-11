@@ -1,30 +1,55 @@
-# Handoff: written 2026-12-11 at the end of M21 DX
+# Handoff: written 2026-12-11 at the end of M21 DY
 
 ## Next session
-DY (design): register the cardiovascular system minimally and build the heart, then the report-back (plan `docs/PLAN-milestone-21.md`, spec §3, §4.3, `docs/ADDING-A-SYSTEM.md`):
-- three layers `heart`, `arteries`, `veins` (new codes not in `b c l m o p y w`), placeholder kinds `heart`, `heart_part`, `artery`, `vein` (`contentPending: "M22"`), `content/vessel-ids.json` as the ID file;
-- the new part types `chamber`, `papillary_muscle`, `leaflet` in `PART_TYPES`; the ID table's extra fields `valve` and `major`;
-- the heart's `build.json` (high 60k, low 20k, leaflets protected, `chunking: "single"`) and its build;
-- the report-back: screenshots (front, left, a coronal section, the leaflets by valve), the open-edge loops per chamber, the 3 missing parts.
+First, finish DY's gates with the user's answers:
+- **Goldens:** once the user approves, run `npm run golden -- --write --force`. The changes are additive:
+  - the 21 heart IDs in tiers, panels and regions;
+  - the tree's new root (every root row's `size` goes from 9 to 10);
+  - urls gain `heart: "off"`.
+  - Then `npm run check` passes. Until then, `golden.test.ts` and `graphTiers.test.ts` fail; nothing else does.
+- **Open shells** (QUESTIONS 182, `assets/audit/REPORT-heart.md`). If the user picks "cap the pinholes":
+  1. Set `holeMaxEdges: 8` in `src/systems/cardiovascular/heart/build.json`.
+  2. Run `npm run build-models -- --layer heart --write-manifests`.
+  3. Re-run `npm run regions:volumes`, `npm run regions`, `npm run sections:report`, `npm run adjacency`, `npm run docs:tables` and the shots (`npx tsx src/systems/cardiovascular/mapping/shots/shots.ts`, `loops.ts`).
+  4. Update the report.
+- **Colour** (QUESTIONS 180) and **regions** (QUESTIONS 181), if the user answers them.
 
-The heart's mapping is already done (DX). Done when: the report is written. **Gate: the user decides on the open shells.**
+Then **DZ** (design): region chunking for real layers (plan `docs/PLAN-milestone-21.md`, spec §4.5, STATUS §11):
+- one batch per layer, with the chunks merged;
+- picking, outlines, sections and the governor;
+- tested on the fixture.
 
 ## State
-- DX done (see the plan's DX notes):
-  - `npm run audit-vessels` (Blender, about 60 s) → `assets/audit/vessels.json`, `REPORT-vessels.md`;
-  - `npm run vessel-ids` → `content/vessel-ids.json` (632 IDs, 625 with a mesh, 173 major), `assets/mapping/vessel-to-id.json`, `assets/mapping/vessel-parents.json`;
-  - `content/vessels/keep.json` (empty), `content/vessels/major.json` (24 trunks);
-  - `tests/vessel-ids.test.ts`.
-- Rule B as whole words: 603 curves kept, 746,492 triangles at 8 sides, 343,752 at 6 (HANDOVER's 41/114,320 isn't reproducible: QUESTIONS 175).
-- `npm run check` passes (1,129 tests).
-- QUESTIONS: 1–179, the next is 180.
+- DY done (see the plan's DY notes):
+  - the cardiovascular system is registered with **one layer, `heart`** (code `h`), which changes plan decision 1. The arteries and veins join in EA with their builds;
+  - the built models: `public/models/heart-{high,low}.glb` (59,990 / 19,991 triangles) and `assets/build/manifest-heart.json`;
+  - the report-back: `assets/audit/REPORT-heart.md` and `assets/audit/heart/`.
+- Generic changes:
+  - a `build.json` weight rule on `partType`;
+  - `holeMaxEdges` may be 0;
+  - `IdRow` takes `valve` and `major`;
+  - the lymphatic adjacency names its target layers.
+- The heart's colour is `#d2603c`, with no dim (QUESTIONS 180). It is **not** the `#803020` the user picked, which failed the legend's 3:1. The fixture's widgets' Uniform colour is now `#f86808`.
+- Checks:
+  - `npm run check` passes except the goldens (1,130 tests pass);
+  - e2e: the full run passes (233 tests);
+  - main chunk 509.1 kB (ceiling 519.7).
+- QUESTIONS: 1–182, the next is 183.
 
 ## Waiting on the user
-- Plan decisions 1–6 (3 is settled).
-- QUESTIONS 160, 162–179 have defaults; nothing is blocked on them.
+- The golden approval (above).
+- QUESTIONS 182: the open shells (the DY gate).
+- QUESTIONS 180 (colour) and 181 (the heart's regions): they have defaults.
+- Plan decisions 1–6. Decision 1 changed in DY.
 
 ## Things the next session must know
 - Run `bash scripts/setup-blender.sh` first.
-- The vessel IDs aren't registered yet, so nothing in the app reads them; the collision check in `generate_vessel_ids.py` and the test cover the other ID files.
-- `rebuild_curves(names, cfg, memo)`: pass the same `memo` dict when rebuilding one open file twice.
-- Gates later in M21: the heart report-back (DY), the duct membership goldens (EB), the user bench (EC).
+- A registered layer must have a built model: `check-models`, `regions` and `adjacency` read it. So the arteries and veins are registered in EA, next to their build.
+- A new layer's colour has to pass several tests at once:
+  - `tests/colourVision.test.ts`: the pairs, plus the legend's 3:1;
+  - `tests/futureColours.test.ts`;
+  - `tests/sectionClip.test.ts`: the caps;
+  - the fixture's rerun.
+  - DY's search script is gone. Rebuild one from the steps in QUESTIONS 180 if the arteries' or veins' proposed colours fail.
+- `git checkout tests/golden` also restores `tests/golden/harness.ts`. To preview the goldens, copy them first and restore only the `.json` files.
+- Gates later in M21: the duct membership goldens (EB), the user bench (EC).

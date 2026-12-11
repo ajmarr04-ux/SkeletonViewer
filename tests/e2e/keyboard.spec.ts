@@ -427,7 +427,7 @@ test.describe("keyboard only", () => {
     await page.keyboard.press("Tab");
     const keyOfFocus = () => page.evaluate(() => (document.activeElement as HTMLElement | null)?.dataset.key ?? "");
     await page.keyboard.press("End");
-    await expect.poll(keyOfFocus).toBe("lymph_nodes"); // the lymphatic system's root, last since M20 DS
+    await expect.poll(keyOfFocus).toBe("heart"); // the cardiovascular system's root, last since M21 DY
     // (The preset's group may have opened the organs root already: walk up to it either way.)
     for (let i = 0; i < 20 && (await keyOfFocus()) !== "organs"; i++) await page.keyboard.press("ArrowUp");
     expect(await keyOfFocus()).toBe("organs");

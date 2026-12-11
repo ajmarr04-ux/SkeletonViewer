@@ -1,0 +1,8 @@
+// The cardiovascular system (SPEC-circulatory.md §3): the heart, the arteries and
+// the veins. Registered minimally in M21 DY (as the lymphatic system in M20 DS)
+// with the heart layer only: the arteries and veins join when EA builds them
+// (plan decision 1, as changed in DY). No edge types and no presets until M22.
+import { defineSystem } from "../types";
+import { CARDIOVASCULAR_EDGES } from "./edges";
+
+export const cardiovascularSystem = defineSystem({ id: "cardiovascular", label: "Cardiovascular", edgeTypes: CARDIOVASCULAR_EDGES, presets: [] });

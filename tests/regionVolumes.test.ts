@@ -267,8 +267,8 @@ describe("the committed files", () => {
   it("admits (M16 plan decision 9, M20 DR): the walls, the back and every limb region take the musculoskeletal system and the two planned systems, the perineum (M16 CS) the musculoskeletal system only; the cavities (M16 CR) the organs and the two planned systems; the rest every system", () => {
     const only = (system: string) => volumes.regions.filter((r) => r.admits?.[0] === system).map((r) => r.key);
     const planned = ["lymphatic", "cardiovascular"];
-    // M20 DS: lymphatic is registered now, so only cardiovascular is still planned.
-    expect(file.plannedSystems).toEqual(["cardiovascular"]);
+    // M20 DS: lymphatic is registered now, so only cardiovascular was still planned; M21 DY registered it (the heart layer).
+    expect(file.plannedSystems).toBeUndefined();
     for (const r of volumes.regions.filter((r) => r.admits)) expect(r.admits, r.key).toEqual(r.key === "perineum" ? ["musculoskeletal"] : [r.admits![0], ...planned]);
     const trunk = ["thoracic_wall", "abdominal_wall", "posterior_abdominal_wall", "perineum", "back_thoracic", "back_lumbar", "back_sacral"]; // perineum: M16 CS (the user, keeping the bladder out)
     const limbs = volumes.regions.filter((r) => /^(upper|lower)_limb_/.test(r.coarse)).map((r) => r.key);
