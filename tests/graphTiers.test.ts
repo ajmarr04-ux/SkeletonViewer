@@ -32,7 +32,7 @@ const at = (id: string, tier: "t1" | "t2", modes: LayerModes) =>
 describe("tier engine against tiers.json", () => {
   it("covers every ID the golden holds", () => {
     expect(compiled.errors).toEqual([]);
-    expect(Object.keys(golden)).toHaveLength(1414);
+    expect(Object.keys(golden)).toHaveLength(1435); // M21 DY: + the heart and its 20 parts
     expect(Object.keys(golden).sort()).toEqual(entries.map((e) => e.id).sort());
   });
 

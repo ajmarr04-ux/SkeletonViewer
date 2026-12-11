@@ -36,7 +36,7 @@ The cardiovascular system's geometry, built and placed, with no content yet:
 | (handover) | routine | Freeze `m20` at the #44 merge (`2b98cd5`), `current` 21, this plan | none | the user (`/m20/` live) | `m20` frozen, plan written | **Done** (2026-12-10) |
 | DW | design | Generic curve settings per LOD and centreline samples in the curve stage (schema, `pipeline_lib.py`, manifests, parity tool), proven on the organs and the synthetic curve tests | none | §4.4, §5.2 | organs' models identical (`models:parity`); `npm run test:blender` passes; samples written | **Done** (2026-12-10). See DW notes |
 | DX | design | Vessel mapping script: classes, sides, rule B, defect table, keep-list, `major.json`, `vessel-parents.json` (QUESTIONS from 169) | none | §3, §4.2, §6.2, HANDOVER §6 | every curve mapped or excluded with a reason; tests like `tests/lymph-ids.test.ts` | **Done** (2026-12-10). See DX notes |
-| DY | design | (Heart mapping done in DX.) Register the cardiovascular system minimally (three layers, placeholder kinds), build the heart, the report-back screenshots and loop table | none | §3, §4.3 | report written; **gate: the user's decision on the open shells** | **Done** (2026-12-11), waiting on the gate (QUESTIONS 182) and the golden approval. See DY notes |
+| DY | design | (Heart mapping done in DX.) Register the cardiovascular system minimally (three layers, placeholder kinds), build the heart, the report-back screenshots and loop table | none | §3, §4.3 | report written; **gate: the user's decision on the open shells** | **Done** (2026-12-11); the user approved the goldens and chose to leave the shells open. See DY notes |
 | DZ | design | Region chunking for real layers (one batch per layer, chunks merged; picking, outlines, sections, governor), tested on the fixture | none | §4.5, STATUS §11 | fixture tests and new unit tests pass; draw calls unchanged | Not started |
 | EA | routine | Build the arteries and veins (per-LOD curves, region-chunked), tune `maxAngle`, the measured totals in the report, the arteries e2e (region view bytes, then whole body) | none | DW, DX, DZ | `check-models` passes; budgets recorded; e2e passes | Not started |
 | EB | design | Centreline membership (generic), the organs' duct changes listed, §5.3 shoulder re-measure (refit only if needed) | none | DW, EA, §5 | changes listed; **gate: the user approves the duct goldens** | Not started |
@@ -48,7 +48,7 @@ The order follows the dependencies: the pipeline first (DW), so the vessel build
 
 - [x] The M20 freeze and handover (`m20` at `2b98cd5`).
 - [x] The vessel and heart mapping, with the defect table and QUESTIONS entries; `vessel-parents.json`; `keep.json`; `major.json`.
-- [ ] **Heart report-back** (§4.3), with the user's decision on the open shells.
+- [x] **Heart report-back** (§4.3), with the user's decision on the open shells (left open, QUESTIONS 182).
 - [ ] Curve LODs per LOD (generic); centreline samples in the manifests; organs' parity.
 - [ ] Arteries and veins built and region-chunked; heart built.
 - [ ] Centreline membership (generic); the organs' duct changes approved; the shoulder re-measured and refitted only if needed (§5.3).
@@ -86,7 +86,7 @@ The order follows the dependencies: the pipeline first (DW), so the vessel build
   - the regions files: 1,435 structures, 2,948 `located_in` edges;
   - the hole report (78 structures);
   - the edge table (23 types).
-- **The goldens wait on the user:** tiers, panels, regions and tree gain the 21 heart IDs; the tree gains a root, so each root row's `size` goes from 9 to 10; urls gain `heart: "off"`. Nothing else changes. Until they're approved, `golden.test.ts` and `graphTiers.test.ts` fail.
+- **The goldens (approved by the user and written at the end of DY):** tiers, panels, regions and tree gain the 21 heart IDs; the tree gains a root, so each root row's `size` goes from 9 to 10; urls gain `heart: "off"`. Nothing else changes.
 - **The report-back:**
   - `assets/audit/REPORT-heart.md` and its pictures in `assets/audit/heart/`, made by `src/systems/cardiovascular/mapping/shots/` (`shots.ts`, `page.tsx`, `views.ts`, after the organs' CN shots; it renders the shipped `heart-high.glb`);
   - the loop table, from `loops.ts`.

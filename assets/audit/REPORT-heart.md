@@ -2,7 +2,7 @@
 
 The heart is built from collection 5's 17 heart meshes (`Heart.g`): `npm run build-models -- --layer heart`, configured in `src/systems/cardiovascular/heart/build.json`. The mapping is DX's (`content/vessel-ids.json`, QUESTIONS 174). There are three pictures of the build as it ships (`public/models/heart-high.glb`): `npx tsx src/systems/cardiovascular/mapping/shots/shots.ts`, views in `views.ts`. The loop table comes from `npx tsx src/systems/cardiovascular/mapping/shots/loops.ts` → `assets/audit/heart/loops.json`.
 
-**The gate: the user decides what happens to the open shells** (see "Decision" at the end; QUESTIONS 182).
+**The gate is settled: the user chose to leave the open shells as they are** (QUESTIONS 182).
 
 ## What was built
 
@@ -97,7 +97,7 @@ These parts have no mesh, so they get no regions (`assets/build/REPORT-regions.m
 
 ## Decision (the gate)
 
-Options for the open shells (QUESTIONS 182):
+**The user chose option 1: everything stays open.** The options were (QUESTIONS 182):
 
 1. **Leave them all open (default; the spec's "accept as they are").** The section caps close cut faces in the app. From outside, the rims show as the chambers' edges where they meet, as in `heart-front.png`.
 2. **Cap the 2 pinholes only** (`holeMaxEdges: 8` in `build.json`, then rebuild). Under 2 mm, no anatomy is invented. Every orifice and rim stays open.
