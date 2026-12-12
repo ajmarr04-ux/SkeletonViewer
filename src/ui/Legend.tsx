@@ -16,6 +16,7 @@ import { type Layer } from "../state/url";
 import { EAGER_LAYER, LAYER_IDS, LAZY_LAYERS, layerDescriptor, pausesRegionColours, type LazyLayerId } from "../systems/registry";
 import { capColour } from "../scene/material";
 import { SECTION_WORDS } from "../state/section";
+import { needsRing, SWATCH_RING } from "./swatchRing";
 
 const lightness = (hex: string) => toLab(parseHex(hex))[0];
 
@@ -78,18 +79,19 @@ export function keyItems(s: KeyState, version: number, failed: boolean): KeyItem
 
 /** A swatch: the colour, and over it the pattern's marks in the darker shade, at the swatch period (the pattern's look; its size on screen depends on the zoom). */
 function Swatch({ item }: { item: KeyItem }) {
+  const ring = needsRing(...(item.strip && item.strip.length > 1 ? item.strip : [item.colour])) ? { borderColor: SWATCH_RING } : {};
   if (item.strip && item.strip.length > 1) {
     // Equal vertical bands, dark to light: the strip of a per-structure layer's colours.
     const step = 100 / item.strip.length;
     const bands = item.strip.map((c, i) => `${c} ${(i * step).toFixed(2)}% ${((i + 1) * step).toFixed(2)}%`).join(", ");
-    return <span className="legend-swatch legend-swatch-strip" style={{ background: `linear-gradient(to right, ${bands})` }} aria-hidden="true" data-strip={item.strip.join(",")} />;
+    return <span className="legend-swatch legend-swatch-strip" style={{ background: `linear-gradient(to right, ${bands})`, ...ring }} aria-hidden="true" data-strip={item.strip.join(",")} />;
   }
-  if (item.pattern === "none") return <span className="legend-swatch" style={{ background: item.colour }} aria-hidden="true" />;
+  if (item.pattern === "none") return <span className="legend-swatch" style={{ background: item.colour, ...ring }} aria-hidden="true" />;
   const id = `legend-pattern-${item.pattern}`;
   const s = PATTERN_SWATCH_CSS;
   const z = PATTERN_SWATCH_SIZE_CSS;
   return (
-    <svg className="legend-swatch legend-swatch-pattern" width={z} height={z} viewBox={`0 0 ${z} ${z}`} aria-hidden="true" data-pattern={item.pattern} style={{ background: item.colour }}>
+    <svg className="legend-swatch legend-swatch-pattern" width={z} height={z} viewBox={`0 0 ${z} ${z}`} aria-hidden="true" data-pattern={item.pattern} style={{ background: item.colour, ...ring }}>
       <defs>
         <pattern id={id} width={s} height={s} patternUnits="userSpaceOnUse">
           <path d={patternPath(item.pattern, s)} fill={markColour(item.colour)} />

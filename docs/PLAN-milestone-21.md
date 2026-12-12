@@ -38,7 +38,7 @@ The cardiovascular system's geometry, built and placed, with no content yet:
 | DX | design | Vessel mapping script: classes, sides, rule B, defect table, keep-list, `major.json`, `vessel-parents.json` (QUESTIONS from 169) | none | §3, §4.2, §6.2, HANDOVER §6 | every curve mapped or excluded with a reason; tests like `tests/lymph-ids.test.ts` | **Done** (2026-12-10). See DX notes |
 | DY | design | (Heart mapping done in DX.) Register the cardiovascular system minimally (three layers, placeholder kinds), build the heart, the report-back screenshots and loop table | none | §3, §4.3 | report written; **gate: the user's decision on the open shells** | **Done** (2026-12-11); the user approved the goldens and chose to leave the shells open. See DY notes |
 | DZ | design | Region chunking for real layers (one batch per layer, chunks merged; picking, outlines, sections, governor), tested on the fixture | none | §4.5, STATUS §11 | fixture tests and new unit tests pass; draw calls unchanged | **Done** (2026-12-12). See DZ notes |
-| EA | routine | Build the arteries and veins (per-LOD curves, region-chunked), tune `maxAngle`, the measured totals in the report, the arteries e2e (region view bytes, then whole body) | none | DW, DX, DZ | `check-models` passes; budgets recorded; e2e passes | **Done** (2026-12-12); the goldens and the colours (QUESTIONS 183) wait on the user. See EA notes |
+| EA | routine | Build the arteries and veins (per-LOD curves, region-chunked), tune `maxAngle`, the measured totals in the report, the arteries e2e (region view bytes, then whole body) | none | DW, DX, DZ | `check-models` passes; budgets recorded; e2e passes | **Done** (2026-12-12); the user approved the goldens and chose blue arteries and red veins (QUESTIONS 183). See EA notes |
 | EB | design | Centreline membership (generic), the organs' duct changes listed, §5.3 shoulder re-measure (refit only if needed) | none | DW, EA, §5 | changes listed; **gate: the user approves the duct goldens** | Not started |
 | EC | routine | The four bench links and `?debug` load timings, the user bench gate and the budget decision, then the wrap-up (fresh-clone check, Playwright, main chunk, STATUS notes, `/m21/`) | none | everything above | **gate: the user's bench figures**; exit criteria ticked | Not started |
 
@@ -91,6 +91,12 @@ The order follows the dependencies: the pipeline first (DW), so the vessel build
 - **The colours** (QUESTIONS 183, a user decision with a default): the spec's `#734164` and `#1450af` fail the legend's 3:1 and the arteries' cap.
   - The nearest that pass every rule, with no dim, are `#967ec6` (lavender-purple) and `#2a66fc` (brighter blue). With a dim, no vein passes.
   - `tests/fixtures/future-colours.json` moves them to `registered` (with `proposed`); the nerves stay proposed. The curve spike's page keeps the proposed colours, which its committed shots used.
+- **After EA, the user's answers:**
+  - The goldens were approved and written.
+  - Colours (QUESTIONS 183): the arteries blue, `#2a66fc`, and the veins red, `#b40404`, the nearest to the user's `#ba0707` that passes the pairs and caps (against the muscles ΔE 11.7).
+    - Too dark for the legend's 3:1, so a swatch under 3:1 now gets a light ring (`src/ui/swatchRing.ts`, legend and screenshot key; `tests/colourVision.test.ts` holds the ring at 3:1).
+    - The fixture's widgets moved to `#967ec6`.
+    - The proposed nerves now fail one pair (the red veins against their ghost under deuteranopia, ΔE 2.1); it is recorded as a `conflict` and held exactly by the test (QUESTIONS 184).
 - **A sampler fix (generic):** `pipeline_lib.centreline` skips one-point splines.
   - They draw nothing, and some lie 5–15 cm from their vessel. `tests/centrelines.test.ts` found them: 6 vessels had samples outside their bounds.
   - The three centreline files were rewritten from the source; the only change is the dropped one-sample lists, including 2 in the organs' accessory pancreatic duct. `npm run test:blender`: 17.

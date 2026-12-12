@@ -67,7 +67,8 @@ export const widgets = defineLayer({
   ghostOrder: 10,
   // Chosen to clear M10's colour-vision table (re-run by tests/fixture.test.ts): ΔE2000 ≥ 9.6 from every colour it meets under all three visions, 3:1 on the legend, label text 4.5:1 over it.
   // M21 DY: #dd2200 until the heart's red-orange (ΔE 6 under deuteranopia); the gears' swatch keeps it (colours.json).
-  colour: { material: "#f86808", debug: "#f86808", mode: "per-structure", settingLabel: "Widget colours" },
+  // M21 EA: #f86808 until the veins' red (QUESTIONS 183; ΔE 3.7 from its ghost under deuteranopia); #967ec6 is the nearest that passes.
+  colour: { material: "#967ec6", debug: "#967ec6", mode: "per-structure", settingLabel: "Widget colours" },
   models: {
     file: "widgets",
     eager: false,

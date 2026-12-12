@@ -13,12 +13,11 @@ export const veins = defineLayer({
   code: "v",
   label: LABEL,
   ghostOrder: 9,
-  // Spec §9 proposed #1450af with a 40 % dim (M14 BW, tests/fixtures/future-colours.json), checked then against the pair rule
-  // only: it fails the legend's 3:1 and the section caps. The nearest colour that passes every rule (the colour-vision pairs
-  // against every layer and the proposed nerves, the legend's 3:1, the label text's 4.5:1, the caps: tests/colourVision.test.ts,
-  // tests/futureColours.test.ts, tests/sectionClip.test.ts), searched as the heart's was (QUESTIONS 180). No `dim`: with one, the
-  // nearest passing arteries are oranges and no vein passes. QUESTIONS 183 (the arteries chosen first).
-  colour: { material: "#2a66fc", debug: "#2a66fc" },
+  // The user's choice (QUESTIONS 183, after EA): the veins red, near #ba0707 and apart from the muscles. #b40404 is the
+  // nearest to it (ΔE 1.9) that passes the colour-vision pairs (against the muscles and every layer), the label text's 4.5:1
+  // and the caps (#ba0707's cap is too near the muscles'). Too dark for the legend's 3:1, its swatch has the light ring
+  // (src/ui/swatchRing.ts). No `dim`: with one, no red passes.
+  colour: { material: "#b40404", debug: "#b40404" },
   models: {
     file: "veins",
     eager: false,
