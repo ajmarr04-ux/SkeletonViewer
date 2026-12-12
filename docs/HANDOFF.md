@@ -1,25 +1,23 @@
-# Handoff: written 2026-12-11 at the end of M21 DY
+# Handoff: written 2026-12-12 at the end of M21 DZ
 
 ## Next session
-DZ (design): region chunking for real layers (plan `docs/PLAN-milestone-21.md`, spec §4.5, STATUS §11):
-- one batch per layer, with the chunks merged;
-- picking, outlines, sections and the governor;
-- tested on the fixture.
+EA (routine): build the arteries and veins (plan `docs/PLAN-milestone-21.md`, spec §4.4–§4.5, §5.2):
+- per-LOD curves, region-chunked;
+- tune `maxAngle`;
+- the measured totals in the report;
+- the arteries e2e: a region view and its bytes, then the whole body.
 
-Done when: the fixture tests and the new unit tests pass, and the draw calls are unchanged.
+Done when: `check-models` passes, the budgets are recorded and the e2e passes.
 
 ## State
-- DY is done (see the plan's DY notes):
-  - The cardiovascular system is registered with **one layer, `heart`** (code `h`), which changes plan decision 1. The arteries and veins join in EA, with their builds.
-  - The models: `public/models/heart-{high,low}.glb` (59,990 / 19,991 triangles), `assets/build/manifest-heart.json`.
-  - The report-back: `assets/audit/REPORT-heart.md`, `assets/audit/heart/`.
-  - The user approved the goldens (written).
-  - The user chose to leave the heart's open shells as they are (QUESTIONS 182).
-- The heart's colour is `#d2603c`, with no dim (QUESTIONS 180; not the user's `#803020`, which failed the legend's 3:1). The fixture's widgets' Uniform colour is `#f86808`.
+- DZ is done (see the plan's DZ notes):
+  - The runtime already merged chunks into one batch per layer, and DZ found no bug there. A new fixture e2e proves it: the outline survives the rebuild, later chunks are picked and outlined, a section caps a later chunk's structure, and the draw calls and the governor's count equal a whole-body load.
+  - The scripts no longer assume one file per layer. `scripts/lib/layer-models.ts` is read by `regions:volumes`, `regions:membership`, `adjacency` and `validate-content`.
+  - The bootstrap for a new chunked layer is in `build-models.sh`, using `scripts/models/chunk-homes.ts` and the region scripts' `--from-build`.
 - Checks:
-  - `npm run check` passes (1,136 tests);
-  - e2e: the full run passes (233);
-  - main chunk 509.1 kB (ceiling 519.7).
+  - `npm run check` passes (1,148 tests).
+  - e2e: the fixture project passes (15). The app project wasn't re-run: DZ changed no app code.
+  - The committed models and generated files are unchanged.
 - QUESTIONS: 1–182, the next is 183.
 
 ## Waiting on the user
@@ -28,12 +26,13 @@ Done when: the fixture tests and the new unit tests pass, and the draw calls are
 
 ## Things the next session must know
 - Run `bash scripts/setup-blender.sh` first.
-- A registered layer must have a built model, because `check-models`, `regions` and `adjacency` all read it. So the arteries and veins are registered in EA, beside their build.
-- A new layer's colour must pass all of these at once:
-  - `tests/colourVision.test.ts` (the pairs, the legend's 3:1);
-  - `tests/futureColours.test.ts`;
-  - `tests/sectionClip.test.ts` (the caps);
-  - the fixture's rerun.
-  - QUESTIONS 180 describes the search.
+- Register the arteries and veins (new codes, not `b c h l m o p w y`) beside their build. Set `chunking: "region"` in both `layer.ts` and `build.json`. `tests/regionChunks.test.ts:64` asserts that every real layer is single; change it.
+- **The bootstrap is untested on a real layer.** `npm run build-models -- --layer <id>` should place the new structures from `.cache/build` (exit 3 from `chunk-homes.ts`, then `--from-build`), split, pack, and run `npm run regions` again. If it fails, the manual steps are:
+  1. `npx tsx scripts/regions/volumes.ts --from-build .cache/build`
+  2. `npx tsx scripts/regions/membership.ts --from-build .cache/build`
+  3. `bash scripts/compress-models.sh .cache/build <stem>`
+  4. `npm run regions`
+- After the build, `npm run adjacency` (the lymph nodes measure against every layer) and `npm run docs:tables`.
+- A new layer's colour must pass `tests/colourVision.test.ts`, `tests/futureColours.test.ts`, `tests/sectionClip.test.ts` and the fixture's rerun (QUESTIONS 180 describes the search).
 - `git checkout tests/golden` also restores `tests/golden/harness.ts`.
 - Gates later in M21: the duct membership goldens (EB), the user bench (EC).

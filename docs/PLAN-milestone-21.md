@@ -37,7 +37,7 @@ The cardiovascular system's geometry, built and placed, with no content yet:
 | DW | design | Generic curve settings per LOD and centreline samples in the curve stage (schema, `pipeline_lib.py`, manifests, parity tool), proven on the organs and the synthetic curve tests | none | §4.4, §5.2 | organs' models identical (`models:parity`); `npm run test:blender` passes; samples written | **Done** (2026-12-10). See DW notes |
 | DX | design | Vessel mapping script: classes, sides, rule B, defect table, keep-list, `major.json`, `vessel-parents.json` (QUESTIONS from 169) | none | §3, §4.2, §6.2, HANDOVER §6 | every curve mapped or excluded with a reason; tests like `tests/lymph-ids.test.ts` | **Done** (2026-12-10). See DX notes |
 | DY | design | (Heart mapping done in DX.) Register the cardiovascular system minimally (three layers, placeholder kinds), build the heart, the report-back screenshots and loop table | none | §3, §4.3 | report written; **gate: the user's decision on the open shells** | **Done** (2026-12-11); the user approved the goldens and chose to leave the shells open. See DY notes |
-| DZ | design | Region chunking for real layers (one batch per layer, chunks merged; picking, outlines, sections, governor), tested on the fixture | none | §4.5, STATUS §11 | fixture tests and new unit tests pass; draw calls unchanged | Not started |
+| DZ | design | Region chunking for real layers (one batch per layer, chunks merged; picking, outlines, sections, governor), tested on the fixture | none | §4.5, STATUS §11 | fixture tests and new unit tests pass; draw calls unchanged | **Done** (2026-12-12). See DZ notes |
 | EA | routine | Build the arteries and veins (per-LOD curves, region-chunked), tune `maxAngle`, the measured totals in the report, the arteries e2e (region view bytes, then whole body) | none | DW, DX, DZ | `check-models` passes; budgets recorded; e2e passes | Not started |
 | EB | design | Centreline membership (generic), the organs' duct changes listed, §5.3 shoulder re-measure (refit only if needed) | none | DW, EA, §5 | changes listed; **gate: the user approves the duct goldens** | Not started |
 | EC | routine | The four bench links and `?debug` load timings, the user bench gate and the budget decision, then the wrap-up (fresh-clone check, Playwright, main chunk, STATUS notes, `/m21/`) | none | everything above | **gate: the user's bench figures**; exit criteria ticked | Not started |
@@ -68,6 +68,20 @@ The order follows the dependencies: the pipeline first (DW), so the vessel build
 ## Session notes
 
 (Each session adds its notes here, newest first.)
+
+### DZ notes
+
+- **The runtime already merged chunks** (M13 BO): `TissueLayerScene` keeps each fetched chunk's parts and rebuilds the layer's one solid and one ghost batch from all of them, and `Isolation.tsx` re-applies the view and the outlines when the batches change. DZ found no runtime bug. It adds the proof and removes the scripts' single-file assumption.
+- **The e2e** (`tests/e2e/fixture.spec.ts`, "a chunked layer's later chunks merge into one batch…"):
+  - starts in the thorax with a spring selected (one chunk), then leaves the region (three chunks merged);
+  - the outline follows the rebuilt batch;
+  - a gear and a lever from the later chunks are picked, and a click outlines the lever;
+  - a coronal section through the gear shows its cap, which picks it (a gear because the cap check wants a warm colour, and the levers are purple);
+  - the draw calls and the governor's drawn count equal a whole-body load in the same state and camera.
+  - With a selection the other widgets aren't pickable (context), in both loads, so the picks come after `Escape`.
+- **Scripts read a chunked layer as the union of its chunks:** `scripts/lib/layer-models.ts` (`modelFilesOf`, pure: the chunk files by exact coarse key, from `content/regions/regions.json`; `mergeNodeMaps`: a node in two files fails). `regions:volumes`, `regions:membership`, `adjacency` and `validate-content` read through it. Before DZ each read `public/models/<stem>-high.glb` only, so EA's arteries would have failed all four.
+- **The first build of a new chunked layer** (the bootstrap: splitting needs homes, homes need the model): `scripts/models/chunk-homes.ts <stem>` exits 3 when a layer's structures have no home. `build-models.sh` then runs the region scripts with `--from-build "$BUILD"` (the raw single file stands in) before packing, and `npm run regions` again after packing when `OUT` is `public/models`. Not yet run on a real layer: EA is its first use.
+- Tests: `tests/layerModels.test.ts` (12: the file list, a stem with a hyphen, the raw-build fallback, the error, merging, the fixture's three chunks read as one layer). `npm run check` 1,148 tests; the fixture project 15 e2e.
 
 ### DY notes
 

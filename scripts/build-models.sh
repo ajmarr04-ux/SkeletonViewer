@@ -54,6 +54,25 @@ if [ "$BLEND" = 1 ]; then
   test "${PIPESTATUS[0]}" -eq 0
 fi
 
+# A new region-chunked layer's first build (M21 DZ): its structures have no home
+# coarse region yet, and the splitter needs one. Place them from the raw build
+# (--from-build), pack, then place them again from the packed chunks.
+PLACED=0
+for line in "${LINES[@]}"; do
+  IFS=$'\t' read -r kind id config extra stems <<<"$line"
+  [ "$kind" = blend ] || continue
+  for stem in $stems; do
+    status=0
+    npx tsx scripts/models/chunk-homes.ts "$stem" || status=$?
+    [ "$status" = 0 ] && continue
+    [ "$status" = 3 ] || exit "$status"
+    [ "$PLACED" = 1 ] && continue
+    npx tsx scripts/regions/volumes.ts --from-build "$BUILD"
+    npx tsx scripts/regions/membership.ts --from-build "$BUILD"
+    PLACED=1
+  done
+done
+
 GENERATED=0
 for line in "${LINES[@]}"; do
   IFS=$'\t' read -r kind id config extra stems <<<"$line"
@@ -65,6 +84,12 @@ for line in "${LINES[@]}"; do
     OUT="$OUT" VP="$extra" bash scripts/compress-models.sh "$BUILD" $stems
   fi
 done
+# homes placed from the raw build: place them again from the packed chunks
+# (quantisation can move a vertex across a boundary; check-models then fails)
+if [ "$PLACED" = 1 ]; then
+  if [ "$(realpath "$OUT")" = "$(realpath public/models)" ]; then npm run -s regions
+  else echo "build-models: homes placed from $BUILD; run npm run regions once the packed files are in public/models" >&2; fi
+fi
 # the registry's real files; then, for a generator layer, the test registry's own (where it wrote them)
 [ "$BLEND" = 0 ] || env -u SKV_REGISTRY npx tsx scripts/check-models.ts --models "$OUT" --manifests "$MANIFESTS"
 [ "$GENERATED" = 0 ] || npx tsx scripts/check-models.ts

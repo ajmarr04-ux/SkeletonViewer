@@ -13,8 +13,8 @@ import { SYSTEM_CONTENT } from "../../src/systems/registry.content";
 import { LAYER_IDS, layerLabel, systemOfLayer, type LayerId } from "../../src/systems/registry";
 import { applyAdjacencyOverrides, measureAdjacency, probePair, type AdjacencyOverrides, type AdjacencyPair } from "../lib/adjacency";
 import { root } from "../lib/content-files";
-import { readNodeMeshes, type WorldMesh } from "../lib/glb-points";
-import { fileStem } from "../lib/model-checks";
+import type { WorldMesh } from "../lib/glb-points";
+import { layerModelLabel, layerNodeMeshes } from "../lib/layer-models";
 import { regionRows } from "../lib/region-files";
 
 const check = process.argv.includes("--check");
@@ -43,8 +43,8 @@ const t0 = performance.now();
 const meshes = new Map<string, WorldMesh>();
 const problems: string[] = [];
 for (const layer of LAYER_IDS) {
-  const file = `public/models/${fileStem(layer)}-high.glb`;
-  const nodes = await readNodeMeshes(join(root, file));
+  const file = layerModelLabel(layer);
+  const nodes = await layerNodeMeshes(layer);
   for (const id of hasMesh) {
     if (layerOf.get(id) !== layer) continue;
     const m = nodes.get(id);

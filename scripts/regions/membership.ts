@@ -32,8 +32,7 @@ import {
 import type { RegionVolumes } from "../../src/regions/volume";
 import { EDGE_TYPES, hasTier, indexRank, LAYER_IDS, REGIONS, layerLabel, tierContext, type LayerId } from "../../src/systems/registry";
 import { compileGraphFromDisk, root } from "../lib/content-files";
-import { readNodePoints } from "../lib/glb-points";
-import { fileStem } from "../lib/model-checks";
+import { fromBuildArg, layerModelLabel, layerNodePoints } from "../lib/layer-models";
 import { manifestPath, meshLayers, regionRows, structureSystems } from "../lib/region-files";
 
 const VOLUMES = REGIONS.volumesFile;
@@ -74,15 +73,17 @@ const notAdmitted: string[] = [];
 const test = regionTester(volumes.regions);
 const cavities = cavityMask(volumes.regions);
 const out = new Map<string, StructureMembership>();
+/** A new chunked layer's first build (M21 DZ): its raw single file from the build directory. */
+const fromBuild = fromBuildArg(process.argv);
 const t0 = performance.now();
 let vertices = 0;
 for (const layer of LAYER_IDS) {
-  const pts = await readNodePoints(join(root, `public/models/${fileStem(layer)}-high.glb`));
+  const pts = await layerNodePoints(layer, "high", fromBuild);
   for (const [id, l] of layerOf) {
     if (l !== layer) continue;
     const p = pts.get(id);
     if (!p) {
-      errors.push(`${id}: no node in ${fileStem(layer)}-high.glb`);
+      errors.push(`${id}: no node in ${layerModelLabel(layer, "high", fromBuild)}`);
       continue;
     }
     vertices += p.length / 3;
