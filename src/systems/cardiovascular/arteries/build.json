@@ -1,0 +1,70 @@
+{
+  "source": {
+    "blend": "z-anatomy",
+    "collections": [
+      "5: Cardiovascular system"
+    ],
+    "mapping": "assets/mapping/vessel-to-id.json",
+    "ids": "content/vessel-ids.json",
+    "audit": "assets/audit/vessels.json",
+    "filter": {
+      "layer": "arteries"
+    }
+  },
+  "files": [
+    {
+      "stem": "arteries",
+      "overlay": null,
+      "mapKey": "map",
+      "lods": {
+        "high": {
+          "targetTris": 512000,
+          "maxMiB": 3.5,
+          "alpha": 0.85
+        },
+        "low": {
+          "targetTris": 182000,
+          "maxMiB": 1.3,
+          "alpha": 0.6
+        }
+      },
+      "minTris": 300,
+      "weights": [],
+      "aoMinSpread": 0.05
+    }
+  ],
+  "chunking": "region",
+  "compress": {
+    "vp": 14
+  },
+  "curves": {
+    "high": {
+      "sides": 8,
+      "maxAngle": 10,
+      "boundsTol": 0.0015
+    },
+    "low": {
+      "sides": 6,
+      "maxAngle": 30,
+      "boundsTol": 0.0035
+    },
+    "cap": 10000,
+    "fillCaps": true,
+    "boundsTol": 0.0015,
+    "centrelineStep": 0.005
+  },
+  "cleanup": {
+    "mergeDist": 1e-06,
+    "holeMaxEdges": 16,
+    "bboxTol": 0.0001,
+    "orient": "volume+ao"
+  },
+  "ao": {
+    "method": "cycles",
+    "scope": "object",
+    "samples": 32,
+    "distance": 0.02,
+    "flipBelow": 0.3
+  },
+  "material": "bone"
+}

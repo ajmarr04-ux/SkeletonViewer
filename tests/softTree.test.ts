@@ -167,7 +167,7 @@ describe("soft groups, registered", () => {
     expect(treeKey(rows2, opened, "triceps_brachii_left", "ArrowLeft")).toEqual({ kind: "close", key: "triceps_brachii_left" });
     expect(treeKey(rows2, opened, "triceps_brachii_long_head_left", "ArrowLeft")).toEqual({ kind: "focus", key: "triceps_brachii_left" });
     expect(rows2.find((r) => r.key === "muscles")!.count).toBe(nodeMembers(tree.roots[0]!).length);
-    expect(SOFT_ROOT_KEYS).toEqual(["muscles", "ligaments", "cartilage", "organs", "membranes", "lymph_nodes", "heart"]);
+    expect(SOFT_ROOT_KEYS).toEqual(["muscles", "ligaments", "cartilage", "organs", "membranes", "lymph_nodes", "heart", "arteries", "veins"]);
   });
   it("sidebar rows (M14 plan decision 6): one system row, the same forest one level down", () => {
     const [ms] = TREE_SYSTEMS;

@@ -334,6 +334,22 @@ def centreline_of_a_mirrored_duplicate_and_of_several_splines():
 
 
 @test
+def a_spline_of_one_point_has_no_samples():
+    """M21 EA: the source's stray one-point splines draw nothing, so they add no samples (they lay up to 15 cm off)."""
+    fresh()
+    a = curve("v", [(0.02, 0, 0), (0.02, 0, 0.05)])
+    sp = a.data.splines.new("BEZIER")
+    sp.bezier_points[0].co = (0.5, 0, 0)
+    sp = a.data.splines.new("POLY")
+    sp.points[0].co = (-0.5, 0, 0, 1)
+    bpy.context.view_layer.update()
+    eq([len(s) for s in pl.centreline(a, 0.01)], [6], "the one-point splines are skipped")
+    me = a.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+    xs = [v.co.x for v in me.vertices]
+    assert len(xs) > 0 and max(xs) < 0.1 and min(xs) > -0.1, (min(xs), max(xs))  # and they draw nothing
+
+
+@test
 def a_second_setting_follows_the_source_rules():
     """The low LOD's rebuild of the same open file (memo): the source's resolution ceiling and row, not the first rebuild's."""
     fresh()

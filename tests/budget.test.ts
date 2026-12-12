@@ -36,6 +36,9 @@ const ORGANS = L("organs", 249_974, 75_230);
 const MEMBRANES = L("membranes", 60_000, 17_996);
 const LYMPH = L("lymph_nodes", 69_902, 24_920); // M20 DS: the spec's 70k / 25k
 const HEART = L("heart", 59_990, 19_991); // M21 DY: the spec's 60k / 20k
+// M21 EA: the curves at 8 sides / 10° (high) and 6 / 30° (low), plus the few vessel meshes (SPEC-circulatory §4.4).
+const ARTERIES = L("arteries", 510_044, 180_932);
+const VEINS = L("veins", 269_998, 89_998);
 /** The musculoskeletal layers On, every other system's Off (the store slice's tests). */
 const MSK_ON = Object.fromEntries(LAYER_IDS.map((l) => [l, systemOfLayer(l) === EAGER_SYSTEM ? "on" : "off"])) as typeof DEFAULT_MODES;
 const auto = { planLod: "high" as const, source: "auto" as const };
@@ -107,16 +110,21 @@ describe("helpers", () => {
   });
 });
 
-describe("parity: today's content never triggers the governor", () => {
+describe("parity: today's content triggers the governor only with the vessels on", () => {
   const real = LAYER_IDS.map((id) => ({ id, high: regionTriangles(id, "high", null), low: regionTriangles(id, "low", null) }));
   it("the index's whole-layer totals are the manifests'", () => {
-    expect(real).toEqual([...ALL, ORGANS, MEMBRANES, LYMPH, HEART]);
+    expect(real).toEqual([...ALL, ORGANS, MEMBRANES, LYMPH, HEART, ARTERIES, VEINS]);
   });
-  it("everything on fits the 2.0 M desktop budget (M19 DJ), and was over the old 1.5 M one", () => {
+  it("everything but the vessels fits the 2.0 M desktop budget (M19 DJ); everything on is over it and the governor caps (M21 EA, until EC's bench decides)", () => {
     expect(DESKTOP_BUDGET).toBe(2_000_000);
-    expect(real.reduce((a, l) => a + l.high, 0)).toBe(1_939_500);
-    expect(govern({ ...auto, layers: real, budget: DESKTOP_BUDGET, caps: [] })).toEqual({ caps: [], drawn: 1_939_500, over: false });
-    expect(govern({ ...auto, layers: real, budget: 1_500_000, caps: [] }).caps.length).toBeGreaterThan(0);
+    const before = real.filter((l) => l.id !== ARTERIES.id && l.id !== VEINS.id);
+    expect(before.reduce((a, l) => a + l.high, 0)).toBe(1_939_500);
+    expect(govern({ ...auto, layers: before, budget: DESKTOP_BUDGET, caps: [] })).toEqual({ caps: [], drawn: 1_939_500, over: false });
+    expect(govern({ ...auto, layers: before, budget: 1_500_000, caps: [] }).caps.length).toBeGreaterThan(0);
+    // SPEC-circulatory §10: about 2.68 M with everything on; the spec's 3.0 M would hold it uncapped.
+    expect(real.reduce((a, l) => a + l.high, 0)).toBe(2_719_542);
+    expect(govern({ ...auto, layers: real, budget: DESKTOP_BUDGET, caps: [] })).toEqual({ caps: ["muscles", "arteries"], drawn: 1_820_480, over: false });
+    expect(govern({ ...auto, layers: real, budget: 3_000_000, caps: [] })).toEqual({ caps: [], drawn: 2_719_542, over: false });
   });
   it("all four musculoskeletal layers fit both budgets", () => {
     const real4 = real.filter((l) => systemOfLayer(l.id as never) === EAGER_SYSTEM);
@@ -129,8 +137,9 @@ describe("parity: today's content never triggers the governor", () => {
   });
   it("the phone's Thorax: every layer at low stays under the phone budget (SPEC-organs §9, M19 decision 3)", () => {
     const thorax = LAYER_IDS.map((id) => ({ id, low: regionTriangles(id, "low", "thorax") }));
-    // M19 DI: bones 27,303, cartilage 23,072, ligaments 9,026, muscles 83,536, organs 21,400, membranes 7,830; M20 DS: lymph nodes 8,858, after the QUESTIONS 161 overrides; M21 DY: the heart 19,991 (all of it).
-    expect(thorax.reduce((a, t) => a + t.low, 0)).toBe(201_016);
+    // M19 DI: bones 27,303, cartilage 23,072, ligaments 9,026, muscles 83,536, organs 21,400, membranes 7,830; M20 DS: lymph nodes 8,858, after the QUESTIONS 161 overrides; M21 DY: the heart 19,991 (all of it); M21 EA: the arteries and veins (members only).
+    expect(Object.fromEntries(thorax.filter((t) => t.id === ARTERIES.id || t.id === VEINS.id).map((t) => [t.id, t.low]))).toEqual({ arteries: 22_198, veins: 16_704 });
+    expect(thorax.reduce((a, t) => a + t.low, 0)).toBe(239_918);
     expect(thorax.reduce((a, t) => a + t.low, 0)).toBeLessThan(PHONE_BUDGET);
   });
   it("a region's totals are the members' (smaller than the whole layer)", () => {

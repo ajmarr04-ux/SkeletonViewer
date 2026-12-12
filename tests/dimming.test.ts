@@ -38,8 +38,8 @@ afterAll(() => {
 });
 
 describe("which structures dim (plan decision 9, amounts from BW)", () => {
-  it("the muscles (35 %), the organs and the lymph nodes (40 %) have a dim amount; the heart none (M21 DY, QUESTIONS 180)", () => {
-    expect(Object.fromEntries(LAYER_IDS.map((l) => [l, dimAmount(l)]))).toEqual({ bones: 0, cartilage: 0, ligaments: 0, muscles: 0.35, organs: 0.4, membranes: 0, lymph_nodes: 0.4, heart: 0 });
+  it("the muscles (35 %), the organs and the lymph nodes (40 %) have a dim amount; the heart, arteries and veins none (M21 DY, EA; QUESTIONS 180, 183)", () => {
+    expect(Object.fromEntries(LAYER_IDS.map((l) => [l, dimAmount(l)]))).toEqual({ bones: 0, cartilage: 0, ligaments: 0, muscles: 0.35, organs: 0.4, membranes: 0, lymph_nodes: 0.4, heart: 0, arteries: 0, veins: 0 });
   });
 
   it("a bone at tier 1 and 2 with every layer on: exactly its related muscles dim; bones, ligaments and cartilage don't", () => {

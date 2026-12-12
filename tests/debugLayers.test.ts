@@ -10,7 +10,7 @@ describe("parseDebugLayers", () => {
   });
   // Registry order since M11 AV (M6 listed the files outermost first: muscles, ligaments, cartilage, attachments).
   it("reads all, codes and names, in registry order (layers, then overlays)", () => {
-    const all = ["cartilage", "ligaments", "muscles", "organs", "membranes", "lymph_nodes", "heart", "attachments"];
+    const all = ["cartilage", "ligaments", "muscles", "organs", "membranes", "lymph_nodes", "heart", "arteries", "veins", "attachments"];
     expect(parseDebugLayers("?debug&layers=all")).toEqual(all);
     expect(parseDebugLayers("?layers=all&debug=1")).toEqual(all);
     expect(parseDebugLayers("?debug&layers=")).toEqual(all);
@@ -69,11 +69,16 @@ describe("layerReport", () => {
 describe("modelVersions (cache-busting the layer files)", async () => {
   const { modelVersions } = await import("../scripts/lib/model-versions-plugin");
   const { fileStem, LAYER_FILES } = await import("../scripts/lib/model-checks");
-  it("has a content hash for every layer file and LOD", () => {
+  it("has a content hash for every layer file and LOD", async () => {
     const v = modelVersions();
+    const { readChunkTable } = await import("../scripts/lib/index-plugin");
+    const { chunkStem } = await import("../src/regions/chunks");
+    const { table } = readChunkTable();
     for (const layer of LAYER_FILES) {
-      // Keyed by file stem, not layer ID (`lymph` for lymph_nodes, M20 DS).
-      for (const lod of ["low", "high"]) expect(v[`${fileStem(layer)}-${lod}`], `${layer}-${lod}`).toMatch(/^[0-9a-f]{10}$/);
+      // Keyed by file stem, not layer ID (`lymph` for lymph_nodes, M20 DS); a chunked layer by each chunk's stem (M21 EA).
+      const chunks = (table as Record<string, { chunks: string[] }>)[layer]?.chunks;
+      for (const lod of ["low", "high"])
+        for (const stem of chunks ? chunks.map((c) => chunkStem(fileStem(layer), c, lod)) : [`${fileStem(layer)}-${lod}`]) expect(v[stem], stem).toMatch(/^[0-9a-f]{10}$/);
     }
     expect(new Set(Object.values(v)).size).toBe(Object.keys(v).length);
   });

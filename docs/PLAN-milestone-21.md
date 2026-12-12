@@ -38,7 +38,7 @@ The cardiovascular system's geometry, built and placed, with no content yet:
 | DX | design | Vessel mapping script: classes, sides, rule B, defect table, keep-list, `major.json`, `vessel-parents.json` (QUESTIONS from 169) | none | §3, §4.2, §6.2, HANDOVER §6 | every curve mapped or excluded with a reason; tests like `tests/lymph-ids.test.ts` | **Done** (2026-12-10). See DX notes |
 | DY | design | (Heart mapping done in DX.) Register the cardiovascular system minimally (three layers, placeholder kinds), build the heart, the report-back screenshots and loop table | none | §3, §4.3 | report written; **gate: the user's decision on the open shells** | **Done** (2026-12-11); the user approved the goldens and chose to leave the shells open. See DY notes |
 | DZ | design | Region chunking for real layers (one batch per layer, chunks merged; picking, outlines, sections, governor), tested on the fixture | none | §4.5, STATUS §11 | fixture tests and new unit tests pass; draw calls unchanged | **Done** (2026-12-12). See DZ notes |
-| EA | routine | Build the arteries and veins (per-LOD curves, region-chunked), tune `maxAngle`, the measured totals in the report, the arteries e2e (region view bytes, then whole body) | none | DW, DX, DZ | `check-models` passes; budgets recorded; e2e passes | Not started |
+| EA | routine | Build the arteries and veins (per-LOD curves, region-chunked), tune `maxAngle`, the measured totals in the report, the arteries e2e (region view bytes, then whole body) | none | DW, DX, DZ | `check-models` passes; budgets recorded; e2e passes | **Done** (2026-12-12); the goldens and the colours (QUESTIONS 183) wait on the user. See EA notes |
 | EB | design | Centreline membership (generic), the organs' duct changes listed, §5.3 shoulder re-measure (refit only if needed) | none | DW, EA, §5 | changes listed; **gate: the user approves the duct goldens** | Not started |
 | EC | routine | The four bench links and `?debug` load timings, the user bench gate and the budget decision, then the wrap-up (fresh-clone check, Playwright, main chunk, STATUS notes, `/m21/`) | none | everything above | **gate: the user's bench figures**; exit criteria ticked | Not started |
 
@@ -49,8 +49,8 @@ The order follows the dependencies: the pipeline first (DW), so the vessel build
 - [x] The M20 freeze and handover (`m20` at `2b98cd5`).
 - [x] The vessel and heart mapping, with the defect table and QUESTIONS entries; `vessel-parents.json`; `keep.json`; `major.json`.
 - [x] **Heart report-back** (§4.3), with the user's decision on the open shells (left open, QUESTIONS 182).
-- [ ] Curve LODs per LOD (generic); centreline samples in the manifests; organs' parity.
-- [ ] Arteries and veins built and region-chunked; heart built.
+- [x] Curve LODs per LOD (generic); centreline samples in the manifests; organs' parity (DW; EA's sampler fix changes only the organs' samples, not their models).
+- [x] Arteries and veins built and region-chunked; heart built (DY, EA).
 - [ ] Centreline membership (generic); the organs' duct changes approved; the shoulder re-measured and refitted only if needed (§5.3).
 - [ ] **User bench gate** (§10) and the budget decision.
 - [ ] Main chunk ≤ 519.7 kB; no regression with the new layers Off; registry isolation allowlist empty.
@@ -68,6 +68,35 @@ The order follows the dependencies: the pipeline first (DW), so the vessel build
 ## Session notes
 
 (Each session adds its notes here, newest first.)
+
+### EA notes
+
+- **Registered with their builds:** `src/systems/cardiovascular/{arteries,veins}/` (`layer.ts`, `content.ts`, `build.json`).
+  - Codes `r` and `v`. `a` is the attachments overlay's debug code, which `tests/registry.test.ts` caught.
+  - ghostOrder 8 and 9, tree roots 7 and 8 (`byField` on the circuit), placeholder kinds `artery` and `vein` (labelPriority 16 and 17).
+  - `chunking: "region"` in both halves; `contentPending: "M22"`.
+  - The fixture's widgets moved after them: ghostOrder 10, root 9, labelPriority 20–22.
+- **Build** (`assets/build/REPORT-vessels.md`): curves per LOD at 8 / 10° and **6 / 30°**.
+  - 6 / 20° gave 47 % and 44 % of high; 30° gives 35 % and 33 %, the smallest step under the spec's 40 %.
+  - Arteries 510,044 / 180,932 triangles (3.05 / 1.31 MB packed); veins 269,998 / 89,998 (1.55 / 0.66 MB). Ten and nine region chunks; the head holds half of the arteries' bytes.
+  - `boundsTol` 1.5 mm high, 3.5 mm low, from the aorta's radius (DW's rule).
+  - `check-models` passes. The targets needed room for the caps cleanup closes: the arteries' curve triangles grow by 3,292 at high, so the first build stopped (a target is a ceiling).
+- **DZ's bootstrap worked on its first real layer.** `chunk-homes.ts` exited 3, the regions were placed from the raw build, then the files were packed and `npm run regions` ran again. Nothing existing moved in `located-in.json`: 611 new structures, 4,075 `located_in` edges.
+- **Budgets:** everything at high is 2,719,542. The governor now caps the muscles and arteries at the 2.0M desktop budget; the spec's 3.0M would hold it uncapped (EC's bench decides). The phone's Thorax with every layer at low: 239,918, under 450k. Main chunk: **514.9 kB** (509.1 at DY), under 519.7.
+- **The e2e** (`tests/e2e/vessels.spec.ts`): the left upper limb at low fetches only its own chunk, 62.3 kB of 1,314.8 kB, the bytes equal to the file. The whole body then fetches the other nine chunks once, into the same batch.
+- **The Playwright run:** 230 passed and 5 failed on the first full run, and all 5 are fixed:
+  - the M6 debug layer view didn't load chunked layers (3 tests; `DebugLayers.tsx` now loads every chunk);
+  - the keyboard and soft-sidebar specs expected the heart's root last (now the veins').
+  The rerun of those specs and `vessels.spec.ts` gave 20 passed.
+- **The colours** (QUESTIONS 183, a user decision with a default): the spec's `#734164` and `#1450af` fail the legend's 3:1 and the arteries' cap.
+  - The nearest that pass every rule, with no dim, are `#967ec6` (lavender-purple) and `#2a66fc` (brighter blue). With a dim, no vein passes.
+  - `tests/fixtures/future-colours.json` moves them to `registered` (with `proposed`); the nerves stay proposed. The curve spike's page keeps the proposed colours, which its committed shots used.
+- **A sampler fix (generic):** `pipeline_lib.centreline` skips one-point splines.
+  - They draw nothing, and some lie 5–15 cm from their vessel. `tests/centrelines.test.ts` found them: 6 vessels had samples outside their bounds.
+  - The three centreline files were rewritten from the source; the only change is the dropped one-sample lists, including 2 in the organs' accessory pancreatic duct. `npm run test:blender`: 17.
+- **The goldens (not written; they wait on the user's approval):** tiers, panels and regions gain the 611 vessel IDs (and nothing else changes); the tree gains their rows and two roots, so each root row's `size` goes from 10 to 12; urls gain `arteries: "off", veins: "off"`; search: "patella" and "scapula" gain vessel hits after the existing ones (patellar anastomosis; circumflex scapular artery and vein). Until they are written, `npm run check` fails on the six golden tests and `graphTiers`' "covers every ID the golden holds".
+- **Tests changed:** about 20 for the two layers (layer lists, totals, tree roots, codes, the ID index's row counts, chunk-aware model hashes and sizes, `organContent` reading a chunked layer through `layerNodeNames`). `tests/regionChunks.test.ts`'s "no real layer is chunked" is now "the arteries and veins are". The registry-isolation allowlist gains `artery`/`vein`/`arteries`/`veins` as the curve spike's own vocabulary (`otherVocabulary`, not `files`).
+- **For ADDING-A-SYSTEM (M23):** two notes added in place (the colour rules beyond the pair rule; a code mustn't be an overlay's debug code). Also: a curve layer's LOD target is a ceiling, so leave room for the caps cleanup adds.
 
 ### DZ notes
 

@@ -214,8 +214,9 @@ describe("fixture files and the content side", () => {
     // M16 CQ: the organs' rows follow the musculoskeletal ones; M20 DS: then the lymphatic rows.
     realIds.push(...(JSON.parse(readFileSync("content/organ-ids.json", "utf8")) as { id: string }[]));
     realIds.push(...(JSON.parse(readFileSync("content/lymph-ids.json", "utf8")) as { id: string }[]));
-    // M21 DY: the heart's rows of the cardiovascular ID file (the arteries and veins wait for their layers).
-    realIds.push(...(JSON.parse(readFileSync("content/vessel-ids.json", "utf8")) as { id: string; layer: string }[]).filter((e) => e.layer === "heart"));
+    // M21 DY: the heart's rows of the cardiovascular ID file; EA: then the arteries' and the veins', each layer's rows in registry order.
+    const vessels = JSON.parse(readFileSync("content/vessel-ids.json", "utf8")) as { id: string; layer: string }[];
+    for (const layer of ["heart", "arteries", "veins"]) realIds.push(...vessels.filter((e) => e.layer === layer));
     const all = readLayerIds(fixtureRegistry);
     expect(all.slice(0, realIds.length)).toEqual(realIds);
     expect(all.slice(realIds.length).map((e) => e.id)).toEqual([...WIDGET_IDS]);
@@ -443,7 +444,7 @@ describe("the graph, tiers, panel and tree (M12 plan decision 14)", () => {
     expect(nodeMembers(root)).toEqual([...WIDGET_IDS]);
     // The sidebar's roots: the real ones in their order, then this one (the fixture build appends its built root to the
     // real tree, `fixtureTree` in ./fixtures/systems/vite.ts; tests/e2e/fixture.spec.ts opens it).
-    expect(TREE_ROOTS.map((r) => r.key)).toEqual(["muscles", "ligaments", "cartilage", "organs", "membranes", "lymph_nodes", "heart", W]);
+    expect(TREE_ROOTS.map((r) => r.key)).toEqual(["muscles", "ligaments", "cartilage", "organs", "membranes", "lymph_nodes", "heart", "arteries", "veins", W]);
     expect(TREE_ROOTS.at(-1)).toEqual({ key: W, label: "Widgets", name: "All widgets", system: "demo" });
   });
 

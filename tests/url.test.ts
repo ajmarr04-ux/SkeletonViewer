@@ -127,16 +127,16 @@ describe("selection in the URL", () => {
 describe("layers (M7 plan decision 1)", () => {
   it("parses the user format, keeping defaults for missing layers", () => {
     expect(parseLayers("b:on,c:off,l:off,m:ghost")).toEqual({
-      layers: { bones: "on", cartilage: "off", ligaments: "off", muscles: "ghost", organs: "off", membranes: "off", lymph_nodes: "off", heart: "off" },
+      layers: { bones: "on", cartilage: "off", ligaments: "off", muscles: "ghost", organs: "off", membranes: "off", lymph_nodes: "off", heart: "off", arteries: "off", veins: "off" },
       depth: 0,
     });
-    expect(parseLayers("m:on")).toEqual({ layers: { bones: "on", cartilage: "off", ligaments: "off", muscles: "on", organs: "off", membranes: "off", lymph_nodes: "off", heart: "off" }, depth: 0 });
+    expect(parseLayers("m:on")).toEqual({ layers: { bones: "on", cartilage: "off", ligaments: "off", muscles: "on", organs: "off", membranes: "off", lymph_nodes: "off", heart: "off", arteries: "off", veins: "off" }, depth: 0 });
     expect(parseLayers("b:ghost,muscles:on:2")?.depth).toBe(2);
     expect(parseLayers("b:ghost,muscles:on:2")?.layers.bones).toBe("ghost");
   });
   it("ignores bad entries and depths, and isn't the debug format", () => {
     expect(parseLayers("x:on,m:maybe,l:on,m:on:9")).toEqual({
-      layers: { bones: "on", cartilage: "off", ligaments: "on", muscles: "on", organs: "off", membranes: "off", lymph_nodes: "off", heart: "off" },
+      layers: { bones: "on", cartilage: "off", ligaments: "on", muscles: "on", organs: "off", membranes: "off", lymph_nodes: "off", heart: "off", arteries: "off", veins: "off" },
       depth: 0,
     });
     expect(parseLayers("x:on")).toBeNull();

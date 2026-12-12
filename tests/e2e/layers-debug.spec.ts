@@ -17,6 +17,8 @@ const EXPECTED_NODES: Record<LayerFile, number> = {
   membranes: 0,
   lymph_nodes: 0,
   heart: 0,
+  arteries: 0,
+  veins: 0,
   attachments: Object.keys((softMap as { attachments: Record<string, unknown> }).attachments).length,
 };
 for (const e of [...softIds, ...organIds, ...lymphIds, ...vesselIds] as { layer: LayerFile; meshAvailable: boolean }[]) {

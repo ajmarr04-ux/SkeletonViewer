@@ -249,14 +249,18 @@ def centreline(obj, step):
     centreline membership, SPEC-circulatory.md §5.2). Bezier segments are
     sampled at BEZIER_SAMPLES; poly splines are used as they are; any other
     spline type fails loudly. Read from the source's control points, so it
-    is the same whatever the curve stage set."""
+    is the same whatever the curve stage set. A spline of one point draws
+    nothing, so it has no samples (M21 EA: the source's stray points lie
+    up to 15 cm from their vessel)."""
     m = np.array(obj.matrix_world, dtype=np.float64)
     out = []
     for sp in obj.data.splines:
+        if len(sp.bezier_points if sp.type == "BEZIER" else sp.points) < 2:
+            continue
         if sp.type == "BEZIER":
             bp = sp.bezier_points
             n = len(bp)
-            poly = [bp[0].co.copy()] if n == 1 else []
+            poly = []
             for i in range(n if sp.use_cyclic_u else n - 1):
                 a, b = bp[i], bp[(i + 1) % n]
                 seg = interpolate_bezier(a.co, a.handle_right, b.handle_left, b.co, BEZIER_SAMPLES)

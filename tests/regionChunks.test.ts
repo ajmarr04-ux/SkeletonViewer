@@ -60,9 +60,14 @@ describe("the chunk table, plan and checks", () => {
 });
 
 describe("the real registry", () => {
-  it("chunks no layer (spec §12 default): every musculoskeletal file stays one file per LOD", () => {
-    expect(REGISTRY.map((l) => l.models.chunking)).toEqual(REGISTRY.map(() => "single"));
-    expect(readChunkTable()).toEqual({ table: {}, errors: [] });
+  // M21 EA: the arteries and veins are the first real chunked layers (SPEC-circulatory §4.5); every other file stays one per LOD.
+  it("chunks the arteries and veins only, each structure in its home chunk", () => {
+    const chunked = REGISTRY.filter((l) => l.models.chunking === "region").map((l) => l.id as string);
+    expect(chunked).toEqual(["arteries", "veins"]);
+    const { table, errors } = readChunkTable();
+    expect(errors).toEqual([]);
+    expect(Object.keys(table)).toEqual(chunked);
+    for (const id of chunked) expect(table[id]!.chunks.length).toBeGreaterThan(1);
   });
 });
 
@@ -95,7 +100,7 @@ describe("the fixture's widgets (plan decision 11)", () => {
   it("plans only the chunks a region needs", () => {
     const { table: t, errors } = readChunkTable(fixtureRegistry);
     expect(errors).toEqual([]);
-    expect(Object.keys(t)).toEqual([widgets.id]);
+    expect(Object.keys(t)).toEqual(["arteries", "veins", widgets.id]); // the real chunked layers (M21 EA), then the widgets
     const w = t[widgets.id]!;
     expect(w.chunks).toEqual(PLACES.map((p) => p.coarse));
     const members = (key: string) => Object.entries(readMembership(fixtureRegistry).structures).flatMap(([id, m]) => (m.regions.includes(key) ? [id] : []));

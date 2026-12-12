@@ -50,7 +50,7 @@ export async function buildTiers(): Promise<Golden> {
   const { relatedAt } = await import("../../src/scene/isolation");
   const { rolesOf: softRoles } = await import("../../src/content/appGraph");
   const { DEFAULT_MODES: DEFAULT_LAYERS } = await import("../../src/systems/registry");
-  const allOn = { bones: "on", cartilage: "on", ligaments: "on", muscles: "on", organs: "on", membranes: "on", lymph_nodes: "on", heart: "on" } as const;
+  const allOn = { bones: "on", cartilage: "on", ligaments: "on", muscles: "on", organs: "on", membranes: "on", lymph_nodes: "on", heart: "on", arteries: "on", veins: "on" } as const;
   const { bones, soft } = await allIds();
   const out: Golden = {};
   for (const id of bones)

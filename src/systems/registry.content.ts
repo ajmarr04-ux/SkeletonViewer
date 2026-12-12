@@ -17,7 +17,9 @@ import { musclesContent } from "./musculoskeletal/muscles/content";
 import { lymphaticContent } from "./lymphatic/content";
 import { lymphNodesContent } from "./lymphatic/lymph_nodes/content";
 import { cardiovascularContent } from "./cardiovascular/content";
+import { arteriesContent } from "./cardiovascular/arteries/content";
 import { heartContent } from "./cardiovascular/heart/content";
+import { veinsContent } from "./cardiovascular/veins/content";
 import { organsContent as organsSystemContent } from "./organs/content";
 import { membranesContent } from "./organs/membranes/content";
 import { organsContent } from "./organs/organs/content";
@@ -33,6 +35,8 @@ export const CONTENT_REGISTRY = {
   membranes: membranesContent,
   lymph_nodes: lymphNodesContent,
   heart: heartContent,
+  arteries: arteriesContent,
+  veins: veinsContent,
 } as const satisfies Record<LayerId, LayerContent>;
 
 export const layerContent = (layer: LayerId): LayerContent => CONTENT_REGISTRY[layer];
