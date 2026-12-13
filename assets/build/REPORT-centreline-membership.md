@@ -4,7 +4,7 @@ Hand-assembled for the EB gate from `assets/build/located-in.json` before and af
 
 **70 structures change regions** (3 organs, 38 arteries, 29 veins). Each row gives the regions gained (+) and lost (−) with their share before → after (the threshold is 15 %), then the regions now.
 
-Most are small vessels crossing the 15 % line by a few points: the share of a thin vessel's length, not of its tube's surface, decides. The ones to look at are flagged in QUESTIONS 185: the superior vena cava and the brachiocephalic trunk now sit in the thoracic wall alone, because the mediastinum's box doesn't reach their centrelines (it was fitted round the airways and oesophagus).
+Most are small vessels crossing the 15 % line by a few points: the share of a thin vessel's length, not of its tube's surface, decides. The tables below are the centreline change alone. Two of them were worse (the superior vena cava and the brachiocephalic trunk in the thoracic wall), because the mediastinum's box didn't reach their centrelines. The user chose the refit (QUESTIONS 185 (a)), and its own changes follow in **The mediastinum refit** at the end: against the regions before EB, the two together change **100 structures** (3 organs, 16 heart parts and the heart, 42 arteries, 34 veins; the brachiocephalic trunk is back where it was).
 
 ## Organs (3)
 
@@ -106,3 +106,57 @@ A curve-built structure's home (the chunk its geometry goes in) is the samples' 
 ## §5.3: the shoulder re-measure
 
 After cavity precedence (M20) and the centreline samples, **no lung or heart vessel is `located_in` a shoulder region**, so the shoulder boxes aren't refitted (held by `tests/regionMembership.test.ts`). The shoulders hold the brachial, circumflex humeral, cephalic and circumflex scapular vessels only. Geometrically the shoulder boxes still reach far over the lungs: 25 left and 13 right lung or heart vessels have 15 % or more of their samples inside them (the left lung's medial basal segmental artery 100 %). The pleural cavities win by precedence. A later system admitted to the limbs but not the cavities would meet the overlap again.
+
+## The mediastinum refit (QUESTIONS 185 (a))
+
+The mediastinum (`content/regions/regions.json`) keeps its box round the oesophagus, trachea and main bronchi and gains five shapes round the heart and great vessels: a box round the four chambers on their own principal axes, trimmed 2 cm inside their surface (`pad: -0.02`), and a capsule round each of the superior vena cava, the ascending aorta, the pulmonary trunk and the brachiocephalic trunk (no pad).
+
+- **Why trimmed:** the lungs wrap the heart, so any box reaching the heart's surface takes their mediastinal faces. A world box round the heart and great vessels put every lung lobe (18–42 % of its vertices), the pleura, the liver's segments II and VIII, the internal thoracic vessels and the diaphragmatic nodes in the mediastinum (97 changes); an untrimmed principal-axis box still took the lobes at 18–36 %. At 2 cm in, no lobe is above 11 %, the liver 6 %, the pleura 7 %.
+- **What it changes (29 structures, against EB):** every one gains `mediastinum`; nothing else is gained or lost, except that the eight in the thoracic wall alone leave it: a cavity wins over a wall (cavity precedence, M20), so `−thoracic_wall (100 % → 100 %)` is that rule, not a share change. No organ, membrane, lymph node or bone changes, and no home changes (no chunk re-split).
+- **QUESTIONS 181 is settled with it:** every heart part with a mesh is in `mediastinum` now, the five in the thoracic wall alone included.
+- **Overrides:** four lymph overrides changed nothing after the refit, so they are gone: the thymus's two lobes and the lateral pericardial nodes are in the mediastinum by measurement, and the right lobe is out of the thoracic wall. Their regions are unchanged.
+- **Left as measured:** the middle cardiac vein keeps `abdominal_cavity_upper` too (24 %: the heart's inferior surface lies on the diaphragm's dome, under the upper abdomen's box), and the right lung's medial basal segmental artery stays in `thoracic_wall` and `back_thoracic`.
+
+### Heart (16)
+
+| Structure | Change | Regions now |
+| --- | --- | --- |
+| `anterior_papillary_muscle_of_right_ventricle` | +mediastinum (0 % → 17 %) | mediastinum, pleural_cavity_left |
+| `anterior_semilunar_leaflet_of_pulmonary_valve` | +mediastinum (0 % → 17 %) | mediastinum, pleural_cavity_left |
+| `heart` | −thoracic_wall (no mesh: the union of its parts) | mediastinum, pleural_cavity_left, pleural_cavity_right |
+| `inferior_leaflet_of_right_atrioventricular_valve` | +mediastinum (0 % → 100 %), −thoracic_wall (100 % → 100 %) | mediastinum |
+| `inferior_papillary_muscle_of_left_ventricle` | +mediastinum (0 % → 51 %) | mediastinum, pleural_cavity_left |
+| `inferior_papillary_muscle_of_right_ventricle` | +mediastinum (0 % → 80 %), −thoracic_wall (100 % → 100 %) | mediastinum |
+| `left_coronary_leaflet` | +mediastinum (0 % → 100 %) | mediastinum, pleural_cavity_left |
+| `left_semilunar_leaflet_of_pulmonary_valve` | +mediastinum (0 % → 68 %) | mediastinum, pleural_cavity_left |
+| `left_ventricle` | +mediastinum (7 % → 70 %) | mediastinum, pleural_cavity_left |
+| `non_coronary_leaflet` | +mediastinum (9 % → 100 %), −thoracic_wall (100 % → 100 %) | mediastinum |
+| `posterior_leaflet_of_left_atrioventricular_valve` | +mediastinum (12 % → 99 %) | mediastinum, pleural_cavity_left |
+| `right_coronary_leaflet` | +mediastinum (0 % → 100 %), −thoracic_wall (100 % → 100 %) | mediastinum |
+| `right_semilunar_leaflet_of_pulmonary_valve` | +mediastinum (0 % → 64 %) | mediastinum, pleural_cavity_left |
+| `right_ventricle` | +mediastinum (0 % → 46 %) | mediastinum, pleural_cavity_left |
+| `septal_leaflet_of_right_atrioventricular_valve` | +mediastinum (0 % → 100 %), −thoracic_wall (100 % → 100 %) | mediastinum |
+| `septal_papillary_muscle_of_right_ventricle` | +mediastinum (0 % → 100 %) | mediastinum, pleural_cavity_left |
+
+### Arteries (7)
+
+| Structure | Change | Regions now |
+| --- | --- | --- |
+| `anterior_interventricular_artery` | +mediastinum (0 % → 26 %) | mediastinum, pleural_cavity_left |
+| `ascending_aorta` | +mediastinum (0 % → 100 %), −thoracic_wall (100 % → 100 %) | mediastinum |
+| `brachiocephalic_trunk` | +mediastinum (0 % → 100 %), −thoracic_wall (100 % → 100 %) | anterior_neck, mediastinum |
+| `circumflex_artery_of_heart` | +mediastinum (0 % → 38 %) | mediastinum, pleural_cavity_left |
+| `left_coronary_artery` | +mediastinum (0 % → 60 %) | mediastinum, pleural_cavity_left |
+| `pulmonary_trunk` | +mediastinum (0 % → 94 %) | mediastinum, pleural_cavity_left |
+| `right_inferolateral_branch_of_right_coronary_artery` | +mediastinum (2 % → 56 %) | mediastinum, pleural_cavity_left |
+
+### Veins (6)
+
+| Structure | Change | Regions now |
+| --- | --- | --- |
+| `brachiocephalic_vein_right` | +mediastinum (0 % → 20 %) | anterior_neck, mediastinum, pleural_cavity_right |
+| `great_cardiac_vein` | +mediastinum (0 % → 31 %) | mediastinum, pleural_cavity_left |
+| `medial_vein_of_lung_right` | +mediastinum (0 % → 16 %) | mediastinum, pleural_cavity_right |
+| `middle_cardiac_vein` | +mediastinum (0 % → 61 %) | mediastinum, abdominal_cavity_upper |
+| `superior_lingular_vein_of_lung_left` | +mediastinum (0 % → 26 %) | mediastinum, pleural_cavity_left |
+| `superior_vena_cava` | +mediastinum (0 % → 100 %), −thoracic_wall (100 % → 100 %) | mediastinum |

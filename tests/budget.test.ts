@@ -138,8 +138,8 @@ describe("parity: today's content triggers the governor only with the vessels on
   it("the phone's Thorax: every layer at low stays under the phone budget (SPEC-organs §9, M19 decision 3)", () => {
     const thorax = LAYER_IDS.map((id) => ({ id, low: regionTriangles(id, "low", "thorax") }));
     // M19 DI: bones 27,303, cartilage 23,072, ligaments 9,026, muscles 83,536, organs 21,400, membranes 7,830; M20 DS: lymph nodes 8,858, after the QUESTIONS 161 overrides; M21 DY: the heart 19,991 (all of it); M21 EA: the arteries and veins (members only); M21 EB: the arteries 22,198 → 23,902 by centreline membership.
-    expect(Object.fromEntries(thorax.filter((t) => t.id === ARTERIES.id || t.id === VEINS.id).map((t) => [t.id, t.low]))).toEqual({ arteries: 23_902, veins: 16_704 });
-    expect(thorax.reduce((a, t) => a + t.low, 0)).toBe(241_622);
+    expect(Object.fromEntries(thorax.filter((t) => t.id === ARTERIES.id || t.id === VEINS.id).map((t) => [t.id, t.low]))).toEqual({ arteries: 23_902, veins: 20_384 });
+    expect(thorax.reduce((a, t) => a + t.low, 0)).toBe(245_302);
     expect(thorax.reduce((a, t) => a + t.low, 0)).toBeLessThan(PHONE_BUDGET);
   });
   it("a region's totals are the members' (smaller than the whole layer)", () => {
