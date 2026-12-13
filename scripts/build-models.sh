@@ -68,7 +68,7 @@ for line in "${LINES[@]}"; do
     [ "$status" = 3 ] || exit "$status"
     [ "$PLACED" = 1 ] && continue
     npx tsx scripts/regions/volumes.ts --from-build "$BUILD"
-    npx tsx scripts/regions/membership.ts --from-build "$BUILD"
+    npx tsx scripts/regions/membership.ts --from-build "$BUILD" --manifests "$MANIFESTS"
     PLACED=1
   done
 done

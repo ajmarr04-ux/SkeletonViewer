@@ -39,7 +39,7 @@ The cardiovascular system's geometry, built and placed, with no content yet:
 | DY | design | (Heart mapping done in DX.) Register the cardiovascular system minimally (three layers, placeholder kinds), build the heart, the report-back screenshots and loop table | none | §3, §4.3 | report written; **gate: the user's decision on the open shells** | **Done** (2026-12-11); the user approved the goldens and chose to leave the shells open. See DY notes |
 | DZ | design | Region chunking for real layers (one batch per layer, chunks merged; picking, outlines, sections, governor), tested on the fixture | none | §4.5, STATUS §11 | fixture tests and new unit tests pass; draw calls unchanged | **Done** (2026-12-12). See DZ notes |
 | EA | routine | Build the arteries and veins (per-LOD curves, region-chunked), tune `maxAngle`, the measured totals in the report, the arteries e2e (region view bytes, then whole body) | none | DW, DX, DZ | `check-models` passes; budgets recorded; e2e passes | **Done** (2026-12-12); the user approved the goldens and chose red arteries and blue veins (QUESTIONS 183). See EA notes |
-| EB | design | Centreline membership (generic), the organs' duct changes listed, §5.3 shoulder re-measure (refit only if needed) | none | DW, EA, §5 | changes listed; **gate: the user approves the duct goldens** | Not started |
+| EB | design | Centreline membership (generic), the organs' duct changes listed, §5.3 shoulder re-measure (refit only if needed) | none | DW, EA, §5 | changes listed; **gate: the user approves the duct goldens** | **Done, at the gate** (2026-12-13): 70 changes listed (3 organs, 38 arteries, 29 veins), the regions golden waits on the user, and QUESTIONS 185 (the mediastinum). See EB notes |
 | EC | routine | The four bench links and `?debug` load timings, the user bench gate and the budget decision, then the wrap-up (fresh-clone check, Playwright, main chunk, STATUS notes, `/m21/`) | none | everything above | **gate: the user's bench figures**; exit criteria ticked | Not started |
 
 The order follows the dependencies: the pipeline first (DW), so the vessel build (EA) uses it; the heart report-back (DY) early, since it waits on the user; chunking (DZ) before the vessel build.
@@ -68,6 +68,24 @@ The order follows the dependencies: the pipeline first (DW), so the vessel build
 ## Session notes
 
 (Each session adds its notes here, newest first.)
+### EB notes
+
+- **Centreline membership (generic, §5.2).** Membership places a curve-built structure by its centreline samples instead of its mesh vertices. The samples come from the file beside its layer's manifest (`layerCentrelinePoints`, `scripts/lib/layer-models.ts`), and every layer that sets `curves.centrelineStep` takes part without naming it. Its shares and home are the samples': they are evenly spaced, so a share is a share of the length. `located-in.json` marks these structures `by: "centreline"`: 642 of them (39 organ ducts and tubes, 391 arteries, 212 veins).
+  - A new chunked layer's first build passes the build's manifests: `membership.ts --from-build "$BUILD" --manifests "$MANIFESTS"` (`scripts/build-models.sh`).
+  - The report (`REPORT-regions.md`) says how many structures were placed this way.
+- **The changes (the gate):** 70 structures change regions: 3 organs, 38 arteries and 29 veins. Every row is in `assets/build/REPORT-centreline-membership.md`.
+  - The organs' three: the jejunum gains `pelvic_cavity` (13 → 16 %), the oesophagus loses `abdominal_cavity_upper` (18 → 10 %), and the left ureter gains `abdominal_cavity_lower` (12 → 16 %).
+  - Most vessel changes are small vessels crossing the 15 % line by a few points.
+  - Better: the aortic arch and the thoracic aorta are in the mediastinum alone (before: also the left pleural cavity, and the arch the neck).
+  - Worse: the superior vena cava is in `thoracic_wall` alone, and the brachiocephalic trunk loses the mediastinum. The mediastinum's box doesn't reach the front of the chest (QUESTIONS 185, recommendation: refit it with the heart and great vessels as anchors, which would also settle 181).
+  - The golden: only `tests/golden/regions.json` differs. Not written: it waits on the user's approval.
+- **Homes:** 5 change. The 4 small pudendal vessels move from the pelvis chunk to the lower-limb chunks (the ureter's home is recorded only). The vessels' pelvis and lower-limb chunks were re-split and repacked from EA's raw build (`compress-models.sh .cache/build arteries veins`, no Blender run). Every other chunk file is byte-identical, and `check-models` passes.
+- **§5.3, the shoulder re-measure: no refit.** No lung or heart vessel is `located_in` a shoulder region. The shoulders hold the brachial, circumflex humeral, cephalic and circumflex scapular vessels only.
+  - Geometrically the boxes still reach over the lungs: 25 left and 13 right lung or heart vessels have 15 % or more of their samples inside them. Cavity precedence (M20) keeps them in the pleural cavities.
+  - Held by a test, so a change that puts one back fails.
+- **Budgets:** the phone's Thorax with every layer at low is 241,622 (was 239,918): the thorax's member arteries at low rise from 22,198 to 23,902. Still under the 450k phone budget (`tests/budget.test.ts`).
+- **Tests:** `tests/layerModels.test.ts` (flattening, every sampled layer read, `--manifests`) and `tests/regionMembership.test.ts` (every sampled structure is `by: "centreline"` and only those; the stored shares and home are the samples'; the shoulder re-measure).
+- **For ADDING-A-SYSTEM (M23):** a curve layer with `centrelineStep` is placed by its samples with no further step.
 
 ### EA notes
 

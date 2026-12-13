@@ -6,7 +6,8 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { readNodeMeshes, readNodePoints } from "../scripts/lib/glb-points";
-import { coarseKeys, fromBuildArg, layerModelFiles, mergeNodeMaps, modelFilesOf } from "../scripts/lib/layer-models";
+import { centrelinePoints, coarseKeys, fromBuildArg, layerCentrelinePoints, layerModelFiles, manifestsArg, mergeNodeMaps, modelFilesOf } from "../scripts/lib/layer-models";
+import { buildConfig } from "../scripts/lib/build-config";
 import { LAYER_IDS } from "../src/systems/registry";
 import { WIDGET_IDS } from "./fixtures/systems/demo/widgets/layer";
 
@@ -95,5 +96,30 @@ describe("the fixture's chunks read as one layer", () => {
 
   it("the real registry's layers are single files today, each one that exists", () => {
     for (const l of LAYER_IDS) for (const lod of ["high", "low"] as const) expect(layerModelFiles(l, lod).every(existsSync)).toBe(true);
+  });
+});
+
+describe("centreline samples as membership reads them (M21 EB)", () => {
+  it("flattens each structure's splines, one after another, to one xyz list", () => {
+    const m = centrelinePoints({ structures: { a: [[[0, 1, 2], [3, 4, 5]], [[6, 7, 8]]], b: [[[9, 9, 9]]] } });
+    expect([...m.get("a")!]).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+    expect([...m.get("b")!]).toEqual([9, 9, 9]);
+  });
+
+  it("reads the samples of every layer that sets curves.centrelineStep, and none for the others", () => {
+    for (const l of LAYER_IDS) {
+      const lines = layerCentrelinePoints(l);
+      if (buildConfig(l).curves?.centrelineStep === undefined) expect(lines.size, l).toBe(0);
+      else {
+        expect(lines.size, l).toBeGreaterThan(0);
+        for (const p of lines.values()) expect(p.length % 3).toBe(0);
+      }
+    }
+  });
+
+  it("takes --manifests <dir> beside --from-build", () => {
+    expect(manifestsArg(["x", "--manifests", "/b/manifests"])).toBe("/b/manifests");
+    expect(manifestsArg(["x"])).toBeUndefined();
+    expect(() => manifestsArg(["--manifests", "--from-build"])).toThrow(/needs a directory/);
   });
 });

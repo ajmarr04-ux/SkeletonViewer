@@ -13,6 +13,7 @@ import { layerDescriptor, type LayerId } from "../../src/systems/registry";
 import { chunkStem } from "../../src/regions/chunks";
 import { expandRegions, type RegionsFile } from "../../src/regions/volume";
 import { glbNodeNames } from "./content-files";
+import { manifestFile } from "./model-checks";
 import { readNodeMeshes, readNodePoints, type WorldMesh } from "./glb-points";
 
 const root = join(import.meta.dirname, "../..");
@@ -112,3 +113,32 @@ export const layerModelLabel = (layer: LayerId, lod: "high" | "low" = "high", fr
   const files = layerModelFiles(layer, lod, fromBuild).map(shown);
   return files.length === 1 ? files[0]! : `${layerDescriptor(layer).models.file}-*-${lod}.glb (${files.length} chunks)`;
 };
+
+// ------------------------------------------------------------ centreline samples (M21 EB; SPEC-circulatory §5.2)
+
+/** A centreline file as the Blender build writes it (`centrelines-<layer>.json`): per structure, one list of [x, y, z] per spline. */
+export type CentrelineFile = { stepM: number; structures: Record<string, [number, number, number][][]> };
+
+/** Every structure's samples as one flat xyz list (its splines one after another; the samples are evenly spaced, so a share of them is a share of its length). */
+export function centrelinePoints(file: Pick<CentrelineFile, "structures">): Map<string, Float64Array> {
+  return new Map(Object.entries(file.structures).map(([id, splines]) => [id, Float64Array.from(splines.flat(2))]));
+}
+
+/**
+ * A layer's curve-built structures' centreline samples, read beside its manifest in `manifestsDir` (default
+ * assets/build): empty when the manifest names no centreline file (a layer without `curves.centrelineStep`).
+ */
+export function layerCentrelinePoints(layer: LayerId, manifestsDir = join(root, "assets/build")): Map<string, Float64Array> {
+  const manifest = JSON.parse(readFileSync(join(manifestsDir, manifestFile(layer)), "utf8")) as { centrelines?: { file: string } };
+  if (!manifest.centrelines) return new Map();
+  return centrelinePoints(JSON.parse(readFileSync(join(manifestsDir, manifest.centrelines.file), "utf8")) as CentrelineFile);
+}
+
+/** `--manifests <dir>` from a script's arguments (the build's manifests, beside `--from-build`). */
+export function manifestsArg(argv: readonly string[]): string | undefined {
+  const i = argv.indexOf("--manifests");
+  if (i < 0) return undefined;
+  const dir = argv[i + 1];
+  if (!dir || dir.startsWith("--")) throw new Error("--manifests needs a directory");
+  return dir.startsWith("/") ? dir : join(process.cwd(), dir);
+}

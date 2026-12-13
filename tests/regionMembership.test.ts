@@ -18,6 +18,7 @@ import {
   inheritAll,
   inheritRegions,
   memberIndices,
+  round3,
   triangleTotals,
   vertexShares,
   type LocatedInFile,
@@ -30,6 +31,7 @@ import { boxPoints, centres } from "./fixtures/systems/demo/widgets/generate";
 import { WIDGET_IDS, widgets } from "./fixtures/systems/demo/widgets/layer";
 import { fixtureVolumes, PLACES, WIDGETS_MEMBERSHIP, widgetsMembership } from "./fixtures/systems/demo/widgets/membership";
 import { LAYER_IDS, REGIONS, REGISTRY } from "../src/systems/registry";
+import { layerCentrelinePoints } from "../scripts/lib/layer-models";
 
 const box = (center: Vec3, half: Vec3): OBox => ({ type: "box", center, axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], half });
 // Two fine regions side by side (x < 0 and x > 0) in coarse "a", one above them in coarse "b".
@@ -397,5 +399,33 @@ describe("the shipped index (main chunk)", () => {
     // M21 DY: the heart (59,990 / 19,991). M21 EA: the arteries (510,044 / 180,932) and veins (269,998 / 89,998).
     expect(sum).toBe(1_499_634 + 249_974 + 60_000 + 69_902 + 59_990 + 510_044 + 269_998);
     expect(LAYER_IDS.reduce((s, l) => s + regionTriangles(l, "low", null), 0)).toBe(449_623 + 75_230 + 17_996 + 24_920 + 19_991 + 180_932 + 89_998);
+  });
+});
+
+describe("centreline membership on the real data (M21 EB, SPEC-circulatory §5.2)", () => {
+  const volumes = JSON.parse(readFileSync(REGIONS.volumesFile, "utf8")) as RegionVolumes;
+  const regions = volumes.regions as MemberRegion[];
+  const keys = regions.map((r) => r.key);
+  const coarse = volumes.coarse.map((c) => c.key);
+  const lines = new Map(LAYER_IDS.flatMap((l) => [...layerCentrelinePoints(l)]));
+
+  it("places every curve-built structure by its samples, and nothing else", () => {
+    const by = Object.entries(real.structures).filter(([, m]) => m.by === "centreline").map(([id]) => id);
+    expect(by.sort()).toEqual([...lines.keys()].sort());
+    expect(by.length).toBe(642); // 39 organ ducts and tubes, 391 arteries, 212 veins
+  });
+
+  it("its stored shares and home are the samples' (so a tube's radius can't spill it)", () => {
+    for (const [id, p] of lines) {
+      const { shares, home } = vertexShares(p, regions, coarse);
+      const touched = Object.fromEntries(shares.flatMap((v, k) => (round3(v) > 0 ? [[keys[k]!, round3(v)]] : [])));
+      expect({ shares: real.structures[id]!.shares, home: real.structures[id]!.home }, id).toEqual({ shares: touched, home });
+    }
+  });
+
+  it("§5.3's re-measure: no lung or heart vessel is in a shoulder region (cavity precedence holds them in the chest), so the shoulders aren't refitted", () => {
+    const thoracic = /lung|heart|cardiac|ventric|pulmonary|coronary|atri/;
+    const inShoulder = Object.entries(real.structures).filter(([id, m]) => thoracic.test(id) && m.regions.some((r) => r.startsWith("shoulder_")));
+    expect(inShoulder.map(([id]) => id)).toEqual([]);
   });
 });
