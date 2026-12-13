@@ -1,14 +1,11 @@
 # Handoff: written 2026-12-13 at the end of M21 EB
 
 ## Waiting on the user (first thing next session)
-1. **The EB gate: the regions golden.** Centreline membership and the mediastinum refit (QUESTIONS 185 (a), the user's choice; it settles 181) together change 100 structures against the regions before EB: 3 organs, the heart and 16 of its parts, 42 arteries and 34 veins. Every row is in `assets/build/REPORT-centreline-membership.md` (the refit is its last section); the summary is in the plan's EB notes. Only `tests/golden/regions.json` differs.
-   - Once the user approves, run `npm run golden -- --write --force`, then `npm run check`.
-   - Until then `check` fails on the golden's regions test, and nothing else.
-2. Nothing else from EB: no home changed with the refit, so no chunk was re-split.
-3. Older, with defaults: QUESTIONS 180 (the user may want the heart back at `#803020` now that the ring exists; ask); plan decisions 1–6.
+1. Nothing from EB: the user approved the 100 region changes (centreline membership and the mediastinum refit, QUESTIONS 185 (a), which settles 181), and the regions golden is written. `npm run check` passes.
+2. Older, with defaults: QUESTIONS 180 (the user may want the heart back at `#803020` now that the ring exists; ask); plan decisions 1–6.
 
 ## Next session
-EC (routine): the four bench links and the `?debug` load timings, the user's bench gate and the budget decision, then the wrap-up: fresh-clone check, Playwright, main chunk, STATUS notes and `/m21/` (plan `docs/PLAN-milestone-21.md`). Before EC starts, the regions golden must be written (gate 1 above).
+EC (routine): the four bench links and the `?debug` load timings, the user's bench gate and the budget decision, then the wrap-up: fresh-clone check, Playwright, main chunk, STATUS notes and `/m21/` (plan `docs/PLAN-milestone-21.md`).
 
 ## State
 - EA is done (see the plan's EA notes and `assets/build/REPORT-vessels.md`):
@@ -20,9 +17,9 @@ EC (routine): the four bench links and the `?debug` load timings, the user's ben
 - Two generic fixes:
   - `pipeline_lib.centreline` skips one-point splines (they draw nothing; the source's lie up to 15 cm away). The organs' centreline file lost two one-sample lists; the organs' models are unchanged.
   - The M6 debug layer view (`?debug&layers=all`) loads every chunk of a chunked layer.
-- Checks (EB): `npm run check` fails only on the golden regions test, which waits on the user (above). Every step after Vitest passes when run alone: `check-models` (both registries), regions, adjacency, sections, colours, `validate-content`, migrate-attachments, doc tables. `npm run test:blender`: 17. Playwright: 230 passed on the first full run; the 5 failures (the debug layer view for chunked layers, the last sidebar root) are fixed, and their rerun gave 20 passed.
+- Checks (EB): `npm run check` passes (1,172 tests), including `check-models` (both registries), regions, adjacency, sections, colours, `validate-content`, migrate-attachments, doc tables. `npm run test:blender`: 17. Playwright: 230 passed on the first full run; the 5 failures (the debug layer view for chunked layers, the last sidebar root) are fixed, and their rerun gave 20 passed.
 - Budgets: everything at high is 2.72M, so the 2.0M desktop budget caps the muscles and the arteries. EC's bench decides 3.0M. Main chunk: 514.9 kB (ceiling 519.7).
-- EB is done up to its gate (see the plan's EB notes): centreline membership, the change list, the vessels' re-split chunks, no shoulder refit (§5.3), and the mediastinum refit (QUESTIONS 185 (a)).
+- EB is done (see the plan's EB notes): centreline membership, the change list, the vessels' re-split chunks, no shoulder refit (§5.3), and the mediastinum refit (QUESTIONS 185 (a)).
 - QUESTIONS: 1–185, the next is 186.
 
 ## Things the next session must know
