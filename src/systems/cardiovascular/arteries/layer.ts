@@ -13,11 +13,11 @@ export const arteries = defineLayer({
   code: "r",
   label: LABEL,
   ghostOrder: 8,
-  // The user's choice (QUESTIONS 183, after EA): the arteries blue, the veins red. #2a66fc is the colour the EA search found
-  // for the spec's blue proposal (#1450af, which fails the legend's 3:1 and the section caps); it passes every rule (the
-  // colour-vision pairs against every layer and the proposed nerves, the legend's 3:1, the label text's 4.5:1, the caps:
-  // tests/colourVision.test.ts, tests/futureColours.test.ts, tests/sectionClip.test.ts). No `dim`.
-  colour: { material: "#2a66fc", debug: "#2a66fc" },
+  // The user's choice (QUESTIONS 183, after EA): the arteries red and the veins blue, the atlas convention. #b40404 is the
+  // nearest to the user's #ba0707 (ΔE 1.9) that passes the colour-vision pairs (against the muscles and every layer), the
+  // label text's 4.5:1 and the caps (#ba0707's cap is too near the muscles'). Too dark for the legend's 3:1, its swatch has
+  // the light ring (src/ui/swatchRing.ts). No `dim`: with one, no red passes.
+  colour: { material: "#b40404", debug: "#b40404" },
   models: {
     file: "arteries",
     eager: false,

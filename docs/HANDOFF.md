@@ -1,11 +1,10 @@
 # Handoff: written 2026-12-12 at the end of M21 EA
 
 ## Waiting on the user (first thing next session)
-1. **Answered after EA:** the goldens were approved and written. The colours (QUESTIONS 183) are the arteries `#2a66fc` (blue) and the veins `#b40404` (red); the user's seed was `#ba0707`.
+1. **Answered after EA:** the goldens were approved and written. The colours (QUESTIONS 183) are the arteries `#b40404` (red) and the veins `#2a66fc` (blue), the atlas convention; the user's seed for the red was `#ba0707`.
    - A legend swatch under 3:1 gets a light ring (`src/ui/swatchRing.ts`).
    - The fixture's widgets are now `#967ec6`.
-   - The nerves' proposal has a recorded conflict (QUESTIONS 184).
-   - The reply pointed out that the atlas convention is the reverse (red arteries, blue veins). If the user swaps them, exchange the two `material`s, and the `registered` entries in `tests/fixtures/future-colours.json`, then recompute `nearest` and the nerves' `conflicts`.
+   - The nerves' proposal has a recorded conflict with the red arteries (QUESTIONS 184).
 2. The ring may reopen QUESTIONS 180: the user's first heart choice, `#803020`, failed only on the legend's 3:1 there. Ask before changing it.
 3. Older, with defaults: QUESTIONS 181 (the heart's regions); plan decisions 1–6.
 

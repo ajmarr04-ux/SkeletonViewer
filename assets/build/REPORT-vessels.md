@@ -7,7 +7,7 @@ Hand-written from the build of M21 session EA (`npm run build-models -- --layer 
 - **Curves per LOD** (M21 DW): high 8 sides / 10°, low 6 sides / **30°**. `cap` 10,000, closed ends, `centrelineStep` 5 mm. A curve-built structure isn't decimated: each LOD takes its own rebuild. The few vessel meshes (pulmonary trunk, anterior communicating artery, basilar venous plexus, cavernous sinuses) are decimated to the rest of the LOD's target.
 - **`boundsTol`**: high 1.5 mm, low 3.5 mm. That is r × (1 − cos(180°/sides)) for the ascending aorta (r = 14.7 mm, the thickest tube), from the source's 12 sides, with a margin. Every structure passed at both LODs, against the source's bounds within 0.1 mm plus that tolerance.
 - **Chunking**: `"region"`, one file per coarse region per LOD, each structure in its home region (`assets/build/located-in.json`). This is the first real layer through DZ's bootstrap: `chunk-homes.ts` exited 3, the region scripts placed the new structures from the raw build (`--from-build`), the files were packed, then `npm run regions` placed them again from the packed chunks.
-- Colours (QUESTIONS 183, the user's answer after EA): arteries `#2a66fc` (blue), veins `#b40404` (red), no dim; the veins' legend swatch has the light ring (`src/ui/swatchRing.ts`). First shipped as `#967ec6` and `#2a66fc`. Codes `r` and `v` (`a` is the attachments overlay's debug code).
+- Colours (QUESTIONS 183, the user's answer after EA): arteries `#b40404` (red), veins `#2a66fc` (blue), no dim; the arteries' legend swatch has the light ring (`src/ui/swatchRing.ts`). First shipped as `#967ec6` and `#2a66fc`. Codes `r` and `v` (`a` is the attachments overlay's debug code).
 
 ## Tuning `maxAngle` (spec §4.4: low ≤ about 40 % of high, never below 6 sides)
 
