@@ -441,9 +441,9 @@ Each cue has one job: **hue** says which layer (on a per-structure layer, which 
 
 **Main chunk** (`gzip -9` CLI over `index` plus its modulepreloads):
 
-| Build | M5 | M6 | M9 | M10 | M13 | M14 | M15 | M16 | M17 | M18 | M19 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| kB | 451.0 | 458.4 | 468.1 | 470.1 | 490.9 | 494.6 | 494.5 | 497.0 | 499.4 | 504.7 | 504.7 |
+| Build | M5 | M6 | M9 | M10 | M13 | M14 | M15 | M16 | M17 | M18 | M19 | M20 | M21 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| kB | 451.0 | 458.4 | 468.1 | 470.1 | 490.9 | 494.6 | 494.5 | 497.0 | 499.4 | 504.7 | 504.7 | 508.5 | 515.1 |
 
 The musculoskeletal programme added +19.1 kB over M5, against the spec's +150 kB; the platform phase about +24 kB more (registry, ID index, graph, regions); the organs phase +10.2 kB so far (M16 +2.5 and M17 +2.4: the organs' descriptors, tiers and the label anchor test; M18 +5.3: sections; M19 +0.0), under M19's ceiling of 509.5 kB. Lazy chunks (gzip): bone content 42.1 kB, muscles 127.1, ligaments 41.8, cartilage 8.5, organs 19.5, membranes 2.2 (these two by `gzip -9`, M19 DL); search bones 9.1, muscles 22.0, ligaments 12.6, cartilage 2.7, organs 5.3, membranes 0.5; the musculoskeletal tree 12.2, the organs tree 1.6.
 
@@ -453,6 +453,9 @@ The musculoskeletal programme added +19.1 kB over M5, against the spec's +150 kB
 - M18 against M17 (DH), section Off: bones only 7.3 / 7.3, the four layers 2.3 / 2.4, every layer 2.9 (6 draw calls). Section on (`SECTION=1`, `cut=t:0.5`): bones only 4.5, the four layers 1.1, every layer with a muscle at tier 2 1.3 (11 draw calls). Under SwiftShader a section roughly halves the frame rate (double-sided solids, the clip test on every fragment).
 - M19 against M18 (DM), `EVERY=1 SECTION=1`: bones only 8.0 / 9.1 (a second pair, in reverse order: 8.3 / 8.6; single runs 7.6–9.2), the four layers 2.6 / 2.9, every layer 3.4 / 3.2 (6 draw calls); section on: bones 4.9 / 5.4, the four layers 1.2 / 1.3, every layer with a muscle at tier 2 1.4 / 1.5 (11 draw calls). The same within spread; M19 changes nothing drawn.
 - M19 (DI, `DEVICE=m19`, the six device links): PC links, every layer solid at the 2.0 M candidate budget (uncapped, 1,809,608 triangles) 1.9 FPS, with a section 0.8, with a muscle at tier 2 and a section 0.9 (11 draw calls); iPhone links, every layer in the Thorax at low (172,167 triangles) 4.7, with a section 1.2, "Thorax in section" 2.2 (3 draw calls).
+
+- M21 against M20 (EC): bones only 10.2 / 10.3, the four musculoskeletal layers 3.2 / 3.2 (1 and 4 draw calls): no regression with the new layers Off. `perf-load`: desktop skeleton 1.94 / 1.95 s, full detail 4.93 / 4.95 s, muscles on 3.32 / 3.43 s; phone 1.93 / 1.92, 4.92 / 4.93, 3.64 / 3.54 s (the same within spread).
+- M21 (EC, `DEVICE=m21`, the gate's links): PC, every layer solid at high under the 3.0 M candidate budget (uncapped, 2,719,542 triangles) 2.1 FPS, with a section 1.0 (10 draw calls); phone, the left upper limb with every layer at low (72,047 triangles) 20.8, the Thorax with the heart and great vessels at low (91,580) 13.6. `?debug` load, unthrottled: the arteries and veins in the left upper limb show 1.8 s after the page opens; every layer on the whole body, each layer's low shown 2.0–2.6 s.
 
 **Label layout** (container): bones only, median 2.4 ms; every layer on, median 7.6 ms, max 27.8 ms.
 

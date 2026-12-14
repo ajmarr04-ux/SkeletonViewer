@@ -40,7 +40,7 @@ The cardiovascular system's geometry, built and placed, with no content yet:
 | DZ | design | Region chunking for real layers (one batch per layer, chunks merged; picking, outlines, sections, governor), tested on the fixture | none | §4.5, STATUS §11 | fixture tests and new unit tests pass; draw calls unchanged | **Done** (2026-12-12). See DZ notes |
 | EA | routine | Build the arteries and veins (per-LOD curves, region-chunked), tune `maxAngle`, the measured totals in the report, the arteries e2e (region view bytes, then whole body) | none | DW, DX, DZ | `check-models` passes; budgets recorded; e2e passes | **Done** (2026-12-12); the user approved the goldens and chose red arteries and blue veins (QUESTIONS 183). See EA notes |
 | EB | design | Centreline membership (generic), the organs' duct changes listed, §5.3 shoulder re-measure (refit only if needed) | none | DW, EA, §5 | changes listed; **gate: the user approves the duct goldens** | **Done** (2026-12-13): 70 changes listed (3 organs, 38 arteries, 29 veins); the user chose the mediastinum refit (QUESTIONS 185 (a)), 29 more; 100 against the regions before EB, approved by the user and the regions golden written. See EB notes |
-| EC | routine | The four bench links and `?debug` load timings, the user bench gate and the budget decision, then the wrap-up (fresh-clone check, Playwright, main chunk, STATUS notes, `/m21/`) | none | everything above | **gate: the user's bench figures**; exit criteria ticked | Not started |
+| EC | routine | The four bench links and `?debug` load timings, the user bench gate and the budget decision, then the wrap-up (fresh-clone check, Playwright, main chunk, STATUS notes, `/m21/`) | none | everything above | **gate: the user's bench figures**; exit criteria ticked | **In progress, at the gate** (2026-12-14): links ready, container bench, no regression, wrap-up checks; waiting on the merge to `main` and the user's figures. See EC notes |
 
 The order follows the dependencies: the pipeline first (DW), so the vessel build (EA) uses it; the heart report-back (DY) early, since it waits on the user; chunking (DZ) before the vessel build.
 
@@ -51,9 +51,9 @@ The order follows the dependencies: the pipeline first (DW), so the vessel build
 - [x] **Heart report-back** (§4.3), with the user's decision on the open shells (left open, QUESTIONS 182).
 - [x] Curve LODs per LOD (generic); centreline samples in the manifests; organs' parity (DW; EA's sampler fix changes only the organs' samples, not their models).
 - [x] Arteries and veins built and region-chunked; heart built (DY, EA).
-- [ ] Centreline membership (generic); the organs' duct changes approved; the shoulder re-measured and refitted only if needed (§5.3).
+- [x] Centreline membership (generic); the organs' duct changes approved; the shoulder re-measured and refitted only if needed (§5.3) (EB; the mediastinum refitted too, QUESTIONS 185).
 - [ ] **User bench gate** (§10) and the budget decision.
-- [ ] Main chunk ≤ 519.7 kB; no regression with the new layers Off; registry isolation allowlist empty.
+- [x] Main chunk ≤ 519.7 kB; no regression with the new layers Off; registry isolation allowlist empty (EC: 515.1 kB; bench and `perf-load` match M20; `files` is empty).
 - [ ] **Hosted copy is live and linked below**: `/m21/`.
 
 ## Decisions made in this plan (say if any should change)
@@ -68,6 +68,33 @@ The order follows the dependencies: the pipeline first (DW), so the vessel build
 ## Session notes
 
 (Each session adds its notes here, newest first.)
+### EC notes
+
+- **The bench links** (`DEVICE=m21 npm run bench-container`; `DEVICE=m21 DEVICE_BASE=<url> npx tsx scripts/bench-container.ts` prints them and runs nothing). Every `layers=` is written from the registry: "every layer" is `LAYER_IDS`; the heart-and-great-vessels link turns On every layer of the system that holds the superior vena cava and ghosts the eager layer (no layer or system named). The PC links pass `budget=3000000`, the candidate, so the governor caps nothing (`?bench&budget=` since M19 DI).
+- **Container figures** (SwiftShader; compare only within a session): PC 1 every layer solid at high, uncapped, 2,719,542 triangles: 2.1 / 1.5 fps (median / 5th pct), 10 draw calls; PC 2 with a section 1.0 / 0.8; phone 3, the left upper limb with every layer at low: 72,047 triangles, 20.8 / 15.1, 7 draw calls; phone 4, the Thorax with the heart and great vessels at low: 91,580, 13.6 / 10.6, 4 draw calls. **Links 3 and 4 fit the 450k phone budget** at low (16 % and 20 % of it), so the curve LOD isn't reduced (§10).
+- **Load (`?debug`, unthrottled, the container):** the arteries and veins in the left upper limb on screen 1.8 s after the page opens (their limb chunks only); every layer on the whole body, each layer's low LOD shown 2.0–2.6 s after it was turned on. The real-device figures come from the load links below.
+- **No regression with the new layers Off** (against the frozen `m20` build, same session): `bench-container` bones only 10.2 / 10.3 fps, the four musculoskeletal layers 3.2 / 3.2; `perf-load` desktop 1.94 / 1.95 s to the skeleton, 4.93 / 4.95 s full detail, muscles on 3.32 / 3.43 s (the container's muscles figure misses 3 s for both, as since M10: software GPU); phone 1.93 / 1.92, 4.92 / 4.93, 3.64 / 3.54 s.
+- **Main chunk:** 515.1 kB (`gzip -9` over `index` and its modulepreloads), under 519.7. Registry isolation: the allowlist's `files` is empty.
+- **Hosting.** `/m21/` and the live site are built from `main`, which is still M20 (`2b98cd5`). The links below need this branch merged first: before it they open M20, which has no vessels.
+
+#### Instructions for the user (the bench gate)
+
+On each device, open each link, wait for the orbit to finish (about 10 s after the models load), and copy the bench panel's figures: **median FPS, 5th percentile FPS, draw calls, triangles, LOD** (a screenshot is fine). Run each once; again if the first looks noisy. Labels off.
+
+PC:
+1. Every layer solid at high, uncapped: https://ajmarr04-ux.github.io/SkeletonViewer/m21/?bench&budget=3000000&layers=b:on,c:on,l:on,m:on,o:on,p:on,y:on,h:on,r:on,v:on
+2. The same with a transverse section: https://ajmarr04-ux.github.io/SkeletonViewer/m21/?bench&budget=3000000&layers=b:on,c:on,l:on,m:on,o:on,p:on,y:on,h:on,r:on,v:on&cut=t:0.5
+
+iPhone:
+3. The left upper limb with every layer, low: https://ajmarr04-ux.github.io/SkeletonViewer/m21/?bench&layers=b:on,c:on,l:on,m:on,o:on,p:on,y:on,h:on,r:on,v:on&reg=upper_limb_left&lod=low
+4. The Thorax with the heart and great vessels, low: https://ajmarr04-ux.github.io/SkeletonViewer/m21/?bench&layers=b:ghost,c:off,l:off,m:off,o:off,p:off,y:off,h:on,r:on,v:on&reg=thorax&lod=low
+
+Load timings, on both devices (no orbit; read the overlay's line for each layer, "low shown … s after turned on"):
+- L1. The vessels in the left upper limb: https://ajmarr04-ux.github.io/SkeletonViewer/m21/?debug&layers=b:on,c:off,l:off,m:off,o:off,p:off,y:off,h:off,r:on,v:on&reg=upper_limb_left
+- L2. Every layer, whole body: https://ajmarr04-ux.github.io/SkeletonViewer/m21/?debug&budget=3000000&layers=b:on,c:on,l:on,m:on,o:on,p:on,y:on,h:on,r:on,v:on
+
+What the figures decide (§10): if the PC holds the display's rate on 1 and 2 (median at the rate, the 5th percentile ≥ 90 % of it, as M19 DJ judged), `DESKTOP_BUDGET` rises to 3.0 M and the governor's tests and `tests/e2e/budget.spec.ts` follow; otherwise it stays 2.0 M and the governor caps. Links 3 and 4 already fit at low. Load: each layer within 3 s on the PC and 5 s on the iPhone.
+
 ### EB notes
 
 - **Centreline membership (generic, §5.2).** Membership places a curve-built structure by its centreline samples instead of its mesh vertices. The samples come from the file beside its layer's manifest (`layerCentrelinePoints`, `scripts/lib/layer-models.ts`), and every layer that sets `curves.centrelineStep` takes part without naming it. Its shares and home are the samples': they are evenly spaced, so a share is a share of the length. `located-in.json` marks these structures `by: "centreline"`: 642 of them (39 organ ducts and tubes, 391 arteries, 212 veins).
