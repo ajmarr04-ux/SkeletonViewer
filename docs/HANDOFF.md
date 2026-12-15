@@ -1,7 +1,7 @@
 # Handoff: written 2026-12-15 at the end of M21 EC (Milestone 21 done)
 
 ## Waiting on the user (first thing next session)
-1. **Merge the budget change to `main`** (this branch: the 3.0 M desktop budget and the bench figures). Then `m21` is frozen at that merge commit when M22 begins.
+1. Merged: #46 (`a06759f12b24d040eacc5eefb4d39ca154757685`), M21's last PR. **Freeze `m21` at that commit** in M22's handover.
 2. Older, with defaults: QUESTIONS 180 (the heart back at `#803020` now that the swatch ring exists; ask); plan decisions 1–6.
 
 ## Next session
