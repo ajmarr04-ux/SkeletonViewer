@@ -57,8 +57,9 @@ describe("lymphatic edges (spec §7.1)", () => {
     expect(of("lymph_adjacent_to")).toHaveLength(pairs.length);
   });
 
-  it("adjacency finds the spleen against the stomach (closes QUESTIONS 155), the left kidney and the diaphragm", () => {
-    expect(near("spleen")).toEqual(expect.arrayContaining(["stomach", "kidney_left", "diaphragm"]));
+  it("adjacency finds the spleen against the stomach (closes QUESTIONS 155) and the left kidney; not the diaphragm (5.2 mm, QUESTIONS 189)", () => {
+    expect(near("spleen")).toEqual(expect.arrayContaining(["stomach", "kidney_left"]));
+    expect(near("spleen")).not.toContain("diaphragm");
     // Measured from the lymphatic side only: the organs' own adjacent_to is unchanged (no organ ↔ lymph pair in it).
     const organs = (readJson("assets/build/adjacency-organs.json") as { pairs: { a: string; b: string }[] }).pairs;
     expect(organs.filter((p) => ROWS.has(p.a) || ROWS.has(p.b))).toEqual([]);

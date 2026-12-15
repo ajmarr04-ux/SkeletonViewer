@@ -2,11 +2,17 @@
 // it measures meshes by ID and knows no layer, kind or system. The script
 // (scripts/adjacency/compute.ts) says which structures are sources.
 //
-// For each source structure, up to `samples` of its vertices are taken, evenly
-// strided. Another structure is a neighbour when its surface lies within
-// `distance` of at least `share` of those samples (three-mesh-bvh closest
-// point). A pair of two sources is measured both ways and kept if either way
-// passes; the edge carries the larger share and the smaller minimum distance.
+// For each structure, up to `samples` of its vertices are taken, evenly
+// strided. Two structures are neighbours when the surface of one lies within
+// `distance` of at least `share` of the other's samples (three-mesh-bvh closest
+// point). Every pair is measured both ways and kept if either way passes (M22
+// EDA: a large source, the lung, against a small target, a rib, passes only
+// from the rib); the edge carries the larger share and the smaller minimum
+// distance.
+//
+// three-mesh-bvh (0.9.18) returns the closest point whatever `maxThreshold`
+// says, so each hit's distance is checked here (QUESTIONS 188: until M22 EDA a
+// sample anywhere inside the target's padded bounds counted).
 import { BufferAttribute, BufferGeometry, Vector3 } from "three";
 import { MeshBVH, type HitPointInfo } from "three-mesh-bvh";
 import type { WorldMesh } from "./glb-points";
@@ -88,7 +94,7 @@ function measureWay(from: Prepared, to: Prepared, distance: number): Measure | n
     if (!inside(s, i, to.box, distance)) continue;
     point.set(s[i]!, s[i + 1]!, s[i + 2]!);
     const hit = to.tree().closestPointToPoint(point, hitInfo, 0, distance);
-    if (!hit) continue;
+    if (!hit || hit.distance > distance) continue;
     hits++;
     if (hit.distance < min) min = hit.distance;
   }
@@ -144,11 +150,11 @@ export function measureAdjacency(
     const from = prep(s);
     for (const t of meshes.keys()) {
       if (t === s || skip(s, t)) continue;
-      // A pair of two sources is measured once each way: here when s is first.
+      // A pair of two sources is measured once, here when s is first; every pair both ways.
       if (isSource.has(t) && t < s) continue;
       const to = prep(t);
       const ab = measureWay(from, to, opts.distance);
-      const ba = isSource.has(t) ? measureWay(to, from, opts.distance) : null;
+      const ba = measureWay(to, from, opts.distance);
       const pass = (m: Measure | null) => m !== null && m.share >= opts.share;
       if (!pass(ab) && !pass(ba)) continue;
       const [a, b] = s < t ? [s, t] : [t, s];

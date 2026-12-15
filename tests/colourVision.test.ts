@@ -106,8 +106,8 @@ describe("colour vision: every colour that can be on screen at once (M10 decisio
       held += rows.filter((r) => !r.exempt).length;
       expect(rows.filter((r) => !r.pass).map((r) => `${r.a}/${r.b}: ΔE ${r.de}, ΔL* ${r.dl}`)).toEqual([]);
     }
-    // The real registry: the organs' 200-odd touching pairs held to the rule.
-    if (measured > 0) expect(held).toBeGreaterThan(200);
+    // The real registry: the organs' touching pairs held to the rule (200 since M22 EDA's adjacency fix, 200-odd before).
+    if (measured > 0) expect(held).toBeGreaterThanOrEqual(200);
   });
 
   it("colour-by-region pauses while a tint or a patch is drawn", () => {
