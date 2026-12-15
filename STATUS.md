@@ -231,8 +231,8 @@ Every relationship is a typed edge, compiled at build time from the authoring fi
 | `supplies` | supplies (supplied by) | no | authored | 0 | none | none |
 | `drains_blood_from` | drains (drained by) | no | authored | 0 | none | none |
 | `heart_adjacent_to` | lies against (heart) | yes | derived | 133 | heart_part ↔ heart_part 47; artery ↔ heart_part 24; heart_part ↔ organ_part 19; heart_part ↔ vein 18; heart_part ↔ membrane 9; heart_part ↔ muscle 9; heart_part ↔ lymphoid_organ 4; duct ↔ heart_part 1; heart_part ↔ muscle_part 1; heart_part ↔ organ 1 | rule `heartAdjacentTo` (cardiovascular) 133 |
-| `located_in` | located in (contains) | no | authored | 4,099 | muscle → region 1,096; artery → region 703; ligament → region 478; vein → region 438; bone → region 339; lymph_node → region 308; muscle_part → region 303; tooth → region 72; organ → region 64; disc → region 60; duct → region 55; organ_part → region 49; cartilage → region 44; heart_part → region 29; meniscus → region 22; gland → region 17; lymphoid_organ → region 10; membrane → region 9; heart → region 3 | `assets/build/located-in.json` 4,099 |
-| **32 types** | | | | **24,022** | | |
+| `located_in` | located in (contains) | no | authored | 4,104 | muscle → region 1,096; artery → region 703; ligament → region 478; vein → region 438; bone → region 339; lymph_node → region 308; muscle_part → region 303; tooth → region 72; organ → region 64; disc → region 60; duct → region 55; organ_part → region 49; cartilage → region 44; heart_part → region 34; meniscus → region 22; gland → region 17; lymphoid_organ → region 10; membrane → region 9; heart → region 3 | `assets/build/located-in.json` 4,104 |
+| **32 types** | | | | **24,027** | | |
 <!-- /generated:edge-types -->
 
 Notes:
