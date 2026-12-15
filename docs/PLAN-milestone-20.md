@@ -80,7 +80,7 @@ The third system, lymphatic, small on purpose: it proves the platform takes a th
 - [x] All goldens unchanged (none changed).
 - [x] The user approves the palette and the screenshots (2026-12-09).
 - [x] STATUS §10 and `docs/ADDING-A-SYSTEM.md` describe the option (step 15).
-- [ ] **Hosted copy is live and linked below**: `/m20/`.
+- [x] **Hosted copy is live and linked below**: `/m20/` (https://ajmarr04-ux.github.io/SkeletonViewer/m20/, frozen at `2b98cd5`, the #44 merge; confirmed live by the user 2026-12-10).
 
 ## Exit criteria (the lymphatic sessions, spec §11 M20)
 
@@ -90,7 +90,7 @@ The third system, lymphatic, small on purpose: it proves the platform takes a th
 - [x] The lymphatic mapping, build, descriptors, edges, adjacency (stomach ↔ spleen found), region-target edges, content (the `content-writer` pilot and batches), panels, tree, search, colour.
 - [x] New goldens approved (DS, DT, DV).
 - [x] Main chunk ≤ 519.7 kB; no regression with the layer Off; registry isolation allowlist empty (DV: 508.5 kB; bench bones 9.8 fps, four layers 3.1, M19 8.0–9.1 and 2.6–2.9; `files` empty).
-- [ ] **Hosted copy is live and linked below**: `/m20/`.
+- [x] **Hosted copy is live and linked below**: `/m20/` (https://ajmarr04-ux.github.io/SkeletonViewer/m20/, frozen at `2b98cd5`, the #44 merge; confirmed live by the user 2026-12-10).
 
 ## Decisions made in this plan (say if any should change)
 

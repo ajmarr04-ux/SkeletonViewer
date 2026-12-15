@@ -31,6 +31,7 @@ import {
 import { readFileSync } from "node:fs";
 import { isSoftNode, type SoftTreeNode } from "../src/tree/types";
 import { readSoftTree } from "./lib/soft-tree-data";
+import { layerNodeNames } from "./lib/layer-models";
 
 // The soft tree's group keys, for the group synonyms (M9 plan decision 12).
 const groupKeys = new Set<string>();
@@ -75,7 +76,7 @@ const soft = validateSoftContent(
     meshes: Object.fromEntries(
       // Keyed by layer ID and LOD; read from the layer's model file.
       LAZY_LAYERS.flatMap((l) =>
-        (["high", "low"] as const).map((lod) => [`${l}-${lod}`, glbNodeNames(join(root, `public/models/${layerDescriptor(l).models.file}-${lod}.glb`))]),
+        (["high", "low"] as const).map((lod) => [`${l}-${lod}`, layerNodeNames(l, lod)]),
       ),
     ),
     articulations: readJson("content/articulations.json") as { joint: string }[],

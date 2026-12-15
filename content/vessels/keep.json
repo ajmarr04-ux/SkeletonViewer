@@ -1,0 +1,4 @@
+{
+ "readme": "Curves excluded by rule B (src/systems/cardiovascular/mapping/generate_vessel_ids.py, FINE) to add back: source object name -> reason. Empty by default: rule B already keeps the coronaries, the central retinal arteries and the named brain arteries (SPEC-circulatory §4.2).",
+ "keep": {}
+}

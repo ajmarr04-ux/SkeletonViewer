@@ -11,6 +11,7 @@ import { layerContent, SYSTEM_CONTENT } from "../src/systems/registry.content";
 import type { ColourTable } from "../src/content/structureColours";
 import { readJson, readLayerColours } from "../scripts/lib/content-files";
 import { TOUCH_DE, TOUCH_DL, touchingPairs, type Coloured } from "../scripts/lib/colour-pairs";
+import { LEGEND_SURFACE, needsRing, SWATCH_RING } from "../src/ui/swatchRing";
 
 // M10 plan decision 3 (session AL), rebuilt from the registry in M14 BW (plan
 // decision 7): every colour that can be on screen at once, and every pair of
@@ -153,7 +154,13 @@ describe("legend chips and label boxes (M10 decision 3)", () => {
     const low = Object.entries(swatches)
       .map(([n, c]) => ({ n, r: Math.round(contrastRatio(parseHex(c), parseHex(legend)) * 100) / 100 }))
       .filter((x) => x.r < 3);
-    expect(low).toEqual([]);
+    // A swatch under 3:1 is drawn with the light ring (M21 EA, src/ui/swatchRing.ts): its edge keeps the contrast.
+    expect(low.filter((x) => !needsRing(swatches[x.n]!))).toEqual([]);
+    expect(contrastRatio(parseHex(SWATCH_RING), parseHex(legend))).toBeGreaterThanOrEqual(3);
+  });
+
+  it("the ring's surface is the legend's background over the scene (M21 EA)", () => {
+    expect(LEGEND_SURFACE).toBe(legend);
   });
 
   it("legend text keeps 4.5:1", () => {

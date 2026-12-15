@@ -12,6 +12,7 @@ import { ATTRIBUTION_STAMP, screenshotFileName, stripBox } from "../scene/screen
 import { useViewer } from "../state/store";
 import { LABEL_FONT } from "./Labels";
 import { keyItems, type KeyItem } from "./Legend";
+import { needsRing, SWATCH_RING } from "./swatchRing";
 
 type FrameGrabber = () => HTMLCanvasElement | null;
 let grabber: FrameGrabber | null = null;
@@ -126,6 +127,12 @@ function drawLegend(ctx: CanvasRenderingContext2D, scale: number, imageH: number
     if (marks) {
       ctx.fillStyle = marks;
       ctx.fillRect(sx, ry - z / 2, z, z);
+    }
+    // The legend's ring on a swatch too dark for the legend's surface (M21 EA, swatchRing.ts).
+    if (needsRing(...(r.strip && r.strip.length > 1 ? r.strip : [r.colour]))) {
+      ctx.strokeStyle = SWATCH_RING;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(sx + 0.5, ry - z / 2 + 0.5, z - 1, z - 1);
     }
     ctx.fillStyle = "#e8eaed";
     ctx.fillText(r.name, x + pad + text, ry);

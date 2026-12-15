@@ -2,27 +2,12 @@
  "$comment": "Hand overrides of body-region membership (M13 plan decision 4; SPEC-platform \u00a76.2). Each entry: {id, region, reason}; the reason is one line. `npm run regions` applies them; validate-content checks that each names a real structure and fine region and changes something. BL's policy: bones, where a region's box reaches a bone that anatomy places elsewhere, and since M20 DS (QUESTIONS 161, the user's choice) lymph structures, the same way; other soft tissue keeps what its vertices say.",
  "add": [
   {
-   "id": "lobe_of_thymus_left",
-   "region": "mediastinum",
-   "reason": "The thymus lies in the superior and anterior mediastinum; the thoracic wall's and left pleural cavity's boxes reach over it."
-  },
-  {
-   "id": "lobe_of_thymus_right",
-   "region": "mediastinum",
-   "reason": "The thymus lies in the superior and anterior mediastinum; the thoracic wall's and left pleural cavity's boxes reach over it."
-  },
-  {
    "id": "brachiocephalic_nodes",
    "region": "mediastinum",
    "reason": "The brachiocephalic nodes lie in the superior mediastinum, beside the brachiocephalic veins, up to the root of the neck; the right pleural cavity's box reaches over them."
   },
   {
    "id": "prepericardial_nodes",
-   "region": "mediastinum",
-   "reason": "Pericardial nodes lie in the mediastinum, against the pericardium; the right pleural cavity's and the neck's boxes reach over them."
-  },
-  {
-   "id": "lateral_pericardial_nodes",
    "region": "mediastinum",
    "reason": "Pericardial nodes lie in the mediastinum, against the pericardium; the right pleural cavity's and the neck's boxes reach over them."
   },
@@ -476,11 +461,6 @@
   {
    "id": "lobe_of_thymus_left",
    "region": "pleural_cavity_left",
-   "reason": "The thymus lies in the superior and anterior mediastinum; the thoracic wall's and left pleural cavity's boxes reach over it."
-  },
-  {
-   "id": "lobe_of_thymus_right",
-   "region": "thoracic_wall",
    "reason": "The thymus lies in the superior and anterior mediastinum; the thoracic wall's and left pleural cavity's boxes reach over it."
   },
   {

@@ -24,6 +24,16 @@
 // section"), its URL written from the descriptor. `DEVICE_BASE=<url>` prints
 // the links on that base (the live `/m19/`) and runs nothing.
 //
+// DEVICE=m21 runs instead the M21 bench gate's links (SPEC-circulatory §10,
+// M21 EC): on the PC, every registered layer solid at high under the candidate
+// 3.0 M budget (so the governor caps nothing), and the same with a transverse
+// section; on the phone at low, the left upper limb with every layer, and the
+// Thorax with the heart and great vessels (every layer of the system that holds
+// the superior vena cava On, the eager layer ghosted). Then two `?debug` load
+// links (no bench): the arteries and veins in the left upper limb (its chunks
+// only), and every layer on the whole body; the overlay gives each layer's "low
+// shown … after turned on". `DEVICE_BASE=<url>` prints them on that base.
+//
 // EVERY=1 adds a link with every registered layer On (M16 CT: the organs
 // too), its `layers=` written from the registry.
 //
@@ -34,7 +44,8 @@ import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize } from "node:path";
 import { chromium } from "playwright";
-import { layerDescriptor, LAYER_IDS, PRESETS, presetModes } from "../src/systems/registry";
+import { EAGER_LAYER, layerDescriptor, LAYER_IDS, layersOfSystem, PRESETS, presetModes, systemOfLayer } from "../src/systems/registry";
+import { meshLayers } from "./lib/region-files";
 import { formatSection } from "../src/state/section";
 
 const RUNS = Number(process.argv[2] ?? 3);
@@ -43,6 +54,7 @@ const LABELS = process.env.LABELS === "1" || process.env.DEVICE === "1";
 const LABELMAX = process.env.LABELMAX;
 const DEVICE = process.env.DEVICE === "1";
 const M19 = process.env.DEVICE === "m19";
+const M21 = process.env.DEVICE === "m21";
 const EVERY = process.env.EVERY === "1" ? `layers=${LAYER_IDS.map((id) => `${layerDescriptor(id).code}:on`).join(",")}` : null;
 const ALL = "layers=b:on,c:on,l:on,m:on";
 const SECTION = process.env.SECTION === "1";
@@ -67,7 +79,22 @@ const M19_LINKS = [
   { name: "iPhone 2: the same, transverse section", query: `?bench&${EVERY_ON}&reg=thorax&lod=low&cut=t:0.5` },
   ...SECTION_PRESETS.map((l, i) => ({ ...l, name: `iPhone ${3 + i}: ${l.name.replace(/^iPhone: /, "")}` })),
 ];
-const LINKS = (M19 ? M19_LINKS.map((l) => ({ ...l, query: l.query.replace("?bench", "?debug&bench") })) : DEVICE ? DEVICE_LINKS.map((l) => ({ ...l, query: l.query.replace("?bench", "?debug&bench") })) : [
+// M21 EC: the system of the great vessels, found from a structure (no layer or system named).
+const VESSEL_LAYERS = new Set(layersOfSystem(systemOfLayer(meshLayers().get("superior_vena_cava")!)));
+const codes = (mode: (id: (typeof LAYER_IDS)[number]) => string) => `layers=${LAYER_IDS.map((id) => `${layerDescriptor(id).code}:${mode(id)}`).join(",")}`;
+const HEART_VESSELS = codes((id) => (VESSEL_LAYERS.has(id) ? "on" : id === EAGER_LAYER ? "ghost" : "off"));
+const VESSELS_ONLY = codes((id) => (id === EAGER_LAYER ? "on" : VESSEL_LAYERS.has(id) && layerDescriptor(id).models.chunking === "region" ? "on" : "off"));
+export const M21_BENCH = [
+  { name: "PC 1: every layer solid at high, budget 3.0 M (uncapped)", query: `?bench&budget=3000000&${EVERY_ON}` },
+  { name: "PC 2: the same, transverse section", query: `?bench&budget=3000000&${EVERY_ON}&cut=t:0.5` },
+  { name: "Phone 3: the left upper limb with every layer, low", query: `?bench&${EVERY_ON}&reg=upper_limb_left&lod=low` },
+  { name: "Phone 4: the Thorax with the heart and great vessels, low", query: `?bench&${HEART_VESSELS}&reg=thorax&lod=low` },
+];
+export const M21_LOAD = [
+  { name: "Load 1: the region-chunked vessels in the left upper limb", query: `?debug&${VESSELS_ONLY}&reg=upper_limb_left` },
+  { name: "Load 2: every layer, whole body", query: `?debug&budget=3000000&${EVERY_ON}` },
+];
+const LINKS = (M21 ? M21_BENCH.map((l) => ({ ...l, query: l.query.replace("?bench", "?debug&bench") })) : M19 ? M19_LINKS.map((l) => ({ ...l, query: l.query.replace("?bench", "?debug&bench") })) : DEVICE ? DEVICE_LINKS.map((l) => ({ ...l, query: l.query.replace("?bench", "?debug&bench") })) : [
   { name: "bones only", query: "?debug&bench" },
   { name: "all four layers on", query: "?debug&bench&layers=b:on,c:on,l:on,m:on" },
   ...(EVERY ? [{ name: "every layer on", query: `?debug&bench&${EVERY}` }] : []),
@@ -102,6 +129,10 @@ function serve(): Promise<{ url: string; close: () => void }> {
 const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]!;
 
 async function main() {
+  if (M21 && process.env.DEVICE_BASE) {
+    for (const l of [...M21_BENCH, ...M21_LOAD]) console.log(`${l.name}\n  ${process.env.DEVICE_BASE}${l.query}`);
+    return;
+  }
   if (M19 && process.env.DEVICE_BASE) {
     for (const l of M19_LINKS) console.log(`${l.name}\n  ${process.env.DEVICE_BASE}${l.query}`);
     return;

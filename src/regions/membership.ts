@@ -49,6 +49,8 @@ export type StructureMembership = {
   shares?: Record<string, number>;
   /** The coarse region holding most of its vertices (decision 9: its chunk); null without a mesh. */
   home: string | null;
+  /** "centreline": placed by its centreline samples, not its mesh vertices (a curve-built structure, SPEC-circulatory §5.2); the shares and home are the samples'. */
+  by?: "centreline";
   inherited?: Inherited;
   /** The structures it inherited from. */
   from?: string[];

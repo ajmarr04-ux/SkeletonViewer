@@ -38,9 +38,9 @@ test("the demo layer is turned on from its system group, loads 12 instances, is 
 
   await openPanel(page);
   // Its own system group, after the real ones (musculoskeletal, organs since
-  // M16 CQ, lymphatic since M20 DS), with a group control.
+  // M16 CQ, lymphatic since M20 DS, cardiovascular since M21 DY), with a group control.
   const headers = page.locator(".layer-system");
-  await expect(headers).toHaveCount(4);
+  await expect(headers).toHaveCount(5);
   await expect(page.getByTestId("system-demo-toggle")).toHaveText(/Demo/);
   await expect(page.getByTestId("system-demo-off")).toBeChecked();
   await page.getByTestId("layer-widgets-on").check();
@@ -258,6 +258,76 @@ test("a chunked layer fetches only the chunks of the body region in focus, then 
   expect(errors).toEqual([]);
 });
 
+// M21 session DZ (SPEC-circulatory §4.5): chunks fetched later are merged into
+// the layer's one batch, and everything that works on a batch works across
+// them: the selection's outline survives the rebuild, structures from later
+// chunks are picked and outlined, a section caps one, and the draw calls and
+// the governor's count are those of loading the whole body at once.
+test("a chunked layer's later chunks merge into one batch: outlines, picking, sections, draw calls and the governor", async ({ page }) => {
+  test.setTimeout(180_000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  const row = page.getByTestId("layers-report").locator("[data-layer=widgets]");
+  const debug = page.getByTestId("debug");
+  const spring = "widget_spring_2";
+  const gear = "widget_gear_2";
+  const lever = "widget_lever_3";
+  // The same camera for both loads, then the frame's numbers.
+  const measure = async () => {
+    await page.evaluate(() => window.__viewer!.frameBone(["widget_gear_1", "widget_lever_4"], "anterior"));
+    await page.mouse.move(2, 2);
+    await page.waitForTimeout(500);
+    return {
+      drawCalls: await debug.getAttribute("data-draw-calls"),
+      drawn: await page.getByTestId("debug-budget").getAttribute("data-drawn"),
+    };
+  };
+
+  // Bones off: nothing in front of the widgets. The thorax's chunk only, a spring selected.
+  await page.goto(`./?lod=low&debug&layers=b:off,w:on&reg=thorax&sel=${spring}`);
+  await bonesShown(page);
+  await expect(row).toHaveAttribute("data-nodes", "4", { timeout: 60_000 });
+  await expect(debug).toHaveAttribute("data-outline-selected", spring);
+
+  // The whole body: the other two chunks are fetched and the batch rebuilt; the outline follows the new batch.
+  await page.evaluate(() => window.__viewer!.leaveRegion());
+  await expect(row).toHaveAttribute("data-nodes", "12", { timeout: 30_000 });
+  await expect(row).toHaveAttribute("data-bounds-ok", "true");
+  await expect.poll(() => page.evaluate(() => window.__viewer!.state().sel)).toBe(spring);
+  await expect(debug).toHaveAttribute("data-outline-selected", spring);
+  const merged = await measure();
+
+  // Picking reaches the structures of the later chunks (nothing selected: a selection draws the rest as context), and a click outlines them.
+  await page.keyboard.press("Escape");
+  await expect.poll(() => page.evaluate(() => window.__viewer!.state().sel)).toBeNull();
+  for (const id of [gear, lever]) {
+    const b = await page.evaluate((i) => window.__viewer!.bone(i), id);
+    expect(b, id).not.toBeNull();
+    expect(await page.evaluate(({ x, y }) => window.__viewer!.pick(x, y), b!.client)).toBe(id);
+  }
+  const l = (await page.evaluate((i) => window.__viewer!.bone(i), lever))!;
+  await page.mouse.click(l.client.x, l.client.y);
+  await expect.poll(() => page.evaluate(() => window.__viewer!.state().sel)).toBe(lever);
+  await expect(debug).toHaveAttribute("data-outline-selected", lever);
+
+  // A section through a structure of a later chunk shows its cap, which picks it (a gear: the cap check wants a warm colour).
+  await page.keyboard.press("Escape");
+  await expect.poll(() => page.evaluate(() => window.__viewer!.state().sel)).toBeNull();
+  const at = await cutThrough(page, gear, "c", "anterior");
+  expect(await page.evaluate(({ x, y }) => window.__viewer!.pick(x, y), at)).toBe(gear);
+  await expectCap(page, gear, at);
+
+  // The whole body loaded at once, in the same state: the same draw calls and the same count.
+  await page.goto(`./?lod=low&debug&layers=b:off,w:on&sel=${spring}`);
+  await bonesShown(page);
+  await expect(row).toHaveAttribute("data-nodes", "12", { timeout: 60_000 });
+  await expect(debug).toHaveAttribute("data-outline-selected", spring);
+  expect(await measure()).toEqual(merged);
+  expect(merged.drawCalls).not.toBeNull();
+  expect(Number(merged.drawn)).toBeGreaterThan(0);
+  expect(errors).toEqual([]);
+});
+
 test("a region with no member in a chunked layer fetches none of its chunks", async ({ page }) => {
   const files: string[] = [];
   page.on("request", (r) => /\/models\/widgets-/.test(r.url()) && files.push(r.url()));
@@ -318,7 +388,7 @@ test("search filter chips: one per system, a chip filters by system, All restore
   await expect(chips).toHaveCount(0); // only the bones' index so far: one system
   await page.getByTestId("search-input").fill("2");
   await expect(chips).toBeVisible({ timeout: 15_000 });
-  await expect(chips.getByRole("radio")).toHaveCount(5); // All, Musculoskeletal, Organs (M16 CQ), Lymphatic (M20 DS), Demo
+  await expect(chips.getByRole("radio")).toHaveCount(6); // All, Musculoskeletal, Organs (M16 CQ), Lymphatic (M20 DS), Cardiovascular (M21 DY), Demo
   await expect(page.getByTestId("search-chip-all")).toBeChecked();
   const ids = () => page.getByTestId("search-results").getByRole("option").evaluateAll((els) => els.map((e) => e.getAttribute("data-id")!));
   const isWidget = (id: string) => id.startsWith("widget") || id.startsWith("widgets.");
@@ -332,6 +402,8 @@ test("search filter chips: one per system, a chip filters by system, All restore
   await expect(page.getByTestId("announcer")).toHaveText(`Search limited to Demo. ${n} ${n === 1 ? "result" : "results"}.`);
   // Keyboard: the arrows move within the group.
   await page.getByTestId("search-chip-demo").focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.getByTestId("search-chip-cardiovascular")).toBeChecked();
   await page.keyboard.press("ArrowLeft");
   await expect(page.getByTestId("search-chip-lymphatic")).toBeChecked();
   await page.keyboard.press("ArrowLeft");
@@ -371,11 +443,11 @@ test("the sidebar has a row per system; the demo's tree chunk loads only when it
   const row = (key: string) => tree.locator(`[data-key="${key}"]`);
   const ms = row("system:musculoskeletal");
   const demo = row("system:demo");
-  // The organs (M16 CQ) and lymphatic (M20 DS) systems sit between them.
-  for (const [r, label, pos] of [[ms, "Musculoskeletal", "1"], [row("system:organs"), "Organs", "2"], [row("system:lymphatic"), "Lymphatic", "3"], [demo, "Demo", "4"]] as const) {
+  // The organs (M16 CQ), lymphatic (M20 DS) and cardiovascular (M21 DY) systems sit between them.
+  for (const [r, label, pos] of [[ms, "Musculoskeletal", "1"], [row("system:organs"), "Organs", "2"], [row("system:lymphatic"), "Lymphatic", "3"], [row("system:cardiovascular"), "Cardiovascular", "4"], [demo, "Demo", "5"]] as const) {
     await expect(r).toHaveAttribute("aria-level", "1");
     await expect(r).toHaveAttribute("aria-posinset", pos);
-    await expect(r).toHaveAttribute("aria-setsize", "4");
+    await expect(r).toHaveAttribute("aria-setsize", "5");
     await expect(r).toHaveAttribute("aria-expanded", "true");
     await expect(r).toHaveText(new RegExp(`^.${label}$`));
   }

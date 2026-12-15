@@ -1,0 +1,1232 @@
+{
+ "generator": "scripts/blender/build_layer.py",
+ "layer": "heart",
+ "config": "src/systems/cardiovascular/heart/build.json",
+ "blenderVersion": "5.3.0",
+ "coordinateSystem": "glTF: metres, +Y up, facing +Z, patient's right is -X",
+ "ao": {
+  "method": "cycles",
+  "engine": "Cycles CPU bake (bpy.ops.object.bake type=AO, target=VERTEX_COLORS)",
+  "scope": "object",
+  "attribute": "COLOR_0 (greyscale, 1 = unoccluded)",
+  "samples": 32,
+  "distanceM": 0.02,
+  "seconds": 3.0,
+  "stats": {
+   "mean": 0.664,
+   "p5": 0.031,
+   "p95": 1.0
+  }
+ },
+ "lods": {
+  "high": {
+   "file": "heart-high.glb",
+   "targetTris": 60000,
+   "plannedTargetTris": 60000,
+   "tris": 59990,
+   "alpha": 0.9,
+   "minTrisPerObject": 300,
+   "classWeights": {
+    "leaflet/papillary_muscle": 1.5,
+    "other": 1.0
+   },
+   "bytesUncompressed": 1350056
+  },
+  "low": {
+   "file": "heart-low.glb",
+   "targetTris": 20000,
+   "plannedTargetTris": 20000,
+   "tris": 19991,
+   "alpha": 0.8,
+   "minTrisPerObject": 300,
+   "classWeights": {
+    "leaflet/papillary_muscle": 1.5,
+    "other": 1.0
+   },
+   "bytesUncompressed": 464236
+  }
+ },
+ "objects": {
+  "anterior_papillary_muscle_of_right_ventricle": {
+   "lods": {
+    "high": {
+     "tris": 1252,
+     "bboxMin": [
+      0.013017,
+      1.242293,
+      0.055
+     ],
+     "bboxMax": [
+      0.049473,
+      1.272632,
+      0.077291
+     ],
+     "centroid": [
+      0.030249,
+      1.259313,
+      0.065737
+     ],
+     "origin": [
+      0.031249,
+      1.257452,
+      0.066146
+     ]
+    },
+    "low": {
+     "tris": 494,
+     "bboxMin": [
+      0.012963,
+      1.242293,
+      0.055015
+     ],
+     "bboxMax": [
+      0.049465,
+      1.272612,
+      0.077289
+     ],
+     "centroid": [
+      0.030207,
+      1.259204,
+      0.065736
+     ],
+     "origin": [
+      0.031249,
+      1.257452,
+      0.066146
+     ]
+    }
+   }
+  },
+  "anterior_semilunar_leaflet_of_pulmonary_valve": {
+   "lods": {
+    "high": {
+     "tris": 1964,
+     "bboxMin": [
+      0.024467,
+      1.309587,
+      0.042967
+     ],
+     "bboxMax": [
+      0.042955,
+      1.326818,
+      0.063768
+     ],
+     "centroid": [
+      0.033802,
+      1.316971,
+      0.053711
+     ],
+     "origin": [
+      0.033714,
+      1.318202,
+      0.05337
+     ]
+    },
+    "low": {
+     "tris": 738,
+     "bboxMin": [
+      0.024476,
+      1.309573,
+      0.042921
+     ],
+     "bboxMax": [
+      0.042965,
+      1.326858,
+      0.063733
+     ],
+     "centroid": [
+      0.033939,
+      1.316919,
+      0.053686
+     ],
+     "origin": [
+      0.033714,
+      1.318202,
+      0.05337
+     ]
+    }
+   }
+  },
+  "inferior_leaflet_of_right_atrioventricular_valve": {
+   "lods": {
+    "high": {
+     "tris": 6638,
+     "bboxMin": [
+      -0.018964,
+      1.251628,
+      0.016347
+     ],
+     "bboxMax": [
+      0.017659,
+      1.280132,
+      0.048958
+     ],
+     "centroid": [
+      -0.002068,
+      1.268858,
+      0.032214
+     ],
+     "origin": [
+      -0.000654,
+      1.265883,
+      0.032649
+     ]
+    },
+    "low": {
+     "tris": 2176,
+     "bboxMin": [
+      -0.018953,
+      1.251626,
+      0.016355
+     ],
+     "bboxMax": [
+      0.01764,
+      1.280144,
+      0.04898
+     ],
+     "centroid": [
+      -0.002121,
+      1.268884,
+      0.032112
+     ],
+     "origin": [
+      -0.000654,
+      1.265883,
+      0.032649
+     ]
+    }
+   }
+  },
+  "inferior_papillary_muscle_of_left_ventricle": {
+   "lods": {
+    "high": {
+     "tris": 1264,
+     "bboxMin": [
+      0.048555,
+      1.251141,
+      0.007026
+     ],
+     "bboxMax": [
+      0.078037,
+      1.282214,
+      0.050683
+     ],
+     "centroid": [
+      0.0652,
+      1.265991,
+      0.028309
+     ],
+     "origin": [
+      0.063302,
+      1.266677,
+      0.028866
+     ]
+    },
+    "low": {
+     "tris": 498,
+     "bboxMin": [
+      0.048548,
+      1.251101,
+      0.007105
+     ],
+     "bboxMax": [
+      0.078056,
+      1.282202,
+      0.050677
+     ],
+     "centroid": [
+      0.065484,
+      1.265731,
+      0.028451
+     ],
+     "origin": [
+      0.063302,
+      1.266677,
+      0.028866
+     ]
+    }
+   }
+  },
+  "inferior_papillary_muscle_of_right_ventricle": {
+   "lods": {
+    "high": {
+     "tris": 914,
+     "bboxMin": [
+      0.007963,
+      1.241158,
+      0.035046
+     ],
+     "bboxMax": [
+      0.038616,
+      1.256043,
+      0.064654
+     ],
+     "centroid": [
+      0.021842,
+      1.248446,
+      0.048302
+     ],
+     "origin": [
+      0.023297,
+      1.248601,
+      0.04985
+     ]
+    },
+    "low": {
+     "tris": 374,
+     "bboxMin": [
+      0.007955,
+      1.241158,
+      0.035143
+     ],
+     "bboxMax": [
+      0.038568,
+      1.256073,
+      0.064634
+     ],
+     "centroid": [
+      0.02201,
+      1.248496,
+      0.048244
+     ],
+     "origin": [
+      0.023297,
+      1.248601,
+      0.04985
+     ]
+    }
+   }
+  },
+  "left_atrium": {
+   "lods": {
+    "high": {
+     "tris": 2448,
+     "bboxMin": [
+      -0.023847,
+      1.26292,
+      -0.031658
+     ],
+     "bboxMax": [
+      0.065535,
+      1.33822,
+      0.054666
+     ],
+     "centroid": [
+      0.021406,
+      1.308103,
+      -0.002665
+     ],
+     "origin": [
+      0.020863,
+      1.300535,
+      0.011504
+     ]
+    },
+    "low": {
+     "tris": 857,
+     "bboxMin": [
+      -0.023791,
+      1.26292,
+      -0.03195
+     ],
+     "bboxMax": [
+      0.065304,
+      1.338412,
+      0.054636
+     ],
+     "centroid": [
+      0.020953,
+      1.307512,
+      -0.002503
+     ],
+     "origin": [
+      0.020863,
+      1.300535,
+      0.011504
+     ]
+    }
+   }
+  },
+  "left_coronary_leaflet": {
+   "lods": {
+    "high": {
+     "tris": 780,
+     "bboxMin": [
+      0.013231,
+      1.31049,
+      0.011725
+     ],
+     "bboxMax": [
+      0.028065,
+      1.324511,
+      0.032156
+     ],
+     "centroid": [
+      0.022477,
+      1.316946,
+      0.021394
+     ],
+     "origin": [
+      0.020658,
+      1.3175,
+      0.021941
+     ]
+    },
+    "low": {
+     "tris": 324,
+     "bboxMin": [
+      0.013185,
+      1.310482,
+      0.011689
+     ],
+     "bboxMax": [
+      0.028047,
+      1.324511,
+      0.032125
+     ],
+     "centroid": [
+      0.022385,
+      1.316991,
+      0.021268
+     ],
+     "origin": [
+      0.020658,
+      1.3175,
+      0.021941
+     ]
+    }
+   }
+  },
+  "left_semilunar_leaflet_of_pulmonary_valve": {
+   "lods": {
+    "high": {
+     "tris": 1574,
+     "bboxMin": [
+      0.024821,
+      1.31001,
+      0.030675
+     ],
+     "bboxMax": [
+      0.04258,
+      1.327065,
+      0.045862
+     ],
+     "centroid": [
+      0.033299,
+      1.317552,
+      0.03788
+     ],
+     "origin": [
+      0.033706,
+      1.318537,
+      0.038267
+     ]
+    },
+    "low": {
+     "tris": 606,
+     "bboxMin": [
+      0.024777,
+      1.309993,
+      0.030657
+     ],
+     "bboxMax": [
+      0.042596,
+      1.327099,
+      0.045873
+     ],
+     "centroid": [
+      0.033386,
+      1.317427,
+      0.037859
+     ],
+     "origin": [
+      0.033706,
+      1.318537,
+      0.038267
+     ]
+    }
+   }
+  },
+  "left_ventricle": {
+   "lods": {
+    "high": {
+     "tris": 9214,
+     "bboxMin": [
+      0.002472,
+      1.236736,
+      -0.01557
+     ],
+     "bboxMax": [
+      0.082338,
+      1.326346,
+      0.071841
+     ],
+     "centroid": [
+      0.047305,
+      1.27769,
+      0.025001
+     ],
+     "origin": [
+      0.042401,
+      1.281539,
+      0.02813
+     ]
+    },
+    "low": {
+     "tris": 2786,
+     "bboxMin": [
+      0.002493,
+      1.236763,
+      -0.015612
+     ],
+     "bboxMax": [
+      0.082301,
+      1.326341,
+      0.071831
+     ],
+     "centroid": [
+      0.045566,
+      1.278817,
+      0.024734
+     ],
+     "origin": [
+      0.042401,
+      1.281539,
+      0.02813
+     ]
+    }
+   }
+  },
+  "non_coronary_leaflet": {
+   "lods": {
+    "high": {
+     "tris": 300,
+     "bboxMin": [
+      0.001113,
+      1.306047,
+      0.010067
+     ],
+     "bboxMax": [
+      0.018449,
+      1.322521,
+      0.02921
+     ],
+     "centroid": [
+      0.010284,
+      1.31465,
+      0.018823
+     ],
+     "origin": [
+      0.009781,
+      1.314284,
+      0.019638
+     ]
+    },
+    "low": {
+     "tris": 300,
+     "bboxMin": [
+      0.001113,
+      1.306047,
+      0.010067
+     ],
+     "bboxMax": [
+      0.018449,
+      1.322521,
+      0.02921
+     ],
+     "centroid": [
+      0.010284,
+      1.31465,
+      0.018823
+     ],
+     "origin": [
+      0.009781,
+      1.314284,
+      0.019638
+     ]
+    }
+   }
+  },
+  "posterior_leaflet_of_left_atrioventricular_valve": {
+   "lods": {
+    "high": {
+     "tris": 5280,
+     "bboxMin": [
+      0.014571,
+      1.263014,
+      -0.012919
+     ],
+     "bboxMax": [
+      0.065568,
+      1.296177,
+      0.026247
+     ],
+     "centroid": [
+      0.039175,
+      1.276829,
+      0.005057
+     ],
+     "origin": [
+      0.04007,
+      1.279599,
+      0.006664
+     ]
+    },
+    "low": {
+     "tris": 1776,
+     "bboxMin": [
+      0.014557,
+      1.262995,
+      -0.012946
+     ],
+     "bboxMax": [
+      0.06549,
+      1.296126,
+      0.026211
+     ],
+     "centroid": [
+      0.039255,
+      1.276794,
+      0.005138
+     ],
+     "origin": [
+      0.04007,
+      1.279599,
+      0.006664
+     ]
+    }
+   }
+  },
+  "right_atrium": {
+   "lods": {
+    "high": {
+     "tris": 9373,
+     "bboxMin": [
+      -0.036794,
+      1.246155,
+      -0.007739
+     ],
+     "bboxMax": [
+      0.007876,
+      1.344769,
+      0.065996
+     ],
+     "centroid": [
+      -0.014903,
+      1.298185,
+      0.023504
+     ],
+     "origin": [
+      -0.014456,
+      1.295468,
+      0.029131
+     ]
+    },
+    "low": {
+     "tris": 2828,
+     "bboxMin": [
+      -0.036777,
+      1.246131,
+      -0.007725
+     ],
+     "bboxMax": [
+      0.007919,
+      1.344774,
+      0.066037
+     ],
+     "centroid": [
+      -0.01408,
+      1.297356,
+      0.024173
+     ],
+     "origin": [
+      -0.014456,
+      1.295468,
+      0.029131
+     ]
+    }
+   }
+  },
+  "right_coronary_leaflet": {
+   "lods": {
+    "high": {
+     "tris": 784,
+     "bboxMin": [
+      0.002423,
+      1.30671,
+      0.024318
+     ],
+     "bboxMax": [
+      0.021755,
+      1.323378,
+      0.038302
+     ],
+     "centroid": [
+      0.013481,
+      1.313666,
+      0.031234
+     ],
+     "origin": [
+      0.012084,
+      1.315044,
+      0.031296
+     ]
+    },
+    "low": {
+     "tris": 326,
+     "bboxMin": [
+      0.00241,
+      1.306673,
+      0.024406
+     ],
+     "bboxMax": [
+      0.021718,
+      1.323339,
+      0.038302
+     ],
+     "centroid": [
+      0.013365,
+      1.313631,
+      0.031275
+     ],
+     "origin": [
+      0.012084,
+      1.315044,
+      0.031296
+     ]
+    }
+   }
+  },
+  "right_semilunar_leaflet_of_pulmonary_valve": {
+   "lods": {
+    "high": {
+     "tris": 2095,
+     "bboxMin": [
+      0.009651,
+      1.31296,
+      0.036101
+     ],
+     "bboxMax": [
+      0.02912,
+      1.33077,
+      0.060958
+     ],
+     "centroid": [
+      0.018475,
+      1.321329,
+      0.048279
+     ],
+     "origin": [
+      0.019387,
+      1.321866,
+      0.048529
+     ]
+    },
+    "low": {
+     "tris": 780,
+     "bboxMin": [
+      0.009634,
+      1.312907,
+      0.036103
+     ],
+     "bboxMax": [
+      0.029122,
+      1.330759,
+      0.060988
+     ],
+     "centroid": [
+      0.018469,
+      1.321357,
+      0.048516
+     ],
+     "origin": [
+      0.019387,
+      1.321866,
+      0.048529
+     ]
+    }
+   }
+  },
+  "right_ventricle": {
+   "lods": {
+    "high": {
+     "tris": 9240,
+     "bboxMin": [
+      -0.021544,
+      1.23897,
+      0.014186
+     ],
+     "bboxMax": [
+      0.061011,
+      1.331386,
+      0.081207
+     ],
+     "centroid": [
+      0.020987,
+      1.284487,
+      0.052405
+     ],
+     "origin": [
+      0.019733,
+      1.285161,
+      0.047692
+     ]
+    },
+    "low": {
+     "tris": 2792,
+     "bboxMin": [
+      -0.021537,
+      1.23897,
+      0.014237
+     ],
+     "bboxMax": [
+      0.061011,
+      1.331374,
+      0.081267
+     ],
+     "centroid": [
+      0.020877,
+      1.285418,
+      0.051217
+     ],
+     "origin": [
+      0.019733,
+      1.285161,
+      0.047692
+     ]
+    }
+   }
+  },
+  "septal_leaflet_of_right_atrioventricular_valve": {
+   "lods": {
+    "high": {
+     "tris": 6144,
+     "bboxMin": [
+      -0.00609,
+      1.276917,
+      0.016188
+     ],
+     "bboxMax": [
+      0.03113,
+      1.301061,
+      0.041204
+     ],
+     "centroid": [
+      0.007133,
+      1.289191,
+      0.032297
+     ],
+     "origin": [
+      0.012516,
+      1.288981,
+      0.028692
+     ]
+    },
+    "low": {
+     "tris": 2032,
+     "bboxMin": [
+      -0.006112,
+      1.276896,
+      0.016192
+     ],
+     "bboxMax": [
+      0.031118,
+      1.301073,
+      0.041191
+     ],
+     "centroid": [
+      0.007073,
+      1.289163,
+      0.032307
+     ],
+     "origin": [
+      0.012516,
+      1.288981,
+      0.028692
+     ]
+    }
+   }
+  },
+  "septal_papillary_muscle_of_right_ventricle": {
+   "lods": {
+    "high": {
+     "tris": 726,
+     "bboxMin": [
+      0.013919,
+      1.277259,
+      0.031315
+     ],
+     "bboxMax": [
+      0.034054,
+      1.305045,
+      0.047227
+     ],
+     "centroid": [
+      0.022226,
+      1.290181,
+      0.038359
+     ],
+     "origin": [
+      0.023987,
+      1.291151,
+      0.039271
+     ]
+    },
+    "low": {
+     "tris": 304,
+     "bboxMin": [
+      0.013937,
+      1.277189,
+      0.031323
+     ],
+     "bboxMax": [
+      0.034054,
+      1.305108,
+      0.047335
+     ],
+     "centroid": [
+      0.022879,
+      1.290238,
+      0.038726
+     ],
+     "origin": [
+      0.023987,
+      1.291151,
+      0.039271
+     ]
+    }
+   }
+  }
+ },
+ "orientationFixedByAo": {},
+ "boundsCheck": {
+  "toleranceM": 0.0001,
+  "bboxShrunkByLooseVertexRemovalM": {}
+ },
+ "sourceTris": 113352,
+ "cleanup": {
+  "left_atrium": {
+   "sourceTris": 5105,
+   "rejectedFaces": 0,
+   "mergedVerts": 0,
+   "duplicateOrDegenerateFaces": 0,
+   "looseEdges": 0,
+   "looseVerts": 2,
+   "holesFilled": [],
+   "holesLeftOpen": [
+    90,
+    31
+   ],
+   "inconsistentWindingEdges": 0,
+   "normalsRecalculated": false,
+   "signedVolumeBefore": 0.000369056,
+   "signedVolumeAfter": 0.000369056,
+   "nonManifoldEdges": 121,
+   "boundaryEdges": 121,
+   "tris": 5105,
+   "verts": 2607
+  },
+  "left_ventricle": {
+   "sourceTris": 22252,
+   "rejectedFaces": 0,
+   "mergedVerts": 1,
+   "duplicateOrDegenerateFaces": 0,
+   "looseEdges": 0,
+   "looseVerts": 0,
+   "holesFilled": [],
+   "holesLeftOpen": [
+    68,
+    68,
+    218,
+    6
+   ],
+   "inconsistentWindingEdges": 0,
+   "normalsRecalculated": true,
+   "signedVolumeBefore": -0.000249025,
+   "signedVolumeAfter": 0.000249025,
+   "nonManifoldEdges": 360,
+   "boundaryEdges": 360,
+   "tris": 22252,
+   "verts": 11305
+  },
+  "right_atrium": {
+   "sourceTris": 22682,
+   "rejectedFaces": 0,
+   "mergedVerts": 0,
+   "duplicateOrDegenerateFaces": 0,
+   "looseEdges": 0,
+   "looseVerts": 0,
+   "holesFilled": [],
+   "holesLeftOpen": [
+    76,
+    162
+   ],
+   "inconsistentWindingEdges": 0,
+   "normalsRecalculated": false,
+   "signedVolumeBefore": 0.000242925,
+   "signedVolumeAfter": 0.000242925,
+   "nonManifoldEdges": 238,
+   "boundaryEdges": 238,
+   "tris": 22682,
+   "verts": 11458
+  },
+  "right_ventricle": {
+   "sourceTris": 22322,
+   "rejectedFaces": 0,
+   "mergedVerts": 0,
+   "duplicateOrDegenerateFaces": 0,
+   "looseEdges": 0,
+   "looseVerts": 0,
+   "holesFilled": [],
+   "holesLeftOpen": [
+    264,
+    70
+   ],
+   "inconsistentWindingEdges": 0,
+   "normalsRecalculated": true,
+   "signedVolumeBefore": -0.000153967,
+   "signedVolumeAfter": 0.000153967,
+   "nonManifoldEdges": 334,
+   "boundaryEdges": 334,
+   "tris": 22322,
+   "verts": 11328
+  },
+  "anterior_papillary_muscle_of_right_ventricle": {
+   "sourceTris": 1544,
+   "rejectedFaces": 0,
+   "mergedVerts": 0,
+   "duplicateOrDegenerateFaces": 0,
+   "looseEdges": 0,
+   "looseVerts": 0,
+   "holesFilled": [],
+   "holesLeftOpen": [],
+   "inconsistentWindingEdges": 0,
+   "normalsRecalculated": false,
+   "signedVolumeBefore": 3.997e-06,
+   "signedVolumeAfter": 3.997e-06,
+   "nonManifoldEdges": 0,
+   "boundaryEdges": 0,
+   "tris": 1544,
+   "verts": 774
+  },
+  "inferior_papillary_muscle_of_left_ventricle": {
+   "sourceTris": 1560,
+   "rejectedFaces": 0,
+   "mergedVerts": 0,
+   "duplicateOrDegenerateFaces": 0,
+   "looseEdges": 0,
+   "looseVerts": 0,
+   "holesFilled": [],
+   "holesLeftOpen": [],
+   "inconsistentWindingEdges": 0,
+   "normalsRecalculated": false,
+   "signedVolumeBefore": 5.984e-06,
+   "signedVolumeAfter": 5.984e-06,
+   "nonManifoldEdges": 0,
+   "boundaryEdges": 0,
+   "tris": 1560,
+   "verts": 782
+  },
+  "inferior_papillary_muscle_of_right_ventricle": {
+   "sourceTris": 1090,
+   "rejectedFaces": 0,
+   "mergedVerts": 0,
+   "duplicateOrDegenerateFaces": 0,
+   "looseEdges": 0,
+   "looseVerts": 0,
+   "holesFilled": [],
+   "holesLeftOpen": [],
+   "inconsistentWindingEdges": 0,
+   "normalsRecalculated": false,
+   "signedVolumeBefore": 2.505e-06,
+   "signedVolumeAfter": 2.505e-06,
+   "nonManifoldEdges": 0,
+   "boundaryEdges": 0,
+   "tris": 1090,
+   "verts": 547
+  },
+  "septal_papillary_muscle_of_right_ventricle": {
+   "sourceTris": 844,
+   "rejectedFaces": 0,
+   "mergedVerts": 0,
+   "duplicateOrDegenerateFaces": 0,
+   "looseEdges": 0,
+   "looseVerts": 0,
+   "holesFilled": [],
+   "holesLeftOpen": [],
+   "inconsistentWindingEdges": 0,
+   "normalsRecalculated": false,
+   "signedVolumeBefore": 2.309e-06,
+   "signedVolumeAfter": 2.309e-06,
+   "nonManifoldEdges": 0,
+   "boundaryEdges": 0,
+   "tris": 844,
+   "verts": 424
+  },
+  "inferior_leaflet_of_right_atrioventricular_valve": {
+   "sourceTris": 9852,
+   "rejectedFaces": 0,
+   "mergedVerts": 0,
+   "duplicateOrDegenerateFaces": 0,
+   "looseEdges": 0,
+   "looseVerts": 0,
+   "holesFilled": [],
+   "holesLeftOpen": [],
+   "inconsistentWindingEdges": 0,
+   "normalsRecalculated": false,
+   "signedVolumeBefore": 8.29e-07,
+   "signedVolumeAfter": 8.29e-07,
+   "nonManifoldEdges": 0,
+   "boundaryEdges": 0,
+   "tris": 9852,
+   "verts": 4912
+  },
+  "septal_leaflet_of_right_atrioventricular_valve": {
+   "sourceTris": 9040,
+   "rejectedFaces": 0,
+   "mergedVerts": 0,
+   "duplicateOrDegenerateFaces": 0,
+   "looseEdges": 0,
+   "looseVerts": 0,
+   "holesFilled": [],
+   "holesLeftOpen": [],
+   "inconsistentWindingEdges": 0,
+   "normalsRecalculated": false,
+   "signedVolumeBefore": 6.85e-07,
+   "signedVolumeAfter": 6.85e-07,
+   "nonManifoldEdges": 0,
+   "boundaryEdges": 0,
+   "tris": 9040,
+   "verts": 4506
+  },
+  "anterior_semilunar_leaflet_of_pulmonary_valve": {
+   "sourceTris": 2546,
+   "rejectedFaces": 0,
+   "mergedVerts": 0,
+   "duplicateOrDegenerateFaces": 0,
+   "looseEdges": 0,
+   "looseVerts": 0,
+   "holesFilled": [],
+   "holesLeftOpen": [],
+   "inconsistentWindingEdges": 0,
+   "normalsRecalculated": false,
+   "signedVolumeBefore": 9.87e-07,
+   "signedVolumeAfter": 9.87e-07,
+   "nonManifoldEdges": 0,
+   "boundaryEdges": 0,
+   "tris": 2546,
+   "verts": 1275
+  },
+  "left_semilunar_leaflet_of_pulmonary_valve": {
+   "sourceTris": 1992,
+   "rejectedFaces": 0,
+   "mergedVerts": 0,
+   "duplicateOrDegenerateFaces": 0,
+   "looseEdges": 0,
+   "looseVerts": 0,
+   "holesFilled": [],
+   "holesLeftOpen": [],
+   "inconsistentWindingEdges": 0,
+   "normalsRecalculated": false,
+   "signedVolumeBefore": 7.63e-07,
+   "signedVolumeAfter": 7.63e-07,
+   "nonManifoldEdges": 0,
+   "boundaryEdges": 0,
+   "tris": 1992,
+   "verts": 998
+  },
+  "right_semilunar_leaflet_of_pulmonary_valve": {
+   "sourceTris": 2735,
+   "rejectedFaces": 0,
+   "mergedVerts": 0,
+   "duplicateOrDegenerateFaces": 0,
+   "looseEdges": 0,
+   "looseVerts": 0,
+   "holesFilled": [],
+   "holesLeftOpen": [
+    7
+   ],
+   "inconsistentWindingEdges": 0,
+   "normalsRecalculated": false,
+   "signedVolumeBefore": 1.042e-06,
+   "signedVolumeAfter": 1.042e-06,
+   "nonManifoldEdges": 7,
+   "boundaryEdges": 7,
+   "tris": 2735,
+   "verts": 1372
+  },
+  "posterior_leaflet_of_left_atrioventricular_valve": {
+   "sourceTris": 7640,
+   "rejectedFaces": 0,
+   "mergedVerts": 0,
+   "duplicateOrDegenerateFaces": 0,
+   "looseEdges": 0,
+   "looseVerts": 0,
+   "holesFilled": [],
+   "holesLeftOpen": [],
+   "inconsistentWindingEdges": 0,
+   "normalsRecalculated": false,
+   "signedVolumeBefore": 1.598e-06,
+   "signedVolumeAfter": 1.598e-06,
+   "nonManifoldEdges": 0,
+   "boundaryEdges": 0,
+   "tris": 7640,
+   "verts": 3798
+  },
+  "left_coronary_leaflet": {
+   "sourceTris": 914,
+   "rejectedFaces": 0,
+   "mergedVerts": 0,
+   "duplicateOrDegenerateFaces": 0,
+   "looseEdges": 0,
+   "looseVerts": 0,
+   "holesFilled": [],
+   "holesLeftOpen": [],
+   "inconsistentWindingEdges": 0,
+   "normalsRecalculated": false,
+   "signedVolumeBefore": 6.19e-07,
+   "signedVolumeAfter": 6.19e-07,
+   "nonManifoldEdges": 0,
+   "boundaryEdges": 0,
+   "tris": 914,
+   "verts": 459
+  },
+  "non_coronary_leaflet": {
+   "sourceTris": 316,
+   "rejectedFaces": 0,
+   "mergedVerts": 0,
+   "duplicateOrDegenerateFaces": 0,
+   "looseEdges": 0,
+   "looseVerts": 0,
+   "holesFilled": [],
+   "holesLeftOpen": [],
+   "inconsistentWindingEdges": 0,
+   "normalsRecalculated": false,
+   "signedVolumeBefore": 1.055e-06,
+   "signedVolumeAfter": 1.055e-06,
+   "nonManifoldEdges": 0,
+   "boundaryEdges": 0,
+   "tris": 316,
+   "verts": 160
+  },
+  "right_coronary_leaflet": {
+   "sourceTris": 918,
+   "rejectedFaces": 0,
+   "mergedVerts": 0,
+   "duplicateOrDegenerateFaces": 0,
+   "looseEdges": 0,
+   "looseVerts": 0,
+   "holesFilled": [],
+   "holesLeftOpen": [],
+   "inconsistentWindingEdges": 0,
+   "normalsRecalculated": false,
+   "signedVolumeBefore": 6.21e-07,
+   "signedVolumeAfter": 6.21e-07,
+   "nonManifoldEdges": 0,
+   "boundaryEdges": 0,
+   "tris": 918,
+   "verts": 461
+  }
+ },
+ "seconds": 8.3
+}

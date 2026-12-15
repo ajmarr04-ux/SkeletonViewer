@@ -5,7 +5,9 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { buildConfig, buildFileOf, lodBudget, parseBuildConfig } from "../scripts/lib/build-config";
+import { centrelineFile } from "../scripts/lib/model-checks";
 import type { BuildConfig } from "../src/systems/buildSchema";
+import type { LayerId } from "../src/systems/registry";
 import type { LayerDescriptor } from "../src/systems/types";
 import { FIXTURE_CONTENT } from "./fixtures/systems/registry.content";
 import { REGISTRY } from "./fixtures/systems/registry";
@@ -40,7 +42,7 @@ describe("build.json agrees with each layer's descriptor (real layers and the fi
 
 function blendChecks(layer: LayerDescriptor, cfg: Extract<BuildConfig, { source: { blend: string } }>) {
   const src = cfg.source;
-  const rows = readJson(src.ids) as { id: string; kind: string; layer?: string; group: string[] }[];
+  const rows = readJson(src.ids) as { id: string; kind: string; layer?: string; group: string[]; partType?: string }[];
   const mine = src.filter ? rows.filter((r) => r.layer === src.filter!.layer) : rows;
   it("reads the layer's own ID table and rows", () => {
     expect(src.ids).toBe(FIXTURE_CONTENT[layer.id]!.idsFile ?? "content/ids.json");
@@ -58,6 +60,7 @@ function blendChecks(layer: LayerDescriptor, cfg: Extract<BuildConfig, { source:
       for (const w of f.weights ?? []) {
         if ("kind" in w) expect(kinds).toContain(w.kind);
         else if ("groupHas" in w) expect(mine.some((r) => r.group.includes(w.groupHas)), w.groupHas).toBe(true);
+        else if ("partType" in w) expect(mine.some((r) => r.partType === w.partType), w.partType).toBe(true);
         else expect(mine.some((r) => r.id.startsWith(w.idPrefix)), w.idPrefix).toBe(true);
       }
   });
@@ -103,9 +106,27 @@ describe("parseBuildConfig rejects", () => {
     expect(() => parseBuildConfig(edit((c) => (c.curves = { ...curves, boundsTol: undefined })), "x")).toThrow(/boundsTol/);
     expect(() => parseBuildConfig(edit((c) => (c.curves = { ...curves, sides: 2 })), "x")).toThrow(/sides/);
     expect(() => parseBuildConfig(edit((c) => (c.curves = { ...curves, extra: 1 })), "x")).toThrow();
+    expect(() => parseBuildConfig(edit((c) => (c.curves = { ...curves, centrelineStep: 0.005 })), "x")).not.toThrow();
+    expect(() => parseBuildConfig(edit((c) => (c.curves = { ...curves, centrelineStep: 0 })), "x")).toThrow(/centrelineStep/);
     const fixture = JSON.parse(readFileSync("tests/fixtures/systems/demo/widgets/build.json", "utf8"));
     expect(() => parseBuildConfig(JSON.stringify(fixture), "x")).not.toThrow();
     expect(() => parseBuildConfig(JSON.stringify({ ...fixture, curves }), "x")).toThrow(/curves is for a Blender build/);
+  });
+  it("a curves block per LOD (M21 DW): high and low, or sides and maxAngle, never both or half", () => {
+    const shared = { cap: 10000, fillCaps: true, boundsTol: 0.0005 };
+    const perLod = { ...shared, high: { sides: 8, maxAngle: 10 }, low: { sides: 6, maxAngle: 20 } };
+    expect(() => parseBuildConfig(edit((c) => (c.curves = perLod)), "x")).not.toThrow();
+    expect(() => parseBuildConfig(edit((c) => (c.curves = { ...perLod, sides: 8, maxAngle: 10 })), "x")).toThrow(/not both/);
+    expect(() => parseBuildConfig(edit((c) => (c.curves = { ...shared, high: perLod.high })), "x")).toThrow(/not both/);
+    expect(() => parseBuildConfig(edit((c) => (c.curves = { ...shared, sides: 8 })), "x")).toThrow(/not both/);
+    expect(() => parseBuildConfig(edit((c) => (c.curves = shared)), "x")).toThrow(/not both/);
+    expect(() => parseBuildConfig(edit((c) => (c.curves = { ...perLod, low: { sides: 10, maxAngle: 20 } })), "x")).toThrow(/finer/);
+    expect(() => parseBuildConfig(edit((c) => (c.curves = { ...perLod, low: { sides: 6, maxAngle: 5 } })), "x")).toThrow(/finer/);
+    expect(() => parseBuildConfig(edit((c) => (c.curves = { ...perLod, low: { sides: 6 } })), "x")).toThrow(/maxAngle/);
+    expect(() => parseBuildConfig(edit((c) => (c.curves = { ...perLod, low: { ...perLod.low, boundsTol: 0.001 } })), "x")).not.toThrow();
+  });
+  it("names the centreline file after the manifest", () => {
+    expect(centrelineFile("widgets" as LayerId)).toBe("centrelines-widgets.json");
   });
   it("a weight rule with two matchers", () => {
     expect(() => parseBuildConfig(edit((c) => (c.files[0].weights = [{ kind: "x", idPrefix: "y", weight: 1 }])), "x")).toThrow();

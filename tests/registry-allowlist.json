@@ -23,7 +23,7 @@
     },
     {
       "literal": "bones",
-      "meaning": "The `bones` field of the frozen attachment-migration record (content/attachment-migration.json: bone ID \u2192 muscle IDs), not the bones layer.",
+      "meaning": "The `bones` field of the frozen attachment-migration record (content/attachment-migration.json: bone ID → muscle IDs), not the bones layer.",
       "files": [
         "scripts/content/attachment-check.ts",
         "scripts/content/migrate-attachments.ts"
@@ -34,6 +34,38 @@
       "meaning": "The test ID \"section-muscles\" of the attached-muscles group's section (the e2e specs select it, as the bone panel's own section), not the muscles layer.",
       "files": [
         "src/ui/InfoPanel.tsx"
+      ]
+    },
+    {
+      "literal": "artery",
+      "meaning": "The M15 curve spike's own class of a curve (`rebuild_curves.py`'s CLASS_RULES, measured before the cardiovascular system existed; frozen with its committed shots), not the artery kind.",
+      "files": [
+        "scripts/blender/rebuild_curves.py",
+        "scripts/curve-spike/page.tsx",
+        "scripts/curve-spike/views.ts"
+      ]
+    },
+    {
+      "literal": "vein",
+      "meaning": "The M15 curve spike's own class of a curve (as `artery`), not the vein kind.",
+      "files": [
+        "scripts/blender/rebuild_curves.py",
+        "scripts/curve-spike/page.tsx",
+        "scripts/curve-spike/views.ts"
+      ]
+    },
+    {
+      "literal": "arteries",
+      "meaning": "The curve spike's lookup into tests/fixtures/future-colours.json by its proposal ID (M14 decision 10), not the arteries layer.",
+      "files": [
+        "scripts/curve-spike/page.tsx"
+      ]
+    },
+    {
+      "literal": "veins",
+      "meaning": "The curve spike's lookup into tests/fixtures/future-colours.json by its proposal ID (as `arteries`), not the veins layer.",
+      "files": [
+        "scripts/curve-spike/page.tsx"
       ]
     }
   ]

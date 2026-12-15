@@ -7,13 +7,14 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { stringify } from "yaml";
-import { compileGraphFromDisk, glbNodeNames, makeOpposite, readBoneLandmarks, readContentFiles, readIds, readJson, readSoftFiles, readSoftIds, root } from "../scripts/lib/content-files";
+import { compileGraphFromDisk, makeOpposite, readBoneLandmarks, readContentFiles, readIds, readJson, readSoftFiles, readSoftIds, root } from "../scripts/lib/content-files";
 import { checkNoJointLists, validateSoftContent } from "../src/content/softValidate";
 import { splitFrontMatter } from "../src/content/frontmatter";
 import { edgeTypeIndex } from "../src/graph/edgeTypes";
 import type { Edge } from "../src/graph/types";
-import { EDGE_TYPES, LAZY_LAYERS, layerDescriptor, REGIONS, type LazyLayerId } from "../src/systems/registry";
+import { EDGE_TYPES, LAZY_LAYERS, REGIONS, type LazyLayerId } from "../src/systems/registry";
 import { compileContentGraph, regionKeysOf } from "../src/systems/registry.content";
+import { layerNodeNames } from "../scripts/lib/layer-models";
 
 const words = (n: number) => Array.from({ length: n }, (_, i) => `word${i}`).join(" ");
 const file = (fm: Record<string, unknown>, n = 50) => `---\n${stringify(fm, { lineWidth: 0 }).trimEnd()}\n---\n${words(n)}\n`;
@@ -48,7 +49,7 @@ function validate(fms: Record<string, Record<string, unknown>>): string[] {
       boneLandmarks: readBoneLandmarks(readContentFiles()),
       files,
       meshes: Object.fromEntries(
-        LAZY_LAYERS.flatMap((l) => (["high", "low"] as const).map((lod) => [`${l}-${lod}`, glbNodeNames(join(root, `public/models/${layerDescriptor(l).models.file}-${lod}.glb`))])),
+        LAZY_LAYERS.flatMap((l) => (["high", "low"] as const).map((lod) => [`${l}-${lod}`, layerNodeNames(l, lod)])),
       ),
       articulations: readJson("content/articulations.json") as { joint: string }[],
       joints: readJson("content/joints.json"),
@@ -111,7 +112,7 @@ describe("twins (M17 CY): hand-written pairs and right-side structures with no t
         boneLandmarks: readBoneLandmarks(readContentFiles()),
         files: f,
         meshes: Object.fromEntries(
-          LAZY_LAYERS.flatMap((l) => (["high", "low"] as const).map((lod) => [`${l}-${lod}`, glbNodeNames(join(root, `public/models/${layerDescriptor(l).models.file}-${lod}.glb`))])),
+          LAZY_LAYERS.flatMap((l) => (["high", "low"] as const).map((lod) => [`${l}-${lod}`, layerNodeNames(l, lod)])),
         ),
         articulations: readJson("content/articulations.json") as { joint: string }[],
         joints: readJson("content/joints.json"),

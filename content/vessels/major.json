@@ -1,0 +1,29 @@
+{
+ "readme": "Vessels to mark major (a full content entry) beyond the mapping script's rules (SPEC-circulatory §6.2): vessel ID -> reason. The script's own rules (from or into the heart, five or more source branches, a name naming an organ) need no entry here. A sided ID's twin is marked with it. These additions are the main named trunks the rules miss (QUESTIONS 179).",
+ "add": {
+  "aortic_arch": "the aorta between its ascending and thoracic parts; the brachiocephalic trunk, left common carotid and left subclavian arteries arise from it",
+  "brachiocephalic_trunk": "the first branch of the aortic arch, supplying the right side of the head, neck and arm",
+  "coeliac_trunk": "the first unpaired branch of the abdominal aorta, supplying the foregut",
+  "inferior_mesenteric_artery": "the unpaired branch of the abdominal aorta supplying the hindgut (the superior one is major by its branches)",
+  "superior_mesenteric_vein": "drains the midgut and forms the hepatic portal vein",
+  "inferior_mesenteric_vein": "drains the hindgut into the portal system",
+  "common_carotid_artery_left": "the main artery of the head and neck",
+  "internal_carotid_artery_left": "the main artery of the brain and orbit",
+  "vertebral_artery_left": "supplies the brainstem, cerebellum and spinal cord; forms the basilar artery",
+  "anterior_cerebral_artery_left": "one of the three cerebral arteries",
+  "middle_cerebral_artery_m1_segment_left": "the middle cerebral artery's trunk, one of the three cerebral arteries",
+  "posterior_cerebral_artery_left": "one of the three cerebral arteries",
+  "common_iliac_artery_left": "a terminal branch of the aorta, supplying the pelvis and lower limb",
+  "external_iliac_artery_left": "the main artery of the lower limb above the inguinal ligament",
+  "internal_iliac_artery_left": "the main artery of the pelvis",
+  "radial_artery_left": "a main artery of the forearm and hand",
+  "ulnar_artery_left": "a main artery of the forearm and hand",
+  "internal_jugular_vein_left": "the main vein of the head and neck",
+  "brachiocephalic_vein_left": "joins its twin to form the superior vena cava",
+  "subclavian_vein_left": "the main vein of the upper limb at the root of the neck",
+  "common_iliac_vein_left": "joins its twin to form the inferior vena cava",
+  "external_iliac_vein_left": "the main vein of the lower limb above the inguinal ligament",
+  "great_saphenous_vein_left": "the longest superficial vein of the lower limb",
+  "superior_sagittal_sinus": "the main dural venous sinus, receiving the cerebral veins and the cerebrospinal fluid"
+ }
+}

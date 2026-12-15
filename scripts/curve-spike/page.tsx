@@ -27,7 +27,9 @@ const spec = VIEWS[view];
 /** The proposed base colours for future systems (M14 decision 10), one per class. */
 const colourOf = (cls: string): string => {
   const id = { artery: "arteries", vein: "veins", nerve: "nerves" }[cls];
-  return futureColours.layers.find((l) => l.id === id)?.material ?? "#888888";
+  // Since M21 EA the arteries and veins are registered: the spike's shots keep their proposals (`proposed`).
+  const all = [...futureColours.layers, ...futureColours.registered.map((r) => ({ id: r.id, material: "proposed" in r ? r.proposed : r.material }))];
+  return all.find((l) => l.id === id)?.material ?? "#888888";
 };
 
 async function loadSetting(name: string): Promise<{ group: Group; tris: number; hidden: string[] }> {

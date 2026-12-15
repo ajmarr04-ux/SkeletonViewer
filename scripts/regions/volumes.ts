@@ -12,8 +12,7 @@ import { fileURLToPath } from "node:url";
 import { REGIONS, SYSTEM_IDS, type LayerId } from "../../src/systems/registry";
 import { checkRegionsFile, expandRegions, resolveRegions, type RegionsFile } from "../../src/regions/volume";
 import { volumesStale } from "../../src/regions/stale";
-import { fileStem } from "../lib/model-checks";
-import { readNodePoints } from "../lib/glb-points";
+import { fromBuildArg, layerNodePoints } from "../lib/layer-models";
 import { meshLayers, takenKeys } from "../lib/region-files";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -37,7 +36,7 @@ for (const r of expandRegions(file).regions)
   for (const { spec } of r.shapes) if ("fit" in spec) for (const a of spec.fit) needed.add(layerOf.get(typeof a === "string" ? a : a.id)!);
 const points = new Map<string, Float64Array>();
 for (const layer of needed) {
-  for (const [id, p] of await readNodePoints(join(root, `public/models/${fileStem(layer)}-high.glb`))) points.set(id, p);
+  for (const [id, p] of await layerNodePoints(layer, "high", fromBuildArg(process.argv))) points.set(id, p);
 }
 const pointsOf = (id: string) => {
   const p = points.get(id);

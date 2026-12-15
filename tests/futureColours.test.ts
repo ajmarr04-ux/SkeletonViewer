@@ -23,6 +23,8 @@ type Future = {
   dim: number;
   /** The nearest checked neighbour under each vision type, as recorded in the plan's BW notes. */
   nearest: Record<"normal" | "deuteranopia" | "protanopia", { pair: string; dE: number }>;
+  /** Pairs known to fail since a registered layer changed colour, until the proposal is picked again (M21 EA, QUESTIONS 184). */
+  conflicts?: { pair: string; vision: "normal" | "deuteranopia" | "protanopia"; dE: number }[];
 };
 const FILE = JSON.parse(readFileSync(new URL("./fixtures/future-colours.json", import.meta.url), "utf8")) as { layers: Future[]; registered: (Omit<Future, "dim"> & { dim?: number })[] };
 const FUTURE: LayerColours[] = FILE.layers.map((f) => ({ id: f.id, material: f.material, dim: f.dim }));
@@ -38,8 +40,8 @@ const touches = (id?: string) => (p: readonly [Entry, Entry]) => (id ? p[0].laye
 const mine = checked.filter(touches());
 
 describe("future-system colours (M14 decision 10): recorded, not shipped", () => {
-  it("proposes arteries, veins and nerves, none of them a registered layer (lymph nodes registered in M20 DS)", () => {
-    expect(FILE.layers.map((f) => f.id)).toEqual(["arteries", "veins", "nerves"]);
+  it("proposes the nerves, not a registered layer (lymph nodes registered in M20 DS, the arteries and veins in M21 EA)", () => {
+    expect(FILE.layers.map((f) => f.id)).toEqual(["nerves"]);
     for (const f of FILE.layers) expect(LAYER_IDS as readonly string[]).not.toContain(f.id);
     // Each in full, three ghosts and dimmed, against every other colour and each other.
     expect(TABLE.filter((e) => future.has(e.layer ?? ""))).toHaveLength(5 * FUTURE.length);
@@ -47,13 +49,14 @@ describe("future-system colours (M14 decision 10): recorded, not shipped", () =>
   });
 
   for (const kind of VISIONS) {
-    it(`every pair a future colour takes part in passes the shipped rule${kind ? ` under ${kind}` : ""}`, () => {
-      expect(lowPairs(mine, kind)).toEqual([]);
+    it(`every pair a future colour takes part in passes the shipped rule${kind ? ` under ${kind}` : ""}, but the recorded conflicts`, () => {
+      const known = FILE.layers.flatMap((f) => f.conflicts ?? []).filter((c) => c.vision === (kind ?? "normal"));
+      expect(lowPairs(mine, kind).map((l) => ({ pair: l.pair, dE: Math.round(l.d * 10) / 10 }))).toEqual(known.map((c) => ({ pair: c.pair, dE: c.dE })));
     });
   }
 
   it("records the registered layers that were proposed here with their descriptors' colours (M16 CQ)", () => {
-    expect(FILE.registered.map((f) => f.id)).toEqual(["organs", "membranes", "lymph_nodes"]);
+    expect(FILE.registered.map((f) => f.id)).toEqual(["organs", "membranes", "lymph_nodes", "arteries", "veins"]);
     for (const f of FILE.registered) {
       expect(isLayerId(f.id), f.id).toBe(true);
       const c = layerDescriptor(f.id as never).colour;

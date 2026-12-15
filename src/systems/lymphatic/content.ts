@@ -10,6 +10,8 @@ import { defineSystemContent, type AdjacencySpec, type GraphContext } from "../c
 
 const ADJACENCY = {
   sources: ["lymph_nodes"],
+  // M21 DY: the layers measured in M20; whether the lymph nodes lie against the heart and vessels is M22's.
+  targets: ["bones", "cartilage", "ligaments", "muscles", "organs", "membranes", "lymph_nodes"],
   out: "assets/build/adjacency-lymph.json",
   report: "assets/build/REPORT-adjacency-lymph.md",
   overrides: "content/lymph/adjacency-overrides.json",

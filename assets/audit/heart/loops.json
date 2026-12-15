@@ -1,0 +1,226 @@
+{
+ "generatedBy": "src/systems/cardiovascular/mapping/shots/loops.ts",
+ "glb": "public/models/heart-high.glb",
+ "valveCentres": {
+  "tricuspid": [
+   0.0025325197643950937,
+   1.2790244734744483,
+   0.03225569865371673
+  ],
+  "pulmonary": [
+   0.028525680010020402,
+   1.3186169257897957,
+   0.04662333225766096
+  ],
+  "mitral": [
+   0.039175101690352904,
+   1.276829538817076,
+   0.005056789327485341
+  ],
+  "aortic": [
+   0.015414057412566254,
+   1.3150871621098368,
+   0.023816790964329097
+  ]
+ },
+ "vesselEndsMissing": [],
+ "parts": {
+  "left_atrium": [
+   {
+    "edges": 77,
+    "spanMm": 75,
+    "centre": [
+     0.0187,
+     1.2939,
+     0.0006
+    ],
+    "valve": {
+     "valve": "mitral",
+     "mm": 27
+    },
+    "vessel": {
+     "name": "Ascending aorta",
+     "mm": 29.3
+    }
+   },
+   {
+    "edges": 29,
+    "spanMm": 36.3,
+    "centre": [
+     0.023,
+     1.2853,
+     -0.0038
+    ],
+    "valve": {
+     "valve": "mitral",
+     "mm": 20.3
+    },
+    "vessel": {
+     "name": "Coronary sinus",
+     "mm": 25.1
+    }
+   }
+  ],
+  "left_ventricle": [
+   {
+    "edges": 181,
+    "spanMm": 90.2,
+    "centre": [
+     0.0396,
+     1.2759,
+     0.0244
+    ],
+    "valve": {
+     "valve": "mitral",
+     "mm": 19.4
+    },
+    "vessel": {
+     "name": "Coronary sinus",
+     "mm": 39.2
+    }
+   },
+   {
+    "edges": 68,
+    "spanMm": 34.2,
+    "centre": [
+     0.0122,
+     1.3158,
+     0.0237
+    ],
+    "valve": {
+     "valve": "aortic",
+     "mm": 3.3
+    },
+    "vessel": {
+     "name": "Ascending aorta",
+     "mm": 8.6
+    }
+   },
+   {
+    "edges": 59,
+    "spanMm": 36.3,
+    "centre": [
+     0.0236,
+     1.2851,
+     -0.0045
+    ],
+    "valve": {
+     "valve": "mitral",
+     "mm": 20.1
+    },
+    "vessel": {
+     "name": "Coronary sinus",
+     "mm": 24.3
+    }
+   },
+   {
+    "edges": 5,
+    "spanMm": 1.8,
+    "centre": [
+     0.0089,
+     1.3097,
+     0.0125
+    ],
+    "valve": {
+     "valve": "aortic",
+     "mm": 14.1
+    },
+    "vessel": {
+     "name": "Ascending aorta",
+     "mm": 14.3
+    }
+   }
+  ],
+  "right_atrium": [
+   {
+    "edges": 145,
+    "spanMm": 78.4,
+    "centre": [
+     -0.0017,
+     1.2885,
+     0.0368
+    ],
+    "valve": {
+     "valve": "tricuspid",
+     "mm": 11.4
+    },
+    "vessel": {
+     "name": "Coronary sinus",
+     "mm": 22.9
+    }
+   },
+   {
+    "edges": 74,
+    "spanMm": 37.9,
+    "centre": [
+     -0.012,
+     1.2836,
+     0.0297
+    ],
+    "valve": {
+     "valve": "tricuspid",
+     "mm": 15.5
+    },
+    "vessel": {
+     "name": "Coronary sinus",
+     "mm": 17.4
+    }
+   }
+  ],
+  "right_ventricle": [
+   {
+    "edges": 241,
+    "spanMm": 101,
+    "centre": [
+     0.0221,
+     1.2831,
+     0.0454
+    ],
+    "valve": {
+     "valve": "tricuspid",
+     "mm": 23.9
+    },
+    "vessel": {
+     "name": "Coronary sinus",
+     "mm": 38.5
+    }
+   },
+   {
+    "edges": 59,
+    "spanMm": 39.4,
+    "centre": [
+     -0.0107,
+     1.2835,
+     0.0296
+    ],
+    "valve": {
+     "valve": "tricuspid",
+     "mm": 14.2
+    },
+    "vessel": {
+     "name": "Coronary sinus",
+     "mm": 16.5
+    }
+   }
+  ],
+  "right_semilunar_leaflet_of_pulmonary_valve": [
+   {
+    "edges": 7,
+    "spanMm": 0.8,
+    "centre": [
+     0.0241,
+     1.3275,
+     0.0591
+    ],
+    "valve": {
+     "valve": "pulmonary",
+     "mm": 15.9
+    },
+    "vessel": {
+     "name": "Ascending aorta",
+     "mm": 41.5
+    }
+   }
+  ]
+ }
+}

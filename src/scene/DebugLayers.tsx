@@ -12,7 +12,7 @@ import { create } from "zustand";
 import type { Bounds } from "../../scripts/lib/model-checks";
 import { DEBUG_LAYER_COLOURS, layerReport, loadLayerManifest, type LayerManifest, type LayerReport, type LayerFile } from "./debugLayers";
 import type { Lod } from "./lod";
-import { layerUrl } from "../layers/urls";
+import { layerChunksOf, layerUrl } from "../layers/urls";
 import { isOverlayId, layerDescriptor, OVERLAYS } from "../systems/registry";
 
 // M13: the body-region debug view rides in this chunk (see Viewer.tsx).
@@ -25,42 +25,52 @@ type Loaded = { group: Group; report: LayerReport };
 /** A layer's or overlay's file stem (`ModelSpec.file`): not always its ID (the lymphatic layer's file is `lymph`, M20 DS). */
 const fileOf = (layer: LayerFile): string => (isOverlayId(layer) ? OVERLAYS.find((o) => o.id === layer)!.file : layerDescriptor(layer).models.file);
 
+/** The layer's files at `lod`: one, or every region chunk of a chunked layer (M21 EA: the arteries and veins), drawn as one group. */
+const urlsOf = (layer: LayerFile, lod: Lod): string[] => {
+  const chunks = isOverlayId(layer) ? undefined : layerChunksOf(layer);
+  return chunks ? chunks.chunks.map((c) => layerUrl(fileOf(layer), lod, c)) : [layerUrl(fileOf(layer), lod)];
+};
+
 async function loadLayer(layer: LayerFile, lod: Lod, material: MeshStandardMaterial): Promise<Loaded> {
-  const [gltf, manifest] = await Promise.all([loader.loadAsync(layerUrl(fileOf(layer), lod)), loadLayerManifest(layer)]);
-  const scene = gltf.scene;
-  scene.name = `layer-${layer}-${lod}`;
-  scene.updateMatrixWorld(true);
-  const json = gltf.parser.json as { nodes?: { name?: string }[] };
-  const nodeName = (o: Object3D): string | undefined => {
-    const idx = gltf.parser.associations.get(o)?.nodes;
-    return idx === undefined ? undefined : json.nodes?.[idx]?.name || undefined;
-  };
+  const [gltfs, manifest] = await Promise.all([Promise.all(urlsOf(layer, lod).map((u) => loader.loadAsync(u))), loadLayerManifest(layer)]);
+  const group = new Group();
+  group.name = `layer-${layer}-${lod}`;
   const boxes = new Map<string, Box3>();
   let triangles = 0;
   const unnamed: string[] = [];
-  scene.traverse((o) => {
-    if (!(o instanceof Mesh)) return;
-    let id: string | undefined;
-    for (let n: Object3D | null = o; n && n !== scene && !id; n = n.parent) id = nodeName(n);
-    for (const m of [o.material].flat()) m.dispose();
-    o.material = material;
-    o.raycast = () => {}; // not pickable
-    const g = o.geometry;
-    triangles += (g.index ? g.index.count : g.getAttribute("position").count) / 3;
-    if (!id) {
-      unnamed.push(o.name || "(mesh)");
-      return;
-    }
-    if (!g.boundingBox) g.computeBoundingBox();
-    const box = g.boundingBox!.clone().applyMatrix4(o.matrixWorld);
-    const prev = boxes.get(id);
-    boxes.set(id, prev ? prev.union(box) : box);
-  });
+  for (const gltf of gltfs) {
+    const scene = gltf.scene;
+    scene.updateMatrixWorld(true);
+    const json = gltf.parser.json as { nodes?: { name?: string }[] };
+    const nodeName = (o: Object3D): string | undefined => {
+      const idx = gltf.parser.associations.get(o)?.nodes;
+      return idx === undefined ? undefined : json.nodes?.[idx]?.name || undefined;
+    };
+    scene.traverse((o) => {
+      if (!(o instanceof Mesh)) return;
+      let id: string | undefined;
+      for (let n: Object3D | null = o; n && n !== scene && !id; n = n.parent) id = nodeName(n);
+      for (const m of [o.material].flat()) m.dispose();
+      o.material = material;
+      o.raycast = () => {}; // not pickable
+      const g = o.geometry;
+      triangles += (g.index ? g.index.count : g.getAttribute("position").count) / 3;
+      if (!id) {
+        unnamed.push(o.name || "(mesh)");
+        return;
+      }
+      if (!g.boundingBox) g.computeBoundingBox();
+      const box = g.boundingBox!.clone().applyMatrix4(o.matrixWorld);
+      const prev = boxes.get(id);
+      boxes.set(id, prev ? prev.union(box) : box);
+    });
+    group.add(scene);
+  }
   const actual = new Map<string, Bounds>();
   for (const [id, b] of boxes) actual.set(id, { min: b.min.toArray(), max: b.max.toArray() });
   const report = layerReport(layer, lod, actual, triangles, manifest);
   report.errors.push(...unnamed.map((n) => `${layer} ${lod}: mesh ${n} has no named node`));
-  return { group: scene, report };
+  return { group, report };
 }
 
 function disposeGroup(g: Group): void {

@@ -38,6 +38,10 @@ export type IdRow = {
   parts?: string[];
   alsoServes?: string[];
   inconstant?: boolean;
+  /** A heart leaflet's valve (M21 DX). */
+  valve?: string;
+  /** A major vessel: a full content entry (M21 DX, SPEC-circulatory §6.2). */
+  major?: boolean;
 };
 
 /**

@@ -25,6 +25,8 @@ export const fileStem = (name: LayerId | OverlayId): string => modelOf(name).fil
 
 /** A layer's or overlay's Blender manifest in assets/build: `manifest.json` for the eager layer, else `manifest-<id>.json`. */
 export const manifestFile = (name: LayerId | OverlayId): string => (name === EAGER_LAYER ? "manifest.json" : `manifest-${name}.json`);
+/** The curve-built structures' centreline samples beside a manifest (build.json `curves.centrelineStep`, M21 DW): the Blender build names it the same way. */
+export const centrelineFile = (name: LayerId | OverlayId): string => manifestFile(name).replace("manifest", "centrelines");
 
 export type SoftIdEntry = IdEntry & { layer: string };
 
