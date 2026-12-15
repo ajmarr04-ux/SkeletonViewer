@@ -54,7 +54,7 @@ The order follows the dependencies: the pipeline first (DW), so the vessel build
 - [x] Centreline membership (generic); the organs' duct changes approved; the shoulder re-measured and refitted only if needed (§5.3) (EB; the mediastinum refitted too, QUESTIONS 185).
 - [ ] **User bench gate** (§10) and the budget decision.
 - [x] Main chunk ≤ 519.7 kB; no regression with the new layers Off; registry isolation allowlist empty (EC: 515.1 kB; bench and `perf-load` match M20; `files` is empty).
-- [ ] **Hosted copy is live and linked below**: `/m21/`.
+- [x] **Hosted copy is live and linked below**: `/m21/`: https://ajmarr04-ux.github.io/SkeletonViewer/m21/ (deployed from `af6a0c5`, the #45 merge; the Deploy run succeeded on 2026-12-15).
 
 ## Decisions made in this plan (say if any should change)
 
@@ -76,7 +76,7 @@ The order follows the dependencies: the pipeline first (DW), so the vessel build
 - **No regression with the new layers Off** (against the frozen `m20` build, same session): `bench-container` bones only 10.2 / 10.3 fps, the four musculoskeletal layers 3.2 / 3.2; `perf-load` desktop 1.94 / 1.95 s to the skeleton, 4.93 / 4.95 s full detail, muscles on 3.32 / 3.43 s (the container's muscles figure misses 3 s for both, as since M10: software GPU); phone 1.93 / 1.92, 4.92 / 4.93, 3.64 / 3.54 s.
 - **Checks:** `npm run check` in a fresh clone (`node_modules` symlinked): passes, 1,172 tests. Playwright, both projects: 235 passed (16 min).
 - **Main chunk:** 515.1 kB (`gzip -9` over `index` and its modulepreloads), under 519.7. Registry isolation: the allowlist's `files` is empty.
-- **Hosting.** `/m21/` and the live site are built from `main`, which is still M20 (`2b98cd5`). The links below need this branch merged first: before it they open M20, which has no vessels.
+- **Hosting.** `/m21/` and the live site are built from `main`. The user merged #45 (`af6a0c5`) and the Deploy run succeeded, so the links below open M21.
 
 #### Instructions for the user (the bench gate)
 

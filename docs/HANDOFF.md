@@ -1,11 +1,11 @@
 # Handoff: written 2026-12-14 during M21 EC (at the bench gate)
 
 ## Waiting on the user (first thing next session)
-1. **Merge this branch to `main`.** `/m21/` and the live site are built from `main`, still M20 (`2b98cd5`), so the bench links open M20 (no vessels) until the merge. The user decides whether a PR is opened.
+1. Merged: #45 (`af6a0c5`), deployed (the Deploy run succeeded); `/m21/` follows `main`. When M22 begins, freeze `m21` at the merge commit of M21's last PR (today `af6a0c5`; a later M21 PR, such as the budget change, moves it).
 2. **The bench gate (§10):** the user runs the four bench links and two load links on the PC and the iPhone (instructions and links in the plan's EC notes) and reports median / 5th pct FPS, draw calls, triangles, LOD, and each layer's "low shown" time.
    - PC 1 and 2 at the display's rate (5th pct ≥ 90 % of it) → `DESKTOP_BUDGET` 3.0 M (`src/scene/budget.ts`), then the governor's tests and `tests/e2e/budget.spec.ts` follow, and STATUS §7/§12 and CLAUDE.md's budget lines. Otherwise it stays 2.0 M.
    - Load: within 3 s (PC) and 5 s (iPhone).
-3. Then: tick the bench and hosted-copy exit criteria, add the device rows to STATUS §12, and confirm `/m21/` is live (the user, or the latest Deploy run).
+3. Then: tick the bench exit criterion and add the device rows to STATUS §12.
 4. Older, with defaults: QUESTIONS 180 (the heart back at `#803020` now that the swatch ring exists; ask); plan decisions 1–6.
 
 ## Next session
