@@ -1,21 +1,18 @@
-# Handoff: written 2026-12-14 during M21 EC (at the bench gate)
+# Handoff: written 2026-12-15 at the end of M21 EC (Milestone 21 done)
 
 ## Waiting on the user (first thing next session)
-1. **Merge this branch to `main`.** `/m21/` and the live site are built from `main`, still M20 (`2b98cd5`), so the bench links open M20 (no vessels) until the merge. The user decides whether a PR is opened.
-2. **The bench gate (§10):** the user runs the four bench links and two load links on the PC and the iPhone (instructions and links in the plan's EC notes) and reports median / 5th pct FPS, draw calls, triangles, LOD, and each layer's "low shown" time.
-   - PC 1 and 2 at the display's rate (5th pct ≥ 90 % of it) → `DESKTOP_BUDGET` 3.0 M (`src/scene/budget.ts`), then the governor's tests and `tests/e2e/budget.spec.ts` follow, and STATUS §7/§12 and CLAUDE.md's budget lines. Otherwise it stays 2.0 M.
-   - Load: within 3 s (PC) and 5 s (iPhone).
-3. Then: tick the bench and hosted-copy exit criteria, add the device rows to STATUS §12, and confirm `/m21/` is live (the user, or the latest Deploy run).
-4. Older, with defaults: QUESTIONS 180 (the heart back at `#803020` now that the swatch ring exists; ask); plan decisions 1–6.
+1. **Merge the budget change to `main`** (this branch: the 3.0 M desktop budget and the bench figures). Then `m21` is frozen at that merge commit when M22 begins.
+2. Older, with defaults: QUESTIONS 180 (the heart back at `#803020` now that the swatch ring exists; ask); plan decisions 1–6.
 
 ## Next session
-Finish EC from the figures (above). Then M22 (the cardiovascular relationships, content and interaction), whose first session freezes `m21` in `deploy/pages.json` with the merge commit and sets `current` to 22.
+M22 (the cardiovascular relationships, content and interaction, `SPEC-circulatory.md` §11 M22). Its handover: confirm the last M21 merge is deployed, freeze `m21` in `deploy/pages.json` at that merge commit (from `git log origin/main`), set `current` to 22, tick and update README's M21 row, and write `docs/PLAN-milestone-22.md`. **The plan must include a "Quick hide" session group for `SPEC-quick-hide.md`** (the user's request, 2026-12-15: incorporate it into M22): 2–3 routine sessions, no subagents, run between M22's own sessions on their own commits, shipping in `/m22/`. Its rules: generic (no layer or kind named, allowlist stays empty), no golden changes, existing gestures unchanged. Record in the plan how many sessions it took.
 
 ## State
-- EA, EB done (see the plan). EC: links ready (`DEVICE=m21` in `scripts/bench-container.ts`, written from the registry); container bench (PC 1 2.1 fps at 2,719,542 triangles uncapped; phone 3 and 4 at 72,047 and 91,580, within the 450k phone budget); no regression against `m20` (bench and `perf-load`); main chunk 515.1 kB (≤ 519.7); allowlist empty.
-- Checks: `npm run check` in a fresh clone passes (1,172 tests); Playwright 235 passed.
-- Budgets: the desktop budget is still 2.0 M, so with every layer On at high the governor caps the muscles and arteries until the decision.
-- QUESTIONS: 1–185, the next is 186.
+- M21 done: every exit criterion ticked (plan `docs/PLAN-milestone-21.md`). The heart, arteries and veins are built and registered with placeholder kinds (content in M22); arteries and veins region-chunked; curve-built structures placed by centreline; the mediastinum refitted.
+- EC: the user's bench held the display's rate everywhere (PC 75.2 / 74.1 fps at 2.72 M uncapped, with and without a section; iPhone 58.8 on both links); lazy layers within 0.6 s on the PC, 1.3 s on the iPhone. `DESKTOP_BUDGET` is 3.0 M.
+- Checks: `npm run check` passes; Playwright 235 passed before the budget change (budget, vessels, layers, smoke and fixture re-run after it).
+- Main chunk 515.1 kB (≤ 519.7). QUESTIONS: 1–185, the next is 186.
+- The draw-call worst case (every layer On, a muscle at tier 2 with antagonists, a section, an artery at tier 2) is M22's measurement (spec §10).
 
 ## Things the next session must know
 - Run `bash scripts/setup-blender.sh` first.

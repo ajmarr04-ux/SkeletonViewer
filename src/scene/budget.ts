@@ -12,9 +12,11 @@ import type { Lod } from "./lod";
  * The device budgets (SPEC-platform §6.5). Desktop rose from 1.5 M to 2.0 M in
  * M19 DJ (SPEC-organs §12): the user's PC held 75.2 fps median, 74.6 fps 5th
  * percentile at 75 Hz with every layer solid and uncapped (1,809,608 triangles).
- * The phone budget is unchanged.
+ * It rose to 3.0 M in M21 EC (SPEC-circulatory §10): the PC held 75.2 / 74.1 fps
+ * with every layer solid and uncapped (2,719,542 triangles), with and without a
+ * section. The phone budget is unchanged.
  */
-export const DESKTOP_BUDGET = 2_000_000;
+export const DESKTOP_BUDGET = 3_000_000;
 export const PHONE_BUDGET = 450_000;
 /** A cap is lifted only when the layer at high would fit under this share of the budget. */
 export const LIFT_SHARE = 0.9;

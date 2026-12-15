@@ -40,7 +40,7 @@ The cardiovascular system's geometry, built and placed, with no content yet:
 | DZ | design | Region chunking for real layers (one batch per layer, chunks merged; picking, outlines, sections, governor), tested on the fixture | none | §4.5, STATUS §11 | fixture tests and new unit tests pass; draw calls unchanged | **Done** (2026-12-12). See DZ notes |
 | EA | routine | Build the arteries and veins (per-LOD curves, region-chunked), tune `maxAngle`, the measured totals in the report, the arteries e2e (region view bytes, then whole body) | none | DW, DX, DZ | `check-models` passes; budgets recorded; e2e passes | **Done** (2026-12-12); the user approved the goldens and chose red arteries and blue veins (QUESTIONS 183). See EA notes |
 | EB | design | Centreline membership (generic), the organs' duct changes listed, §5.3 shoulder re-measure (refit only if needed) | none | DW, EA, §5 | changes listed; **gate: the user approves the duct goldens** | **Done** (2026-12-13): 70 changes listed (3 organs, 38 arteries, 29 veins); the user chose the mediastinum refit (QUESTIONS 185 (a)), 29 more; 100 against the regions before EB, approved by the user and the regions golden written. See EB notes |
-| EC | routine | The four bench links and `?debug` load timings, the user bench gate and the budget decision, then the wrap-up (fresh-clone check, Playwright, main chunk, STATUS notes, `/m21/`) | none | everything above | **gate: the user's bench figures**; exit criteria ticked | **In progress, at the gate** (2026-12-14): links ready, container bench, no regression, wrap-up checks; waiting on the merge to `main` and the user's figures. See EC notes |
+| EC | routine | The four bench links and `?debug` load timings, the user bench gate and the budget decision, then the wrap-up (fresh-clone check, Playwright, main chunk, STATUS notes, `/m21/`) | none | everything above | **gate: the user's bench figures**; exit criteria ticked | **Done** (2026-12-15): the user's figures, every link at the display's rate; the desktop budget is 3.0 M; wrap-up checks pass, `/m21/` live. See EC notes |
 
 The order follows the dependencies: the pipeline first (DW), so the vessel build (EA) uses it; the heart report-back (DY) early, since it waits on the user; chunking (DZ) before the vessel build.
 
@@ -52,9 +52,9 @@ The order follows the dependencies: the pipeline first (DW), so the vessel build
 - [x] Curve LODs per LOD (generic); centreline samples in the manifests; organs' parity (DW; EA's sampler fix changes only the organs' samples, not their models).
 - [x] Arteries and veins built and region-chunked; heart built (DY, EA).
 - [x] Centreline membership (generic); the organs' duct changes approved; the shoulder re-measured and refitted only if needed (§5.3) (EB; the mediastinum refitted too, QUESTIONS 185).
-- [ ] **User bench gate** (§10) and the budget decision.
+- [x] **User bench gate** (§10) and the budget decision (EC: every link at the display's rate; the desktop budget rises to 3.0 M).
 - [x] Main chunk ≤ 519.7 kB; no regression with the new layers Off; registry isolation allowlist empty (EC: 515.1 kB; bench and `perf-load` match M20; `files` is empty).
-- [ ] **Hosted copy is live and linked below**: `/m21/`.
+- [x] **Hosted copy is live and linked below**: `/m21/`: https://ajmarr04-ux.github.io/SkeletonViewer/m21/ (deployed from `af6a0c5`, the #45 merge; the Deploy run succeeded on 2026-12-15).
 
 ## Decisions made in this plan (say if any should change)
 
@@ -76,7 +76,13 @@ The order follows the dependencies: the pipeline first (DW), so the vessel build
 - **No regression with the new layers Off** (against the frozen `m20` build, same session): `bench-container` bones only 10.2 / 10.3 fps, the four musculoskeletal layers 3.2 / 3.2; `perf-load` desktop 1.94 / 1.95 s to the skeleton, 4.93 / 4.95 s full detail, muscles on 3.32 / 3.43 s (the container's muscles figure misses 3 s for both, as since M10: software GPU); phone 1.93 / 1.92, 4.92 / 4.93, 3.64 / 3.54 s.
 - **Checks:** `npm run check` in a fresh clone (`node_modules` symlinked): passes, 1,172 tests. Playwright, both projects: 235 passed (16 min).
 - **Main chunk:** 515.1 kB (`gzip -9` over `index` and its modulepreloads), under 519.7. Registry isolation: the allowlist's `files` is empty.
-- **Hosting.** `/m21/` and the live site are built from `main`, which is still M20 (`2b98cd5`). The links below need this branch merged first: before it they open M20, which has no vessels.
+- **Hosting.** `/m21/` and the live site are built from `main`. The user merged #45 (`af6a0c5`) and the Deploy run succeeded, so the links below open M21.
+
+- **The user's figures (2026-12-15, `/m21/` at `af6a0c5`):**
+  - PC 1, every layer solid at high, uncapped: 75.2 / 74.1 fps (median / 5th pct), frame time median 13.3 ms, p95 13.5, 10 draw calls, 2,719,542 triangles. PC 2, the same with a section: 75.2 / 74.1, p95 13.5 ms. The display's 75 Hz on both.
+  - iPhone 3, the left upper limb with every layer at low: 58.8 / 58.8, 7 draw calls, 72,047 triangles. iPhone 4, the Thorax with the heart and great vessels at low: 58.8 / 58.8, 4 draw calls, 91,580. The display's 60 Hz.
+  - Load: L1 (the vessels in the left upper limb) PC low 0.41 s, high 0.56 s; iPhone low 1.31 s. L2 (every layer) PC low 0.44 s, high 0.54 s; iPhone low 1.28 s. Within 3 s and 5 s.
+- **The decision:** the PC holds the display's rate on 1 and 2, so `DESKTOP_BUDGET` is **3.0 M** (`src/scene/budget.ts`). With every layer On at high (2.72 M) the governor caps nothing. Tests: `tests/budget.test.ts` (3.0 M; at 2.0 M the muscles and arteries would cap), `tests/e2e/budget.spec.ts` (the budget attribute). The phone budget stays 450k; links 3 and 4 fit it at low, so the curve LOD stays as built.
 
 #### Instructions for the user (the bench gate)
 

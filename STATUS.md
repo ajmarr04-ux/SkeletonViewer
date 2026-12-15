@@ -258,10 +258,11 @@ Notes:
 | muscles | 477 | 799,750 | 229,800 | 4.62 MB | 1.61 MB | 0.285 mm (low) |
 | ligaments | 300 | 119,938 | 39,934 | 0.85 MB | 0.44 MB | 0.019 mm |
 | cartilage | 61 | 79,965 | 29,976 | 0.44 MB | 0.20 MB | 0.004 mm |
-| **four musculoskeletal layers** | 1,072 | **1,499,634** (desktop budget 2.0 M since M19 DJ) | **449,623** (budget 450 k) | 8.50 MB | 3.16 MB | |
+| **four musculoskeletal layers** | 1,072 | **1,499,634** (desktop budget 3.0 M since M21 EC; 2.0 M from M19 DJ) | **449,623** (budget 450 k) | 8.50 MB | 3.16 MB | |
 | organs | 98 | 249,974 | 75,230 | 1.28 MB | 0.46 MB | 0.009 mm |
 | membranes | 5 | 60,000 | 17,996 | 0.28 MB | 0.09 MB | 0.009 mm |
-| **every layer** | 1,175 | **1,809,608** (under the 2.0 M desktop budget since M19 DJ: nothing caps) | **542,849** (over 450 k: a phone holds layers until a region is chosen) | 10.06 MB | 3.71 MB | |
+| **every layer** | 1,175 | **1,809,608** (under the desktop budget since M19 DJ: nothing caps) | **542,849** (over 450 k: a phone holds layers until a region is chosen) | 10.06 MB | 3.71 MB | |
+| **every layer at M21** (with the lymph nodes, heart, arteries and veins) | | **2,719,542** (under the 3.0 M desktop budget since M21 EC: nothing caps) | | | | |
 | attachments (patches) | 697 | 149,676 | 49,772 | 1.29 MB | 0.79 MB | 0.010 mm |
 
 Each node is named by its ID, with one unnamed child holding the quantised mesh. `npm run check-models` checks every file (real and fixture): names exactly the `meshAvailable` IDs (and the patch keys), size and triangle budgets from `build.json` (±15 %), and every node's world bounds against its manifest within 1 mm. Patches load only while a muscle is at tier 1 or 2.
@@ -412,7 +413,7 @@ Each cue has one job: **hue** says which layer (on a per-structure layer, which 
 | Focus: `reg=`; everything outside is hidden on every layer; isolations are cut to the region; a section locked to it cuts across the region's box | `src/state/isolation.ts`, `memberSet` in `src/scene/isolation.ts`, `regionBounds` |
 | The picker: toolbar "Body region" → a modal with "Whole body", an ARIA tree with counts, front and back maps; with a region the eager system isn't admitted to, a Surface / Inside switch: the cavities on their own front and back views over a dashed outline of their walls (M16 CR) | `src/ui/RegionPicker.tsx` (lazy; imports only React and its map data), `RegionPickerHost.tsx`, `src/regions/bodyMap.ts` (`notAdmitting`) |
 | Chunking: a layer may ship one file per coarse region per LOD, merged at run time into the layer's one batch (picking, outlines, sections and the governor work across chunks, M21 DZ); the scripts read it as the union of its chunks (`scripts/lib/layer-models.ts`); only the fixture's widgets do today | `scripts/models/split-regions.ts`, `src/regions/chunks.ts` |
-| Budget governor: drawn triangles (the index's totals for the view) against 2.0 M desktop (1.5 M until M19 DJ) / 450 k phone; caps the heaviest layers to low on Auto, then offers the picker; a phone opening over budget holds layers until the picker closes. **With every layer On it triggers on a phone only** (543 k at low; 1.81 M at high fits the desktop budget); the Thorax with every layer at low is 172,167 (M19 DI). `?debug&budget=<n>` and `?bench&budget=<n>` override the budget. The desktop budget rose to 2.0 M in M19 DJ, from the device bench (§12) | `src/scene/budget.ts`, `src/state/budget.ts`, `src/ui/BudgetPrompt.tsx` |
+| Budget governor: drawn triangles (the index's totals for the view) against 3.0 M desktop (1.5 M until M19 DJ, 2.0 M until M21 EC) / 450 k phone; caps the heaviest layers to low on Auto, then offers the picker; a phone opening over budget holds layers until the picker closes. **With every layer On it triggers on a phone only** (every layer at high, 2.72 M since M21, fits the desktop budget); the Thorax with every layer at low is 172,167 (M19 DI), the left upper limb 72,047 and the Thorax with the heart and great vessels 91,580 (M21 EC). `?debug&budget=<n>` and `?bench&budget=<n>` override the budget. The desktop budget rose to 2.0 M in M19 DJ and to 3.0 M in M21 EC, each from the device bench (§12) | `src/scene/budget.ts`, `src/state/budget.ts`, `src/ui/BudgetPrompt.tsx` |
 
 ---
 
@@ -434,6 +435,11 @@ Each cue has one job: **hue** says which layer (on a per-structure layer, which 
 | M19, `flexor_carpi_radialis_left` at tier 2, antagonists, a section | PC | 75.2 | 74.6 | 11 | 1,713,714 triangles |
 | M19, every layer in the Thorax, low (with and without a section) | iPhone | 58.8 | 58.8 | 6 | 172,167 triangles; the display's 60 Hz |
 | M19, "Thorax in section" | iPhone | 58.8 | 58.8 | 3 | 132,239 triangles |
+| M21, every layer solid, high, uncapped (with and without a section) | PC | 75.2 | 74.1 | 10 | 2,719,542 triangles; frame time median 13.3 ms, p95 13.5 (`docs/PLAN-milestone-21.md`, EC notes); the desktop budget rose to 3.0 M |
+| M21, the left upper limb with every layer, low | iPhone | 58.8 | 58.8 | 7 | 72,047 triangles |
+| M21, the Thorax with the heart and great vessels, low | iPhone | 58.8 | 58.8 | 4 | 91,580 triangles |
+
+**Lazy layer load** (`?debug`, the user's devices, M21 EC): the arteries and veins in the left upper limb (their limb chunks), low shown 0.41 s and high 0.56 s after the page opens on the PC, low 1.31 s on the iPhone; every layer on the whole body, low 0.44 s and high 0.54 s on the PC, low 1.28 s on the iPhone (budgets 3 s and 5 s).
 
 **Click → highlight** (bones, M3): PC 10 ms, iPhone 55 ms (budgets 50 / 100 ms). Soft structures: *unmeasured*.
 
@@ -459,7 +465,7 @@ The musculoskeletal programme added +19.1 kB over M5, against the spec's +150 kB
 
 **Label layout** (container): bones only, median 2.4 ms; every layer on, median 7.6 ms, max 27.8 ms.
 
-**Not measured:** Firefox, Edge, Safari on the Mac and Chrome on Android (`docs/PLAN-milestone-5.md` step 12); layer load and soft click → highlight on a real device; the surface-locked pattern shader on devices (15–25 % slower in the container with no pattern drawn).
+**Not measured:** Firefox, Edge, Safari on the Mac and Chrome on Android (`docs/PLAN-milestone-5.md` step 12); soft click → highlight on a real device; the surface-locked pattern shader on devices (15–25 % slower in the container with no pattern drawn).
 
 ---
 
