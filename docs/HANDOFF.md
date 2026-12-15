@@ -1,11 +1,10 @@
-# Handoff: written 2026-12-15 at the end of M21 EC (Milestone 21 done)
+# Handoff: written 2026-12-15 at the M22 handover
 
 ## Waiting on the user (first thing next session)
-1. Merged: #46 (`a06759f12b24d040eacc5eefb4d39ca154757685`), M21's last PR. **Freeze `m21` at that commit** in M22's handover.
-2. Older, with defaults: QUESTIONS 180 (the heart back at `#803020` now that the swatch ring exists; ask); plan decisions 1–6.
+1. Nothing blocking. Older, with defaults: QUESTIONS 180 (the heart back at `#803020` now that the swatch ring exists; asked in EL, default `#d2603c`).
 
 ## Next session
-M22 (the cardiovascular relationships, content and interaction, `SPEC-circulatory.md` §11 M22). Its handover: confirm the last M21 merge is deployed, freeze `m21` in `deploy/pages.json` at that merge commit (from `git log origin/main`), set `current` to 22, tick and update README's M21 row, and write `docs/PLAN-milestone-22.md`. **The plan must include a "Quick hide" session group for `SPEC-quick-hide.md`** (the user's request, 2026-12-15: incorporate it into M22): 2–3 routine sessions, no subagents, run between M22's own sessions on their own commits, shipping in `/m22/`. Its rules: generic (no layer or kind named, allowlist stays empty), no golden changes, existing gestures unchanged. Record in the plan how many sessions it took.
+**ED** (design): the cardiovascular edge types, front-matter schemas, extractors and cross-file checks, the heart as an adjacency source, the tier rules and wording (`docs/PLAN-milestone-22.md`). Done: `m21` frozen at `a06759f` in `deploy/pages.json`, `current` 22, README's M21 row frozen and an M22 row, the plan with the Quick hide group (QH-1 to QH-3, between EJ and EK).
 
 ## State
 - M21 done: every exit criterion ticked (plan `docs/PLAN-milestone-21.md`). The heart, arteries and veins are built and registered with placeholder kinds (content in M22); arteries and veins region-chunked; curve-built structures placed by centreline; the mediastinum refitted.
