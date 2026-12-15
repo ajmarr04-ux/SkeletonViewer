@@ -1,7 +1,7 @@
 // The cardiovascular system's placeholder panel and kinds (M21 DY, as the
 // lymphatic system's in M20 DS): until M22 writes the descriptors and the
 // content, every structure shows its name, its type line and a Summary
-// placeholder; search reads the name only; no tier rules.
+// placeholder; search reads the name only (the tier rules since M22 ED).
 import type { KindDescriptor, PanelChrome, PanelSection } from "../types";
 
 const PANEL = [{ title: "Summary", testId: "summary", render: "text", field: "summary", format: "html" }] as const satisfies readonly PanelSection[];

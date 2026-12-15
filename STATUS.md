@@ -222,8 +222,17 @@ Every relationship is a typed edge, compiled at build time from the authoring fi
 | `part_of_lymphoid_organ` | lobe of (has lobe) | no | authored | 2 | lymphoid_organ → lymphoid_organ 2 | `content/lymph-ids.json` 2 |
 | `drains_lymph_from` | drains lymph from (lymph drained by) | no | authored | 356 | lymph_node → region 131; lymph_node → lymph_node 103; lymph_node → organ 62; lymph_node → organ_part 17; lymph_node → gland 12; lymph_node → duct 11; lymph_node → ? 6; lymph_node → muscle 6; lymph_node → lymphoid_organ 5; lymph_node → membrane 3 | `content/lymph/` front matter 356 |
 | `lymph_adjacent_to` | lies against (lymphoid) | yes | derived | 851 | lymph_node ↔ muscle 293; bone ↔ lymph_node 124; lymph_node ↔ organ_part 86; lymph_node ↔ muscle_part 74; lymph_node ↔ organ 63; duct ↔ lymph_node 49; ligament ↔ lymph_node 35; lymph_node ↔ membrane 34; lymph_node ↔ lymph_node 21; disc ↔ lymph_node 15; cartilage ↔ lymph_node 14; lymph_node ↔ tooth 10; lymphoid_organ ↔ muscle 7; gland ↔ lymph_node 6; bone ↔ lymphoid_organ 5; lymphoid_organ ↔ membrane 4; lymphoid_organ ↔ muscle_part 3; lymphoid_organ ↔ organ_part 3; lymphoid_organ ↔ organ 2; lymph_node ↔ lymphoid_organ 1; lymph_node ↔ meniscus 1; lymphoid_organ ↔ lymphoid_organ 1 | rule `lymphAdjacentTo` (lymphatic) 851 |
+| `part_of_heart` | part of heart (has heart part) | no | authored | 20 | heart_part → heart 20 | `content/vessel-ids.json` 20 |
+| `branch_of` | branch of (has branch) | no | authored | 0 | none | none |
+| `tributary_of` | tributary of (has tributary) | no | authored | 0 | none | none |
+| `continues_as` | continues as (continuation of) | no | authored | 0 | none | none |
+| `arises_from` | arises from (gives rise to) | no | authored | 0 | none | none |
+| `opens_into` | opens into (receives blood from) | no | authored | 0 | none | none |
+| `supplies` | supplies (supplied by) | no | authored | 0 | none | none |
+| `drains_blood_from` | drains (drained by) | no | authored | 0 | none | none |
+| `heart_adjacent_to` | lies against (heart) | yes | derived | 133 | heart_part ↔ heart_part 47; artery ↔ heart_part 24; heart_part ↔ organ_part 19; heart_part ↔ vein 18; heart_part ↔ membrane 9; heart_part ↔ muscle 9; heart_part ↔ lymphoid_organ 4; duct ↔ heart_part 1; heart_part ↔ muscle_part 1; heart_part ↔ organ 1 | rule `heartAdjacentTo` (cardiovascular) 133 |
 | `located_in` | located in (contains) | no | authored | 4,099 | muscle → region 1,096; artery → region 703; ligament → region 478; vein → region 438; bone → region 339; lymph_node → region 308; muscle_part → region 303; tooth → region 72; organ → region 64; disc → region 60; duct → region 55; organ_part → region 49; cartilage → region 44; heart_part → region 29; meniscus → region 22; gland → region 17; lymphoid_organ → region 10; membrane → region 9; heart → region 3 | `assets/build/located-in.json` 4,099 |
-| **23 types** | | | | **23,869** | | |
+| **32 types** | | | | **24,022** | | |
 <!-- /generated:edge-types -->
 
 Notes:

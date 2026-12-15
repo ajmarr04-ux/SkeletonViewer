@@ -1,9 +1,10 @@
 // The veins layer (SPEC-circulatory.md §3): the veins of collection 5 kept by rule B,
 // rebuilt from their curves at a setting per LOD and chunked by body region
 // (spec §4.4–4.5). Registered with its build in M21 EA (placeholder kind); the
-// real kind, tiers and panels are M22's.
+// tier rules since M22 ED; the panels, tree and search are EJ's.
 import { defineLayer } from "../../types";
 import { placeholderKind } from "../placeholder";
+import { VEIN_TIERS } from "../tiers";
 
 const LABEL = "Veins";
 
@@ -39,5 +40,5 @@ export const veins = defineLayer({
     ],
   },
   // Labels: after the heart (labelPriority 14–15).
-  kinds: [placeholderKind("vein", "Vein", { one: "vein", many: "veins" }, 17, LABEL)],
+  kinds: [{ ...placeholderKind("vein", "Vein", { one: "vein", many: "veins" }, 17, LABEL), tiers: VEIN_TIERS }],
 });

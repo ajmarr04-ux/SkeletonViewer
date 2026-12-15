@@ -1,9 +1,10 @@
 // The arteries layer (SPEC-circulatory.md §3): the arteries of collection 5 kept by rule B,
 // rebuilt from their curves at a setting per LOD and chunked by body region
 // (spec §4.4–4.5). Registered with its build in M21 EA (placeholder kind); the
-// real kind, tiers and panels are M22's.
+// tier rules since M22 ED; the panels, tree and search are EJ's.
 import { defineLayer } from "../../types";
 import { placeholderKind } from "../placeholder";
+import { ARTERY_TIERS } from "../tiers";
 
 const LABEL = "Arteries";
 
@@ -38,5 +39,5 @@ export const arteries = defineLayer({
     ],
   },
   // Labels: after the heart (labelPriority 14–15).
-  kinds: [placeholderKind("artery", "Artery", { one: "artery", many: "arteries" }, 16, LABEL)],
+  kinds: [{ ...placeholderKind("artery", "Artery", { one: "artery", many: "arteries" }, 16, LABEL), tiers: ARTERY_TIERS }],
 });

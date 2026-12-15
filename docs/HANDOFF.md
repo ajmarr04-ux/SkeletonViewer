@@ -1,19 +1,20 @@
-# Handoff: written 2026-12-15 at the M22 handover
+# Handoff: written 2026-12-15 at the end of M22 ED
 
 ## Waiting on the user (first thing next session)
-1. Nothing blocking. Older, with defaults: QUESTIONS 180 (the heart back at `#803020` now that the swatch ring exists; asked in EL, default `#d2603c`).
+1. **The tiers golden (ED).** Only `tests/golden/tiers.json` changes, and only for the 21 heart IDs (the heart and its 20 parts; every vessel's tiers stay empty until its content). Panels, URLs, search, tree and regions are identical. On approval: `npm run golden -- --write --force`, then `npm run check`, commit.
+2. **QUESTIONS 188: the adjacency threshold isn't applied** (three-mesh-bvh ignores `maxThreshold`; every vertex inside the target's padded box counts). Options: (a) fix the distance check and measure every pair both ways, in its own session, every changed organ/lymph golden entry listed; (b) the distance check only; (c) leave it. Default (c).
+3. Smaller, with defaults: QUESTIONS 186 (a heart part's tier 1 group), 187 (right ventricle ↔ sternum not found), 180 (heart colour, EL).
 
 ## Next session
-**ED** (design): the cardiovascular edge types, front-matter schemas, extractors and cross-file checks, the heart as an adjacency source, the tier rules and wording (`docs/PLAN-milestone-22.md`). Done: `m21` frozen at `a06759f` in `deploy/pages.json`, `current` 22, README's M21 row frozen and an M22 row, the plan with the Quick hide group (QH-1 to QH-3, between EJ and EK).
+**EE** (design): link seeds (`scripts/vessels/seed-links.ts` → `assets/build/vessel-link-seeds.json`) from `vessel-parents.json` and the centrelines; the writer brief and item lists in `docs/batches/`; the heart's 21 entries written in the main session.
+Done when: seeds reported; brief and items committed; heart entries validate.
 
 ## State
-- M21 done: every exit criterion ticked (plan `docs/PLAN-milestone-21.md`). The heart, arteries and veins are built and registered with placeholder kinds (content in M22); arteries and veins region-chunked; curve-built structures placed by centreline; the mediastinum refitted.
-- EC: the user's bench held the display's rate everywhere (PC 75.2 / 74.1 fps at 2.72 M uncapped, with and without a section; iPhone 58.8 on both links); lazy layers within 0.6 s on the PC, 1.3 s on the iPhone. `DESKTOP_BUDGET` is 3.0 M.
-- Checks: `npm run check` passes; Playwright 235 passed before the budget change (budget, vessels, layers, smoke and fixture re-run after it).
-- Main chunk 515.1 kB (≤ 519.7). QUESTIONS: 1–185, the next is 186.
-- The draw-call worst case (every layer On, a muscle at tier 2 with antagonists, a section, an artery at tier 2) is M22's measurement (spec §10).
+- ED: edge types, schemas, checks, tiers, the heart's adjacency (see the plan's ED notes). `npm run check`: passes except the tiers golden (waiting on 1).
+- QUESTIONS: 1–188, the next is 189.
 
 ## Things the next session must know
+- The front matter fields are in `src/systems/cardiovascular/schema.ts`: artery `branchOf?`, `continuesAs?`, `arisesFrom?` (a chamber), `supplies` (may be empty); vein `tributaryOf?`, `continuesAs?`, `opensInto?`, `drains`; `entry` is `full` exactly for a `major` row. Continuation follows the blood (an artery away from the heart, a vein towards it): the brief must say so.
+- The inverse names are "has branch" and "has tributary" (the organs own "gives off" and "receives").
+- A heart part's `part_of_heart` comes from the ID table with its group; the heart files declare no edges.
 - Run `bash scripts/setup-blender.sh` first.
-- A chunked layer's files are `<stem>-<coarse>-<lod>.glb`. Read them through `scripts/lib/layer-models.ts` (`layerNodeNames`, `layerNodePoints`) or `readChunkTable` (`scripts/lib/index-plugin.ts`), never as `<stem>-<lod>.glb`.
-- A rebuild of the vessels: `npm run build-models -- --layer arteries --layer veins --write-manifests`, about 4 minutes in the background.

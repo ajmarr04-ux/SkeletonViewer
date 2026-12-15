@@ -1,7 +1,9 @@
-// The veins layer's authoring half (M21 EA): a placeholder schema until M22; no
-// content files until M22.
+// The veins layer's authoring half: per kind the front matter schema, summary
+// lengths (full for the major veins, brief for the rest), edges and checks, and
+// the layer's loop check (`../schema.ts`, SPEC-circulatory.md §6.2, M22 ED).
+// The content is written in EF–EI (`contentPending` until then).
 import { defineLayerContent } from "../../contentTypes";
-import { PLACEHOLDER_WORDS, placeholderSchema } from "../schema";
+import { checkVein, veinEdges, veinLoops, veinSchema, WORDS } from "../schema";
 
 export const veinsContent = defineLayerContent({
   folder: "veins",
@@ -10,6 +12,7 @@ export const veinsContent = defineLayerContent({
   idsFile: "content/vessel-ids.json",
   contentPending: "M22",
   kinds: {
-    vein: { schema: placeholderSchema(["vein"]), bodyWords: PLACEHOLDER_WORDS },
+    vein: { schema: veinSchema, bodyWords: WORDS.vein, edges: veinEdges, validate: checkVein },
   },
+  validate: veinLoops,
 });

@@ -1,8 +1,12 @@
 // The heart layer (SPEC-circulatory.md §3): the heart's 17 meshes in collection
 // 5, drawn as the parts of one no-mesh `heart`. Registered minimally in M21 DY
-// (placeholder kinds); the real kinds, tiers and panels are M22's.
+// (placeholder kinds); the tier rules, the heart's parts (`parentOf`, nested
+// selection as the thymus's) and their part types since M22 ED; the panels,
+// tree and search are EJ's.
 import { defineLayer } from "../../types";
+import { HEART_PART_TYPE_LIST } from "../groups";
 import { placeholderKind } from "../placeholder";
+import { HEART_PART_TIERS, HEART_TIERS } from "../tiers";
 
 const LABEL = "Heart";
 
@@ -34,7 +38,16 @@ export const heart = defineLayer({
   },
   // Labels: after the lymphatic structures (labelPriority 12–13).
   kinds: [
-    placeholderKind("heart", "Heart", { one: "heart", many: "hearts" }, 14, LABEL),
-    placeholderKind("heart_part", "Part of the heart", { one: "part of the heart", many: "parts of the heart" }, 15, LABEL),
+    {
+      ...placeholderKind("heart", "Heart", { one: "heart", many: "hearts" }, 14, LABEL),
+      // The heart is drawn as its 20 parts (17 with a mesh), from the ID table's `part_of_heart` (spec §3).
+      parentOf: { childKind: "heart_part", selection: "nested", maxParts: 20, via: { type: "part_of_heart" } },
+      tiers: HEART_TIERS,
+    },
+    {
+      ...placeholderKind("heart_part", "Part of the heart", { one: "part of the heart", many: "parts of the heart" }, 15, LABEL),
+      partTypes: HEART_PART_TYPE_LIST,
+      tiers: HEART_PART_TIERS,
+    },
   ],
 });

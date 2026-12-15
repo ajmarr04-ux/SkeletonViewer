@@ -9,7 +9,8 @@
 //   by the step's `order` source by source, minus `exclude`; with `transitive`,
 //   round after round from what the last round reached until nothing new is
 //   found (the source itself never counts as found). `tier`: another
-//   tier, in full. `filter`: drops what doesn't match from everything so far.
+//   tier, in full. `filter`: drops what doesn't match from everything so far
+//   (by kind, layer, or the meta of an edge it shares with the structure).
 // - Parts expansion is generic: a structure with parts in a step's output is
 //   followed by its parts (or replaced by them, `parts: "instead"`).
 // - The result is the steps' outputs in order, first occurrence kept, the
@@ -111,8 +112,11 @@ export function tierEngine(ctx: TierContext): TierEngine {
         previous = outp;
         continue;
       } else if ("filter" in step) {
-        const { kind, layer } = step.filter;
-        const keep = (x: string) => (!kind || kind.includes(ctx.kindOf(x) ?? "")) && (!layer || layer.includes(ctx.layerOf(x) ?? ""));
+        const { kind, layer, same } = step.filter;
+        const metaOf = (x: string) => (same ? graph.out(x, same.type).find((e) => e.meta?.[same.meta] !== undefined)?.meta?.[same.meta] : undefined);
+        const want = metaOf(id);
+        const keep = (x: string) =>
+          (!kind || kind.includes(ctx.kindOf(x) ?? "")) && (!layer || layer.includes(ctx.layerOf(x) ?? "")) && (!same || (want !== undefined && metaOf(x) === want));
         included = included.filter(keep);
         own = own.filter(keep);
         previous = previous.filter(keep);
