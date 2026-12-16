@@ -1,19 +1,20 @@
-# Handoff: written 2026-12-15 at the end of M22 EDA
+# Handoff: written 2026-12-16 at the end of M22 EE
 
 ## Waiting on the user (first thing next session)
-1. With defaults: QUESTIONS 189 (spleen ↔ diaphragm, thymus ↔ sternum, stomach ↔ diaphragm not found: no overrides), 186, 187, 180.
+1. **Approve the goldens** (not yet written): `panels` 25 entries (the heart and its 20 parts, and the 4 example vessels: Latin subtitle, `written: true`, the summary); `tiers` 8 entries (the 4 examples; `coeliac_trunk`, `posterior_division_of_internal_iliac_artery_left`, `axillary_vein_left`, `inferior_vena_cava_abdominal_part` gain them). On approval: `npm run golden -- --write --force`, then `npm run check`.
+2. QUESTIONS 190 (the right-thigh artery mapped as midline; held out of the batches), 191 (Latin of the "inferior" heart parts), and still 189, 186, 187, 180 with their defaults.
 
 ## Next session
-**EE** (design): link seeds (`scripts/vessels/seed-links.ts` → `assets/build/vessel-link-seeds.json`) from `vessel-parents.json` and the centrelines; the writer brief and item lists in `docs/batches/`; the heart's 21 entries written in the main session.
-Done when: seeds reported; brief and items committed; heart entries validate.
+**EF** (routine): the vessel pilot, batch P (44 items: abdomen and pelvis, 23 full, 21 brief), one `content-writer`, with `docs/batches/EE/BRIEF.md` and `items.json`. Check every file in full against the brief (parents, continuation direction, territory rule), fix the brief, record the tokens in the plan's EF notes, merge `questions-P.md` into QUESTIONS (from 192).
+Done when: the pilot validates; the brief is amended; the changed goldens are listed for the user.
 
 ## State
-- ED: edge types, schemas, checks, tiers, the heart's adjacency (see the plan's ED notes). Goldens approved and written (tiers: 21 heart IDs; regions: 3 no-mesh heart parts). `npm run check` passes.
-- EDA: the adjacency fix (plan's EDA notes). Goldens approved and written (tiers 219, panels 202); the colours report regenerated (200 touching pairs). `npm run check` passes.
-- QUESTIONS: 1–189, the next is 190.
+- EE: seeds (`npm run vessel-seeds`), the 21 heart files, 4 example vessel files, the brief and the items (plan's EE notes). The heart layer's `contentPending` is gone; the arteries' and veins' stay until EI.
+- `npm run check`: tsc and every later step pass; Vitest fails only on the goldens awaiting approval (`golden` tiers and panels, and `graphTiers` / `graphShip`, which compare with `tiers.json`). `tests/graph.test.ts` now lets a system with any layer `contentPending` have empty authored types (the heart is written, the vessels not).
+- QUESTIONS: 1–191, the next is 192.
 
 ## Things the next session must know
-- The front matter fields are in `src/systems/cardiovascular/schema.ts`: artery `branchOf?`, `continuesAs?`, `arisesFrom?` (a chamber), `supplies` (may be empty); vein `tributaryOf?`, `continuesAs?`, `opensInto?`, `drains`; `entry` is `full` exactly for a `major` row. Continuation follows the blood (an artery away from the heart, a vein towards it): the brief must say so.
-- The inverse names are "has branch" and "has tributary" (the organs own "gives off" and "receives").
-- A heart part's `part_of_heart` comes from the ID table with its group; the heart files declare no edges.
+- The seed script lives in `src/systems/cardiovascular/mapping/` (not `scripts/vessels/`: it names layers and kinds).
+- Batches after the pilot: A, B, C, then D, E, F (at most 3 at once). C and D are heavy in full entries; split them if the pilot says so.
+- The right side is mirrored in EI (`content:mirror`); the writers write left and midline only.
 - Run `bash scripts/setup-blender.sh` first.
