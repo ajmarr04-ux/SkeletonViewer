@@ -1,21 +1,18 @@
-# Handoff: written 2026-12-17 at the end of M22 EG (goldens written)
+# Handoff: written 2026-12-17 at the end of M22 EH
 
-## Waiting on the user
-1. **A standing approval for the vessel goldens, if wanted.** Today every golden change waits for the user, because:
-   - `CLAUDE.md` says never run `npm run golden -- --write --force` without the user's approval;
-   - the M22 plan says "every changed entry is listed for the user's approval";
-   - the goldens are the only check that a behaviour change (tiers, panels, URLs, search, tree, regions for all IDs) was meant. If the agent could rewrite them on its own, a bug that changes a bone's tiers would be written into the snapshot and pass.
-   A standing approval would be a line in the plan, for example: "In EH and EI, golden changes confined to cardiovascular IDs (and the heart's chambers' great vessels) because of new vessel content may be written without asking; they are still counted and listed in the session notes, and any change to another system's entry still waits for the user." Without it, EH ends with the goldens listed, as before.
-2. QUESTIONS 190 (the right-thigh artery mapped as midline; held), and with defaults 193 (wave 1's choices), 192, 191, 189, 187, 186, 180.
+## Waiting on the user (first thing next session)
+1. **Approve the goldens** (not yet written): `tiers` 155 entries (111 arteries, 41 veins, the heart, `left_ventricle`, `right_ventricle`), `panels` 140 (the wave's vessels). Only cardiovascular entries change. On approval: `npm run golden -- --write --force`, then `npm run check`.
+2. **A standing approval for EI's goldens, if wanted.** Golden changes wait for the user because `CLAUDE.md` forbids `--write --force` without approval, the M22 plan lists every changed entry for approval, and the goldens are the only check that a behaviour change was meant (an agent free to rewrite them would also write a bug into them). A line in the plan such as "In EI, golden changes confined to cardiovascular IDs because of new vessel content may be written without asking, still listed in the notes; any other system's change waits" would let EI finish without the stop.
+3. QUESTIONS 190 (the right-thigh artery mapped as midline; held), and with defaults 194 (wave 2's choices), 193, 192, 191, 189, 187, 186, 180.
 
 ## Next session
-**EH** (routine): the second wave, batches D, E and F (`docs/batches/EE/items.json`; 49 + 38 + 53 items), three `content-writer`s at once with `docs/batches/EE/BRIEF.md`, dispatched as in EG. Verify as in EG (the plan's EG notes: the continuation-vs-parent check, the no-link list, files read in full); D's links into wave 1 are listed under "For EH" there. Merge the questions from 194, record the tokens, list the goldens.
-Done when: D–F validate; goldens listed for the user (or written under a standing approval).
+**EI** (routine): `npm run content:mirror` for the right side (check the twins whose anatomy differs: the aortic arch's branches on the right come from the brachiocephalic trunk, the right pulmonary artery, the azygos side; write those by hand as `handWrittenTwins` where needed), synonyms (aorta, vena cava, jugular, carotid, saphenous, portal vein), `contentPending` removed from the vessel layers (the arteries' only once QUESTIONS 190 is answered or decided), goldens listed.
+Done when: every vessel written both sides; `validate-content` passes; goldens listed for the user.
 
 ## State
-- EG: wave 1's 148 files, two fixes, QUESTIONS 193, the brief's parent rule softened. Goldens approved and written: `npm run check` passes (1,189 tests).
-- QUESTIONS: 1–193, the next is 194.
+- EH: wave 2's 140 files (one written in verification), three fixes, QUESTIONS 194. `validate-content` and tsc pass; Vitest fails only on the goldens awaiting approval.
+- QUESTIONS: 1–194, the next is 195.
 
 ## Things the next session must know
-- After EH: EI (the mirror, synonyms, `contentPending` removed, goldens). `descending_branch_of_lateral_circumflex_femoral_artery` stays held until QUESTIONS 190 is answered; EI can't drop `contentPending` for the arteries without its file or a decision.
+- `descending_branch_of_lateral_circumflex_femoral_artery` (unsuffixed) stays held until QUESTIONS 190 is answered.
 - Run `bash scripts/setup-blender.sh` first.
