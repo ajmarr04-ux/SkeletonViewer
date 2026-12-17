@@ -58,6 +58,7 @@ Each item's `seed` comes from `npm run vessel-seeds` (the method: the header of 
   - Use `continuesAs` where standard anatomy says one vessel *becomes* another under a new name (often at a landmark: the subclavian artery becomes the axillary at the first rib), and for **veins that unite to form another** (each brachiocephalic vein → `continuesAs: superior_vena_cava`).
   - A **division into named branches** is branching, not continuation: the common iliac artery's two terminal branches each have `branchOf: common_iliac_artery_left`, and the common iliac has no `continuesAs`.
   - Never `continuesAs` the vessel it branches from or is a tributary of; never a loop.
+  - **Links another batch already wrote** (found in the pilot, EF). Before you write a `branchOf` or `tributaryOf`, check whether another file already names your vessel as its continuation: `grep -rl "continuesAs: <your id>" content/arteries content/veins`. If one does, that is your vessel's link: write no `branchOf` / `tributaryOf` for it (the femoral artery is the external iliac's continuation; the superior anorectal artery the inferior mesenteric's). Likewise, if your vessel continues as one already written, write its `continuesAs` to match (the thoracic aorta → `abdominal_aorta`; the splenic vein → `hepatic_portal_vein`, as the superior mesenteric vein does; the femoral vein → `external_iliac_vein_left`).
 - **`supplies` / `drains`:** structures with IDs, never vessels and never body region keys. What the vessel itself supplies or drains, including through its small branches or tributaries that have no ID of their own. **Leave out a territory reached only through a branch or tributary that has its own ID** (the app collects the whole tree for "Show territory" / "Show drainage area"). So a trunk may have `supplies: []` (the aortic arch: everything it supplies goes through named branches).
   - Look IDs up by name: `grep -i '"name": "gluteus' content/ids.json content/soft-ids.json content/organ-ids.json`. Bones are in `content/ids.json`, muscles, ligaments and cartilage in `content/soft-ids.json`, organs, glands and membranes in `content/organ-ids.json`, the heart's chambers in `content/vessel-ids.json`.
   - Name the most specific structure that has an ID: a lobe of the lung (`superior_lobe_lung_left`) rather than `lung_left`; a muscle part's parent muscle is fine when the vessel supplies the whole muscle.
@@ -65,6 +66,7 @@ Each item's `seed` comes from `npm run vessel-seeds` (the method: the header of 
   - About one to six targets. A brief entry can have one or two, or none.
 - **Sides:** a `_left` vessel names only `_left` or midline targets, never `_right`. A midline vessel may name both sides when it really supplies both.
 - No target twice; never the vessel itself.
+- **Divisions and trunks** the source names as vessels of their own (the anterior and posterior divisions of the internal iliac artery): write them as the TA term (`Truncus anterior …`) and say so in the text; no question needed.
 - **`latin`:** TA2 or TA98 form ("Arteria glutea superior", "Vena basilica", "Ramus profundus arteriae …"). If you aren't sure of the exact Latin, write `null` (unquoted) and add a line to your questions file.
 - **`clinicalNote`:** one short sentence of real clinical relevance, or `null`. Most brief entries get `null`. Never invent a sign or a statistic.
 
@@ -74,6 +76,7 @@ Each item's `seed` comes from `npm run vessel-seeds` (the method: the header of 
 - Name the territory in the text even when `supplies` / `drains` can't list it (the skin of the forearm, the brain).
 - British spelling (oesophagus, haemorrhage, anaesthesia), as the examples do.
 - No hedging ("may", "possibly") about standard anatomy. If a fact isn't standard, leave it out and ask.
+- **Common variants:** write the standard textbook origin or ending (the inferior mesenteric vein into the splenic vein; the medial circumflex femoral artery from the deep femoral artery) and don't hedge in the text. Add a question only if the seed and the standard disagree.
 - A vessel the source names oddly (a "branch" that is really a group of branches, a segment name such as "M2 segment"): describe it as standard anatomy does and say in your questions file what was odd.
 
 ## Rules

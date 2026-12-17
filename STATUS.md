@@ -223,16 +223,16 @@ Every relationship is a typed edge, compiled at build time from the authoring fi
 | `drains_lymph_from` | drains lymph from (lymph drained by) | no | authored | 356 | lymph_node → region 131; lymph_node → lymph_node 103; lymph_node → organ 62; lymph_node → organ_part 17; lymph_node → gland 12; lymph_node → duct 11; lymph_node → ? 6; lymph_node → muscle 6; lymph_node → lymphoid_organ 5; lymph_node → membrane 3 | `content/lymph/` front matter 356 |
 | `lymph_adjacent_to` | lies against (lymphoid) | yes | derived | 589 | lymph_node ↔ muscle 176; bone ↔ lymph_node 99; lymph_node ↔ organ_part 63; lymph_node ↔ organ 53; lymph_node ↔ muscle_part 44; duct ↔ lymph_node 34; ligament ↔ lymph_node 25; lymph_node ↔ membrane 23; lymph_node ↔ lymph_node 19; cartilage ↔ lymph_node 14; disc ↔ lymph_node 9; lymph_node ↔ tooth 6; gland ↔ lymph_node 4; lymphoid_organ ↔ membrane 4; lymphoid_organ ↔ muscle 4; bone ↔ lymphoid_organ 2; lymphoid_organ ↔ muscle_part 2; lymphoid_organ ↔ organ 2; lymphoid_organ ↔ organ_part 2; gland ↔ lymphoid_organ 1; lymph_node ↔ lymphoid_organ 1; lymph_node ↔ meniscus 1; lymphoid_organ ↔ lymphoid_organ 1 | rule `lymphAdjacentTo` (lymphatic) 589 |
 | `part_of_heart` | part of heart (has heart part) | no | authored | 20 | heart_part → heart 20 | `content/vessel-ids.json` 20 |
-| `branch_of` | branch of (has branch) | no | authored | 2 | artery → artery 2 | `content/arteries/` front matter 2 |
-| `tributary_of` | tributary of (has tributary) | no | authored | 1 | vein → vein 1 | `content/veins/` front matter 1 |
-| `continues_as` | continues as (continuation of) | no | authored | 1 | vein → vein 1 | `content/veins/` front matter 1 |
+| `branch_of` | branch of (has branch) | no | authored | 28 | artery → artery 28 | `content/arteries/` front matter 28 |
+| `tributary_of` | tributary of (has tributary) | no | authored | 12 | vein → vein 12 | `content/veins/` front matter 12 |
+| `continues_as` | continues as (continuation of) | no | authored | 8 | vein → vein 6; artery → artery 2 | `content/veins/` front matter 6; `content/arteries/` front matter 2 |
 | `arises_from` | arises from (gives rise to) | no | authored | 0 | none | none |
 | `opens_into` | opens into (receives blood from) | no | authored | 0 | none | none |
-| `supplies` | supplies (supplied by) | no | authored | 7 | artery → muscle 4; artery → organ 2; artery → lymphoid_organ 1 | `content/arteries/` front matter 7 |
-| `drains_blood_from` | drains (drained by) | no | authored | 2 | vein → gland 1; vein → organ 1 | `content/veins/` front matter 2 |
+| `supplies` | supplies (supplied by) | no | authored | 26 | artery → muscle 12; artery → organ 6; artery → organ_part 6; artery → bone 1; artery → lymphoid_organ 1 | `content/arteries/` front matter 26 |
+| `drains_blood_from` | drains (drained by) | no | authored | 15 | vein → muscle 7; vein → organ 4; vein → organ_part 3; vein → gland 1 | `content/veins/` front matter 15 |
 | `heart_adjacent_to` | lies against (heart) | yes | derived | 140 | heart_part ↔ heart_part 42; artery ↔ heart_part 32; heart_part ↔ vein 28; heart_part ↔ organ_part 12; heart_part ↔ lymphoid_organ 6; heart_part ↔ membrane 6; heart_part ↔ lymph_node 5; duct ↔ heart_part 4; heart_part ↔ muscle 4; heart_part ↔ organ 1 | rule `heartAdjacentTo` (cardiovascular) 140 |
 | `located_in` | located in (contains) | no | authored | 4,104 | muscle → region 1,096; artery → region 703; ligament → region 478; vein → region 438; bone → region 339; lymph_node → region 308; muscle_part → region 303; tooth → region 72; organ → region 64; disc → region 60; duct → region 55; organ_part → region 49; cartilage → region 44; heart_part → region 34; meniscus → region 22; gland → region 17; lymphoid_organ → region 10; membrane → region 9; heart → region 3 | `assets/build/located-in.json` 4,104 |
-| **32 types** | | | | **23,799** | | |
+| **32 types** | | | | **23,875** | | |
 <!-- /generated:edge-types -->
 
 Notes:
