@@ -1566,7 +1566,7 @@
   "deep_plantar_artery_right": {"regions":["ankle_foot_right"],"shares":{"ankle_foot_right":1},"home":"lower_limb_right","by":"centreline"},
   "descending_branch_of_lateral_circumflex_femoral_artery": {"regions":["thigh_right"],"shares":{"pelvis":0.139,"hip_gluteal_right":0.139,"thigh_right":0.917,"knee_right":0.056},"home":"lower_limb_right","by":"centreline"},
   "descending_branch_of_lateral_circumflex_femoral_artery_left": {"regions":["thigh_left"],"shares":{"pelvis":0.139,"hip_gluteal_left":0.139,"thigh_left":0.917,"knee_left":0.056},"home":"lower_limb_left","by":"centreline"},
-  "descending_branch_of_lateral_circumflex_femoral_artery_right": {"regions":[],"home":null,"inherited":"neighbours","from":[]},
+  "descending_branch_of_lateral_circumflex_femoral_artery_right": {"regions":["pelvis","hip_gluteal_right"],"home":null,"inherited":"neighbours","from":["lateral_circumflex_femoral_artery_right"]},
   "descending_branch_of_left_colic_artery": {"regions":["abdominal_cavity_lower"],"shares":{"abdominal_wall":1,"posterior_abdominal_wall":1,"abdominal_cavity_lower":0.87,"pelvis":0.087},"home":"abdomen","by":"centreline"},
   "descending_palatine_artery_left": {"regions":["cranium","face","oral_cavity"],"shares":{"cranium":0.333,"face":1,"orbit":0.111,"oral_cavity":0.222},"home":"head","by":"centreline"},
   "descending_palatine_artery_right": {"regions":["cranium","face","oral_cavity"],"shares":{"cranium":0.333,"face":1,"orbit":0.111,"oral_cavity":0.222},"home":"head","by":"centreline"},

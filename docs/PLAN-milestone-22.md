@@ -55,7 +55,7 @@ The cardiovascular system made usable: relationships, content, panels, tree, sea
 | EDA | design | Fix the adjacency measurement (QUESTIONS 188 (a)): the 4 mm distance checked on every hit, every pair measured both ways; re-measure the organs, lymphatic and heart files; the sanity checks re-read | none | QUESTIONS 188, `scripts/lib/adjacency.ts` | a test that fails on the old code (a vertex inside the padded box but beyond 4 mm); `npm run adjacency` rewritten; every changed golden entry (organs, lymph, heart: tiers, panels, regions) listed and approved by the user | Done (2026-12-16); goldens approved and written |
 | EE | design | Link seeds (`scripts/vessels/seed-links.ts` → `assets/build/vessel-link-seeds.json`) from `vessel-parents.json` and the centrelines; the writer brief and item lists in `docs/batches/`; the heart's 21 entries written in the main session | none | §6, `assets/mapping/vessel-parents.json` | seeds reported (each a suggestion, never copied blindly); brief and items committed; heart entries validate | Done (2026-12-16); goldens approved and written |
 | EF | routine | Vessel pilot batch (one region, full and brief entries), checked in full, brief fixed, tokens recorded | 1 content-writer | EE's brief | pilot validates; brief amended | Done (2026-12-17); goldens approved and written |
-| EG–EI | routine | Vessel waves (≤ 3 batches each, about 8 batches in all: left and midline, 111 full and 226 brief), then the mirror, synonyms, `contentPending` removed, goldens listed for the user's approval | ≤ 3 content-writers per wave | EF's brief | `validate-content` passes; every left and midline vessel written; goldens approved and written | EG done (2026-12-17): A–C written, goldens approved and written; EH done (2026-12-17): D–F written, goldens approved and written; EI not started |
+| EG–EI | routine | Vessel waves (≤ 3 batches each, about 8 batches in all: left and midline, 111 full and 226 brief), then the mirror, synonyms, `contentPending` removed, goldens listed for the user's approval | ≤ 3 content-writers per wave | EF's brief | `validate-content` passes; every left and midline vessel written; goldens approved and written | EG done (2026-12-17): A–C written, goldens approved and written; EH done (2026-12-17): D–F written, goldens approved and written; EI done (2026-12-18): right side, synonyms, veins' `contentPending` removed, goldens written (standing approval); the arteries' `contentPending` waits for QUESTIONS 190 |
 | EJ | design | Panels, tree, search and the six presets for the cardiovascular kinds | none | §6, §11 M22 | panel and tree tests; presets in `tests/layers.test.ts`; goldens listed and approved | Not started |
 | QH-1 | routine | Quick hide: Shift+click to hide, the hide undo/redo stack (Ctrl+Z / Ctrl+Shift+Z, 50 steps), its toast and announcements | none | `SPEC-quick-hide.md` | unit and e2e tests; no golden changes; existing gestures unchanged | Not started |
 | QH-2 | routine | Quick hide: the structure menu (right-click, 500 ms long press, Shift+F10) | none | `SPEC-quick-hide.md` | e2e on mouse, touch and keyboard; axe-core on the menu | Not started |
@@ -87,6 +87,23 @@ The cardiovascular system made usable: relationships, content, panels, tree, sea
 7. **Key choice:** `{` / `}` walk the branching tree. `[` / `]` keep jumping layers (M13 BQ).
 
 ## Session notes
+
+### EI notes
+- **The right side:** `npm run content:mirror` wrote 255 right-side files. 19 were written by hand in the main session:
+  - 12 twins whose anatomy differs, listed as each layer's `handWrittenTwins`:
+    - arteries: the common carotid and subclavian (from the brachiocephalic trunk), the renal (longer, behind the vena cava), the pulmonary (longer, three lobar arteries), and the superior and inferior lobar arteries of the lung;
+    - veins: the brachiocephalic (short, vertical), the common iliac, the renal (short, no tributaries), the superior and inferior pulmonary veins (Latin *dextra*; the superior also drains the middle lobe), and the anterior vein of the lung.
+  - 7 right-lung vessels with no left twin: the middle lobar artery and its lateral and medial segmental arteries, and the apical, posterior, lateral and medial veins.
+  - All 274 right files now exist. No mirrored right file names the left side or the lingula.
+  - The left internal jugular's clinical note no longer says "the right" (it would have mirrored wrongly).
+- **Synonyms** (`content/synonyms.json`, 25 IDs): the aorta's segments (aortic root, arch of the aorta, descending aorta), the venae cavae (SVC, IVC, vena cava), the jugular veins (IJV, EJV), the carotids (CCA, ICA, ECA), the saphenous veins (long, short, lesser), the portal vein. Also the common other names: innominate artery and vein, main pulmonary artery, LAD (no side word: the validator refuses "left anterior descending"), peroneal artery and veins, profunda femoris and brachii, celiac trunk.
+- **`contentPending`:** removed from the veins (every vein written). The arteries keep it: the held midline ID (QUESTIONS 190) still has no file, and `validate-content` warns about that one alone.
+- **Goldens (written under the standing approval):**
+  - `tiers`: 285 entries (188 arteries, 95 veins, the heart, `left_atrium`);
+  - `panels`: 274 (every right-side vessel);
+  - `regions`: 5. The no-mesh `descending_branch_of_lateral_circumflex_femoral_artery_right` now inherits `pelvis` and `hip_gluteal_right` from its mirrored parent. That puts it in the members of those two regions and of `lower_limb_right` and `pelvis_perineum`. QUESTIONS 190 (a) would give it the real right curve instead.
+  - `urls`, `search` and `tree` unchanged. No other system's entry changes.
+  - `located-in.json` and `REPORT-regions.md` rewritten, the STATUS edge table regenerated. `npm run check` passes (1,189 tests).
 
 ### EH notes
 - **Wave 2, batches D, E, F** (140 items: D 49 thoracic and great arteries, 37 full; E 38 left upper limb, 3 full; F 53 left lower limb, 4 full): three `content-writer`s at once, **D 80,631 tokens** (10 tool uses, about 4 minutes), **E 76,727** (8, about 2 minutes), **F 73,993** (10, about 2 minutes). F skipped `descending_branch_of_lateral_circumflex_femoral_artery_left`, reading the dispatch's held unsuffixed ID as this one (the dispatch's wording, not the writer's fault); written in verification. All 337 left and midline vessel files are now on disk except the held midline ID (QUESTIONS 190): 336.
