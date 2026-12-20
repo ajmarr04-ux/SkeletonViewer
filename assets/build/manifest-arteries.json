@@ -4997,7 +4997,7 @@
     }
    }
   },
-  "descending_branch_of_lateral_circumflex_femoral_artery": {
+  "descending_branch_of_lateral_circumflex_femoral_artery_right": {
    "lods": {
     "high": {
      "tris": 524,
@@ -21909,7 +21909,7 @@
    "tris": 332,
    "verts": 168
   },
-  "descending_branch_of_lateral_circumflex_femoral_artery": {
+  "descending_branch_of_lateral_circumflex_femoral_artery_right": {
    "sourceTris": 524,
    "rejectedFaces": 0,
    "mergedVerts": 16,
@@ -45876,7 +45876,7 @@
     "tris": 704,
     "verts": 360
    },
-   "descending_branch_of_lateral_circumflex_femoral_artery": {
+   "descending_branch_of_lateral_circumflex_femoral_artery_right": {
     "sourceTris": 200,
     "rejectedFaces": 0,
     "mergedVerts": 12,

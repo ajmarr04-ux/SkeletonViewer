@@ -30,7 +30,8 @@ rules). The rules (spec §4.2, HANDOVER §6):
   part of the vessel's own name (PREFIX_IS_NAME: the left and right colic, coronary, gastric and
   gastro-omental vessels, which are distinct vessels, not twins); "of left/right lung|kidney",
   written "of lung|kidney" in the name. A suffix wins over a prefix. The centroid must agree
-  (or lie within 5 mm of the midline on the named side).
+  (or lie within 5 mm of the midline on the named side). A curve with no suffix that lies
+  clearly off the midline is sided by its centroid when UNSUFFIXED_SIDE names it (QUESTIONS 190).
 - **Rule B**: every curve with a real name (rule A: minus the garbled and male-genital ones),
   minus the fine sets matched as whole words (FINE). `content/vessels/keep.json` adds back.
 - **Defects** (DEFECTS, each with a QUESTIONS number): garbled names excluded; children filed
@@ -143,12 +144,16 @@ UNPAIRED = {
 }
 # Sided vessels the source draws on one side only: the other side is a no-mesh ID (spec §4.2).
 MISSING = {
-    "descending_branch_of_lateral_circumflex_femoral_artery_right": ("Descending branch of lateral circumflex femoral artery", "artery", "right",
-        "the source draws the left one only (QUESTIONS 172)"),
     "superior_lobar_artery_of_lung_left": ("Superior lobar artery of lung", "artery", "left",
         "the source has only a group, `Superior lobar artery of left lung.g`, holding the left upper lobe's segmental arteries, and no curve for the artery itself (QUESTIONS 173)"),
     "inferior_lobar_artery_of_lung_left": ("Inferior lobar artery of lung", "artery", "left",
         "the source has only a group, `Inferior lobar artery of left lung.g`, holding the left lower lobe's segmental arteries (QUESTIONS 173)"),
+}
+
+# Curves with no suffix that lie clearly off the midline: the side from the centroid
+# (QUESTIONS 190, the user's answer (a): the source's right twin has no `.r`).
+UNSUFFIXED_SIDE = {
+    "Descending branch of lateral circumflex femoral artery": ("right", "no `.r` in the source; its centroid mirrors the `.l` curve's (x -116 mm) and its centreline lies 92 % in the right thigh (QUESTIONS 190)"),
 }
 
 # Children the source files under the opposite side's vessel (QUESTIONS 170): sides come
@@ -198,7 +203,7 @@ ORGAN_WORDS = [
 
 NOTES = {
     "classes": "Class by the spike's name rules (scripts/blender/rebuild_curves.py CLASS_RULES): `vein|vena|venous|sinus` is a vein, then `arter|aort|trunk|arch|anastomosis|branch` an artery, else other. The 3 'other' curves are garbled names (excluded); the heart's meshes are placed by their source group (`Heart.g`), not by name. Pulmonary arteries are arteries and pulmonary veins veins: the layer is the vessel type, not the blood's oxygen (spec §3).",
-    "sides": "Three ways (spec §4.2): the `.l`/`.r` suffix; a `Left`/`Right` prefix, dropped from the name, unless it is part of the vessel's own name (`prefixIsName`); 'of left/right lung|kidney', written 'of lung|kidney'. A suffix wins over a prefix. A named side must agree with the centroid, or the centroid lie within 5 mm of the midline on that side. Every other ID is `midline`, including the heart's parts (the left atrium is a part of one midline heart). The source's parent is never used for a side (`crossed` in vessel-parents.json).",
+    "sides": "Three ways (spec §4.2): the `.l`/`.r` suffix; a `Left`/`Right` prefix, dropped from the name, unless it is part of the vessel's own name (`prefixIsName`); 'of left/right lung|kidney', written 'of lung|kidney'. A suffix wins over a prefix; UNSUFFIXED_SIDE sides a curve with no suffix by its centroid (QUESTIONS 190). A named side must agree with the centroid, or the centroid lie within 5 mm of the midline on that side. Every other ID is `midline`, including the heart's parts (the left atrium is a part of one midline heart). The source's parent is never used for a side (`crossed` in vessel-parents.json).",
     "ruleB": "Rule A (every curve with a real name: minus the 4 garbled and the 10 male-genital ones, as the organs did) minus the fine sets matched as whole words (`fine`: kept as a list for a later 'fine vessels' option). `content/vessels/keep.json` adds a curve back, with a reason; it adds none by default (spec §4.2). HANDOVER §6 counted 41 fine curves and 114,320 triangles; no reading of its words reproduces both, and whole words give 37 and 104,716 (QUESTIONS 175).",
     "brackets": "Three bracketed source names, `(Deep branch of transverse cervical artery)`, `(Superficial branch of transverse cervical artery)` and `(Ulnar recurrent artery)`, lose the brackets. The lymph nodes' brackets mean inconstant; whether these do is not certain, so no badge (QUESTIONS 178). Bracketed qualifiers (M1-M3 segment, abdominal or thoracic part) stay in the name.",
     "major": "Major (spec §6.2: a full entry rather than a brief one): every vessel that arises from or opens into the heart; every vessel the source parents five or more vessel objects to (on either side); every vessel whose name names an organ it supplies or drains; plus content/vessels/major.json. `major` lists the reasons per ID.",
@@ -231,6 +236,8 @@ def name_and_side(name: str) -> tuple[str, str, str | None]:
     m = SUFFIX.search(base)
     if m:
         base, side, how = base[: m.start()], "left" if m.group(1) == "l" else "right", "suffix"
+    elif base in UNSUFFIXED_SIDE:
+        side, how = UNSUFFIXED_SIDE[base][0], "centroid"
     base = SPELLING.get(base, base)
     if base.startswith("(") and base.endswith(")"):
         base = base[1:-1]

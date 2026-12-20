@@ -61,7 +61,8 @@ describe("the index's wire format", () => {
     expect(leftFirst).toBe(430 + 31 + 55 + 274); // the two wrist collateral ligaments list their right side first; 31 organ pairs (M16 CQ); 55 lymphatic pairs (M20 DS); 274 vessel right sides (M21 EA: 267 pairs and 7 twinless lung vessels, which `indexOf` also counts)
     // 8 organ right sides aren't mirrors of their left (the right lung's lobes and bronchi differ from the left's), so they keep a row (M16 CQ).
     // M21 EA: 10 vessel right sides keep a row too: the 7 twinless lung vessels, and 3 whose mesh flag differs from the left's (the source lacks one side: QUESTIONS 172–173).
-    expect(p.entries.filter((r) => typeof r !== "number")).toHaveLength(SOFT.length - leftFirst + 8 + 10);
+    // M22 EI: 9, since QUESTIONS 190 gave the right descending branch of the lateral circumflex femoral artery its mesh.
+    expect(p.entries.filter((r) => typeof r !== "number")).toHaveLength(SOFT.length - leftFirst + 8 + 9);
     expect(p.nodes.filter((r) => typeof r === "number")).toHaveLength(165);
   });
   it("keeps a right side that isn't a mirror, and refuses a parent its muscle doesn't list", () => {

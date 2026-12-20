@@ -1053,15 +1053,20 @@
     "right": "radial_veins_right"
    }
   },
-  "descending_branch_of_lateral_circumflex_femoral_artery": {
+  "descending_branch_of_lateral_circumflex_femoral_artery_right": {
    "sourceParent": "Lateral circumflex femoral artery.r",
-   "parent": "lateral_circumflex_femoral_artery_right"
+   "parent": "lateral_circumflex_femoral_artery_right",
+   "sides": {
+    "left": "lateral_circumflex_femoral_artery_left",
+    "right": "lateral_circumflex_femoral_artery_right"
+   }
   },
   "descending_branch_of_lateral_circumflex_femoral_artery_left": {
    "sourceParent": "Lateral circumflex femoral artery.l",
    "parent": "lateral_circumflex_femoral_artery_left",
    "sides": {
-    "left": "lateral_circumflex_femoral_artery_left"
+    "left": "lateral_circumflex_femoral_artery_left",
+    "right": "lateral_circumflex_femoral_artery_right"
    }
   },
   "descending_branch_of_left_colic_artery": {

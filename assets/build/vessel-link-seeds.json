@@ -7,7 +7,7 @@
   "contactShare": 0.15
  },
  "summary": {
-  "vessels": 337,
+  "vessels": 336,
   "noCentreline": [
    "inferior_lobar_artery_of_lung_left",
    "pulmonary_trunk",
@@ -17,15 +17,15 @@
    "cavernous_sinus_left"
   ],
   "parent": {
-   "high": 252,
+   "high": 251,
    "medium": 38,
    "low": 21,
    "none": 26
   },
-  "withContinuation": 159,
+  "withContinuation": 158,
   "withChamber": 15,
   "withNamed": 83,
-  "withContact": 309,
+  "withContact": 308,
   "withNoTerritory": 19
  },
  "seeds": {
@@ -4116,59 +4116,6 @@
     {
      "id": "long_plantar_ligament_left",
      "share": 0.43
-    }
-   ]
-  },
-  "descending_branch_of_lateral_circumflex_femoral_artery": {
-   "kind": "artery",
-   "side": "midline",
-   "major": false,
-   "parent": {
-    "suggest": "lateral_circumflex_femoral_artery_right",
-    "confidence": "high",
-    "source": "lateral_circumflex_femoral_artery_right",
-    "why": "the source parent, and an end touches it"
-   },
-   "touches": [
-    {
-     "id": "patellar_anastomosis_right",
-     "at": "end",
-     "mm": 0
-    },
-    {
-     "id": "lateral_circumflex_femoral_artery_right",
-     "at": "end",
-     "mm": 3.7
-    },
-    {
-     "id": "deep_femoral_artery_right",
-     "at": "side",
-     "mm": 5.1
-    },
-    {
-     "id": "medial_circumflex_femoral_artery_right",
-     "at": "end",
-     "mm": 5.5
-    }
-   ],
-   "children": [
-    "medial_circumflex_femoral_artery_right",
-    "patellar_anastomosis_right"
-   ],
-   "continuation": [
-    "patellar_anastomosis_right",
-    "medial_circumflex_femoral_artery_right"
-   ],
-   "chambers": [],
-   "named": [],
-   "contact": [
-    {
-     "id": "vastus_intermedius_right",
-     "share": 0.49
-    },
-    {
-     "id": "vastus_lateralis_right",
-     "share": 0.4
     }
    ]
   },

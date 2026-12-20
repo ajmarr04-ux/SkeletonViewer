@@ -1,10 +1,7 @@
-# Handoff: written 2026-12-18 at the end of M22 EI
+# Handoff: written 2026-12-20 at the end of M22 EI (QUESTIONS 190 done)
 
 ## Waiting on the user
-1. **QUESTIONS 190** (the right-thigh artery the source left unsuffixed, mapped as midline). Answer (a) to remap it as `descending_branch_of_lateral_circumflex_femoral_artery_right` in `generate_vessel_ids.py`, which drops the midline ID, or (b) to keep it as midline. The arteries keep `contentPending` until it's answered: it's the only artery without a file.
-   - Under (a), the right ID gets its mesh, the model node is renamed (`npm run build-models -- --layer arteries` or a node rename), and its mirrored file stands.
-   - The goldens that change are cardiovascular only, so the standing approval covers them.
-2. With defaults: QUESTIONS 194, 193, 192, 191, 189, 187, 186, 180.
+- With defaults, QUESTIONS 194, 193, 192, 191, 189, 187, 186, 180 (190 was answered (a) and done on 2026-12-20).
 
 **Standing approval (2026-12-18):** golden changes confined to cardiovascular IDs and caused by cardiovascular content or descriptors may be written without asking, until the end of the cardiovascular work (the exact wording is in the plan's "Nothing else changes"). Count and list them in the session notes, and stop for the user if any other system's entry changes.
 
@@ -13,7 +10,7 @@
 Done when: panel and tree tests pass; the presets are in `tests/layers.test.ts`; goldens are listed (cardiovascular-only changes may be written under the standing approval).
 
 ## State
-- EI: the right side (255 mirrored, 19 by hand, `handWrittenTwins` on both vessel layers), 25 synonyms, the veins' `contentPending` removed. Goldens written: tiers 285, panels 274, regions 5. `npm run check` passes.
+- EI: the right side (255 mirrored, 19 by hand, `handWrittenTwins` on both vessel layers), 25 synonyms, `contentPending` removed from both vessel layers. QUESTIONS 190 is done: the unsuffixed thigh artery is now `descending_branch_of_lateral_circumflex_femoral_artery_right` (631 IDs). Every vessel is written, and `npm run check` passes.
 - QUESTIONS: 1–194, the next is 195.
 
 ## Things the next session must know

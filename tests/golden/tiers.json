@@ -365,7 +365,6 @@
 "depressor_labii_inferioris_right": {"t1":["mandible"],"t2":["mandible"],"ant":[]},
 "depressor_septi_nasi_left": {"t1":["maxilla_left"],"t2":["maxilla_left"],"ant":[]},
 "depressor_septi_nasi_right": {"t1":["maxilla_right"],"t2":["maxilla_right"],"ant":[]},
-"descending_branch_of_lateral_circumflex_femoral_artery": {"t1":[],"t2":[]},
 "descending_branch_of_lateral_circumflex_femoral_artery_left": {"t1":["lateral_circumflex_femoral_artery_left"],"t2":["lateral_circumflex_femoral_artery_left","vastus_intermedius_left","vastus_lateralis_left"]},
 "descending_branch_of_lateral_circumflex_femoral_artery_right": {"t1":["lateral_circumflex_femoral_artery_right"],"t2":["lateral_circumflex_femoral_artery_right","vastus_intermedius_right","vastus_lateralis_right"]},
 "descending_branch_of_left_colic_artery": {"t1":["left_colic_artery"],"t2":["left_colic_artery","descending_colon"]},

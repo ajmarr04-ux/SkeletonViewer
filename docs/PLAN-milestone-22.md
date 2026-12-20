@@ -55,7 +55,7 @@ The cardiovascular system made usable: relationships, content, panels, tree, sea
 | EDA | design | Fix the adjacency measurement (QUESTIONS 188 (a)): the 4 mm distance checked on every hit, every pair measured both ways; re-measure the organs, lymphatic and heart files; the sanity checks re-read | none | QUESTIONS 188, `scripts/lib/adjacency.ts` | a test that fails on the old code (a vertex inside the padded box but beyond 4 mm); `npm run adjacency` rewritten; every changed golden entry (organs, lymph, heart: tiers, panels, regions) listed and approved by the user | Done (2026-12-16); goldens approved and written |
 | EE | design | Link seeds (`scripts/vessels/seed-links.ts` → `assets/build/vessel-link-seeds.json`) from `vessel-parents.json` and the centrelines; the writer brief and item lists in `docs/batches/`; the heart's 21 entries written in the main session | none | §6, `assets/mapping/vessel-parents.json` | seeds reported (each a suggestion, never copied blindly); brief and items committed; heart entries validate | Done (2026-12-16); goldens approved and written |
 | EF | routine | Vessel pilot batch (one region, full and brief entries), checked in full, brief fixed, tokens recorded | 1 content-writer | EE's brief | pilot validates; brief amended | Done (2026-12-17); goldens approved and written |
-| EG–EI | routine | Vessel waves (≤ 3 batches each, about 8 batches in all: left and midline, 111 full and 226 brief), then the mirror, synonyms, `contentPending` removed, goldens listed for the user's approval | ≤ 3 content-writers per wave | EF's brief | `validate-content` passes; every left and midline vessel written; goldens approved and written | EG done (2026-12-17): A–C written, goldens approved and written; EH done (2026-12-17): D–F written, goldens approved and written; EI done (2026-12-18): right side, synonyms, veins' `contentPending` removed, goldens written (standing approval); the arteries' `contentPending` waits for QUESTIONS 190 |
+| EG–EI | routine | Vessel waves (≤ 3 batches each, about 8 batches in all: left and midline, 111 full and 226 brief), then the mirror, synonyms, `contentPending` removed, goldens listed for the user's approval | ≤ 3 content-writers per wave | EF's brief | `validate-content` passes; every left and midline vessel written; goldens approved and written | EG done (2026-12-17): A–C written, goldens approved and written; EH done (2026-12-17): D–F written, goldens approved and written; EI done (2026-12-18): right side, synonyms, veins' `contentPending` removed, goldens written (standing approval); QUESTIONS 190 answered (a) on 2026-12-20, the arteries' `contentPending` removed: every vessel written |
 | EJ | design | Panels, tree, search and the six presets for the cardiovascular kinds | none | §6, §11 M22 | panel and tree tests; presets in `tests/layers.test.ts`; goldens listed and approved | Not started |
 | QH-1 | routine | Quick hide: Shift+click to hide, the hide undo/redo stack (Ctrl+Z / Ctrl+Shift+Z, 50 steps), its toast and announcements | none | `SPEC-quick-hide.md` | unit and e2e tests; no golden changes; existing gestures unchanged | Not started |
 | QH-2 | routine | Quick hide: the structure menu (right-click, 500 ms long press, Shift+F10) | none | `SPEC-quick-hide.md` | e2e on mouse, touch and keyboard; axe-core on the menu | Not started |
@@ -66,7 +66,7 @@ The cardiovascular system made usable: relationships, content, panels, tree, sea
 ## Exit criteria
 
 - [ ] Edge types, tier rules, the heart's adjacency.
-- [ ] Link seeds; content written (pilot, then waves); validation; synonyms (aorta, vena cava, jugular, carotid, saphenous, portal vein).
+- [x] Link seeds; content written (pilot, then waves); validation; synonyms (aorta, vena cava, jugular, carotid, saphenous, portal vein).
 - [ ] Panels, tree (arteries and veins grouped by region, then by trunk; the heart by chambers and valves), search, presets ("Heart", "Heart and great vessels", "Arteries of the upper limb (left/right)", and the same for the lower limb).
 - [ ] Thin-structure interaction (§8): picking tolerance, hover brightening, centreline labels, tree-walk keys.
 - [ ] Quick hide (`SPEC-quick-hide.md`): Shift+click, the structure menu, hide undo/redo, the hidden list; no golden changes.
@@ -104,6 +104,21 @@ The cardiovascular system made usable: relationships, content, panels, tree, sea
   - `regions`: 5. The no-mesh `descending_branch_of_lateral_circumflex_femoral_artery_right` now inherits `pelvis` and `hip_gluteal_right` from its mirrored parent. That puts it in the members of those two regions and of `lower_limb_right` and `pelvis_perineum`. QUESTIONS 190 (a) would give it the real right curve instead.
   - `urls`, `search` and `tree` unchanged. No other system's entry changes.
   - `located-in.json` and `REPORT-regions.md` rewritten, the STATUS edge table regenerated. `npm run check` passes (1,189 tests).
+
+- **QUESTIONS 190 answered (a), 2026-12-20:**
+  - `generate_vessel_ids.py` gains `UNSUFFIXED_SIDE`: a curve with no suffix lying clearly off the midline is sided by its centroid (this one sits at x −116 mm, the mirror of the `.l` curve). `npm run vessel-ids` now gives 631 IDs, 395 of them arteries; 625 have a mesh.
+  - The midline `descending_branch_of_lateral_circumflex_femoral_artery` is gone, and the right ID has its mesh.
+  - Its node is renamed in `arteries-lower_limb_right-{high,low}.glb`. Only the GLB's JSON chunk is rewritten; the binary chunk is untouched, so the geometry is identical. The manifest and the centrelines file are renamed to match, and `check-models` passes.
+  - By its centreline it now sits in `thigh_right` (`npm run regions`). Its content is the mirror of the left file. `vessel-seeds` was re-run.
+  - The arteries' `contentPending` is removed: `validate-content` finds 1,807 of 1,807 soft-tissue files with no warnings.
+  - Tests updated for the counts: `vessel-ids`, `idIndex` (9 right sides keep their own row), `graphTiers` (2,045 IDs).
+  - Goldens, under the standing approval:
+    - `tiers`: 1 entry (the right ID; the midline one dropped);
+    - `panels`: 2 entries;
+    - `regions`: 7 (the two IDs, and their membership in `thigh_right`, `lower_limb_right`, `pelvis`, `pelvis_perineum` and `hip_gluteal_right`);
+    - `tree`: 368 (the arteries' rows: the systemic group's size goes from 362 to 361, plus its order and the dropped ID's ancestors).
+    - `urls` and `search` unchanged. No other system changes.
+  - `npm run check` passes (1,189 tests).
 
 ### EH notes
 - **Wave 2, batches D, E, F** (140 items: D 49 thoracic and great arteries, 37 full; E 38 left upper limb, 3 full; F 53 left lower limb, 4 full): three `content-writer`s at once, **D 80,631 tokens** (10 tool uses, about 4 minutes), **E 76,727** (8, about 2 minutes), **F 73,993** (10, about 2 minutes). F skipped `descending_branch_of_lateral_circumflex_femoral_artery_left`, reading the dispatch's held unsuffixed ID as this one (the dispatch's wording, not the writer's fault); written in verification. All 337 left and midline vessel files are now on disk except the held midline ID (QUESTIONS 190): 336.
