@@ -459,9 +459,10 @@ export function setSystemMode(system: SystemId, mode: LayerMode): void {
 
 /**
  * A Layers panel preset (spec §6.1; from the registry since M11): its modes
- * (and depth); then, for a preset with a `group` (M17 CU), that group isolated
- * and framed once its layer shows; then, with a `region` (M18 DG), that region
- * focused and framed; then its `section`, locked to the region. Everything
+ * (and depth); then, with a `region` (M18 DG), that region focused and
+ * framed; then, for a preset with a `group` (M17 CU), that group isolated
+ * (inside the region, if any; framed once its layer shows when there is no
+ * region); then its `section`, locked to the region. Everything
  * changes in one task, so it is announced as one message. A preset with none
  * of these leaves the isolation, the region and the section as they are.
  */
@@ -471,12 +472,14 @@ export async function applyLayerPreset(preset: PresetId): Promise<void> {
   if (key !== undefined && !isGroupKey(key) && looksLikeTreeGroup(key)) await loadTreeOf(key);
   const cur = currentLayers();
   setLayerSetting({ layers: presetModes(preset), depth: p.depth === undefined ? cur.depth : (p.depth as MuscleDepth) });
+  // The region before the group: focusing a region clears an isolation, while a group isolated inside a region keeps it
+  // (M22 EJ: the limb arteries presets have both; Back then leaves the group, then the region).
+  if (p.region !== undefined && useViewer.getState().reg !== p.region) chooseRegion(p.region);
   if (key !== undefined && isGroupKey(key)) {
     dispatchIsolation({ type: "group", key });
     const layer = groupLayer(key);
     if (layer !== null && p.region === undefined) void frameWhenLayerShown(layer, key);
   }
-  if (p.region !== undefined && useViewer.getState().reg !== p.region) chooseRegion(p.region);
   if (p.section !== undefined) setSection({ mode: p.section.mode, at: p.section.at, flip: p.section.flip ?? false }, true);
 }
 

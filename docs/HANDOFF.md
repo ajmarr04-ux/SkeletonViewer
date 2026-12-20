@@ -1,16 +1,17 @@
-# Handoff: written 2026-12-20 at the end of M22 EI (QUESTIONS 190 done)
+# Handoff: written 2026-12-20 at the end of M22 EJ
 
 ## Waiting on the user
-- With defaults, QUESTIONS 194, 193, 192, 191, 189, 187, 186, 180 (190 was answered (a) and done on 2026-12-20).
+- With defaults, QUESTIONS 194, 193, 192, 191, 189, 187, 186, 180.
 
 **Standing approval (2026-12-18):** golden changes confined to cardiovascular IDs and caused by cardiovascular content or descriptors may be written without asking, until the end of the cardiovascular work (the exact wording is in the plan's "Nothing else changes"). Count and list them in the session notes, and stop for the user if any other system's entry changes.
 
 ## Next session
-**EJ** (design): panels, tree (arteries and veins grouped by region, then by trunk; the heart by chambers and valves), search and the six presets for the cardiovascular kinds (`SPEC-circulatory.md` §6, §11 M22). The heart's panels are still the placeholder's Summary.
-Done when: panel and tree tests pass; the presets are in `tests/layers.test.ts`; goldens are listed (cardiovascular-only changes may be written under the standing approval).
+**QH-1** (routine, Quick hide): Shift+click to hide, the hide undo/redo stack (Ctrl+Z / Ctrl+Shift+Z, 50 steps), its toast and announcements (`SPEC-quick-hide.md`). It is generic: it names no layer or kind, has its own commits, and changes no golden (if it would, stop and ask).
+Done when: unit and e2e tests pass; no golden changes; existing gestures are unchanged.
+After it: QH-2, QH-3, then EK (thin-structure interaction) and EL (wrap-up, `/m22/`).
 
 ## State
-- EI: the right side (255 mirrored, 19 by hand, `handWrittenTwins` on both vessel layers), 25 synonyms, `contentPending` removed from both vessel layers. QUESTIONS 190 is done: the unsuffixed thigh artery is now `descending_branch_of_lateral_circumflex_femoral_artery_right` (631 IDs). Every vessel is written, and `npm run check` passes.
+- EJ: the cardiovascular panels, search, trees (the heart by chambers and valves; the vessels by region, then trunk, using the new `byRegion` builder) and the six presets are done. Goldens written (panels 631, tree 1,441, all cardiovascular). `npm run check` passes.
 - QUESTIONS: 1–194, the next is 195.
 
 ## Things the next session must know

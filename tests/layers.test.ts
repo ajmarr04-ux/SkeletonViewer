@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { shadeOf, meshIdsOf, trimSoftIds, type RawSoftId } from "../src/layers/softIds";
 import { isRegionKey } from "../src/regions/index";
-import { DEFAULT_MODES, LAYER_IDS, LAZY_LAYERS, layersOfSystem, presetDescriptor, presetModes, presetOf, PRESETS, REGISTRY, SYSTEMS, systemMode } from "../src/systems/registry";
+import { DEFAULT_MODES, LAYER_IDS, LAZY_LAYERS, layersOfSystem, presetDescriptor, presetModes, presetOf, PRESETS, type PresetId, REGISTRY, SYSTEMS, systemMode } from "../src/systems/registry";
 import { formatCollapsed, parseCollapsed, toggleCollapsed } from "../src/ui/systemGroups";
 import { modelSizes } from "../scripts/lib/model-versions-plugin";
 import { fileStem } from "../scripts/lib/model-checks";
@@ -72,10 +72,28 @@ describe("M11: presets and system groups from the registry (plan decision 5)", (
       ["endocrine", "Endocrine", "the endocrine system isolated"],
       // M18 DG (plan decision 11).
       ["thorax-section", "Thorax in section", "organs on, bones and muscles ghosted, the thorax cut coronally"],
+      // The cardiovascular system's (M22 EJ, SPEC-circulatory.md §11 M22).
+      ["heart", "Heart", "the heart only"],
+      ["heart-great-vessels", "Heart and great vessels", "the heart, arteries and veins in the mediastinum"],
+      ["arteries-upper-limb-left", "Arteries of the upper limb (left)", "the arteries of the left upper limb isolated"],
+      ["arteries-upper-limb-right", "Arteries of the upper limb (right)", "the arteries of the right upper limb isolated"],
+      ["arteries-lower-limb-left", "Arteries of the lower limb (left)", "the arteries of the left lower limb isolated"],
+      ["arteries-lower-limb-right", "Arteries of the lower limb (right)", "the arteries of the right lower limb isolated"],
     ]);
     expect(presetModes("thorax-section")).toEqual({ bones: "ghost", cartilage: "off", ligaments: "off", muscles: "ghost", organs: "on", membranes: "off", lymph_nodes: "off", heart: "off", arteries: "off", veins: "off" });
     expect(presetDescriptor("thorax-section").region).toBe("thorax");
     expect(presetDescriptor("thorax-section").section).toEqual({ mode: "c", at: 0.5 });
+    // The heart alone; the heart and great vessels in the mediastinum; a limb's arteries isolated in its region (plan decision 5).
+    const off = Object.fromEntries(LAYER_IDS.map((l) => [l, "off"]));
+    expect(presetModes("heart")).toEqual({ ...off, heart: "on" });
+    expect(presetModes("heart-great-vessels")).toEqual({ ...off, heart: "on", arteries: "on", veins: "on" });
+    expect(presetDescriptor("heart-great-vessels").region).toBe("mediastinum");
+    for (const limb of ["upper", "lower"])
+      for (const side of ["left", "right"]) {
+        const p = presetDescriptor(`arteries-${limb}-limb-${side}` as PresetId);
+        expect(presetModes(p.id as PresetId)).toEqual({ ...off, arteries: "on" });
+        expect([p.group, p.region]).toEqual([`arteries.${limb}_limb_${side}`, `${limb}_limb_${side}`]);
+      }
     // Skeleton = the default; Full = every layer On and the depth back to all.
     expect(presetModes("skeleton")).toEqual(DEFAULT_MODES);
     expect(Object.entries(presetModes("full")).every(([l, m]) => m === (layersOfSystem("musculoskeletal").includes(l as never) ? "on" : "off"))).toBe(true);

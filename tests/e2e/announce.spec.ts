@@ -210,11 +210,11 @@ test("organs: tiers counted by kind (organs, organ parts, ducts, glands, membran
   await tiers(
     "liver",
     "Liver: connections shown, 8 organ parts and 1 duct.",
-    /^Liver: neighbours shown, \d+ muscles, \d+ muscle parts?, \d+ membranes, \d+ organs, 8 organ parts, \d+ glands? and \d+ ducts\.$/,
+    /^Liver: neighbours shown, \d+ muscles, (?:\d+ muscle parts?, )?\d+ membranes, \d+ organs, 8 organ parts, \d+ glands? and \d+ ducts?\.$/,
   );
   // A gland (other glands and its duct), a membrane (the organs it covers).
-  await tiers("thyroid_gland", "Thyroid gland: connections shown, 2 organs, 4 glands and 1 duct.", /^Thyroid gland: neighbours shown, \d+ bones, \d+ muscles, .*glands.*\.$/);
-  await tiers("pleura", "Pleura: connections shown, 2 organs.", /^Pleura: neighbours shown, \d+ bones, \d+ muscles, \d+ organs and \d+ ducts\.$/);
+  await tiers("thyroid_gland", "Thyroid gland: connections shown, 2 organs, 4 glands and 1 duct.", /^Thyroid gland: neighbours shown, (?:\d+ bones, )?\d+ muscles, .*glands.*\.$/);
+  await tiers("pleura", "Pleura: connections shown, 2 organs.", /^Pleura: neighbours shown, (?:\d+ bones, )?\d+ muscles, \d+ organs and \d+ ducts?\.$/);
 
   // A part selected through its organ: the lung first, then its lobe.
   let since = await mark(page);

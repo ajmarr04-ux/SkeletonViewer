@@ -1,9 +1,10 @@
 // The arteries layer (SPEC-circulatory.md §3): the arteries of collection 5 kept by rule B,
 // rebuilt from their curves at a setting per LOD and chunked by body region
 // (spec §4.4–4.5). Registered with its build in M21 EA (placeholder kind); the
-// tier rules since M22 ED; the panels, tree and search are EJ's.
+// tier rules since M22 ED; the panels, tree (body region, then trunk) and search since EJ.
 import { defineLayer } from "../../types";
-import { placeholderKind } from "../placeholder";
+import { cardiovascularChrome, ARTERY_SECTIONS } from "../panel";
+import { CARDIOVASCULAR_SEARCH } from "../search";
 import { ARTERY_TIERS } from "../tiers";
 
 const LABEL = "Arteries";
@@ -27,17 +28,29 @@ export const arteries = defineLayer({
   },
   contentChunk: "virtual:skeleton-soft-content-arteries",
   defaultSetting: "off",
-  // Circuit → artery: the ID table's `group`. Every row has one, so there's no `other` node.
+  // Body region → trunk → its branches (spec §6): a artery's home coarse region (the membership file), its trunk the
+  // highest artery up its branches' links in that region.
   tree: {
-    builder: "byField",
+    builder: "byRegion",
     root: { label: LABEL, name: "All arteries", order: 7 },
-    field: "group",
-    values: [
-      { value: "pulmonary", label: "Pulmonary arteries", name: "Pulmonary arteries" },
-      { value: "coronary", label: "Coronary arteries", name: "Coronary arteries" },
-      { value: "systemic", label: "Systemic arteries", name: "Systemic arteries" },
-    ],
+    membership: "assets/build/located-in.json",
+    volumes: "assets/build/region-volumes.json",
+    up: [{ field: "branchOf" }, { field: "continuesAs", inverse: true }],
+    regionName: (label) => `Arteries of the ${label.charAt(0).toLowerCase()}${label.slice(1)}`,
+    trunkName: (label) => `${label} and its branches`,
+    other: { key: "other", label: "Other", name: "Other arteries" },
   },
   // Labels: after the heart (labelPriority 14–15).
-  kinds: [{ ...placeholderKind("artery", "Artery", { one: "artery", many: "arteries" }, 16, LABEL), tiers: ARTERY_TIERS }],
+  kinds: [
+    {
+      id: "artery",
+      label: "Artery",
+      noun: { one: "artery", many: "arteries" },
+      labelPriority: 16,
+      searchFields: CARDIOVASCULAR_SEARCH,
+      panel: ARTERY_SECTIONS,
+      chrome: cardiovascularChrome("Artery", LABEL),
+      tiers: ARTERY_TIERS,
+    },
+  ],
 });

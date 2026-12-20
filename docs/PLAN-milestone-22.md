@@ -56,7 +56,7 @@ The cardiovascular system made usable: relationships, content, panels, tree, sea
 | EE | design | Link seeds (`scripts/vessels/seed-links.ts` → `assets/build/vessel-link-seeds.json`) from `vessel-parents.json` and the centrelines; the writer brief and item lists in `docs/batches/`; the heart's 21 entries written in the main session | none | §6, `assets/mapping/vessel-parents.json` | seeds reported (each a suggestion, never copied blindly); brief and items committed; heart entries validate | Done (2026-12-16); goldens approved and written |
 | EF | routine | Vessel pilot batch (one region, full and brief entries), checked in full, brief fixed, tokens recorded | 1 content-writer | EE's brief | pilot validates; brief amended | Done (2026-12-17); goldens approved and written |
 | EG–EI | routine | Vessel waves (≤ 3 batches each, about 8 batches in all: left and midline, 111 full and 226 brief), then the mirror, synonyms, `contentPending` removed, goldens listed for the user's approval | ≤ 3 content-writers per wave | EF's brief | `validate-content` passes; every left and midline vessel written; goldens approved and written | EG done (2026-12-17): A–C written, goldens approved and written; EH done (2026-12-17): D–F written, goldens approved and written; EI done (2026-12-18): right side, synonyms, veins' `contentPending` removed, goldens written (standing approval); QUESTIONS 190 answered (a) on 2026-12-20, the arteries' `contentPending` removed: every vessel written |
-| EJ | design | Panels, tree, search and the six presets for the cardiovascular kinds | none | §6, §11 M22 | panel and tree tests; presets in `tests/layers.test.ts`; goldens listed and approved | Not started |
+| EJ | design | Panels, tree, search and the six presets for the cardiovascular kinds | none | §6, §11 M22 | panel and tree tests; presets in `tests/layers.test.ts`; goldens listed and approved | Done (2026-12-20); goldens written (standing approval) |
 | QH-1 | routine | Quick hide: Shift+click to hide, the hide undo/redo stack (Ctrl+Z / Ctrl+Shift+Z, 50 steps), its toast and announcements | none | `SPEC-quick-hide.md` | unit and e2e tests; no golden changes; existing gestures unchanged | Not started |
 | QH-2 | routine | Quick hide: the structure menu (right-click, 500 ms long press, Shift+F10) | none | `SPEC-quick-hide.md` | e2e on mouse, touch and keyboard; axe-core on the menu | Not started |
 | QH-3 | routine | Quick hide: the hidden list, the optional compact `hz=` URL, docs (STATUS, CLAUDE.md) | none | `SPEC-quick-hide.md` | e2e; URL round trip; docs updated | Not started |
@@ -67,7 +67,7 @@ The cardiovascular system made usable: relationships, content, panels, tree, sea
 
 - [ ] Edge types, tier rules, the heart's adjacency.
 - [x] Link seeds; content written (pilot, then waves); validation; synonyms (aorta, vena cava, jugular, carotid, saphenous, portal vein).
-- [ ] Panels, tree (arteries and veins grouped by region, then by trunk; the heart by chambers and valves), search, presets ("Heart", "Heart and great vessels", "Arteries of the upper limb (left/right)", and the same for the lower limb).
+- [x] Panels, tree (arteries and veins grouped by region, then by trunk; the heart by chambers and valves), search, presets ("Heart", "Heart and great vessels", "Arteries of the upper limb (left/right)", and the same for the lower limb).
 - [ ] Thin-structure interaction (§8): picking tolerance, hover brightening, centreline labels, tree-walk keys.
 - [ ] Quick hide (`SPEC-quick-hide.md`): Shift+click, the structure menu, hide undo/redo, the hidden list; no golden changes.
 - [ ] Heart colour; colour-vision test.
@@ -87,6 +87,32 @@ The cardiovascular system made usable: relationships, content, panels, tree, sea
 7. **Key choice:** `{` / `}` walk the branching tree. `[` / `]` keep jumping layers (M13 BQ).
 
 ## Session notes
+
+### EJ notes
+- **Panels** (`src/systems/cardiovascular/panel.ts`, replacing `placeholder.ts`):
+  - The heart: Summary, Parts (from the ID table), Supplied by, Drained by, Lies against (by layer), Functions, Clinical note. It has no no-model note, since it is drawn as its parts.
+  - A heart part: Summary, Gives rise to, Receives blood from, Supplied by, Drained by, Lies against, Functions, Clinical note. Its type and valve go in the badge ("Part of the heart: valve leaflet, mitral valve"). The crumb "Heart" selects the heart. The three parts the source lacks have the no-model note.
+  - An artery: Arises from, Branch of, Continuation of, Continues as, Branches, Supplies. A vein: Opens into, Tributary of, Continuation of, Continues as, Tributaries, Drains. Functions is full entries only.
+  - A link the structure's own file writes says "Not written yet" until it is written. A reverse link is left out while empty.
+- **Search** (`search.ts`): name, common name, synonyms, Latin, for all four kinds.
+- **Trees:**
+  - The heart: the heart, then its parts under Chambers, Tricuspid, Pulmonary, Mitral and Aortic valve, and Papillary muscles. This uses `byField` extended with a list of fields (`["valve", "partType"]`, the first with a value wins) and `parts: "grouped"`.
+  - The arteries and veins: the new generic builder `byRegion` (`src/tree/byRegion.ts`, `ByRegionTreeSpec`). The regions are the home coarse regions in the membership file, in the volumes' order. A structure with no home takes the first home up its tree. Within a region, the vessels go under trunks. A trunk is the highest vessel up the written links in that region:
+    - arteries: `branchOf`, else the artery that `continuesAs` it;
+    - veins: `tributaryOf`, else `continuesAs`.
+  - A trunk with a tree in its region is a node ("Brachial artery (left) and its branches", key `arteries.upper_limb_left.brachial_artery_left`); a trunk alone is a leaf. Loops become trunks.
+  - The old circuit groups (`arteries.systemic` and the like) are gone from the tree. The ID table keeps `group`.
+- **Presets** (`system.ts`):
+  - "Heart": the heart On.
+  - "Heart and great vessels": the heart, arteries and veins On, with the mediastinum focused.
+  - The four limb presets: the arteries On, `arteries.<upper|lower>_limb_<side>` isolated, and that coarse region focused (plan decision 5).
+- **A preset with a region and a group** (the limb presets are the first) failed in the browser: focusing a region clears an isolation, so the group was lost. `applyLayerPreset` (`src/state/selection.ts`) now focuses the region first and then isolates the group inside it. Back leaves the group, then the region. The e2e is in `tests/e2e/vessels.spec.ts`.
+- **Stale e2e patterns** (not part of `npm run check`): `tests/e2e/announce.spec.ts` expected the liver's tier 2 to name muscle parts and the thyroid's and pleura's to name bones. These have been gone since EDA's adjacency re-measure (approved then). The patterns now allow them to be absent. Nothing in EJ changed them.
+- **Tests:** `tests/cardiovascularPanel.test.ts` covers the panels on the written content, both trees, the search fields, that the presets' groups exist, and the two builders on synthetic rows. `tests/layers.test.ts` and `tests/fixture.test.ts` list the presets.
+- **Goldens** (written under the standing approval; nothing outside the cardiovascular system changed):
+  - panels: 631 (artery 395, vein 215, heart part 20, heart 1);
+  - tree: 1,441 (the cardiovascular rows and ancestors: artery 790, vein 430, heart part 40, heart 3; their group nodes: arteries 75, veins 87, heart 15; `rows:order`, whose non-cardiovascular rows are unchanged);
+  - tiers, urls, search and regions: none.
 
 ### EI notes
 - **The right side:** `npm run content:mirror` wrote 255 right-side files. 19 were written by hand in the main session:

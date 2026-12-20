@@ -1,9 +1,10 @@
 // The veins layer (SPEC-circulatory.md §3): the veins of collection 5 kept by rule B,
 // rebuilt from their curves at a setting per LOD and chunked by body region
 // (spec §4.4–4.5). Registered with its build in M21 EA (placeholder kind); the
-// tier rules since M22 ED; the panels, tree and search are EJ's.
+// tier rules since M22 ED; the panels, tree (body region, then trunk) and search since EJ.
 import { defineLayer } from "../../types";
-import { placeholderKind } from "../placeholder";
+import { cardiovascularChrome, VEIN_SECTIONS } from "../panel";
+import { CARDIOVASCULAR_SEARCH } from "../search";
 import { VEIN_TIERS } from "../tiers";
 
 const LABEL = "Veins";
@@ -27,18 +28,29 @@ export const veins = defineLayer({
   },
   contentChunk: "virtual:skeleton-soft-content-veins",
   defaultSetting: "off",
-  // Circuit → vein: the ID table's `group`. Every row has one, so there's no `other` node.
+  // Body region → trunk → its tributaries (spec §6): a vein's home coarse region (the membership file), its trunk the
+  // highest vein up its tributaries' links in that region.
   tree: {
-    builder: "byField",
+    builder: "byRegion",
     root: { label: LABEL, name: "All veins", order: 8 },
-    field: "group",
-    values: [
-      { value: "pulmonary", label: "Pulmonary veins", name: "Pulmonary veins" },
-      { value: "cardiac", label: "Cardiac veins", name: "Cardiac veins" },
-      { value: "portal", label: "Portal veins", name: "Portal veins" },
-      { value: "systemic", label: "Systemic veins", name: "Systemic veins" },
-    ],
+    membership: "assets/build/located-in.json",
+    volumes: "assets/build/region-volumes.json",
+    up: [{ field: "tributaryOf" }, { field: "continuesAs" }],
+    regionName: (label) => `Veins of the ${label.charAt(0).toLowerCase()}${label.slice(1)}`,
+    trunkName: (label) => `${label} and its tributaries`,
+    other: { key: "other", label: "Other", name: "Other veins" },
   },
   // Labels: after the heart (labelPriority 14–15).
-  kinds: [{ ...placeholderKind("vein", "Vein", { one: "vein", many: "veins" }, 17, LABEL), tiers: VEIN_TIERS }],
+  kinds: [
+    {
+      id: "vein",
+      label: "Vein",
+      noun: { one: "vein", many: "veins" },
+      labelPriority: 17,
+      searchFields: CARDIOVASCULAR_SEARCH,
+      panel: VEIN_SECTIONS,
+      chrome: cardiovascularChrome("Vein", LABEL),
+      tiers: VEIN_TIERS,
+    },
+  ],
 });
