@@ -177,6 +177,24 @@ describe("tier engine", () => {
     expect(engine.evaluate("b4", "t2")).toEqual(["b1", "b2"]);
   });
 
+  it("filters by the meta of an edge shared with the structure (`same`, M22 ED: a heart leaflet's valve)", () => {
+    // g1's parts: g1x and g2x in group "a", g1y in "b"; g2 has no group.
+    const edges = [e("g1x", "part_of", "g1", { group: "a" }), e("g1y", "part_of", "g1", { group: "b" }), e("g2x", "part_of", "g1", { group: "a" }), e("g1x", "holds", "b2")];
+    const same = { filter: { same: { type: "part_of", meta: "group" } } } as const;
+    const { engine } = world(
+      {
+        gear_part: { t1: { steps: [{ follow: "part_of" }, same, { follow: "holds" }] } },
+        gear: { t1: { steps: [{ follow: "has part" }, same] } },
+      },
+      edges,
+    );
+    // The gear comes with its parts; only g1x's group is kept (the gear itself has none), then what g1x holds.
+    expect(engine.evaluate("g1x", "t1")).toEqual(["g2x", "b2"]);
+    expect(engine.evaluate("g1y", "t1")).toEqual([]);
+    // A structure with no such edge keeps nothing.
+    expect(engine.evaluate("g1", "t1")).toEqual([]);
+  });
+
   describe("transitive steps (M17 CU)", () => {
     // A tree with a cycle: b1 holds b2, b2 holds b3 and b4, b4 holds b1; b2 also holds g1 (a gear with parts g1x, g1y), and g1x holds b5.
     const TREE: Edge[] = [

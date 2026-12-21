@@ -86,8 +86,13 @@ export type TierStep =
     }
   /** Another tier of the same kind, evaluated in full. */
   | { tier: string }
-  /** Keep only what matches, of everything so far. */
-  | { filter: { kind?: readonly string[]; layer?: readonly string[] } };
+  /**
+   * Keep only what matches, of everything so far. `same` (M22 ED): only what
+   * has a `type` edge whose meta `meta` equals the structure's own (a heart
+   * leaflet's siblings in its valve); nothing matches when the structure has no
+   * such value.
+   */
+  | { filter: { kind?: readonly string[]; layer?: readonly string[]; same?: { type: string; meta: string } } };
 
 /** What a tier is called (M12 plan decision 12): in announcements, and on its button in the info panel. */
 export type TierWording = {

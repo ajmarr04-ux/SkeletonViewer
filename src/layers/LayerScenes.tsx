@@ -17,7 +17,7 @@ import { accentTint, createBoneMaterial, createGhostMaterial, tintFor } from "..
 import { useLayerBatches, usePatchBatch, type LayerBatches, type PatchBatch } from "../scene/layerRegistry";
 import { TINT_COLOURS, TINT_ROLES, type TintRole } from "../scene/tints";
 import { layerOfId } from "../state/selection";
-import { createOutline, disposeOutline, OUTLINE } from "../scene/outline";
+import { createMultiOutline, createOutline, disposeOutline, OUTLINE } from "../scene/outline";
 import { useViewer } from "../state/store";
 import { LAZY_LAYERS, layerColour, layerDescriptor, maxPartsOf, OVERLAYS, type LazyLayerId } from "../systems/registry";
 import { loadSoftContent, softContentOf } from "../content/softContentLoader";
@@ -326,9 +326,9 @@ function TissueLayerScene({
           selected: createOutline(solid, OUTLINE.selected.colour, OUTLINE.selected.widthPx, `outline-selected-${layer}`),
           hover: createOutline(solid, OUTLINE.hover.colour, OUTLINE.hover.widthPx, `outline-hover-${layer}`),
         };
-        const moreSelected = Array.from({ length: Math.max(0, maxPartsOf(layer) - 1) }, (_, i) =>
-          createOutline(solid, OUTLINE.selected.colour, OUTLINE.selected.widthPx, `outline-selected-${layer}-${i + 2}`),
-        );
+        const moreParts = maxPartsOf(layer) - 1;
+        const moreSelected =
+          moreParts > 0 ? createMultiOutline(solid, OUTLINE.selected.colour, OUTLINE.selected.widthPx, `outline-selected-${layer}-more`, moreParts) : null;
         const batches: LayerBatches = {
           lod,
           solid,
@@ -377,7 +377,7 @@ function TissueLayerScene({
       // The outlines share the solid batch's buffers: free them together.
       disposeOutline(shown.outlines.selected);
       disposeOutline(shown.outlines.hover);
-      shown.moreSelected.forEach(disposeOutline);
+      if (shown.moreSelected) disposeOutline(shown.moreSelected);
       disposeBatchedSkeleton(shown.solid);
       disposeBatchedSkeleton(shown.ghost);
       if (useLayerBatches.getState()[layer] === shown) useLayerBatches.setState({ [layer]: undefined });
@@ -390,9 +390,7 @@ function TissueLayerScene({
       <primitive object={shown.solid.mesh} />
       <primitive object={shown.outlines.selected.mesh} />
       <primitive object={shown.outlines.hover.mesh} />
-      {shown.moreSelected.map((o) => (
-        <primitive key={o.mesh.name} object={o.mesh} />
-      ))}
+      {shown.moreSelected && <primitive object={shown.moreSelected.mesh} />}
       <primitive object={shown.ghost.mesh} />
     </>
   );

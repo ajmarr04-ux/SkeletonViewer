@@ -182,9 +182,9 @@ describe("the real content's graph", () => {
   it("compiles with no errors, every registered type has edges, and symmetric ones are stored once as from < to", () => {
     expect(g.errors).toEqual([]);
     // The body regions' located_in isn't compiled from the content (M13: generated, shipped with the index).
-    // A system whose content is still to be written (every layer `contentPending`, M17 CW) has its authored types empty; its derived ones are computed already.
+    // A system whose content is still being written (a layer `contentPending`, M17 CW; since M22 EE any layer, the heart being written before the vessels) may have its authored types empty; its derived ones are computed already.
     const pending = new Set<string>(
-      SYSTEMS.filter((s) => layersOfSystem(s.id).every((l) => layerContent(l).contentPending))
+      SYSTEMS.filter((s) => layersOfSystem(s.id).some((l) => layerContent(l).contentPending))
         .flatMap((s): readonly EdgeTypeDescriptor[] => ("edgeTypes" in s ? s.edgeTypes : []))
         .filter((t) => !t.derived)
         .map((t) => t.id),

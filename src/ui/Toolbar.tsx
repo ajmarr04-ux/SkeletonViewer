@@ -3,7 +3,7 @@ import { PRESETS, type Preset } from "../camera/math";
 import { explodeMovers } from "../scene/Explode";
 import { isolationView } from "../scene/isolation";
 import { useGraphVersion } from "../content/appGraph";
-import { expandRegion, hasMesh, isMuscleKind, setColourMode, setGhostMode, showAllHidden, showRelated, tierBlockedReason } from "../state/selection";
+import { expandRegion, hasMesh, isMuscleKind, setColourMode, setGhostMode, showRelated, tierBlockedReason } from "../state/selection";
 import { GHOST_OPACITY, useViewer } from "../state/store";
 import { takeScreenshot } from "./capture";
 import { ExplodeSlider } from "./ExplodeSlider";
@@ -28,6 +28,7 @@ import {
 } from "./icons";
 import { LayersPanel } from "./LayersPanel";
 import { SectionPanel } from "./SectionPanel";
+import { HiddenList } from "./HiddenList";
 import { openRegionPicker } from "./RegionPickerHost";
 import { regionInfo } from "../regions/index";
 import { Popover } from "./Popover";
@@ -297,32 +298,32 @@ export function Toolbar() {
       <span className={inMore ? undefined : "tool-label"}>{inMore && regionName ? `Body region: ${regionName}` : "Body region"}</span>
     </button>
   );
-  // "N hidden · Show all" (spec §5.5, plan decision 13), while anything is hidden.
+  // "N hidden" (spec §5.5, plan decision 13), while anything is hidden: since Quick hide (SPEC-quick-hide §4) it
+  // opens the hidden list (Show all, and Show for each structure); in "More" on phones the list is inline.
   if (hiddenCount > 0) {
-    const chip = (inMore: boolean, close: () => void) => (
-      <button
-        type="button"
-        className={inMore ? "menu-item more-item" : "tool hidden-chip"}
-        data-testid="show-all-hidden"
-        aria-keyshortcuts="Shift+X"
-        aria-label={`${hiddenCount} hidden · Show all`}
-        title="Show every hidden structure again"
-        onClick={() => {
-          close();
-          showAllHidden();
-        }}
-      >
-        {inMore ? (
-          <span>{`${hiddenCount} hidden · Show all`}</span>
-        ) : (
-          <>
-            <span className="chip-count">{`${hiddenCount} hidden`}</span>
-            <span className="tool-label">· Show all</span>
-          </>
-        )}
-      </button>
-    );
-    tools.push({ key: "hidden", label: `${hiddenCount} hidden · Show all`, overflow: true, iconWidth: 24 + Math.ceil(measureLabel(`${hiddenCount} hidden`)), bar: chip(false, none), more: (c) => chip(true, c) });
+    const chipLabel = `${hiddenCount} hidden`;
+    tools.push({
+      key: "hidden",
+      label: chipLabel,
+      overflow: true,
+      iconWidth: 24 + Math.ceil(measureLabel(chipLabel)),
+      bar: (
+        <Popover
+          label={chipLabel}
+          icon={null}
+          kind="dialog"
+          button={{ className: "tool hidden-chip", testId: "hidden-chip", title: "The hidden structures: show them one by one, or all", content: <span className="chip-count">{chipLabel}</span> }}
+        >
+          {(close) => <HiddenList close={close} />}
+        </Popover>
+      ),
+      more: (c) => (
+        <div role="group" aria-label={chipLabel}>
+          <p className="more-heading">{chipLabel}</p>
+          <HiddenList close={c} />
+        </div>
+      ),
+    });
   }
   tools.push(
     { key: "bodyRegion", label: "Body region", overflow: true, bar: regionButton(false, none), more: (c) => regionButton(true, c) },

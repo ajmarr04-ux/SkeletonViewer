@@ -41,6 +41,7 @@ import { Sidebar } from "../ui/Sidebar";
 import { LabelProbe, Labels } from "../ui/Labels";
 import { Legend } from "../ui/Legend";
 import { Toast } from "../ui/Toast";
+import { StructureMenu } from "../ui/StructureMenu";
 import { ScreenshotService } from "./ScreenshotService";
 import { probeDevice, readStoredSetting } from "./webgl";
 import type { LayerFile } from "./debugLayers";
@@ -271,6 +272,7 @@ export function Viewer() {
       <RegionPickerHost />
       <Legend />
       <Toast />
+      <StructureMenu />
       <BudgetPrompt />
       <Tooltip />
       <Announcer />

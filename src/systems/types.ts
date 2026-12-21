@@ -254,7 +254,7 @@ export type PanelChrome = {
  * 10). Each spec names a generic builder in `src/tree/`; the per-layer facts
  * (labels, kind order, names) are data here.
  */
-export type TreeSpec = HierarchyTreeSpec | RegionCompartmentTreeSpec | ByJointTreeSpec | ByKindTreeSpec | ByFieldTreeSpec;
+export type TreeSpec = HierarchyTreeSpec | RegionCompartmentTreeSpec | ByJointTreeSpec | ByKindTreeSpec | ByFieldTreeSpec | ByRegionTreeSpec;
 
 /** A lazy layer's own sidebar root: its key is the layer's ID (group keys are `<layer>.<path>`). */
 export type TreeRootSpec = {
@@ -326,14 +326,43 @@ export type ByKindTreeSpec = {
 export type ByFieldTreeSpec = {
   builder: "byField";
   root: TreeRootSpec;
-  /** The ID table field (one value or a list of values). */
-  field: string;
+  /** The ID table field (one value or a list of values); with a list of fields, the first the row has a value for (M22 EJ: a heart part's `valve`, else its `partType`). */
+  field: string | readonly string[];
   /** Every value the field may have, in tree order, with its node's label and name ("Respiratory", "Respiratory system"). */
   values: readonly { value: string; label: string; name: string }[];
   /** Where a structure without a value goes; without it, such a structure is an error. */
   other?: { key: string; label: string; name: string };
   /** This root holds the group synonyms' own sets keyed `<layer>.sets.<name>` (M17 DA: the small intestine). */
   sets?: true;
+  /**
+   * `grouped` (M22 EJ): the parts are grouped by the field instead of the structures (the heart's parts by
+   * chamber and valve). Each structure with parts is listed first as a leaf without them, then the value nodes.
+   */
+  parts?: "grouped";
+};
+
+/**
+ * By body region, then by trunk (M22 EJ: the arteries and veins). Each structure goes under its home coarse region
+ * (the membership file's `home`; a structure with none takes the first home up its tree), and within the region under
+ * its trunk: the highest structure up its tree in the same region. A trunk with branches in the region is a node
+ * holding the trunk and its tree, depth first in table order; a trunk alone is a leaf. Group keys are
+ * `<layer>.<region>` and `<layer>.<region>.<trunk>`.
+ */
+export type ByRegionTreeSpec = {
+  builder: "byRegion";
+  root: TreeRootSpec;
+  /** The membership file (repo path): `structures[id].home`, a coarse region key. */
+  membership: string;
+  /** The region volumes file (repo path): its `coarse` list (key, name) gives the regions' order and labels. */
+  volumes: string;
+  /** The front-matter links one step up the tree, in order: a field naming the structure above, or (`inverse`) a field of the structure above naming this one. */
+  up: readonly { field: string; inverse?: true }[];
+  /** A region node's name from its label ("Arteries of the upper limb (left)"). */
+  regionName(label: string): string;
+  /** A trunk node's name from its trunk's label ("Subclavian artery (left) and its branches"). */
+  trunkName(label: string): string;
+  /** Where a structure with no home up its tree goes. */
+  other: { key: string; label: string; name: string };
 };
 
 /** A kind's subtype (a muscle part's `partType`). */
@@ -367,6 +396,18 @@ export type KindDescriptor = {
    * in this order.
    */
   labelPriority: number;
+  /**
+   * Thin structures (SPEC-circulatory §8.3, M22 EK): "centreline" anchors a label at the seen centreline sample
+   * nearest the middle of the seen run, not the box centre (a long vessel's centre can be off the vessel). Only for
+   * curve-built structures; without a centreline the usual anchor.
+   */
+  labelAnchor?: "centreline";
+  /**
+   * The Tab cursor's `{` / `}` (SPEC-circulatory §8.4, M22 EK): the step names (an edge type ID forward, or an inverse
+   * label backward) one step up the branching tree, in order of preference. Down is each step flipped, in the same
+   * order: `}` goes to the first structure found.
+   */
+  treeWalk?: { up: readonly string[] };
   /** The fields its search documents fill (M14 plan decision 4); the others stay empty. */
   searchFields: readonly SearchField[];
   /**

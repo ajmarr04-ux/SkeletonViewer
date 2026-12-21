@@ -51,11 +51,11 @@ const objectByName = new Map(objects.map((o) => [o.name, o]));
 const twinOf = (id: string) => id.replace(/_(left|right)$/, (_, s: string) => (s === "left" ? "_right" : "_left"));
 
 describe("the cardiovascular ID list (M21 DX)", () => {
-  it("has 632 IDs: the heart, 20 parts, 396 arteries and 215 veins; 625 with a mesh", () => {
-    expect(entries).toHaveLength(632);
+  it("has 631 IDs: the heart, 20 parts, 395 arteries and 215 veins; 625 with a mesh (M22 EI: QUESTIONS 190)", () => {
+    expect(entries).toHaveLength(631);
     const counts: Record<string, number> = {};
     for (const e of entries) counts[e.kind] = (counts[e.kind] ?? 0) + 1;
-    expect(counts).toEqual({ heart: 1, heart_part: 20, artery: 396, vein: 215 });
+    expect(counts).toEqual({ heart: 1, heart_part: 20, artery: 395, vein: 215 });
     expect(entries.filter((e) => e.meshAvailable)).toHaveLength(625);
     const layerOf = { heart: "heart", heart_part: "heart", artery: "arteries", vein: "veins" } as const;
     for (const e of entries) expect(e.layer, e.id).toBe(layerOf[e.kind]);
@@ -116,7 +116,6 @@ describe("the cardiovascular ID list (M21 DX)", () => {
   it("the no-mesh vessels are the sides the source lacks, each with a reason", () => {
     const noMesh = entries.filter((e) => !e.meshAvailable && (e.kind === "artery" || e.kind === "vein")).map((e) => e.id).sort();
     expect(noMesh).toEqual([
-      "descending_branch_of_lateral_circumflex_femoral_artery_right",
       "inferior_lobar_artery_of_lung_left",
       "superior_lobar_artery_of_lung_left",
     ]);
@@ -144,7 +143,7 @@ describe("the cardiovascular ID list (M21 DX)", () => {
       "heart:heart": 21,
       "arteries:coronary": 5,
       "arteries:pulmonary": 29,
-      "arteries:systemic": 362,
+      "arteries:systemic": 361,
       "veins:cardiac": 4,
       "veins:pulmonary": 20,
       "veins:systemic": 183,

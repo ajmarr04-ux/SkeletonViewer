@@ -81,6 +81,20 @@ dialog.attribution::backdrop { background: rgb(0 0 0 / 0.5); }
   border: 0; border-radius: 6px; background: transparent; color: #e8eaed; font: inherit; cursor: pointer;
 }
 .menu-item:hover, .menu-item:focus-visible { background: rgb(255 255 255 / 0.1); }
+/* The structure menu (SPEC-quick-hide §2): at the pointer, over everything but dialogs. */
+.structure-menu {
+  position: fixed; z-index: 30; min-width: 220px; max-width: min(320px, calc(100vw - 16px)); padding: 6px;
+  border-radius: 10px; background: #26292e; border: 1px solid #3c4043; box-shadow: 0 6px 20px rgb(0 0 0 / 0.4);
+  font-size: 14px;
+}
+.structure-menu-title {
+  padding: 6px 12px 8px; font-weight: 600; color: #e8eaed; border-bottom: 1px solid #3c4043; margin-bottom: 4px;
+  overflow-wrap: anywhere;
+}
+.structure-menu-item { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 36px; }
+.structure-menu-item:focus { background: rgb(255 255 255 / 0.1); outline: 2px solid #8ab4f8; outline-offset: -2px; }
+.structure-menu-item[aria-disabled="true"] { cursor: default; color: #bdc1c6; }
+.structure-menu-hint { color: #bdc1c6; font-size: 12px; white-space: nowrap; }
 .settings { padding: 4px 8px; font-size: 14px; }
 .settings fieldset { border: 0; margin: 0; padding: 0; }
 .settings legend { font-weight: 600; margin-bottom: 6px; }
@@ -382,6 +396,13 @@ dialog.manual-share form { margin-top: 12px; text-align: right; }
   background: #2f3540; border: 1px solid #8ab4f8; color: #e8eaed; font-size: 14px; pointer-events: none;
   animation: toast-in 0.15s ease-out;
 }
+/* A hide action's toast ("Hidden: Femur (left) · Undo", SPEC-quick-hide §3): its Undo button takes clicks. */
+.toast-undo { pointer-events: auto; display: flex; align-items: center; gap: 2px; padding: 4px 6px 4px 14px; }
+.toast-action {
+  min-height: 32px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent;
+  color: #8ab4f8; font: inherit; font-weight: 600; cursor: pointer;
+}
+.toast-action:hover, .toast-action:focus-visible { background: rgb(255 255 255 / 0.1); }
 @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 6px); } }
 @media (prefers-reduced-motion: reduce) {
   .toast { animation: none; }
@@ -458,3 +479,19 @@ dialog.region-picker::backdrop { background: rgb(0 0 0 / 0.5); }
 .budget-prompt p { margin: 0 0 8px; }
 .budget-prompt-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .debug .debug-budget { margin: 6px 0 0; }
+/* The hidden list (SPEC-quick-hide §4): Show all, then the hidden structures by layer, newest first. */
+.hidden-list { display: flex; flex-direction: column; gap: 4px; min-width: 240px; max-width: min(360px, calc(100vw - 32px)); max-height: min(60vh, 420px); overflow-y: auto; }
+.hidden-list-all { font-weight: 600; }
+.hidden-list-group ul { list-style: none; margin: 0; padding: 0; }
+.hidden-list-heading { margin: 6px 8px 2px; font-size: 12px; font-weight: 600; color: #bdc1c6; text-transform: none; }
+.hidden-list-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 4px 2px 8px; border-radius: 6px; }
+.hidden-list-row:hover { background: rgb(255 255 255 / 0.06); }
+.hidden-list-name { overflow-wrap: anywhere; }
+.hidden-list-show {
+  flex: none; min-height: 32px; min-width: 44px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent;
+  color: #8ab4f8; font: inherit; font-weight: 600; cursor: pointer;
+}
+.hidden-list-show:hover, .hidden-list-show:focus-visible { background: rgb(255 255 255 / 0.1); }
+.hidden-list-show:focus-visible { outline: 2px solid #8ab4f8; outline-offset: 1px; }
+.hidden-list-empty { margin: 6px 8px; color: #bdc1c6; }
+.more-heading { margin: 6px 8px 2px; font-weight: 600; }

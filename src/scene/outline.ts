@@ -135,3 +135,101 @@ export function disposeOutline(o: Outline): void {
   o.mesh.geometry.dispose();
   o.mesh.material.dispose();
 }
+
+// M22 EL: a whole's other parts in one draw call. Selecting the heart outlined its 17 parts with one hull mesh each,
+// 27 draw calls with every layer On (the §10 worst case allows 19). The multi-outline draws one index range spanning
+// its targets over the same shared buffers; each vertex finds its part by `gl_VertexID` (an index value under
+// drawElements, and a BatchedMesh's vertices are contiguous per geometry) and takes that part's instance matrix from a
+// uniform array. A triangle of any other structure inside the range has every vertex outside the targets' vertex
+// ranges and is put beyond the far plane, so it is clipped. Nothing is copied and nothing moves (spec §12).
+
+const MULTI_VERTEX = /* glsl */ `
+#include <clipping_planes_pars_vertex>
+uniform vec2 uPixel;
+uniform float uWidth;
+uniform int uCount;
+uniform ivec2 uRange[MAX_TARGETS];   // vertexStart, vertexStart + vertexCount
+uniform mat4 uInstance[MAX_TARGETS];
+void main() {
+  int k = -1;
+  for ( int i = 0; i < MAX_TARGETS; i++ ) {
+    if ( i >= uCount ) break;
+    if ( gl_VertexID >= uRange[ i ].x && gl_VertexID < uRange[ i ].y ) { k = i; break; }
+  }
+  if ( k < 0 ) { gl_Position = vec4( 0.0, 0.0, 2.0, 1.0 ); return; }
+  mat4 inst = uInstance[ k ];
+  vec4 mv = modelViewMatrix * inst * vec4( position, 1.0 );
+  vec4 mvPosition = mv;
+  #include <clipping_planes_vertex>
+  vec4 clip = projectionMatrix * mv;
+  vec3 n = normalize( normalMatrix * mat3( inst ) * normal );
+  vec4 clip2 = projectionMatrix * ( mv + vec4( n * 0.001 * max( -mv.z, 1e-3 ), 0.0 ) );
+  vec2 dir = clip2.xy / clip2.w - clip.xy / clip.w;
+  float len = length( dir );
+  if ( len > 1e-9 ) clip.xy += ( dir / len ) * uWidth * uPixel * clip.w;
+  gl_Position = clip;
+}
+`;
+
+export type MultiOutline = Outline & {
+  /** The structures outlined now (empty: the mesh is hidden). `target` is the first, for the debug report. */
+  targets: string[];
+  max: number;
+};
+
+/** Up to `max` outlines over `skeleton`'s buffers in one draw call. Disposed with `disposeOutline`. */
+export function createMultiOutline(skeleton: BatchedSkeleton, colour: string, widthPx: number, name: string, max: number): MultiOutline {
+  const o = createOutline(skeleton, colour, widthPx, name);
+  const m = new ShaderMaterial({
+    name: "outline-multi",
+    defines: { MAX_TARGETS: Math.max(1, max) },
+    uniforms: {
+      ...o.mesh.material.uniforms,
+      uCount: { value: 0 },
+      uRange: { value: new Int32Array(Math.max(1, max) * 2) },
+      uInstance: { value: Array.from({ length: Math.max(1, max) }, () => new Matrix4()) },
+    },
+    vertexShader: MULTI_VERTEX,
+    fragmentShader: FRAGMENT,
+    side: BackSide,
+    depthTest: true,
+    depthWrite: true,
+  });
+  o.mesh.material.dispose();
+  o.mesh.material = clipWithSection(m, "outline");
+  return { ...o, targets: [], max: Math.max(1, max) };
+}
+
+/** Point a multi-outline at up to `max` structures of `skeleton` (the rest are ignored), or hide it with none. */
+export function setMultiOutlineTargets(o: MultiOutline, skeleton: BatchedSkeleton, ids: readonly string[]): void {
+  const u = o.mesh.material.uniforms;
+  const range = u.uRange!.value as Int32Array;
+  const inst = u.uInstance!.value as Matrix4[];
+  o.targets = [];
+  let first = Infinity;
+  let end = -Infinity;
+  for (const id of ids) {
+    if (o.targets.length === o.max) break;
+    const instanceId = skeleton.instanceOf.get(id);
+    if (instanceId === undefined) continue;
+    const r = skeleton.mesh.getGeometryRangeAt(skeleton.mesh.getGeometryIdAt(instanceId));
+    const k = o.targets.length;
+    range[2 * k] = r.vertexStart;
+    range[2 * k + 1] = r.vertexStart + r.vertexCount;
+    skeleton.mesh.getMatrixAt(instanceId, inst[k]!);
+    first = Math.min(first, r.start);
+    end = Math.max(end, r.start + r.count);
+    o.targets.push(id);
+  }
+  u.uCount!.value = o.targets.length;
+  o.target = o.targets[0] ?? null;
+  if (o.targets.length === 0) {
+    o.mesh.visible = false;
+    o.mesh.geometry.setDrawRange(0, 0);
+    return;
+  }
+  o.mesh.geometry.setDrawRange(first, end - first);
+  o.mesh.matrix.copy(skeleton.mesh.matrixWorld);
+  o.mesh.matrixWorld.copy(o.mesh.matrix);
+  o.mesh.visible = true;
+}

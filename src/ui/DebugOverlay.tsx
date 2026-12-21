@@ -70,6 +70,7 @@ export function DebugOverlay(p: Props) {
       data-outlines-selected={iso ? iso.outlinesSelected.join(",") : ""}
       data-focus-ids={iso ? iso.focusIds.join(",") : ""}
       data-outline-hover={iso?.outlineHover ?? ""}
+      data-hover-lift={iso?.hoverLift ?? ""}
       data-joint={iso ? iso.joint.join(",") : ""}
       data-layer-counts={iso ? Object.entries(iso.layers).map(([l, c]) => `${l}:${c.solid}/${c.ghost}`).join(",") : ""}
       data-hidden={iso ? iso.hidden : ""}

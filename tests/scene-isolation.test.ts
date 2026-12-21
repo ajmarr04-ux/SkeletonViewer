@@ -5,7 +5,7 @@ import { displayName } from "../src/content/names";
 import { batchSkeleton, instanceWorldBounds, type BonePart } from "../src/scene/batchSkeleton";
 import { FULL_VIEW, applyIsolationView, isPickable, isolationView, visibleCount } from "../src/scene/isolation";
 import { accentTint } from "../src/scene/material";
-import { createOutline, setOutlineTarget } from "../src/scene/outline";
+import { createMultiOutline, createOutline, setMultiOutlineTargets, setOutlineTarget } from "../src/scene/outline";
 
 const hasMesh = (id: string) => !["tooth_18", "tooth_28", "tooth_38", "tooth_48"].includes(id);
 
@@ -106,6 +106,33 @@ describe("outline", () => {
     expect(first.distanceTo(want)).toBeLessThan(1e-9);
     setOutlineTarget(o, solid, null);
     expect(o.mesh.visible).toBe(false);
+  });
+});
+
+describe("multi-outline (M22 EL)", () => {
+  it("draws several structures in one index range, each vertex finding its own instance matrix by vertex range", () => {
+    const solid = batchSkeleton(parts(), new MeshStandardMaterial());
+    const o = createMultiOutline(solid, "#fff", 2, "m", 2);
+    expect(o.mesh.geometry.index).toBe(solid.mesh.geometry.index);
+    expect(o.mesh.visible).toBe(false);
+    // Three asked for, two kept (max), in the order given.
+    setMultiOutlineTargets(o, solid, ["stapes_left", "femur_left", "femur_right"]);
+    expect(o.targets).toEqual(["stapes_left", "femur_left"]);
+    expect(o.target).toBe("stapes_left");
+    const u = o.mesh.material.uniforms;
+    expect(u.uCount!.value).toBe(2);
+    const r = (id: string) => solid.mesh.getGeometryRangeAt(solid.mesh.getGeometryIdAt(solid.instanceOf.get(id)!));
+    const [a, b] = [r("stapes_left"), r("femur_left")];
+    expect(Array.from((u.uRange!.value as Int32Array).slice(0, 4))).toEqual([a.vertexStart, a.vertexStart + a.vertexCount, b.vertexStart, b.vertexStart + b.vertexCount]);
+    const start = Math.min(a.start, b.start);
+    expect(o.mesh.geometry.drawRange).toEqual({ start, count: Math.max(a.start + a.count, b.start + b.count) - start });
+    const m = (u.uInstance!.value as Matrix4[])[0]!;
+    expect(m.equals(solid.mesh.getMatrixAt(solid.instanceOf.get("stapes_left")!, new Matrix4()))).toBe(true);
+    expect(o.mesh.visible).toBe(true);
+    // An unknown ID is skipped; none hides it.
+    setMultiOutlineTargets(o, solid, ["not_here"]);
+    expect(o.mesh.visible).toBe(false);
+    expect(o.targets).toEqual([]);
   });
 });
 

@@ -1,5 +1,6 @@
 // The generic adjacency lib (M17 CV, plan decision 6), on the fixture's widget
-// boxes (60 mm cubes): two boxes 3 mm apart are neighbours, 10 mm apart are not.
+// boxes (60 mm cubes): two boxes 3 mm apart are neighbours, 10 mm apart are not;
+// since M22 EDA every pair both ways and each hit's distance checked.
 import { describe, expect, it } from "vitest";
 import { applyAdjacencyOverrides, measureAdjacency, probePair, sampleIndices, type AdjacencyPair } from "../scripts/lib/adjacency";
 import type { WorldMesh } from "../scripts/lib/glb-points";
@@ -21,7 +22,25 @@ describe("measureAdjacency", () => {
     // The facing face's corners: 12 of a box's 24 vertices (each corner is listed once per face it bounds).
     expect(p!.share).toBeCloseTo(0.5, 6);
     expect(p!.min).toBeCloseTo(0.003, 6);
-    expect(Object.keys(p!.ways)).toEqual(["a"]);
+    // Every pair is measured both ways (M22 EDA).
+    expect(Object.keys(p!.ways).sort()).toEqual(["a", "b"]);
+  });
+
+  it("checks each hit's distance: a box inside a bigger box's bounds, 30 mm from its walls, is no neighbour (QUESTIONS 188)", () => {
+    // The 120 mm box's surface is 30 mm from every vertex of the 60 mm box at its centre; until M22 EDA every one counted, being inside the padded bounds.
+    const big = boxMesh([0, 0, 0]);
+    for (let i = 0; i < big.positions.length; i++) big.positions[i] = big.positions[i]! * 2;
+    expect(measureAdjacency(new Map([["a", boxMesh([0, 0, 0])], ["b", big]]), ["a"], opts)).toEqual([]);
+  });
+
+  it("measures a source against a target both ways: a big source passes from the small target's side", () => {
+    // A 600 mm box 3 mm beside a 60 mm one: of the big box's 24 vertices none is within 4 mm; of the small box's, half are.
+    const big = boxMesh([0, 0, 0]);
+    for (let i = 0; i < big.positions.length; i++) big.positions[i] = big.positions[i]! * 10 - (i % 3 === 0 ? 11 * HALF + 0.003 : 0);
+    const out = measureAdjacency(new Map([["big", big], ["small", boxMesh([0, 0, 0])]]), ["big"], opts);
+    expect(out).toHaveLength(1);
+    expect(out[0]!.ways.big?.share ?? 0).toBe(0);
+    expect(out[0]!.ways.small!.share).toBeCloseTo(0.5, 6);
   });
 
   it("doesn't make two boxes 10 mm apart neighbours", () => {

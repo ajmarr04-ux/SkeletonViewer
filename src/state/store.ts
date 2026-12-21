@@ -1,3 +1,4 @@
+import { EMPTY_HIDE_UNDO, type HideUndo } from "./hideUndo";
 import { create } from "zustand";
 import type { BenchResult, LayoutTimes } from "../scene/bench";
 import type { Lod, LodSetting } from "../scene/lod";
@@ -111,9 +112,27 @@ export type ViewerState = {
   /** The labels placed by the last layout (CSS px, client coordinates), drawn by `Labels.tsx` and the screenshot. */
   labelLayout: readonly PlacedLabel[];
   setLabelLayout: (layout: readonly PlacedLabel[]) => void;
-  /** A short message shown as a toast ("Link copied"), with a sequence number; also announced. */
-  toast: { text: string; seq: number } | null;
+  /**
+   * A short message shown as a toast ("Link copied"), with a sequence number; also announced. With `undo`
+   * (SPEC-quick-hide §3: "Hidden: Femur (left) · Undo") it has an Undo button, stays 5 s and is not announced
+   * (the hide action says its own message); a new toast replaces the old.
+   */
+  toast: { text: string; seq: number; undo?: true } | null;
   showToast: (text: string) => void;
+  showUndoToast: (text: string) => void;
+  /**
+   * The structure menu (SPEC-quick-hide §2), open on a structure (`id`, already resolved as a click would) or on
+   * empty space (`id` null), at a point in client px; `seq` reopens it at a new place. Not in the URL.
+   */
+  structureMenu: { id: string | null; x: number; y: number; seq: number } | null;
+  openStructureMenu: (id: string | null, x: number, y: number) => void;
+  closeStructureMenu: () => void;
+  /** The hidden list's row under the pointer or keyboard focus (SPEC-quick-hide §4): its structure gets the hover outline, though hidden. */
+  listHover: string | null;
+  setListHover: (id: string | null) => void;
+  /** The hide undo/redo stack (SPEC-quick-hide §3; `src/state/hideUndo.ts`): not in the URL. */
+  hideUndo: HideUndo;
+  setHideUndo: (u: HideUndo) => void;
   /** A message for the live region (spec §10), with a sequence number so a repeat is heard again. */
   announce: { text: string; seq: number } | null;
   say: (text: string) => void;
@@ -304,6 +323,14 @@ export const useViewer = create<ViewerState>()((set, get) => ({
   toast: null,
   showToast: (text) =>
     set((s) => ({ toast: { text, seq: (s.toast?.seq ?? 0) + 1 }, announce: { text, seq: (s.announce?.seq ?? 0) + 1 } })),
+  showUndoToast: (text) => set((s) => ({ toast: { text, seq: (s.toast?.seq ?? 0) + 1, undo: true } })),
+  structureMenu: null,
+  openStructureMenu: (id, x, y) => set((s) => ({ structureMenu: { id, x, y, seq: (s.structureMenu?.seq ?? 0) + 1 } })),
+  closeStructureMenu: () => set((s) => (s.structureMenu === null ? s : { structureMenu: null })),
+  listHover: null,
+  setListHover: (listHover) => set((s) => (s.listHover === listHover ? s : { listHover })),
+  hideUndo: EMPTY_HIDE_UNDO,
+  setHideUndo: (hideUndo) => set({ hideUndo }),
   hovered: null,
   announce: null,
   say: (text) => set((s) => ({ announce: { text, seq: (s.announce?.seq ?? 0) + 1 } })),

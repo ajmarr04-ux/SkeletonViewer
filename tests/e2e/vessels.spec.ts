@@ -64,3 +64,29 @@ test("arteries: the left upper limb fetches only its chunks and their bytes, the
   expect(all).toBe(ARTERIES.length);
   expect(errors).toEqual([]);
 });
+
+// M22 EJ (plan decision 5): a limb's arteries preset turns the arteries On, isolates the limb's tree group
+// (`arteries.<coarse region>`: every artery whose home is that region) and focuses the region; pressed while all hold.
+test("the arteries of the upper limb (left) preset: the limb's arteries isolated in its region", async ({ page }) => {
+  test.setTimeout(240_000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("./?lod=low&debug");
+  await expect(page.getByTestId("debug")).toHaveAttribute("data-complete", "true", { timeout: 60_000 });
+  await page.getByRole("button", { name: "Layers", exact: true }).click();
+  const preset = page.getByTestId("layers-preset-arteries-upper-limb-left");
+  await preset.click();
+  await expect(preset).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Escape");
+  await expect(page).toHaveURL(/grp=arteries\.upper_limb_left/);
+  await expect(page).toHaveURL(/reg=upper_limb_left/);
+  const row = page.getByTestId("layers-report").locator("[data-layer=arteries]");
+  await expect(row).toHaveAttribute("data-nodes", /\d+/, { timeout: 120_000 });
+  const group = ARTERIES.filter((id) => MEMBERSHIP.structures[id]!.home === REGION);
+  await expect.poll(() => page.evaluate((ids) => ids.filter((id) => window.__viewer!.solidNow(id)).length, ARTERIES), { timeout: 60_000 }).toBeGreaterThan(0);
+  const drawn = await page.evaluate((ids) => ids.filter((id) => window.__viewer!.solidNow(id)), ARTERIES);
+  expect(drawn).toContain("brachial_artery_left");
+  expect(drawn).not.toContain("subclavian_artery_left");
+  for (const id of drawn) expect(group, id).toContain(id);
+  expect(errors).toEqual([]);
+});

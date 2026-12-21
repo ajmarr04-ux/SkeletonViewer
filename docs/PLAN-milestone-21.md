@@ -54,7 +54,7 @@ The order follows the dependencies: the pipeline first (DW), so the vessel build
 - [x] Centreline membership (generic); the organs' duct changes approved; the shoulder re-measured and refitted only if needed (§5.3) (EB; the mediastinum refitted too, QUESTIONS 185).
 - [x] **User bench gate** (§10) and the budget decision (EC: every link at the display's rate; the desktop budget rises to 3.0 M).
 - [x] Main chunk ≤ 519.7 kB; no regression with the new layers Off; registry isolation allowlist empty (EC: 515.1 kB; bench and `perf-load` match M20; `files` is empty).
-- [x] **Hosted copy is live and linked below**: `/m21/`: https://ajmarr04-ux.github.io/SkeletonViewer/m21/ (deployed from `af6a0c5`, the #45 merge; the Deploy run succeeded on 2026-12-15).
+- [x] **Hosted copy is live and linked below**: `/m21/`: https://ajmarr04-ux.github.io/SkeletonViewer/m21/ (frozen at `a06759f`, the #46 merge, M21's last; the Deploy runs for #45 and #46 succeeded on 2026-12-15).
 
 ## Decisions made in this plan (say if any should change)
 

@@ -18,16 +18,22 @@ import {
 } from "three";
 import { ensureBoundsTrees, instanceWorldBounds, type BatchedSkeleton } from "../scene/batchSkeleton";
 import { patternOfAlpha, type Pattern } from "../scene/patterns";
-import { nearestPickable, PROXY_RADIUS_PX, pickWithProxies, tinyObjects, type Proxy, type RealHit } from "../scene/pick";
+import { nearestPickable, nearestTube, preferTube, PROXY_RADIUS_PX, pickWithProxies, tinyObjects, TUBE_HIT_PX, type Proxy, type RealHit, type ScreenSample } from "../scene/pick";
+import { centrelineIds, centrelineOf } from "../scene/centrelines";
 import ids from "../../content/ids.json";
 import { displayName } from "../content/names";
-import { clickObject, cycleSectionMode, drawnIds, expandRegion, flipSectionSide, stepSectionBy, focusRegion, goBack, leaveRegion, hasMesh, hideSelected, hideStructure, layerOfId, parentOf, selectObject, setSection, showAllHidden, showRelated } from "../state/selection";
+import { clickObject, cycleSectionMode, drawnIds, expandRegion, flipSectionSide, stepSectionBy, focusRegion, goBack, leaveRegion, hasMesh, hideSelected, hideStructure, layerOfId, parentOf, selectObject, setSection, shiftClickObject, showAllHidden, showRelated, stepHideUndo } from "../state/selection";
 import { isolationView, isPickableIn, shownIn, viewOf } from "../scene/isolation";
+import { resolveClick } from "../state/isolation";
+import { LONG_PRESS_MS, LONG_PRESS_PX } from "../state/structureMenu";
 import { memberSet, membersOf } from "../regions/index";
 import { useLayerBatches } from "../scene/layerRegistry";
 import { softEntries } from "../content/softRegistry";
 import { type Layer } from "../state/url";
-import { EAGER_LAYER, LAYER_IDS, LAZY_LAYERS, layerLabel, NESTED_LAYER } from "../systems/registry";
+import { EAGER_LAYER, LAYER_IDS, LAZY_LAYERS, layerLabel, NESTED_LAYER, treeWalkSteps, type KindId } from "../systems/registry";
+import { walkAnnouncement, walkTarget } from "../state/treeWalk";
+import { appGraph, structureLoaded } from "../content/appGraph";
+import { isKnownId, kindOfId } from "../content/index";
 import { focusLayerOf } from "../scene/labels";
 import { drawnModes } from "../scene/budget";
 
@@ -79,6 +85,7 @@ import {
   focusLayerFirst,
   layerJump,
   keyAction,
+  pressIntent,
   tabCursor,
   tapStep,
   zoomFactor,
@@ -166,6 +173,10 @@ export type ViewerDebugApi = {
   bone: (id: string) => { centre: Vec3; client: { x: number; y: number } } | null;
   /** Where a world point is on screen, in client pixels. */
   project: (p: Vec3) => { x: number; y: number };
+  /** A curve-built structure's centreline samples, per spline (M22 EK), or null before its layer's are loaded. */
+  centreline: (id: string) => Vec3[][] | null;
+  /** Where a structure's label is anchored now (its leader's end, client px; M22 EK), or null when it has none. */
+  labelAnchor: (id: string) => { x: number; y: number } | null;
   /** What a click (or a tap, with `touch`) at these client pixels would pick. */
   pick: (x: number, y: number, touch?: boolean) => string | null;
   command: (c: CameraCommand) => void;
@@ -307,7 +318,7 @@ export function CameraRig({ skeleton, debug, bench = null }: Props) {
     el.setAttribute("role", "img");
     el.setAttribute(
       "aria-label",
-      "3D skeleton. Click a bone to select it, Escape to go back. Arrow keys orbit, Shift and arrows pan, plus and minus zoom, H resets the view, F frames the selection, R and E show its related structures and its wider group, X hides it and Shift X shows everything hidden. Tab moves through the visible structures, left and right square brackets jump to the previous or next layer, and Enter selects one (a muscle, then its parts); X hides the one Tab is on; Escape then Tab leaves the view.",
+      "3D skeleton. Click a bone to select it, Escape to go back. Arrow keys orbit, Shift and arrows pan, plus and minus zoom, H resets the view, F frames the selection, R and E show its related structures and its wider group, X hides it, Shift and a click hides a structure without selecting it, Shift X shows everything hidden, Control Z undoes a hide (Control Shift Z redoes it), and a right click, a long press or Shift F10 opens a menu of actions for a structure. Tab moves through the visible structures, left and right square brackets jump to the previous or next layer, and Enter selects one (a muscle, then its parts); X hides the one Tab is on; Escape then Tab leaves the view.",
     );
     el.style.touchAction = "none";
 
@@ -512,6 +523,8 @@ export function CameraRig({ skeleton, debug, bench = null }: Props) {
     controls.addEventListener("controlstart", () => {
       armed.current = true;
       userMoving.current = true;
+      // An orbit closes the structure menu (SPEC-quick-hide §2).
+      useViewer.getState().closeStructureMenu();
     });
     controls.addEventListener("controlend", () => {
       userMoving.current = false;
@@ -595,6 +608,19 @@ export function CameraRig({ skeleton, debug, bench = null }: Props) {
           hideStructure(cur);
           break;
         }
+        case "hideUndo":
+          stepHideUndo(a.direction);
+          break;
+        case "menu": {
+          // Shift + F10 or the Menu key (SPEC-quick-hide §2): on the Tab cursor's structure, else the selection,
+          // at its centre on screen (the canvas's centre when it is out of view); with neither, the view's menu.
+          const id = cursorNow() ?? useViewer.getState().sel;
+          const r = el.getBoundingClientRect();
+          const at = id === null ? null : onScreen(id);
+          const p = at && at.inView ? at : { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+          useViewer.getState().openStructureMenu(id, p.x, p.y);
+          break;
+        }
         case "showAll":
           showAllHidden();
           break;
@@ -656,7 +682,7 @@ export function CameraRig({ skeleton, debug, bench = null }: Props) {
       return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height, inView };
     };
     const spokenName = (id: string) => displayName(id).replace(/ \((left|right)\)$/, ", $1");
-    const moveCursor = (id: string, list: string[], namingLayer = false) => {
+    const moveCursor = (id: string, list: string[], namingLayer = false, said?: (place: string) => string) => {
       const st = useViewer.getState();
       const at = onScreen(id);
       st.setKeyCursor({ id, x: at?.x ?? 0, y: at?.y ?? 0 });
@@ -666,7 +692,8 @@ export function CameraRig({ skeleton, debug, bench = null }: Props) {
       st.setHovered(cursorHover);
       const off = at && !at.inView ? " Off screen: press F to frame it." : "";
       const layer = namingLayer ? layerOfId(id) : null;
-      st.say(`${layer ? `${layerLabel(layer)}: ` : ""}${spokenName(id)}. ${list.indexOf(id) + 1} of ${list.length}.${off}`);
+      const place = `${list.indexOf(id) + 1} of ${list.length}.${off}`;
+      st.say(said ? said(place) : `${layer ? `${layerLabel(layer)}: ` : ""}${spokenName(id)}. ${place}`);
     };
     const onTabKey = (e: KeyboardEvent): boolean => {
       if (e.target !== el || e.ctrlKey || e.metaKey || e.altKey) return false;
@@ -678,6 +705,39 @@ export function CameraRig({ skeleton, debug, bench = null }: Props) {
         const next = layerJump(list, layerOfId, cursorNow(), e.key === "]" ? 1 : -1);
         if (next === null) useViewer.getState().say(list.length === 0 ? "Nothing to move to." : e.key === "]" ? "No next layer." : "No previous layer.");
         else moveCursor(next, list, true);
+        return true;
+      }
+      if (e.key === "{" || e.key === "}") {
+        // SPEC-circulatory §8.4 (M22 EK): one step up the branching tree, or to the first child, for a kind with a tree
+        // walk, announced with where it went: from the Tab cursor the cursor moves (among the structures shown); from
+        // the selection, with no cursor, the selection does.
+        e.preventDefault();
+        passThrough = false;
+        const st = useViewer.getState();
+        const from = cursorNow() ?? st.sel;
+        const dir = e.key === "{" ? "up" : "down";
+        const kind = from === null ? null : kindOfId(from);
+        const steps = kind === null ? null : treeWalkSteps(kind as KindId, dir);
+        if (from === null) st.say("Nothing to move from: press Tab first.");
+        else if (steps === null) st.say(`${spokenName(from)} has no branching tree.`);
+        else if (!structureLoaded(from)) st.say("Loading content…");
+        else {
+          const neighbours = (id: string, name: string) => appGraph().neighbours(id, name);
+          if (cursorNow() === null) {
+            // From the selection: the structure up or down is selected (the isolation follows; Back returns).
+            const r = walkTarget(from, steps, neighbours, (id) => isKnownId(id));
+            if (r.target !== null) {
+              selectObject(r.target);
+              st.say(walkAnnouncement(dir, r, spokenName, "Selected."));
+            } else st.say(walkAnnouncement(dir, r, spokenName, ""));
+          } else {
+            // From the Tab cursor: among the structures shown, as Tab walks.
+            const list = visibleIds();
+            const r = walkTarget(from, steps, neighbours, (id) => list.includes(id));
+            if (r.target !== null) moveCursor(r.target, list, false, (place) => walkAnnouncement(dir, r, spokenName, place));
+            else st.say(walkAnnouncement(dir, r, spokenName, ""));
+          }
+        }
         return true;
       }
       if (e.key === "Tab") {
@@ -882,16 +942,114 @@ export function CameraRig({ skeleton, debug, bench = null }: Props) {
         });
       }
       const hitPx = touch ? PROXY_RADIUS_PX.touch : PROXY_RADIUS_PX.mouse;
-      return pickWithProxies(real, proxies, { x: clientX, y: clientY }, hitPx, (id) => tinyIds.has(id));
+      const viaProxy = pickWithProxies(real, proxies, { x: clientX, y: clientY }, hitPx, (id) => tinyIds.has(id));
+      // A tiny structure hit or a hit proxy wins; then a tube within its tolerance (SPEC-circulatory §8.1), if
+      // nothing solid is nearer; then the surface.
+      if (viaProxy !== (real?.id ?? null) || (real && tinyIds.has(real.id))) return viaProxy;
+      return preferTube(real, tubeAt(clientX, clientY, touch, view, r, tanHalf));
+    };
+    /** The curve-built structure whose centreline passes nearest the pointer, within 8 px (mouse) or 20 px (touch). */
+    const tubeAt = (clientX: number, clientY: number, touch: boolean, view: ReturnType<typeof viewOf>, r: DOMRect, tanHalf: number) => {
+      const hitPx = touch ? TUBE_HIT_PX.touch : TUBE_HIT_PX.mouse;
+      const m = new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).elements;
+      const eye = camera.position;
+      const fwd = camera.getWorldDirection(new Vector3());
+      const depth = (x: number, y: number, z: number) => (x - eye.x) * fwd.x + (y - eye.y) * fwd.y + (z - eye.z) * fwd.z;
+      const toScreen = (x: number, y: number, z: number): ScreenSample => {
+        const w = m[3]! * x + m[7]! * y + m[11]! * z + m[15]!;
+        if (!(w > 0)) return null;
+        return {
+          x: r.left + (((m[0]! * x + m[4]! * y + m[8]! * z + m[12]!) / w + 1) / 2) * r.width,
+          y: r.top + ((1 - (m[1]! * x + m[5]! * y + m[9]! * z + m[13]!) / w) / 2) * r.height,
+          depth: depth(x, y, z),
+        };
+      };
+      const tubes: { id: string; splines: ScreenSample[][] }[] = [];
+      for (const id of centrelineIds()) {
+        const layer = layerOfId(id);
+        if (layer === null || !isPickableIn(view, layer, id)) continue;
+        const splines: ScreenSample[][] = [];
+        for (const sp of centrelineOf(id)!) {
+          // Cull a spline whose bounding sphere is off the pointer by more than the tolerance.
+          const [cx, cy, cz] = sp.centre;
+          const d = depth(cx, cy, cz);
+          if (d < -sp.radius) continue;
+          if (d > sp.radius) {
+            const c = toScreen(cx, cy, cz);
+            const radiusPx = (sp.radius / (d * tanHalf)) * (r.height / 2);
+            if (c && Math.hypot(c.x - clientX, c.y - clientY) > radiusPx + hitPx) continue;
+          }
+          const p = sp.points;
+          const samples: ScreenSample[] = [];
+          for (let i = 0; i < p.length; i += 3) samples.push(keptBySection([p[i]!, p[i + 1]!, p[i + 2]!]) ? toScreen(p[i]!, p[i + 1]!, p[i + 2]!) : null);
+          splines.push(samples);
+        }
+        if (splines.length > 0) tubes.push({ id, splines });
+      }
+      return nearestTube(tubes, { x: clientX, y: clientY }, hitPx);
     };
     pickRef.current = pick;
 
     let taps = INITIAL_TAP_STATE;
     let lastPointerType = "mouse";
+    // Shift held when the press began: a Shift + click hides instead of selecting (SPEC-quick-hide §1).
+    let shiftPress = false;
+    // A right click or Ctrl + click (§2): its own click-vs-drag state, so a right drag still pans and nothing selects.
+    let menuTaps = INITIAL_TAP_STATE;
+    /** The structure menu at a point: on what a click there would select (the menu's Select is that click), or on empty space. */
+    const openMenuAt = (x: number, y: number, touch: boolean) => {
+      const picked = pick(x, y, touch);
+      const st = useViewer.getState();
+      st.openStructureMenu(picked === null ? null : resolveClick(picked, st.sel, parentOf), x, y);
+    };
+    // The touch long press (§2): one finger held 500 ms within 10 px opens the menu, and undoes any orbit it began.
+    let longPress: { id: number; x: number; y: number; timer: number; start: CameraState } | null = null;
+    const endLongPress = () => {
+      if (longPress) window.clearTimeout(longPress.timer);
+      longPress = null;
+    };
+    const onLongPress = (type: PointerSample["type"], e: PointerEvent) => {
+      if (e.pointerType !== "touch") return;
+      if (type === "down") {
+        endLongPress();
+        if (touches.size > 1 || useViewer.getState().explode > 0) return;
+        const at = { id: e.pointerId, x: e.clientX, y: e.clientY, start: pose(false) };
+        const timer = window.setTimeout(() => {
+          if (!longPress || longPress.id !== at.id) return;
+          longPress = null;
+          // No orbit and no inertia left behind: the drag is cancelled and the view put back where the press began.
+          controls.cancel();
+          go(at.start, false);
+          dragging(false);
+          taps = INITIAL_TAP_STATE;
+          openMenuAt(at.x, at.y, true);
+        }, LONG_PRESS_MS);
+        longPress = { ...at, timer };
+        return;
+      }
+      if (!longPress || longPress.id !== e.pointerId) return;
+      if (type === "move" && Math.hypot(e.clientX - longPress.x, e.clientY - longPress.y) <= LONG_PRESS_PX && touches.size <= 1) return;
+      endLongPress();
+    };
     const onPointer = (type: PointerSample["type"]) => (e: PointerEvent) => {
-      // Only the primary button selects (a right or middle press pans).
-      if (type === "down" && e.pointerType === "mouse" && e.button !== 0) return;
-      if (type === "down") lastPointerType = e.pointerType;
+      onLongPress(type, e);
+      if (type !== "down") {
+        // A menu press ends as a click (≤ 5 px, ≤ 500 ms): the menu; anything more was a pan.
+        const m = tapStep(menuTaps, { type, id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp });
+        menuTaps = m.state;
+        if (m.tap && useViewer.getState().explode === 0) openMenuAt(m.tap.x, m.tap.y, false);
+      }
+      // Only the primary button selects (a right or middle press pans); with Shift it hides.
+      if (type === "down") {
+        const intent = pressIntent(e);
+        if (intent === "menu") {
+          menuTaps = tapStep(INITIAL_TAP_STATE, { type, id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp }).state;
+          return;
+        }
+        if (intent === null) return;
+        lastPointerType = e.pointerType;
+        shiftPress = intent === "hide";
+      }
       const r = tapStep(taps, { type, id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp });
       taps = r.state;
       // Picking is off while the bones are exploded (plan step 8).
@@ -899,11 +1057,14 @@ export function CameraRig({ skeleton, debug, bench = null }: Props) {
       if (r.tap && !exploded) {
         const id = pick(r.tap.x, r.tap.y, lastPointerType !== "mouse");
         useViewer.getState().markInput(e.timeStamp);
-        if (id) clickObject(id); // a muscle's part selects the muscle first (spec §5.1)
+        if (shiftPress) {
+          // Shift + click hides what a click would select; on empty space it does nothing.
+          if (id) shiftClickObject(id);
+        } else if (id) clickObject(id); // a muscle's part selects the muscle first (spec §5.1)
         else goBack(); // empty space (spec §6)
         useViewer.getState().markInput(null); // consumed by the highlight if anything changed
       }
-      if (r.doubleTap && !exploded) {
+      if (r.doubleTap && !exploded && !shiftPress) {
         const id = pick(r.doubleTap.x, r.doubleTap.y, lastPointerType !== "mouse");
         if (id) runCommand({ kind: "centre", id }); // empty space: nothing more happens
       }
@@ -959,6 +1120,11 @@ export function CameraRig({ skeleton, debug, bench = null }: Props) {
           return { centre, client: project(centre) };
         },
         project,
+        centreline: (id) => centrelineOf(id)?.map((sp) => Array.from({ length: sp.points.length / 3 }, (_, i): Vec3 => [sp.points[i * 3]!, sp.points[i * 3 + 1]!, sp.points[i * 3 + 2]!])) ?? null,
+        labelAnchor: (id) => {
+          const l = useViewer.getState().labelLayout.find((x) => x.id === id);
+          return l ? { x: l.ax, y: l.ay } : null;
+        },
         pick: (x, y, touch = false) => pick(x, y, touch),
         command: (c) => useViewer.getState().requestCamera(c),
         select: (id) => selectObject(id),

@@ -6,6 +6,7 @@ import type { LayerDescriptor, TreeSpec } from "../systems/types";
 import { byJoint } from "./byJoint";
 import { byField } from "./byField";
 import { byKind } from "./byKind";
+import { byRegion } from "./byRegion";
 import { leaves, type TreeInputs } from "./leaves";
 import { regionCompartment } from "./regionCompartment";
 import type { SoftSet, SoftTreeData, SoftTreeNode } from "./types";
@@ -28,6 +29,8 @@ export function buildSoftTrees(inp: TreeInputs, sets: readonly SoftSet[] = [], r
         return byKind(spec, layer.id, inp, l);
       case "byField":
         return byField(spec, layer.id, inp, l);
+      case "byRegion":
+        return byRegion(spec, layer.id, inp, l);
     }
   });
   // Each set joins the root of the layer its key names (`<layer>.sets.<name>`), if that layer's tree holds sets.

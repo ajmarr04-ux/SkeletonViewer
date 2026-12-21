@@ -262,7 +262,7 @@ test.describe("axe: M7 session U", () => {
     await expect(page.getByTestId("info-panel")).toHaveAttribute("data-id", "inguinal_ligament_left", { timeout: 120_000 });
     await axe(page, "ligament placeholder panel");
     await page.getByTestId("panel-hide").click();
-    await expect(page.getByTestId("show-all-hidden")).toBeVisible();
+    await expect(page.getByTestId("hidden-chip")).toBeVisible();
     await axe(page, "hidden chip");
     expect(errors).toEqual([]);
   });

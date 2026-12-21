@@ -161,9 +161,30 @@ export function layerLoadAnnouncement(layer: LazyLayerId, what: "loaded" | "fail
 // ---------------------------------------------------------------------------
 // Hide, antagonists
 
-/** "Biceps brachii, left, hidden. 3 hidden." */
-export const hiddenAnnouncement = (id: string, total: number): string => `${spokenName(id)}, hidden. ${total} hidden.`;
+/** "Hidden: Biceps brachii, left. 3 hidden." (SPEC-quick-hide §6) */
+export const hiddenAnnouncement = (id: string, total: number): string => `Hidden: ${spokenName(id)}. ${total} hidden.`;
+/** "Shown again: Femur, left. 2 hidden." (one structure from the hidden list) */
+export const shownAgainAnnouncement = (id: string, total: number): string => `Shown again: ${spokenName(id)}. ${total} hidden.`;
 export const ALL_SHOWN_ANNOUNCEMENT = "All hidden structures shown.";
+
+/** "3 structures": a hide step over several structures, which names none. */
+export const structuresCounted = (n: number): string => `${n} ${n === 1 ? "structure" : "structures"}`;
+
+/**
+ * An undo or redo of a hide step (SPEC-quick-hide §6): "Undo: Femur, left shown again.", "Redo: Femur, left
+ * hidden."; a step over several structures by its count ("Undo: 3 structures hidden again."). `hides` says what
+ * the step does when redone (true: it hides).
+ */
+export function hideUndoAnnouncement(direction: "undo" | "redo", subject: string | null, count: number, hides: boolean): string {
+  const what = subject !== null ? spokenName(subject) : structuresCounted(count);
+  if (direction === "redo") return `Redo: ${what} ${hides ? "hidden" : "shown again"}.`;
+  return `Undo: ${what} ${hides ? "shown again" : "hidden again"}.`;
+}
+/** The structure menu's "Show only this" (SPEC-quick-hide §6): "Showing only Femur, left." */
+export const showOnlyAnnouncement = (id: string): string => `Showing only ${spokenName(id)}.`;
+/** Ctrl+Z or Ctrl+Shift+Z with nothing to undo or redo. */
+export const NOTHING_TO_UNDO = "Nothing to undo.";
+export const NOTHING_TO_REDO = "Nothing to redo.";
 
 /** The antagonist set's tier rule. */
 const ANT = "ant";

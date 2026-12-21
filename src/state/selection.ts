@@ -12,12 +12,15 @@
 import { attachedBoneOf, attachedKey, groupLayer, isGroupKey } from "../content/groups";
 import { loadTreeOf } from "../content/softTreeLoader";
 import { loadSoftContent } from "../content/softContentLoader";
-import { ALL_SHOWN_ANNOUNCEMENT, hiddenAnnouncement } from "../content/announce";
+import { ALL_SHOWN_ANNOUNCEMENT, hiddenAnnouncement, hideUndoAnnouncement, NOTHING_TO_REDO, NOTHING_TO_UNDO, showOnlyAnnouncement, shownAgainAnnouncement, structuresCounted } from "../content/announce";
+import { displayName } from "../content/names";
 import { hideTargets, isSoftId, softEntry, softLayerOf } from "../content/softRegistry";
 import { hasMesh, isEagerId, isKnownId, layerOfId } from "../content/index";
 import { structureLoaded, tiers } from "../content/appGraph";
 import { isRegionKey } from "../regions/index";
 import { useLayerBatches } from "../scene/layerRegistry";
+import { withoutRow } from "./hiddenList";
+import { applyHideStep, hideStep, pushHideStep, redoHide, undoHide } from "./hideUndo";
 import { FULL_SKELETON, isolationStep, resolveClick, type HistoryStep, type Isolation, type IsolationAction, type ParentOf } from "./isolation";
 import { COLOUR_MODE_KEY, type ColourMode } from "../scene/regionColours";
 import { LAYERS_KEY, storedFlag, useViewer, type CameraCommand } from "./store";
@@ -279,11 +282,14 @@ export function hideSelected(): void {
  * Hide one structure (M10 plan decision 5: `X` on the Tab cursor). The
  * selection itself is hidden as `hideSelected` says; anything else is hidden
  * with the selection kept, as one new history entry too (Back un-hides it).
+ * Since Quick hide (SPEC-quick-hide §3) it is also one undo step, with the
+ * "Hidden: … · Undo" toast.
  */
 export function hideStructure(id: string): void {
   const st = useViewer.getState();
   if (!isDrawn(id)) return;
-  const hidden = new Set(st.hidden);
+  const before = st.hidden;
+  const hidden = new Set(before);
   for (const t of hideTargets(id)) hidden.add(t);
   const all = [...hidden];
   const selected = st.sel === id;
@@ -292,18 +298,100 @@ export function hideStructure(id: string): void {
   if (selected) st.setIsolation({ sel: null, tier: 0, grp: null });
   const url = selected ? urlWith({ sel: null, tier: 0, grp: null, hid: all.slice(0, HIDDEN_URL_CAP) }) : urlWith({ hid: all.slice(0, HIDDEN_URL_CAP) });
   window.history.pushState({ ...window.history.state, skvDepth: depthNow() + 1 }, "", url);
-  if (all.length > HIDDEN_URL_CAP) st.showToast(`Only the first ${HIDDEN_URL_CAP} hidden structures are kept in the link`);
+  recordHideStep(before, hidden, id);
+  const capped = all.length > HIDDEN_URL_CAP ? `. Only the first ${HIDDEN_URL_CAP} hidden structures are kept in the link` : "";
+  st.showUndoToast(`Hidden: ${displayName(id)}${capped}`);
   st.say(hiddenAnnouncement(id, all.length));
 }
 
-/** Show every hidden structure again (the toolbar chip): one `replace`, not a history step. */
+/**
+ * Shift + click (SPEC-quick-hide §1): hide what a plain click would select
+ * (`resolveClick`: a part's whole muscle or organ, or the part itself once its
+ * parent is selected), as `X` does.
+ */
+export const shiftClickObject = (id: string): void => hideStructure(resolveClick(id, useViewer.getState().sel, parentOf));
+
+/** Show every hidden structure again (the toolbar chip, Shift + X): one `replace`, not a history step; one undo step. */
 export function showAllHidden(): void {
   const st = useViewer.getState();
   if (st.hidden.size === 0) return;
+  const before = st.hidden;
   st.setHidden([]);
   window.history.replaceState(window.history.state, "", urlWith({ hid: [] }));
+  recordHideStep(before, new Set(), null);
+  st.showUndoToast(`${structuresCounted(before.size)} shown`);
   st.say(ALL_SHOWN_ANNOUNCEMENT);
 }
+
+/**
+ * The hidden list's "Show" (SPEC-quick-hide §4): one row's structures shown again (a whole's parts, or the one
+ * structure), named by the row's ID. One `replace` like Show all, one undo step, the "Shown again: … · Undo" toast.
+ */
+export function showHiddenOne(id: string, targets: readonly string[]): void {
+  const st = useViewer.getState();
+  const before = st.hidden;
+  const next = withoutRow(before, targets);
+  if (next.length === before.size) return;
+  st.setHidden(next);
+  if (st.listHover === id) st.setListHover(null);
+  window.history.replaceState(window.history.state, "", urlWith({ hid: next.slice(0, HIDDEN_URL_CAP) }));
+  recordHideStep(before, new Set(next), id);
+  st.showUndoToast(`Shown again: ${displayName(id)}`);
+  st.say(shownAgainAnnouncement(id, next.length));
+}
+
+function recordHideStep(before: ReadonlySet<string>, after: ReadonlySet<string>, subject: string | null): void {
+  const step = hideStep(before, after, subject);
+  if (step) useViewer.getState().setHideUndo(pushHideStep(useViewer.getState().hideUndo, step));
+}
+
+/**
+ * Undo or redo the last hide action (SPEC-quick-hide §3: Ctrl+Z, Ctrl+Shift+Z or
+ * Ctrl+Y, the toast's Undo). The hidden set and `hid=` change in place (replace,
+ * no history entry); the selection a hide cleared is not brought back. A step
+ * names its structure, or counts them.
+ */
+export function stepHideUndo(direction: "undo" | "redo"): void {
+  const st = useViewer.getState();
+  const r = direction === "undo" ? undoHide(st.hideUndo) : redoHide(st.hideUndo);
+  if (!r) {
+    st.say(direction === "undo" ? NOTHING_TO_UNDO : NOTHING_TO_REDO);
+    return;
+  }
+  const next = applyHideStep(st.hidden, r.step, direction);
+  st.setHideUndo(r.undo);
+  st.setHidden(next);
+  window.history.replaceState(window.history.state, "", urlWith({ hid: [...next].slice(0, HIDDEN_URL_CAP) }));
+  const hides = r.step.hid.length > 0;
+  st.say(hideUndoAnnouncement(direction, r.step.subject, hides ? r.step.hid.length : r.step.shown.length, hides));
+}
+export const undoHideAction = (): void => stepHideUndo("undo");
+
+/**
+ * The structure menu's "Show only this" (SPEC-quick-hide §2): the structure selected at tier 0 with the others
+ * hidden, not ghosted (the toolbar's Ghosts toggle, which stays as set afterwards). No `hid=` list: Back leaves it
+ * as any isolation.
+ */
+export function showOnlyThis(id: string): void {
+  if (!isKnownId(id)) return;
+  selectObject(id);
+  setGhostMode("hide");
+  useViewer.getState().say(showOnlyAnnouncement(id));
+}
+
+/** The structure menu's "Show related": the structure selected, then its tier 1 (when the kind has one and it can be shown). */
+export function showRelatedOf(id: string): void {
+  if (!isKnownId(id)) return;
+  selectObject(id);
+  showRelated();
+}
+
+/** The structure menu's "Turn off the <layer> layer": the layer the structure is on, Off. */
+export function turnOffLayerOf(id: string): void {
+  const layer = layerOfId(id);
+  if (layer !== null) setLayerMode(layer as Layer, "off");
+}
+export const redoHideAction = (): void => stepHideUndo("redo");
 /** The other side of a pair, keeping the tier (plan decision 8). */
 export const switchSide = (id: string): void => {
   if (isKnownId(id)) dispatchIsolation({ type: "switchSide", id });
@@ -459,9 +547,10 @@ export function setSystemMode(system: SystemId, mode: LayerMode): void {
 
 /**
  * A Layers panel preset (spec §6.1; from the registry since M11): its modes
- * (and depth); then, for a preset with a `group` (M17 CU), that group isolated
- * and framed once its layer shows; then, with a `region` (M18 DG), that region
- * focused and framed; then its `section`, locked to the region. Everything
+ * (and depth); then, with a `region` (M18 DG), that region focused and
+ * framed; then, for a preset with a `group` (M17 CU), that group isolated
+ * (inside the region, if any; framed once its layer shows when there is no
+ * region); then its `section`, locked to the region. Everything
  * changes in one task, so it is announced as one message. A preset with none
  * of these leaves the isolation, the region and the section as they are.
  */
@@ -471,12 +560,14 @@ export async function applyLayerPreset(preset: PresetId): Promise<void> {
   if (key !== undefined && !isGroupKey(key) && looksLikeTreeGroup(key)) await loadTreeOf(key);
   const cur = currentLayers();
   setLayerSetting({ layers: presetModes(preset), depth: p.depth === undefined ? cur.depth : (p.depth as MuscleDepth) });
+  // The region before the group: focusing a region clears an isolation, while a group isolated inside a region keeps it
+  // (M22 EJ: the limb arteries presets have both; Back then leaves the group, then the region).
+  if (p.region !== undefined && useViewer.getState().reg !== p.region) chooseRegion(p.region);
   if (key !== undefined && isGroupKey(key)) {
     dispatchIsolation({ type: "group", key });
     const layer = groupLayer(key);
     if (layer !== null && p.region === undefined) void frameWhenLayerShown(layer, key);
   }
-  if (p.region !== undefined && useViewer.getState().reg !== p.region) chooseRegion(p.region);
   if (p.section !== undefined) setSection({ mode: p.section.mode, at: p.section.at, flip: p.section.flip ?? false }, true);
 }
 
