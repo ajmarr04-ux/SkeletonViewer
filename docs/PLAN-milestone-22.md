@@ -73,7 +73,7 @@ The cardiovascular system made usable: relationships, content, panels, tree, sea
 - [x] Heart colour (`#d2603c`, QUESTIONS 180); colour-vision test.
 - [x] The worst-case draw-call measurement (every layer On, a muscle at tier 2 with antagonists, a section, an artery at tier 2): under 20, and the aorta's tier 2 renders inside it (17; `tests/e2e/worstcase.spec.ts`).
 - [x] Main chunk ≤ 519.7 kB (514.8 kB).
-- [ ] `npm run check` passes in a fresh clone; the full Playwright run passes.
+- [x] `npm run check` passes in a fresh clone (1,242 tests); the full Playwright run passes (262).
 - [ ] **Hosted copy is live and linked below**: `/m22/`: https://ajmarr04-ux.github.io/SkeletonViewer/m22/
 
 ## Decisions
