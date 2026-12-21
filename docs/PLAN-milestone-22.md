@@ -61,18 +61,18 @@ The cardiovascular system made usable: relationships, content, panels, tree, sea
 | QH-2 | routine | Quick hide: the structure menu (right-click, 500 ms long press, Shift+F10) | none | `SPEC-quick-hide.md` | e2e on mouse, touch and keyboard; axe-core on the menu | Done (2026-12-21), one session |
 | QH-3 | routine | Quick hide: the hidden list, the optional compact `hz=` URL, docs (STATUS, CLAUDE.md) | none | `SPEC-quick-hide.md` | e2e; URL round trip; docs updated | Done (2026-12-21), one session; Quick hide took three sessions |
 | EK | design | Thin-structure interaction (§8): centreline picking tolerance, hover brightening, `labelAnchor: "centreline"`, `{` / `}` tree walk, section caps on the aorta and venae cavae | none | §8, the centreline files (M21 DW) | unit and e2e tests, also on the organs' ducts; draw calls unchanged | Done (2026-12-21) |
-| EL | routine | Heart colour (QUESTIONS 180), colour-vision test; the worst-case draw-call measurement; wrap-up, `/m22/` | none | §9, §10 | colour-vision test passes; worst case < 20 draw calls; exit criteria ticked | Not started |
+| EL | routine | Heart colour (QUESTIONS 180), colour-vision test; the worst-case draw-call measurement; wrap-up, `/m22/` | none | §9, §10 | colour-vision test passes; worst case < 20 draw calls; exit criteria ticked | Done (2026-12-21); the PR, merge and `/m22/` wait for the user |
 
 ## Exit criteria
 
-- [ ] Edge types, tier rules, the heart's adjacency.
+- [x] Edge types, tier rules, the heart's adjacency (ED, with EDA's measurement fix).
 - [x] Link seeds; content written (pilot, then waves); validation; synonyms (aorta, vena cava, jugular, carotid, saphenous, portal vein).
 - [x] Panels, tree (arteries and veins grouped by region, then by trunk; the heart by chambers and valves), search, presets ("Heart", "Heart and great vessels", "Arteries of the upper limb (left/right)", and the same for the lower limb).
 - [x] Thin-structure interaction (§8): picking tolerance, hover brightening, centreline labels, tree-walk keys.
 - [x] Quick hide (`SPEC-quick-hide.md`): Shift+click, the structure menu, hide undo/redo, the hidden list; no golden changes.
-- [ ] Heart colour; colour-vision test.
-- [ ] The worst-case draw-call measurement (every layer On, a muscle at tier 2 with antagonists, a section, an artery at tier 2): under 20, and the aorta's tier 2 renders inside it.
-- [ ] Main chunk ≤ 519.7 kB.
+- [x] Heart colour (`#d2603c`, QUESTIONS 180); colour-vision test.
+- [x] The worst-case draw-call measurement (every layer On, a muscle at tier 2 with antagonists, a section, an artery at tier 2): under 20, and the aorta's tier 2 renders inside it (17; `tests/e2e/worstcase.spec.ts`).
+- [x] Main chunk ≤ 519.7 kB (514.8 kB).
 - [ ] `npm run check` passes in a fresh clone; the full Playwright run passes.
 - [ ] **Hosted copy is live and linked below**: `/m22/`: https://ajmarr04-ux.github.io/SkeletonViewer/m22/
 
@@ -87,6 +87,13 @@ The cardiovascular system made usable: relationships, content, panels, tree, sea
 7. **Key choice:** `{` / `}` walk the branching tree. `[` / `]` keep jumping layers (M13 BQ).
 
 ## Session notes
+
+### EL notes
+- **Heart colour (QUESTIONS 180): `#d2603c` stays.** `#803020` was tried again now that the swatch ring (M21 EA) would fix its legend contrast, and it fails for a new reason: the arteries' red (`#b40404`, chosen after QUESTIONS 180 was asked) is too close. Under deuteranopia and protanopia the heart/arteries pair falls under ΔE 8, and the two caps side by side are ΔE 4.3 (≥ 7 needed). `#d2603c` passes every rule; the colour-vision test passes unchanged.
+- **Worst case (§10), `tests/e2e/worstcase.spec.ts`:** every registered layer On at low, `cut=t:0.5`, steady draw calls with no hover: the section alone 10; a muscle at tier 2 with antagonists (`flexor_carpi_radialis_left`, `ant=1`) 15; the thoracic aorta at tier 2 17 (its tier-2 set drawn, arteries solid); the heart selected 12. All under 20.
+- **Found and fixed: selecting the heart was 27 draw calls.** Every part of a selected whole had its own hull mesh (`moreSelected`, one per part up to `maxParts`), so the heart's 17 parts with a mesh were 17 outlines. Now one **multi-outline** per layer draws them all in one draw call (`createMultiOutline`/`setMultiOutlineTargets`, `src/scene/outline.ts`): one index range spanning the targets over the batch's shared buffers, each vertex finding its part by `gl_VertexID` against the parts' vertex ranges and taking that part's instance matrix from a uniform array (up to `maxPartsOf(layer) - 1`: 19 on the heart layer); any other structure's triangles inside the range go beyond the far plane. A selected whole is now at most two draw calls (the first part's hull, then the rest), whatever its parts. Checked by screenshots (the heart, the triceps' three heads) and in `tests/scene-isolation.test.ts`; `nested.spec.ts` unchanged.
+- **Main chunk:** 514.8 kB gzipped (≤ 519.7 kB).
+- **Goldens:** none changed.
 
 ### EK notes
 - **Centreline data at run time** (the spec assumed it; it was build-only): each layer whose manifest names a centreline file gets a lazy chunk `virtual:skeleton-centrelines-<layer>` (`scripts/lib/centreline-plugin.ts`, importers `virtual:skeleton-centreline-importers`). Packed by `src/scene/centrelineCodec.ts`: 0.1 mm units, a spline's first sample as three int16, every next as three int8 steps (5 mm = 50 units), an escape for a longer step; steps between the rounded positions, so no drift (worst error under 0.1 mm on all three files). Gzipped: arteries 41.5 kB, veins 28.4 kB, organs 6.3 kB. `src/scene/centrelines.ts` fetches a layer's chunk once its batch is built and keeps each spline's bounding sphere.

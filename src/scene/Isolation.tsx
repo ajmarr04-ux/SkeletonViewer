@@ -16,7 +16,7 @@ import { dimAmount, dimTint } from "./dimming";
 import { liftColour, TINT_COLOURS, TINT_ROLES, type TintRole } from "./tints";
 import { PATTERN_OF, setPatternPixelRatio } from "./patterns";
 import { REGIONS, regionColour, regionOf, type ColourMode, type Region } from "./regionColours";
-import { OUTLINE, setOutlineColour, setOutlineTarget, setOutlineViewport, type Outline } from "./outline";
+import { OUTLINE, setMultiOutlineTargets, setOutlineColour, setOutlineTarget, setOutlineViewport, type MultiOutline, type Outline } from "./outline";
 
 /** Everything drawn for one LOD: solid batch, ghost batch and the two outlines. */
 export type SkeletonScene = {
@@ -119,7 +119,7 @@ export function Isolation({ scene, onStats }: { scene: SkeletonScene | null; onS
   useEffect(() => {
     const outlines = [
       ...(scene ? [...Object.values(scene.outlines), ...scene.both] : []),
-      ...Object.values(tissue).flatMap((b) => (b ? [...Object.values(b.outlines), ...b.moreSelected] : [])),
+      ...Object.values(tissue).flatMap((b) => (b ? [...Object.values(b.outlines), ...(b.moreSelected ? [b.moreSelected] : [])] : [])),
     ];
     for (const o of outlines) setOutlineViewport(o, size.width, size.height, dpr);
   }, [scene, tissue, size.width, size.height, dpr]);
@@ -206,8 +206,8 @@ export function Isolation({ scene, onStats }: { scene: SkeletonScene | null; onS
       // The hidden list's row (SPEC-quick-hide §4): the hover outline on the hidden structure (a whole's first part),
       // drawn from the batch's buffers though the instance itself is hidden, so it shows where the structure is.
       const listHover = st.listHover !== null && st.hidden.size > 0 ? (hideTargets(st.listHover).find((id) => st.hidden.has(id)) ?? null) : null;
-      const targets: { outlines: SkeletonScene["outlines"]; more: readonly Outline[]; batch: BatchedSkeleton }[] = [
-        { outlines: scene.outlines, more: [], batch: scene.skeleton },
+      const targets: { outlines: SkeletonScene["outlines"]; more: MultiOutline | null; batch: BatchedSkeleton }[] = [
+        { outlines: scene.outlines, more: null, batch: scene.skeleton },
       ];
       for (const layer of LAZY_LAYERS) {
         const b = batches[layer];
@@ -218,7 +218,7 @@ export function Isolation({ scene, onStats }: { scene: SkeletonScene | null; onS
         // One hull per focused structure in this batch: a muscle's parts each get one (spec §8).
         const mine = view.focusIds.filter((id) => t.batch.instanceOf.has(id));
         setOutlineTarget(t.outlines.selected, t.batch, mine[0] ?? null);
-        t.more.forEach((o, i) => setOutlineTarget(o, t.batch, mine[i + 1] ?? null));
+        if (t.more) setMultiOutlineTargets(t.more, t.batch, mine.slice(1));
         setOutlineColour(t.outlines.hover, hoverColour);
         setOutlineTarget(t.outlines.hover, t.batch, has(listHover ?? hover));
       }
@@ -280,7 +280,7 @@ export function Isolation({ scene, onStats }: { scene: SkeletonScene | null; onS
       for (const b of Object.values(useLayerBatches.getState())) {
         if (!b) continue;
         add(b.outlines.selected.target);
-        b.moreSelected.forEach((o) => add(o.target));
+        b.moreSelected?.targets.forEach(add);
       }
       return out.sort();
     };
