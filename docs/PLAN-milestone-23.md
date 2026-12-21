@@ -1,0 +1,76 @@
+# Milestone 23 Plan: Supply on existing panels, and polish (SPEC-circulatory M23)
+
+Source of truth: `SPEC-circulatory.md` (M20–M23), §11 M23, with §7.3, §8 and §13. This milestone ends the lymphatic and cardiovascular phase. `SPEC-circulatory.md` wins over the earlier specs where they conflict; `CLAUDE.md`'s ground rules and `docs/WORKFLOW_NEW.md` still apply. QUESTIONS continue at **195**.
+
+Subagents: none planned. Every session runs in the main session.
+
+## Goal
+
+- **Blood supply and venous drainage on existing panels (§7.3).** The organ, muscle and bone kinds gain two panel sections: **"Blood supply"** (the inverse of `supplies`) and **"Venous drainage"** (the inverse of `drains_blood_from`), each hidden when empty. They are **not** added to those kinds' tier rules. This is the phase's one planned golden change to existing entries: every changed `panels.json` entry is listed for the user's approval. A first count from the vessels' front matter is about 230 structures: about 160 muscles, 40 organs and 13 bones, plus a few ligaments, lymph nodes and a membrane, which the spec doesn't name (EM decides them; see Decisions).
+- **Accessibility and keyboard polish:**
+  - axe-core on every new UI state (the vessel, heart and heart-part panels, the new tree roots, the presets, the hidden list and structure menu with vessels in them);
+  - a keyboard pass covering the tree walk (`{` / `}`) and picking by keyboard (the Tab cursor onto a vessel);
+  - announcements for the new kinds and links (tier counts by kind for arteries and veins, the Supply and Drainage links).
+- **Sections through the heart and great vessels:** the cut faces checked, and the hole report (`npm run sections:report`) updated for the heart, arteries and veins.
+- **Docs:** `STATUS.md` and `docs/ADDING-A-SYSTEM.md` updated with what this phase found: chunking, centreline data, brief entries, cross-system panel sections, and the gaps M20–M22 noted (list below).
+- **`docs/HANDOVER-M23.md`** for the nervous system spec, with the same shape as `docs/HANDOVER-M19.md`.
+
+**Nothing else changes:**
+- Existing goldens stay identical except the §7.3 panel entries, listed and approved in EM.
+- The standing approval (2026-12-18) still covers changes confined to cardiovascular IDs. It does **not** cover §7.3: those entries belong to other systems and wait for the user.
+- No new layer, edge type or tier rule.
+- The main chunk stays ≤ 519.7 kB. It was 514.8 kB at M22 EL. Panel sections are descriptors in the lazy content halves where possible, so they should cost the main chunk little; measure it in EM.
+
+## Progress
+
+| Session | Kind | Serial task (one sentence) | Fan-out | Inputs | Done when | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| (handover) | routine | Freeze `m22` at the #47 merge (`61468b1`), `current` 23, this plan | none | the user (`/m22/` live) | `m22` frozen, plan written | **Done** (2026-12-21) |
+| EM | design | "Blood supply" and "Venous drainage" panel sections on the organ, muscle and bone kinds (inverse `supplies` / `drains_blood_from`, hidden when empty, links that select the vessel and turn its layer on); the changed `panels.json` entries counted and listed by kind | none | §7.3; the kinds' `panel` sections | panel tests; the golden list approved by the user, then written; no `tiers`, `urls`, `search`, `tree` or `regions` change | Not started |
+| EN | routine | axe-core on every new UI state; the keyboard pass (tree walk, picking by keyboard); announcements for the new kinds and links | none | §11 M23; `a11y.spec.ts`, `keyboard.spec.ts`, `announce.spec.ts` | e2e pass; any fix listed | Not started |
+| EO | routine | Sections through the heart and great vessels (each mode, the cut faces and picking on them); the hole report updated for the cardiovascular layers | none | §8.5, M18 DG; `REPORT-sections.md` | `sections:report -- --check` passes; e2e on the heart in section | Not started |
+| EP | design | `STATUS.md` (§1–§3 counts, §9 panels, §12 measurements, §13 differences from `SPEC-circulatory.md`, §14) and `docs/ADDING-A-SYSTEM.md` (the gaps below, each with its fixture or real example) | none | the M20–M22 plans' notes | `tests/docsPaths.test.ts` passes; every gap below closed or noted | Not started |
+| EQ | routine | `docs/HANDOVER-M23.md` (outcome, platform changes, performance, adjacency, regions, groundwork for the nervous system from collection 7, open items, recommendation); wrap-up: fresh-clone `npm run check`, the full Playwright run, exit criteria, `/m23/` | none | `docs/HANDOVER-M19.md`'s shape; `assets/audit/curve-spike.json` (nerves) | handover written; checks pass; the PR, merge and `/m23/` when the user asks | Not started |
+
+## Exit criteria
+
+- [x] The M22 freeze and handover.
+- [ ] "Blood supply" and "Venous drainage" sections on organ, muscle and bone panels; the golden change listed and approved.
+- [ ] axe-core on every new UI state; keyboard pass (tree walk, picking by keyboard); announcements for the new kinds and links.
+- [ ] Sections through the heart and great vessels; the hole report updated.
+- [ ] `STATUS.md` and `docs/ADDING-A-SYSTEM.md` updated with what this phase found (chunking, centreline data, brief entries, cross-system panel sections).
+- [ ] `docs/HANDOVER-M23.md` for the nervous system spec, with the same shape as HANDOVER-M19.
+- [ ] Main chunk ≤ 519.7 kB.
+- [ ] `npm run check` passes in a fresh clone; the full Playwright run passes.
+- [ ] **Hosted copy is live and linked below**: `/m23/`: https://ajmarr04-ux.github.io/SkeletonViewer/m23/
+
+## Decisions
+
+1. **Which kinds get the sections.** The spec names organ, muscle and bone. The defaults:
+   - every kind on those layers gets them (organ parts, ducts and glands; muscle parts; bones and teeth);
+   - a part with no edge of its own shows nothing (no inheritance from its whole, which would repeat the whole's list on every part);
+   - ligaments, cartilage, membranes and lymph structures that vessels name stay without the sections in this phase.
+
+   EM puts this in QUESTIONS 195 with the counts, and the user can widen it.
+2. **Panels only.** No tier rule on an existing kind changes (§7.3), so `tiers.json` stays identical.
+3. **Order:** the two sections come after the kind's relationship sections and before Functions and the clinical note. EM shows one panel of each kind to the user with the golden list.
+4. **Links** in the sections behave as every cross-layer link does: selecting the vessel turns its layer On (`selectLink`).
+
+## Gaps for `docs/ADDING-A-SYSTEM.md` (from the M20–M22 notes)
+
+- Brief entries (`entry: brief`) and their schema and validation (M20).
+- Per-structure (natural) colours, already added in M20 DP; check it still reads right.
+- Region-target edges (`toRegion`, M20 DT).
+- The colour rules beyond the pair rule (legend 3:1, caps), and that a code mustn't be an overlay's debug code (M21).
+- Curve layers: the per-LOD form, `centrelineStep`; a LOD target is a ceiling (leave room for the caps cleanup); size `boundsTol` per LOD from the thickest tube's radius (M21).
+- A curve layer with `centrelineStep` is placed by its samples with no further step (M21 EB).
+- Real region chunking for a layer and its first build (`chunk-homes.ts`, M21 DZ).
+- The thin-structure interaction comes from the manifest's centreline file alone; `labelAnchor` and `treeWalk` are per kind (M22 EK).
+- Cross-system panel sections: a system's edges shown on another system's kinds (this milestone, EM).
+- The multi-outline for wholes with many parts, and the worst-case draw-call e2e (M22 EL).
+
+## Session notes
+
+### Handover notes
+- `m22` frozen at `61468b1` (the #47 merge), confirmed live by the user on 2026-12-21; `current` 23. README row added, M22 plan ticked.
+- Open QUESTIONS with defaults: 194, 193, 192, 191, 189, 187, 186. The next is 195.
