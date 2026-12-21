@@ -60,7 +60,7 @@ The cardiovascular system made usable: relationships, content, panels, tree, sea
 | QH-1 | routine | Quick hide: Shift+click to hide, the hide undo/redo stack (Ctrl+Z / Ctrl+Shift+Z, 50 steps), its toast and announcements | none | `SPEC-quick-hide.md` | unit and e2e tests; no golden changes; existing gestures unchanged | Done (2026-12-21), one session |
 | QH-2 | routine | Quick hide: the structure menu (right-click, 500 ms long press, Shift+F10) | none | `SPEC-quick-hide.md` | e2e on mouse, touch and keyboard; axe-core on the menu | Done (2026-12-21), one session |
 | QH-3 | routine | Quick hide: the hidden list, the optional compact `hz=` URL, docs (STATUS, CLAUDE.md) | none | `SPEC-quick-hide.md` | e2e; URL round trip; docs updated | Done (2026-12-21), one session; Quick hide took three sessions |
-| EK | design | Thin-structure interaction (§8): centreline picking tolerance, hover brightening, `labelAnchor: "centreline"`, `{` / `}` tree walk, section caps on the aorta and venae cavae | none | §8, the centreline files (M21 DW) | unit and e2e tests, also on the organs' ducts; draw calls unchanged | Not started |
+| EK | design | Thin-structure interaction (§8): centreline picking tolerance, hover brightening, `labelAnchor: "centreline"`, `{` / `}` tree walk, section caps on the aorta and venae cavae | none | §8, the centreline files (M21 DW) | unit and e2e tests, also on the organs' ducts; draw calls unchanged | Done (2026-12-21) |
 | EL | routine | Heart colour (QUESTIONS 180), colour-vision test; the worst-case draw-call measurement; wrap-up, `/m22/` | none | §9, §10 | colour-vision test passes; worst case < 20 draw calls; exit criteria ticked | Not started |
 
 ## Exit criteria
@@ -68,8 +68,8 @@ The cardiovascular system made usable: relationships, content, panels, tree, sea
 - [ ] Edge types, tier rules, the heart's adjacency.
 - [x] Link seeds; content written (pilot, then waves); validation; synonyms (aorta, vena cava, jugular, carotid, saphenous, portal vein).
 - [x] Panels, tree (arteries and veins grouped by region, then by trunk; the heart by chambers and valves), search, presets ("Heart", "Heart and great vessels", "Arteries of the upper limb (left/right)", and the same for the lower limb).
-- [ ] Thin-structure interaction (§8): picking tolerance, hover brightening, centreline labels, tree-walk keys.
-- [ ] Quick hide (`SPEC-quick-hide.md`): Shift+click, the structure menu, hide undo/redo, the hidden list; no golden changes.
+- [x] Thin-structure interaction (§8): picking tolerance, hover brightening, centreline labels, tree-walk keys.
+- [x] Quick hide (`SPEC-quick-hide.md`): Shift+click, the structure menu, hide undo/redo, the hidden list; no golden changes.
 - [ ] Heart colour; colour-vision test.
 - [ ] The worst-case draw-call measurement (every layer On, a muscle at tier 2 with antagonists, a section, an artery at tier 2): under 20, and the aorta's tier 2 renders inside it.
 - [ ] Main chunk ≤ 519.7 kB.
@@ -87,6 +87,19 @@ The cardiovascular system made usable: relationships, content, panels, tree, sea
 7. **Key choice:** `{` / `}` walk the branching tree. `[` / `]` keep jumping layers (M13 BQ).
 
 ## Session notes
+
+### EK notes
+- **Centreline data at run time** (the spec assumed it; it was build-only): each layer whose manifest names a centreline file gets a lazy chunk `virtual:skeleton-centrelines-<layer>` (`scripts/lib/centreline-plugin.ts`, importers `virtual:skeleton-centreline-importers`). Packed by `src/scene/centrelineCodec.ts`: 0.1 mm units, a spline's first sample as three int16, every next as three int8 steps (5 mm = 50 units), an escape for a longer step; steps between the rounded positions, so no drift (worst error under 0.1 mm on all three files). Gzipped: arteries 41.5 kB, veins 28.4 kB, organs 6.3 kB. `src/scene/centrelines.ts` fetches a layer's chunk once its batch is built and keeps each spline's bounding sphere.
+- **Picking** (§8.1): a tiny structure's hit or proxy still wins first; then the tube whose centreline passes nearest within 8 px (mouse) or 20 px (touch), if nothing solid is nearer (no surface hit, the surface is the tube's own, or the centreline at that point is in front of the surface hit); then the surface. Splines are culled by their bounding spheres before their samples are projected; samples a section removes are skipped. A tube behind another structure (the ureter behind the jejunum from the front) never takes the click, as the e2e found.
+- **Hover** (§8.2): the first try lifted the instance colour toward white, which did nothing: a uniform layer's instance colour is white and the material carries the colour. Now a gain (× 1.6) on the instance colour (the colours texture is float), restored at the start of the next apply; the pattern channel is kept. No draw call: the only extra one on hover is the existing outline.
+- **Labels** (§8.3): `labelAnchor: "centreline"` on arteries, veins and ducts. Up to 12 samples per spline (`spreadIndices`, ends included) are tested, longest spline first, each seen if in view, kept by the section and its own surface is the first solid towards it; the anchor is the seen one nearest the middle of the seen run (`midRun`). Without a centreline, or with none seen, the usual anchor.
+- **`{` / `}`** (§8.4, decision 7): `treeWalk.up` per kind (arteries: `continuation of`, `branch_of`, `arises_from`; veins: `continues_as`, `tributary_of`, `opens_into`; ducts: `branches_from`, `drains_into`), down flipped in the same order (`treeWalkSteps`), so the first child is the continuation, then the branches in written order. From the Tab cursor the cursor moves among the shown structures; with no cursor the selection moves (found on the way: with a vessel selected every other is a ghost, so a cursor-only walk could never leave it). Announced: "Up: External iliac artery, left. 12 of 300.", "Down: Femoral artery, left. Selected.", "… isn't shown.", "Nothing above it.", "No branches.", "Femur, left has no branching tree.".
+- **Sections** (§8.5): caps confirmed on the abdominal and thoracic aorta, the superior vena cava and the inferior vena cava's abdominal part (each shown alone, cut transversely, the pixel at the cut point not the background, and a click there picks the vessel).
+- **Applies to every curve-built structure**, not only the three kinds: the oesophagus and the jejunum (organs built from curves) get the picking tolerance and the hover brightening, but keep the box-centre label and have no tree walk.
+- **Main chunk:** 514.2 kB gzipped (≤ 519.7 kB).
+- **ADDING-A-SYSTEM gap for M23:** a curve-built layer gets the thin-structure interaction from its manifest's centreline file alone; `labelAnchor` and `treeWalk` are per kind and need a line in the doc.
+- **Tests:** `tests/centrelineCodec.test.ts` (4), `tubePick.test.ts` (5), `centrelineLabels.test.ts` (2), `treeWalk.test.ts` (4); `tests/e2e/thin.spec.ts` (10).
+- **Goldens:** none changed.
 
 ### QH-3 notes
 - **The chip** is now a button ("N hidden", `data-testid="hidden-chip"`) that opens the hidden list as a dialog (`Popover` takes the chip's own look); Show all is the list's first button (`show-all-hidden`, `Shift+X` as before). On phones the list sits inline in "More". Four e2e that clicked the chip to show all now open it first (`layers`, `announce`, `a11y`, `keyboard`: the chip's name is "1 hidden", and focus lands on "Show all (1)").

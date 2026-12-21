@@ -9,6 +9,11 @@ declare module "virtual:skeleton-search-importers" {
   const importers: Readonly<Record<string, () => Promise<{ default: import("./search").SearchData }>>>;
   export default importers;
 }
+declare module "virtual:skeleton-centreline-importers" {
+  /** One loader per layer with curve-built structures: its packed centreline samples (scripts/lib/centreline-plugin.ts; M22 EK). */
+  const importers: Readonly<Record<string, () => Promise<{ default: import("../scene/centrelineCodec").PackedCentrelines }>>>;
+  export default importers;
+}
 declare module "virtual:skeleton-attribution" {
   const html: string;
   export default html;

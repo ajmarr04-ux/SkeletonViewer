@@ -7,11 +7,13 @@ import { Color } from "three";
 import { applyBaseColours, applyLayerView, paint, boneAccent, drawnColourMode, isPickableIn, PLAIN, viewOf, visibleCount, type BaseTint, type SceneView } from "./isolation";
 import { subscribeGraph } from "../content/appGraph";
 import { hideTargets } from "../content/softRegistry";
+import { hasCentreline } from "./centrelines";
+import { Vector4 } from "three";
 import { useLayerBatches, usePatchBatch, type LayerBatches, type PatchBatch } from "./layerRegistry";
 import { EAGER_LAYER, LAZY_LAYERS, type LazyLayerId } from "../systems/registry";
 import { BONE_COLOUR, tintFor } from "./material";
 import { dimAmount, dimTint } from "./dimming";
-import { TINT_COLOURS, TINT_ROLES, type TintRole } from "./tints";
+import { liftColour, TINT_COLOURS, TINT_ROLES, type TintRole } from "./tints";
 import { PATTERN_OF, setPatternPixelRatio } from "./patterns";
 import { REGIONS, regionColour, regionOf, type ColourMode, type Region } from "./regionColours";
 import { OUTLINE, setOutlineColour, setOutlineTarget, setOutlineViewport, type Outline } from "./outline";
@@ -62,6 +64,8 @@ export type IsolationStats = {
   /** The structures drawn with the accent (`SceneView.focusIds`). */
   focusIds: string[];
   outlineHover: string | null;
+  /** The curve-built structure brightened on hover (M22 EK), or null. */
+  hoverLift: string | null;
   /** Bones of the joint highlighted from the panel (plan step 7). */
   joint: string[];
   /** Pointer up → first frame drawn with the new highlight, ms (spec §8). */
@@ -148,8 +152,14 @@ export function Isolation({ scene, onStats }: { scene: SkeletonScene | null; onS
     /** The per-structure layers set to Uniform when the colours were last written (M20 DN): a change repaints every batch. */
     let uniform = useViewer.getState().uniformColours;
     const counts: IsolationStats["layers"] = {};
+    /** The tube brightened on hover (SPEC-circulatory §8.2): its batch, instance and colour before, restored first on every apply. */
+    let lifted: { batch: BatchedSkeleton; i: number; before: Vector4 } | null = null;
     const apply = () => {
       const st = useViewer.getState();
+      if (lifted) {
+        lifted.batch.mesh.setColorAt(lifted.i, lifted.before);
+        lifted = null;
+      }
       view = viewOf(st, hasMesh);
       const focusChanged = view.focus !== focus;
       const mode = drawnColourMode(st.colourMode, view, st.layers);
@@ -212,6 +222,17 @@ export function Isolation({ scene, onStats }: { scene: SkeletonScene | null; onS
         setOutlineColour(t.outlines.hover, hoverColour);
         setOutlineTarget(t.outlines.hover, t.batch, has(listHover ?? hover));
       }
+      // A curve-built structure under the pointer is also brightened (§8.2): the 1.5 px outline is hard to see on a
+      // 1 mm tube. A colour write on its instance, no draw call; the pattern (alpha) is kept.
+      if (hover !== null && view.jointPartner === null && hasCentreline(hover)) {
+        const t = targets.find((x) => x.batch.instanceOf.has(hover));
+        const i = t?.batch.instanceOf.get(hover);
+        if (t && i !== undefined) {
+          const before = t.batch.mesh.getColorAt(i, new Vector4()) as Vector4;
+          t.batch.mesh.setColorAt(i, liftColour(new Vector4(), before));
+          lifted = { batch: t.batch, i, before };
+        }
+      }
       const both = view.both.filter((id) => scene.skeleton.instanceOf.has(id));
       scene.both.forEach((o, i) => setOutlineTarget(o, scene.skeleton, both[i] ?? null));
       // Click → highlight (spec §8): from the pointer-up to the end of the next draw of the focus's solid batch.
@@ -272,6 +293,7 @@ export function Isolation({ scene, onStats }: { scene: SkeletonScene | null; onS
         outlinesSelected: allSelectedOutlines(),
         focusIds: [...focusIds],
         outlineHover: outlineTarget("hover"),
+        hoverLift: lifted ? (lifted.batch.boneIds[lifted.i] ?? null) : null,
         joint: [...joint],
         highlightMs: highlightMs.current,
         colour,

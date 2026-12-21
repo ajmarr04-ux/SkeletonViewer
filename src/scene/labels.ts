@@ -274,3 +274,30 @@ export function thinCandidates<C extends Rankable>(candidates: readonly C[], max
   const keep = new Set(labelOrder(sized, focusLayer).slice(0, max));
   return sized.filter((c) => keep.has(c));
 }
+
+/**
+ * A centreline label anchor (SPEC-circulatory §8.3, M22 EK): at most this many samples of a spline are tested for
+ * being seen (spread evenly along it), so a long vessel costs no more than a bone's surface tries.
+ */
+export const CENTRELINE_TRIES = 12;
+
+/** `max` indices spread evenly over 0 … n − 1, both ends included (all of them when n ≤ max). */
+export function spreadIndices(n: number, max = CENTRELINE_TRIES): number[] {
+  if (n <= max) return Array.from({ length: n }, (_, i) => i);
+  return Array.from({ length: max }, (_, i) => Math.round((i * (n - 1)) / (max - 1)));
+}
+
+/**
+ * The seen sample nearest the middle of the seen run (§8.3): `seen` is per tested sample, in order along the spline;
+ * the run is from the first seen sample to the last, and the answer the seen one nearest its middle (the earlier on a
+ * tie). Null when none is seen.
+ */
+export function midRun(seen: readonly boolean[]): number | null {
+  const first = seen.indexOf(true);
+  if (first < 0) return null;
+  const last = seen.lastIndexOf(true);
+  const mid = (first + last) / 2;
+  let best = first;
+  for (let i = first; i <= last; i++) if (seen[i] && Math.abs(i - mid) < Math.abs(best - mid)) best = i;
+  return best;
+}

@@ -51,6 +51,10 @@ export const veins = defineLayer({
       panel: VEIN_SECTIONS,
       chrome: cardiovascularChrome("Vein", LABEL),
       tiers: VEIN_TIERS,
+      // Thin structures (SPEC-circulatory §8, M22 EK): labels on the centreline; `{` / `}` toward the heart and back,
+      // as the sidebar's tree goes (the vein it continues as, then the one it is a tributary of, then what it opens into).
+      labelAnchor: "centreline",
+      treeWalk: { up: ["continues_as", "tributary_of", "opens_into"] },
     },
   ],
 });

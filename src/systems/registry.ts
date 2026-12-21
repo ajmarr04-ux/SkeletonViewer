@@ -278,6 +278,25 @@ export function edgeTypeShipLayers(type: string): ReadonlySet<LayerId> | undefin
 /** The body regions' membership edge type's ID (`located_in`). */
 export const LOCATED_IN: string = REGIONS.edgeType.id;
 
+/**
+ * A kind's tree-walk step names (SPEC-circulatory §8.4, M22 EK): its `treeWalk.up` as written, or flipped for down
+ * (a type ID ↔ its inverse label; a symmetric or inverse-less type has no direction and is dropped); null for a
+ * kind without a tree walk.
+ */
+let edgeIndex: ReturnType<typeof edgeTypeIndex> | null = null;
+export function treeWalkSteps(kind: KindId, dir: "up" | "down"): string[] | null {
+  const up = kindDescriptor(kind)?.treeWalk?.up;
+  if (!up) return null;
+  const index = (edgeIndex ??= edgeTypeIndex(EDGE_TYPES));
+  if (dir === "up") return [...up];
+  return up.flatMap((name) => {
+    const n = index.byLabel(name);
+    if (!n || n.type.symmetric) return [];
+    const flipped = n.inverse ? n.type.id : n.type.inverse;
+    return flipped === null ? [] : [flipped];
+  });
+}
+
 /** The edge type IDs a layer's panels read (its kinds' sections: links, groups, exclusions). */
 export function panelEdgeTypes(id: LayerId): ReadonlySet<string> {
   const index = edgeTypeIndex(EDGE_TYPES);

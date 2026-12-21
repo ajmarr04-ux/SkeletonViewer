@@ -51,6 +51,10 @@ export const arteries = defineLayer({
       panel: ARTERY_SECTIONS,
       chrome: cardiovascularChrome("Artery", LABEL),
       tiers: ARTERY_TIERS,
+      // Thin structures (SPEC-circulatory §8, M22 EK): labels on the centreline; `{` / `}` up and down the tree the
+      // sidebar draws (the continuation's line first, then the trunk it branches from, then the heart part it arises from).
+      labelAnchor: "centreline",
+      treeWalk: { up: ["continuation of", "branch_of", "arises_from"] },
     },
   ],
 });

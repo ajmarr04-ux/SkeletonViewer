@@ -396,6 +396,18 @@ export type KindDescriptor = {
    * in this order.
    */
   labelPriority: number;
+  /**
+   * Thin structures (SPEC-circulatory §8.3, M22 EK): "centreline" anchors a label at the seen centreline sample
+   * nearest the middle of the seen run, not the box centre (a long vessel's centre can be off the vessel). Only for
+   * curve-built structures; without a centreline the usual anchor.
+   */
+  labelAnchor?: "centreline";
+  /**
+   * The Tab cursor's `{` / `}` (SPEC-circulatory §8.4, M22 EK): the step names (an edge type ID forward, or an inverse
+   * label backward) one step up the branching tree, in order of preference. Down is each step flipped, in the same
+   * order: `}` goes to the first structure found.
+   */
+  treeWalk?: { up: readonly string[] };
   /** The fields its search documents fill (M14 plan decision 4); the others stay empty. */
   searchFields: readonly SearchField[];
   /**

@@ -85,6 +85,10 @@ export const organs = defineLayer({
       labelPriority: 11,
       searchFields: ORGAN_SEARCH,
       tiers: DUCT_TIERS,
+      // Thin structures (SPEC-circulatory §8, M22 EK; the curve-built ducts): labels on the centreline; `{` / `}` up
+      // the airway or duct tree (what it branches from, then what it drains into) and back down.
+      labelAnchor: "centreline",
+      treeWalk: { up: ["branches_from", "drains_into"] },
       panel: DUCT_SECTIONS,
       chrome: organChrome("Duct or airway", LABEL),
     },

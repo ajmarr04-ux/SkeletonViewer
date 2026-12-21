@@ -4,14 +4,16 @@ import { Box3, Frustum, Matrix4, Raycaster, Sphere, Vector3, type PerspectiveCam
 import { displayName } from "../content/names";
 import { softEntry, softLayerOf } from "../content/softRegistry";
 import { subscribeGraph } from "../content/appGraph";
+import { kindOfId } from "../content/index";
+import { centrelineOf, useCentrelines } from "../scene/centrelines";
 import type { BatchedSkeleton } from "../scene/batchSkeleton";
 import { isPickableIn, relatedAt, viewOf, type SceneView } from "../scene/isolation";
 import { labelsAnchored, recordLabelCandidates, recordLabelLayout, recordLabelsAnchored } from "../scene/bench";
-import { focusLayerOf, LABEL, labelKey, labelOrder, labelPriority, layoutLabels, leaderEnd, MAX_LABEL_CANDIDATES, extremeVertices, seenAtAnchor, surfaceTries, thinCandidates, visibleCandidates, type AnchorHit, type LabelCandidate, type PlacedLabel, type Rankable, type Rect } from "../scene/labels";
+import { focusLayerOf, LABEL, labelKey, labelOrder, labelPriority, layoutLabels, leaderEnd, MAX_LABEL_CANDIDATES, extremeVertices, midRun, seenAtAnchor, spreadIndices, surfaceTries, thinCandidates, visibleCandidates, type AnchorHit, type LabelCandidate, type PlacedLabel, type Rankable, type Rect } from "../scene/labels";
 import { hasMesh } from "../state/selection";
 import { useLayerBatches } from "../scene/layerRegistry";
 import { type Layer } from "../state/url";
-import { EAGER_LAYER, hasNestedParts, LABEL_ORDER, LAZY_LAYERS } from "../systems/registry";
+import { EAGER_LAYER, hasNestedParts, kindDescriptor, LABEL_ORDER, LAZY_LAYERS, type KindId } from "../systems/registry";
 import { useViewer } from "../state/store";
 import { clipRayToSection, keptBySection } from "../scene/sectionClip";
 
@@ -94,6 +96,14 @@ export function LabelProbe({ skeleton }: { skeleton: BatchedSkeleton | null }) {
   useEffect(
     () =>
       subscribeGraph(() => {
+        last.current.dirty = true;
+      }),
+    [],
+  );
+  // A layer's centrelines arriving moves its tubes' anchors onto them (M22 EK).
+  useEffect(
+    () =>
+      useCentrelines.subscribe(() => {
         last.current.dirty = true;
       }),
     [],
@@ -204,7 +214,7 @@ const _inst = new Matrix4();
 const ANCHOR_BUDGET_MS = 4;
 type Ranked = Rankable & { sphere: Sphere; layerRule: boolean; members: Member[] };
 /** An anchor test in progress at one rest pose: candidates in label order, tested until `max` are seen. */
-type AnchorJob = { order: Ranked[]; i: number; kept: number; max: number; batches: Source[]; view: SceneView; from: Vector3; keyOf: (id: string, layer: Layer) => string; answers: Map<string, Vector3 | null> };
+type AnchorJob = { order: Ranked[]; i: number; kept: number; max: number; batches: Source[]; view: SceneView; from: Vector3; frustum: Frustum; keyOf: (id: string, layer: Layer) => string; answers: Map<string, Vector3 | null> };
 let anchorJob: AnchorJob | null = null;
 
 /** Runs the job for up to `ANCHOR_BUDGET_MS` (at least one test); true when it has answered, its answers then the current ones. */
@@ -234,6 +244,12 @@ function stepAnchorJob(job: AnchorJob): boolean {
  * A rib's centre lies inside the chest, so a rib is anchored on itself rather than on the lung in front of its centre.
  */
 function anchorOf(job: AnchorJob, r: Ranked): Vector3 | null {
+  // A long tube (SPEC-circulatory §8.3): on its centreline, at the seen sample nearest the middle of its seen run.
+  const kind = kindOfId(r.id);
+  if (kind !== null && kindDescriptor(kind as KindId)?.labelAnchor === "centreline") {
+    const at = centrelineAnchor(job, r);
+    if (at) return at;
+  }
   // M18 plan decision 10: an anchor on the side a section removes is never used.
   if (keptBySection(r.sphere.center.toArray()) && seenAtAnchor(r.id, firstSolid(job.batches, job.view, r.sphere.center, job.keyOf))) return r.sphere.center.clone();
   const points: { point: Vector3; distance: number }[] = [];
@@ -249,6 +265,25 @@ function anchorOf(job: AnchorJob, r: Ranked): Vector3 | null {
     }
   }
   for (const { point } of surfaceTries(points)) if (seenAtAnchor(r.id, firstSolid(job.batches, job.view, point, job.keyOf, SURFACE_REACH))) return point;
+  return null;
+}
+
+/**
+ * The centreline anchor (§8.3): the splines longest first; on each, up to `CENTRELINE_TRIES` samples spread along it,
+ * each seen if it is in view, kept by the section and the first solid surface towards it is the structure's own; the
+ * first spline with a seen sample gives the one nearest the middle of its seen run (`midRun`). Null: none seen (or no
+ * centreline loaded), and the usual anchor is tried.
+ */
+function centrelineAnchor(job: AnchorJob, r: Ranked): Vector3 | null {
+  const splines = centrelineOf(r.id);
+  if (!splines) return null;
+  for (const sp of [...splines].sort((a, b) => b.points.length - a.points.length)) {
+    const p = sp.points;
+    const tried = spreadIndices(p.length / 3).map((i) => new Vector3(p[i * 3]!, p[i * 3 + 1]!, p[i * 3 + 2]!));
+    const seen = tried.map((pt) => job.frustum.containsPoint(pt) && keptBySection(pt.toArray()) && seenAtAnchor(r.id, firstSolid(job.batches, job.view, pt, job.keyOf, SURFACE_REACH)));
+    const m = midRun(seen);
+    if (m !== null) return tried[m]!;
+  }
   return null;
 }
 
@@ -358,7 +393,7 @@ function computeLayout(sources: readonly Source[], camera: PerspectiveCamera, ca
     recordLabelsAnchored(false);
     if (batches) {
       // Tested in label order until `max` are seen: thinning would drop the rest anyway, so the result is the same.
-      const job: AnchorJob = { order: labelOrder(ranked, focusLayer), i: 0, kept: 0, max, batches, view, from: _camPos.clone(), keyOf, answers: new Map() };
+      const job: AnchorJob = { order: labelOrder(ranked, focusLayer), i: 0, kept: 0, max, batches, view, from: _camPos.clone(), frustum: _frustum.clone(), keyOf, answers: new Map() };
       if (!stepAnchorJob(job)) {
         anchorJob = job;
         return null;
