@@ -14,11 +14,15 @@
 export type CleanupRow = { nonManifoldEdges?: number; boundaryEdges?: number; holesLeftOpen?: number[]; tris?: number };
 /** The manifest fields the report reads. */
 export type SectionManifest = { cleanup?: Record<string, CleanupRow>; objects: Record<string, { lods: { high?: { tris?: number } } }> };
-/** One layer to report: its ID, its label and its manifest; `name` gives a structure's display name. */
-export type SectionLayer = { id: string; label: string; manifest: SectionManifest; name: (id: string) => string };
+/**
+ * One layer to report: its ID, its label and its manifest; `name` gives a structure's display name. `holeMaxEdges`
+ * is its build's hole cap (`cleanup.holeMaxEdges` in its `build.json`: holes with more edges stay open; M23 EO), or
+ * null for a build with no cleanup (a generated layer).
+ */
+export type SectionLayer = { id: string; label: string; manifest: SectionManifest; name: (id: string) => string; holeMaxEdges?: number | null };
 
 export type HoleRow = { id: string; name: string; nonManifold: number; open: number; holes: number[]; highTris: number | null };
-export type LayerHoles = { layer: string; label: string; structures: number; recorded: boolean; rows: HoleRow[] };
+export type LayerHoles = { layer: string; label: string; structures: number; recorded: boolean; holeMaxEdges: number | null; rows: HoleRow[] };
 
 /** Every structure of each layer with non-manifold edges after cleanup, most first (then by ID). */
 export function sectionHoles(layers: readonly SectionLayer[]): LayerHoles[] {
@@ -35,7 +39,7 @@ export function sectionHoles(layers: readonly SectionLayer[]): LayerHoles[] {
         highTris: l.manifest.objects[id]?.lods.high?.tris ?? null,
       }))
       .sort((a, b) => b.nonManifold - a.nonManifold || a.id.localeCompare(b.id));
-    return { layer: l.id, label: l.label, structures: Object.keys(l.manifest.objects).length, recorded: cleanup !== undefined, rows };
+    return { layer: l.id, label: l.label, structures: Object.keys(l.manifest.objects).length, recorded: cleanup !== undefined, holeMaxEdges: l.holeMaxEdges ?? null, rows };
   });
 }
 
@@ -52,11 +56,16 @@ export function renderSectionsReport(layers: readonly LayerHoles[]): string {
     "",
     "A cut structure's cap is its own back faces (v1, plan decision 7), so a cut reads as solid only where the mesh is closed. The build's cleanup (`scripts/blender/pipeline_lib.py`) fills holes up to each layer's size cap and records what is left: **non-manifold edges** (open edges, and edges shared by more than two faces) and, of those, **open edges** (boundary edges). A cut shows a hole only where the plane crosses a loop of open edges: there the inside of the structure, and whatever lies behind it, shows through. Edges shared by more than two faces (where two sheets meet) don't open a hole. The counts are the source mesh's after cleanup; the shipped LODs are decimated from that mesh.",
     "",
-    `**${total}** structures have non-manifold edges, **${open}** of them open edges. Whether the stencil caps of SPEC-organs §8.1 are needed is decided after the M18 bench (M19).`,
+    `**${total}** structures have non-manifold edges, **${open}** of them open edges. The stencil caps of SPEC-organs §8.1 were not built (M19 DJ: QUESTIONS 158 is unanswered, and its default leaves the holes), so a cut through a loop of open edges shows what lies beyond it.`,
     "",
-    "| Layer | Structures | With non-manifold edges | With open edges |",
-    "| --- | ---: | ---: | ---: |",
-    ...layers.map((l) => `| ${l.label} | ${n(l.structures)} | ${l.recorded ? n(l.rows.length) : "not recorded"} | ${l.recorded ? n(l.rows.filter((r) => r.open > 0).length) : "not recorded"} |`),
+    "Each layer's build fills holes of up to its cap (`cleanup.holeMaxEdges` in its `build.json`); a hole with more edges is left open, and so is every hole of a layer whose cap is 0 (the heart's open shells, QUESTIONS 182).",
+    "",
+    "| Layer | Structures | Holes filled up to (edges) | With non-manifold edges | With open edges |",
+    "| --- | ---: | ---: | ---: | ---: |",
+    ...layers.map(
+      (l) =>
+        `| ${l.label} | ${n(l.structures)} | ${l.holeMaxEdges === null ? "no cleanup" : l.holeMaxEdges === 0 ? "none (0)" : n(l.holeMaxEdges)} | ${l.recorded ? n(l.rows.length) : "not recorded"} | ${l.recorded ? n(l.rows.filter((r) => r.open > 0).length) : "not recorded"} |`,
+    ),
   ];
   for (const l of layers) {
     out.push("", `## ${l.label}`, "");
@@ -67,6 +76,18 @@ export function renderSectionsReport(layers: readonly LayerHoles[]): string {
     if (l.rows.length === 0) {
       out.push("Every mesh is closed: every cut shows a whole cap.");
       continue;
+    }
+    if (l.holeMaxEdges === 0) out.push("This layer's build fills no holes (`holeMaxEdges: 0`): every hole of the source stays open.", "");
+    else if (l.holeMaxEdges !== null) {
+      const cap = l.holeMaxEdges;
+      const small = l.rows.reduce((k, r) => k + r.holes.filter((h) => h <= cap).length, 0);
+      out.push(
+        `This layer's build fills holes of up to ${n(cap)} edges, so a larger hole stays open.` +
+          (small > 0
+            ? ` ${small === 1 ? "One hole" : `${n(small)} holes`} left open below ${small === 1 ? "has" : "have"} ${n(cap)} edges or fewer: the fill made no faces for ${small === 1 ? "it" : "them"} (\`holes_fill\`).`
+            : ""),
+        "",
+      );
     }
     out.push("| Structure | ID | Non-manifold edges | Open edges | Holes left open (edges each) | High-LOD triangles |", "| --- | --- | ---: | ---: | --- | ---: |");
     for (const r of l.rows)

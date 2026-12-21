@@ -28,7 +28,7 @@ Subagents: none planned. Every session runs in the main session.
 | (handover) | routine | Freeze `m22` at the #47 merge (`61468b1`), `current` 23, this plan | none | the user (`/m22/` live) | `m22` frozen, plan written | **Done** (2026-12-21) |
 | EM | design | "Blood supply" and "Venous drainage" panel sections on the organ, muscle and bone kinds (inverse `supplies` / `drains_blood_from`, hidden when empty, links that select the vessel and turn its layer on); the changed `panels.json` entries counted and listed by kind | none | §7.3; the kinds' `panel` sections | panel tests; the golden list approved by the user, then written; no `tiers`, `urls`, `search`, `tree` or `regions` change | **Done** (2026-12-21) |
 | EN | routine | axe-core on every new UI state; the keyboard pass (tree walk, picking by keyboard); announcements for the new kinds and links | none | §11 M23; `a11y.spec.ts`, `keyboard.spec.ts`, `announce.spec.ts` | e2e pass; any fix listed | **Done** (2026-12-21) |
-| EO | routine | Sections through the heart and great vessels (each mode, the cut faces and picking on them); the hole report updated for the cardiovascular layers | none | §8.5, M18 DG; `REPORT-sections.md` | `sections:report -- --check` passes; e2e on the heart in section | Not started |
+| EO | routine | Sections through the heart and great vessels (each mode, the cut faces and picking on them); the hole report updated for the cardiovascular layers | none | §8.5, M18 DG; `REPORT-sections.md` | `sections:report -- --check` passes; e2e on the heart in section | **Done** (2026-12-21) |
 | EP | design | `STATUS.md` (§1–§3 counts, §9 panels, §12 measurements, §13 differences from `SPEC-circulatory.md`, §14) and `docs/ADDING-A-SYSTEM.md` (the gaps below, each with its fixture or real example) | none | the M20–M22 plans' notes | `tests/docsPaths.test.ts` passes; every gap below closed or noted | Not started |
 | EQ | routine | `docs/HANDOVER-M23.md` (outcome, platform changes, performance, adjacency, regions, groundwork for the nervous system from collection 7, open items, recommendation); wrap-up: fresh-clone `npm run check`, the full Playwright run, exit criteria, `/m23/` | none | `docs/HANDOVER-M19.md`'s shape; `assets/audit/curve-spike.json` (nerves) | handover written; checks pass; the PR, merge and `/m23/` when the user asks | Not started |
 
@@ -37,7 +37,7 @@ Subagents: none planned. Every session runs in the main session.
 - [x] The M22 freeze and handover.
 - [x] "Blood supply" and "Venous drainage" sections on organ, muscle and bone panels (and ligaments); the golden change listed and approved.
 - [x] axe-core on every new UI state; keyboard pass (tree walk, picking by keyboard); announcements for the new kinds and links.
-- [ ] Sections through the heart and great vessels; the hole report updated.
+- [x] Sections through the heart and great vessels; the hole report updated.
 - [ ] `STATUS.md` and `docs/ADDING-A-SYSTEM.md` updated with what this phase found (chunking, centreline data, brief entries, cross-system panel sections).
 - [ ] `docs/HANDOVER-M23.md` for the nervous system spec, with the same shape as HANDOVER-M19.
 - [ ] Main chunk ≤ 519.7 kB.
@@ -88,3 +88,23 @@ Subagents: none planned. Every session runs in the main session.
 - **Keyboard** (`keyboard.spec.ts`, "M23: …"): the Tab cursor onto an artery (`]` from the bones), Enter selects it, `{` / `}` walk the selection up and down its tree; a muscle's Blood supply link by Tab (with its ring) and Enter turns the arteries On; the sidebar's heart root and the heart's row by the arrows.
 - **Announcements** (`announce.spec.ts`, "cardiovascular: …"): tiers counted by kind for an artery (branches, territory), a vein (tributaries, drainage area), the heart (great vessels, coronary vessels and neighbours) and a chamber; a Blood supply and a Venous drainage link with their layer Off say one selection message with the layer folded in, then "loaded". The tree walk's own wording stays in `thin.spec.ts`.
 - **Fix found by the new axe test: the sidebar's rows could share a key.** The heart layer's root (group key `heart`, the layer ID) and the heart itself (ID `heart`) gave two rows with one React key and one DOM id; `tabIndex` and `aria-selected` could land on both, and the arrows moved from the first row with that key (Down from the heart went back to it, Left found itself). Now each row has an identity, `s:<id>` for a structure and `g:<key>` otherwise (`rowIdent`, `src/content/tree.ts`), used for the DOM id, React key and roving focus; `treeKey` and `typeAhead` take the focused row's index, and Left finds the parent one level up. A structure's row is selected with the selection, any other row with the group. UI only: the tree golden is keyed by key and is unchanged (its `row:heart` records the root, as before). Main chunk 515.0 kB (≤ 519.7 kB). Unit: `tests/sidebar.test.ts` (the moves carry the row index). Tests: `tests/softTree.test.ts` (the shared key), the e2e above.
+
+### EO notes (routine, 2026-12-21)
+- **What was already there:** the hole report has been generic since M18 DG, so the heart, arteries and veins were already in it (5, 5 and 3 structures). M22 EK had checked the transverse caps on the aorta and the venae cavae (`thin.spec.ts`).
+- **The cut-face point (generic):** `cutCentroid` falls in the cavity of a hollow section (a chamber), so `cutInside` / `cutInsidePoints` (`src/state/section.ts`) find points in the cut material itself. Each cut segment's outward side is its face normal laid in the plane. An in-plane ray goes inward to the first segment that faces out, the halfway point is a candidate, and the deepest candidates come first. The even–odd rule was tried first; it chose points in the gaps of the open shells. Debug `__viewer.cutInside(id, n)`; `cutPoints` in `tests/e2e/sectionCheck.ts` (`cutThrough` is unchanged for its callers). Unit tests: solid, hollow, open and oblique boxes (`tests/sectionClip.test.ts`).
+- **The e2e (`tests/e2e/heart-section.spec.ts`, 7 tests):**
+  - Each chamber is shown alone (selected, ghosts off, the other 16 heart parts hidden: a heart part's sibling parts stay drawn with it) and cut in all four modes (Match view: an oblique plane seen from the front).
+  - Of up to 8 points inside each cut, at least one must show a cap, and every point that isn't the background must pick the chamber.
+  - The whole heart is cut transverse and coronal through each chamber: every point is warm (a cap), and at least half pick that chamber.
+  - The ascending aorta, the aortic arch, the thoracic and abdominal aorta, the pulmonary trunk, the superior vena cava and both parts of the inferior vena cava are cut sagittal, coronal and in Match view, with the same check.
+- **What the cuts show:**
+  - Every great vessel caps at every point checked, except the pulmonary trunk in Match view.
+  - The chambers show the background at a few points, near their open rims: 7 of 8 on the right atrium's sagittal cut, otherwise 0 or 1. One whole-heart point on the right atrium (transverse) picks the right ventricle through the rim. This is QUESTIONS 182, answered: leave them open.
+  - The pulmonary trunk is an open-ended mesh (two 23-edge ends), so an oblique cut looks out through it. With the basilar venous plexus and the cavernous sinuses (48-edge ends), this is the new **QUESTIONS 196**, default leave them open; option (b) is a vessel rebuild with `holeMaxEdges: 48`. The pictures are in `docs/batches/EO/`.
+- **The report:**
+  - It now gives each layer's hole cap (`cleanup.holeMaxEdges` from its `build.json`; "none (0)" for the heart, "no cleanup" for a generated layer).
+  - It says when a hole left open is under the cap, which means `holes_fill` made no faces for it (36 of the bones' holes, for example). The earlier wording would have called those holes "larger".
+  - The stale sentence about deciding stencil caps "after the M18 bench" now gives M19 DJ's decision.
+  - `npm run sections:report -- --check` passes.
+- **Sizes:** main chunk 515.9 kB gzip (was 515.0; the new function is in `section.ts`, which the main chunk holds), limit 519.7 kB.
+

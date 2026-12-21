@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { clippedMaterials, clipRayToSection, keptBySection, sectionPlaneNow, type ClipRole } from "../scene/sectionClip";
-import { cutCentroid, parseSection, type Plane as SectionPlane } from "../state/section";
+import { cutCentroid, cutInsidePoints, parseSection, type Plane as SectionPlane } from "../state/section";
 import CameraControls from "camera-controls";
 import {
   Box3,
@@ -221,6 +221,8 @@ export type ViewerDebugApi = {
   setSection: (cut: string | null) => void;
   /** A point on a structure's cut face (the mean of its edges' crossings with the plane, world), or null (M18 DE). */
   cutPoint: (id: string) => Vec3 | null;
+  /** Up to `count` (default 1) points inside a structure's cut, best first, hollow and open sections included (`cutInsidePoints`, M23 EO: a heart chamber's wall). */
+  cutInside: (id: string, count?: number) => Vec3[];
   /** A structure's world box at rest (bones and loaded layers), or null (M18 DF: which labels a cut removes). */
   box: (id: string) => Box | null;
 };
@@ -1110,6 +1112,20 @@ export function CameraRig({ skeleton, debug, bench = null }: Props) {
         const r = el.getBoundingClientRect();
         return { x: r.left + ((q.x + 1) / 2) * r.width, y: r.top + ((1 - q.y) / 2) * r.height };
       };
+      // A drawn structure's triangles in world space, from its batch (the cut-face hooks).
+      const worldTriangles = function* (id: string) {
+        const sk = [live.current.skeleton, ...live.current.layerGeoms.map((g) => g.batch)].find((b) => b?.instanceOf.has(id));
+        const i = sk?.instanceOf.get(id);
+        if (!sk || i === undefined) return;
+        const mesh = sk.mesh;
+        const range = mesh.getGeometryRangeAt(mesh.getGeometryIdAt(i));
+        const pos = mesh.geometry.getAttribute("position");
+        const index = mesh.geometry.index!;
+        const m = mesh.getMatrixAt(i, new Matrix4()).premultiply(mesh.matrixWorld);
+        const p = new Vector3();
+        const at = (k: number): Vec3 => arr(p.fromBufferAttribute(pos, index.getX(k)).applyMatrix4(m));
+        for (let k = range.indexStart; k < range.indexStart + range.indexCount; k += 3) yield [at(k), at(k + 1), at(k + 2)] as const;
+      };
       window.__viewer = {
         camera: () => pose(false),
         eye: () => arr(camera.position),
@@ -1151,20 +1167,11 @@ export function CameraRig({ skeleton, debug, bench = null }: Props) {
         box: (id) => boxOfRef.current(id) ?? null,
         cutPoint: (id) => {
           const plane = sectionPlaneNow();
-          const sk = [live.current.skeleton, ...live.current.layerGeoms.map((g) => g.batch)].find((b) => b?.instanceOf.has(id));
-          const i = sk?.instanceOf.get(id);
-          if (!plane || !sk || i === undefined) return null;
-          const mesh = sk.mesh;
-          const range = mesh.getGeometryRangeAt(mesh.getGeometryIdAt(i));
-          const pos = mesh.geometry.getAttribute("position");
-          const index = mesh.geometry.index!;
-          const m = mesh.getMatrixAt(i, new Matrix4()).premultiply(mesh.matrixWorld);
-          const p = new Vector3();
-          const at = (k: number): Vec3 => arr(p.fromBufferAttribute(pos, index.getX(k)).applyMatrix4(m));
-          const tris = function* () {
-            for (let k = range.indexStart; k < range.indexStart + range.indexCount; k += 3) yield [at(k), at(k + 1), at(k + 2)] as const;
-          };
-          return cutCentroid(tris(), plane);
+          return plane ? cutCentroid(worldTriangles(id), plane) : null;
+        },
+        cutInside: (id, count = 1) => {
+          const plane = sectionPlaneNow();
+          return plane ? cutInsidePoints(worldTriangles(id), plane, count) : [];
         },
         pixel: (x, y) => {
           // preserveDrawingBuffer is off: render and read in the same task.
