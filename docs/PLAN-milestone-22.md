@@ -57,7 +57,7 @@ The cardiovascular system made usable: relationships, content, panels, tree, sea
 | EF | routine | Vessel pilot batch (one region, full and brief entries), checked in full, brief fixed, tokens recorded | 1 content-writer | EE's brief | pilot validates; brief amended | Done (2026-12-17); goldens approved and written |
 | EG–EI | routine | Vessel waves (≤ 3 batches each, about 8 batches in all: left and midline, 111 full and 226 brief), then the mirror, synonyms, `contentPending` removed, goldens listed for the user's approval | ≤ 3 content-writers per wave | EF's brief | `validate-content` passes; every left and midline vessel written; goldens approved and written | EG done (2026-12-17): A–C written, goldens approved and written; EH done (2026-12-17): D–F written, goldens approved and written; EI done (2026-12-18): right side, synonyms, veins' `contentPending` removed, goldens written (standing approval); QUESTIONS 190 answered (a) on 2026-12-20, the arteries' `contentPending` removed: every vessel written |
 | EJ | design | Panels, tree, search and the six presets for the cardiovascular kinds | none | §6, §11 M22 | panel and tree tests; presets in `tests/layers.test.ts`; goldens listed and approved | Done (2026-12-20); goldens written (standing approval) |
-| QH-1 | routine | Quick hide: Shift+click to hide, the hide undo/redo stack (Ctrl+Z / Ctrl+Shift+Z, 50 steps), its toast and announcements | none | `SPEC-quick-hide.md` | unit and e2e tests; no golden changes; existing gestures unchanged | Not started |
+| QH-1 | routine | Quick hide: Shift+click to hide, the hide undo/redo stack (Ctrl+Z / Ctrl+Shift+Z, 50 steps), its toast and announcements | none | `SPEC-quick-hide.md` | unit and e2e tests; no golden changes; existing gestures unchanged | Done (2026-12-21), one session |
 | QH-2 | routine | Quick hide: the structure menu (right-click, 500 ms long press, Shift+F10) | none | `SPEC-quick-hide.md` | e2e on mouse, touch and keyboard; axe-core on the menu | Not started |
 | QH-3 | routine | Quick hide: the hidden list, the optional compact `hz=` URL, docs (STATUS, CLAUDE.md) | none | `SPEC-quick-hide.md` | e2e; URL round trip; docs updated | Not started |
 | EK | design | Thin-structure interaction (§8): centreline picking tolerance, hover brightening, `labelAnchor: "centreline"`, `{` / `}` tree walk, section caps on the aorta and venae cavae | none | §8, the centreline files (M21 DW) | unit and e2e tests, also on the organs' ducts; draw calls unchanged | Not started |
@@ -87,6 +87,24 @@ The cardiovascular system made usable: relationships, content, panels, tree, sea
 7. **Key choice:** `{` / `}` walk the branching tree. `[` / `]` keep jumping layers (M13 BQ).
 
 ## Session notes
+
+### QH-1 notes
+- **Shift + click** (`pressIntent`, `src/camera/input.ts`): a mouse press with Shift that ends as a click, under the unchanged ≤ 5 px / ≤ 500 ms rule, hides what a click would select (`shiftClickObject` = `hideStructure(resolveClick(…))`). A Shift double click doesn't centre. Shift + drag still pans.
+- **The undo stack** (`src/state/hideUndo.ts`, store `hideUndo`):
+  - A step is a difference (the IDs it hid and the IDs it showed), so undo stays right after browser Back or anything else has changed the hidden set.
+  - The steps: Shift + click, `X`, the panel's Hide (all through `hideStructure`) and Show all. Capped at 50; a new step clears the redo steps.
+  - Undo and redo replace `hid=` in place with no history entry. A hide that cleared the selection doesn't bring it back on undo (the spec counts only the hidden set). Browser Back still un-hides as before.
+- **Keys:** Ctrl/Cmd + Z, Ctrl/Cmd + Shift + Z, Ctrl + Y (`keyAction`), only from the canvas or the page body, as the other keys. Nothing to undo says so.
+- **Toast** (`Toast.tsx`):
+  - "Hidden: Femur (left)" or "2 structures shown", with an Undo button, for 5 s; a new toast replaces the old.
+  - It isn't `aria-hidden` (its button must be reachable) and isn't a live region: the action's message is announced once.
+  - Over the URL's 100, the cap note joins the toast's text.
+- **Messages** (spec §6): "Hidden: Femur, left. 3 hidden." replaces "Femur, left, hidden. 3 hidden."; the two e2e that read it were updated. "Shown again: …" (`shownAgainAnnouncement`) is ready for QH-3's list.
+- **Tests:**
+  - `tests/hideUndo.test.ts` (10): the stack, part vs whole, the click rule with Shift and the other buttons, the keys, the messages.
+  - `tests/e2e/quickhide.spec.ts` (5): Shift + click hides and Shift + drag pans; the selection steps back; undo and redo by keys and by the toast; no undo while typing in search; axe-core on the toast.
+- **Goldens:** none changed. The existing keyboard, select, viewer, layers, announce, polish, a11y and nested specs pass. `tests/announce.test.ts` and three e2e checks were updated for the new wording.
+- **Found on the way (from EJ):** two keyboard e2e walk Tab through the Layers panel to the muscles row with a safety cap of 16 presses. EJ's six presets pushed the row past it. The cap is now 24.
 
 ### EJ notes
 - **Panels** (`src/systems/cardiovascular/panel.ts`, replacing `placeholder.ts`):

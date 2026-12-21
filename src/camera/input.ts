@@ -89,6 +89,8 @@ export type KeyAction =
   | { kind: "hide" }
   /** Show every hidden structure: the toolbar's "Show all" chip (Shift + X, M10 decision 5). */
   | { kind: "showAll" }
+  /** Undo or redo the last hide action (SPEC-quick-hide §3): Ctrl/Cmd + Z, Ctrl/Cmd + Shift + Z, Ctrl + Y. */
+  | { kind: "hideUndo"; direction: "undo" | "redo" }
   /** The next tier: R "Show related" / "Show attachments" (tier 1), E "Expand region" / "Show functional group" (tier 2) (M10 decision 5). */
   | { kind: "tier"; tier: 1 | 2 }
   /**
@@ -109,10 +111,17 @@ export const DOLLY_STEP = 0.9;
  * The keyboard map (spec §6): arrows orbit by 5°, Shift + arrows pan by 2% of
  * the distance, + and - dolly by 10%, H resets, F frames and X hides the
  * selection (M7); Shift + X shows every hidden structure, R and E step to tier
- * 1 and 2 (M10); C, Shift + C, `,` and `.` drive the section (M18). Anything with
- * Ctrl, Alt or Meta held is left to the browser.
+ * 1 and 2 (M10); C, Shift + C, `,` and `.` drive the section (M18). Ctrl or Cmd +
+ * Z undoes the last hide action, with Shift (or Ctrl + Y) redoes it (Quick hide);
+ * anything else with Ctrl, Alt or Meta held is left to the browser.
  */
 export function keyAction(e: KeyInput): KeyAction | null {
+  if ((e.ctrlKey || e.metaKey) && !e.altKey) {
+    const k = e.key.toLowerCase();
+    if (k === "z") return { kind: "hideUndo", direction: e.shiftKey ? "redo" : "undo" };
+    if (k === "y" && e.ctrlKey && !e.shiftKey) return { kind: "hideUndo", direction: "redo" };
+    return null;
+  }
   if (e.ctrlKey || e.metaKey || e.altKey) return null;
   const arrow = ARROWS[e.key];
   if (arrow) {
@@ -293,4 +302,14 @@ export function tabCursor(visibleIds: readonly string[], current: string | null,
   const i = current === null ? -1 : visibleIds.indexOf(current);
   if (i < 0) return shift ? visibleIds[visibleIds.length - 1]! : visibleIds[0]!;
   return visibleIds[i + (shift ? -1 : 1)] ?? null;
+}
+
+/**
+ * What a press does if it ends as a click (≤ 5 px and ≤ 500 ms: `tapStep`; anything more is a drag, as before):
+ * the primary button selects, with Shift (a mouse) hides (SPEC-quick-hide §1); any other button does
+ * nothing on a click (a right or middle drag pans). Shift + left-drag still pans: only a click hides.
+ */
+export function pressIntent(p: { pointerType: string; button: number; shiftKey: boolean }): "select" | "hide" | null {
+  if (p.pointerType === "mouse" && p.button !== 0) return null;
+  return p.pointerType === "mouse" && p.shiftKey ? "hide" : "select";
 }

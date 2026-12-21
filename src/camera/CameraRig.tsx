@@ -21,7 +21,7 @@ import { patternOfAlpha, type Pattern } from "../scene/patterns";
 import { nearestPickable, PROXY_RADIUS_PX, pickWithProxies, tinyObjects, type Proxy, type RealHit } from "../scene/pick";
 import ids from "../../content/ids.json";
 import { displayName } from "../content/names";
-import { clickObject, cycleSectionMode, drawnIds, expandRegion, flipSectionSide, stepSectionBy, focusRegion, goBack, leaveRegion, hasMesh, hideSelected, hideStructure, layerOfId, parentOf, selectObject, setSection, showAllHidden, showRelated } from "../state/selection";
+import { clickObject, cycleSectionMode, drawnIds, expandRegion, flipSectionSide, stepSectionBy, focusRegion, goBack, leaveRegion, hasMesh, hideSelected, hideStructure, layerOfId, parentOf, selectObject, setSection, shiftClickObject, showAllHidden, showRelated, stepHideUndo } from "../state/selection";
 import { isolationView, isPickableIn, shownIn, viewOf } from "../scene/isolation";
 import { memberSet, membersOf } from "../regions/index";
 import { useLayerBatches } from "../scene/layerRegistry";
@@ -79,6 +79,7 @@ import {
   focusLayerFirst,
   layerJump,
   keyAction,
+  pressIntent,
   tabCursor,
   tapStep,
   zoomFactor,
@@ -307,7 +308,7 @@ export function CameraRig({ skeleton, debug, bench = null }: Props) {
     el.setAttribute("role", "img");
     el.setAttribute(
       "aria-label",
-      "3D skeleton. Click a bone to select it, Escape to go back. Arrow keys orbit, Shift and arrows pan, plus and minus zoom, H resets the view, F frames the selection, R and E show its related structures and its wider group, X hides it and Shift X shows everything hidden. Tab moves through the visible structures, left and right square brackets jump to the previous or next layer, and Enter selects one (a muscle, then its parts); X hides the one Tab is on; Escape then Tab leaves the view.",
+      "3D skeleton. Click a bone to select it, Escape to go back. Arrow keys orbit, Shift and arrows pan, plus and minus zoom, H resets the view, F frames the selection, R and E show its related structures and its wider group, X hides it, Shift and a click hides a structure without selecting it, Shift X shows everything hidden, and Control Z undoes a hide (Control Shift Z redoes it). Tab moves through the visible structures, left and right square brackets jump to the previous or next layer, and Enter selects one (a muscle, then its parts); X hides the one Tab is on; Escape then Tab leaves the view.",
     );
     el.style.touchAction = "none";
 
@@ -595,6 +596,9 @@ export function CameraRig({ skeleton, debug, bench = null }: Props) {
           hideStructure(cur);
           break;
         }
+        case "hideUndo":
+          stepHideUndo(a.direction);
+          break;
         case "showAll":
           showAllHidden();
           break;
@@ -888,10 +892,16 @@ export function CameraRig({ skeleton, debug, bench = null }: Props) {
 
     let taps = INITIAL_TAP_STATE;
     let lastPointerType = "mouse";
+    // Shift held when the press began: a Shift + click hides instead of selecting (SPEC-quick-hide §1).
+    let shiftPress = false;
     const onPointer = (type: PointerSample["type"]) => (e: PointerEvent) => {
-      // Only the primary button selects (a right or middle press pans).
-      if (type === "down" && e.pointerType === "mouse" && e.button !== 0) return;
-      if (type === "down") lastPointerType = e.pointerType;
+      // Only the primary button selects (a right or middle press pans); with Shift it hides.
+      if (type === "down") {
+        const intent = pressIntent(e);
+        if (intent === null) return;
+        lastPointerType = e.pointerType;
+        shiftPress = intent === "hide";
+      }
       const r = tapStep(taps, { type, id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp });
       taps = r.state;
       // Picking is off while the bones are exploded (plan step 8).
@@ -899,11 +909,14 @@ export function CameraRig({ skeleton, debug, bench = null }: Props) {
       if (r.tap && !exploded) {
         const id = pick(r.tap.x, r.tap.y, lastPointerType !== "mouse");
         useViewer.getState().markInput(e.timeStamp);
-        if (id) clickObject(id); // a muscle's part selects the muscle first (spec §5.1)
+        if (shiftPress) {
+          // Shift + click hides what a click would select; on empty space it does nothing.
+          if (id) shiftClickObject(id);
+        } else if (id) clickObject(id); // a muscle's part selects the muscle first (spec §5.1)
         else goBack(); // empty space (spec §6)
         useViewer.getState().markInput(null); // consumed by the highlight if anything changed
       }
-      if (r.doubleTap && !exploded) {
+      if (r.doubleTap && !exploded && !shiftPress) {
         const id = pick(r.doubleTap.x, r.doubleTap.y, lastPointerType !== "mouse");
         if (id) runCommand({ kind: "centre", id }); // empty space: nothing more happens
       }

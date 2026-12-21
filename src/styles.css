@@ -382,6 +382,13 @@ dialog.manual-share form { margin-top: 12px; text-align: right; }
   background: #2f3540; border: 1px solid #8ab4f8; color: #e8eaed; font-size: 14px; pointer-events: none;
   animation: toast-in 0.15s ease-out;
 }
+/* A hide action's toast ("Hidden: Femur (left) · Undo", SPEC-quick-hide §3): its Undo button takes clicks. */
+.toast-undo { pointer-events: auto; display: flex; align-items: center; gap: 2px; padding: 4px 6px 4px 14px; }
+.toast-action {
+  min-height: 32px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent;
+  color: #8ab4f8; font: inherit; font-weight: 600; cursor: pointer;
+}
+.toast-action:hover, .toast-action:focus-visible { background: rgb(255 255 255 / 0.1); }
 @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 6px); } }
 @media (prefers-reduced-motion: reduce) {
   .toast { animation: none; }

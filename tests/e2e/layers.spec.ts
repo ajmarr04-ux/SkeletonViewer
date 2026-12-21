@@ -271,7 +271,7 @@ test("Hide: the button and X hide, the chip shows all, browser Back un-hides", a
   await expect(page).not.toHaveURL(/sel=/);
   await expect(debug).toHaveAttribute("data-solid", "233");
   await expect(debug).toHaveAttribute("data-hidden", "1");
-  await expect(page.getByTestId("announcer")).toHaveText("Femur, left, hidden. 1 hidden.");
+  await expect(page.getByTestId("announcer")).toHaveText("Hidden: Femur, left. 1 hidden.");
   // A hidden bone can't be picked.
   const femur = await centreOf(page, "femur_left");
   expect(await page.evaluate(({ x, y }) => window.__viewer!.pick(x, y), femur)).not.toBe("femur_left");

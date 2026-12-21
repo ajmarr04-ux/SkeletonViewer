@@ -98,19 +98,19 @@ test("a selection that turns its layer on: one folded message, then loaded; Hide
   // Hide (one message, not "Full skeleton" as well), Show all, Back un-hides.
   since = await mark(page);
   await panel(page).getByTestId("panel-hide").click();
-  await expect(announcer(page)).toHaveText("Triceps brachii, left, hidden. 3 hidden.");
+  await expect(announcer(page)).toHaveText("Hidden: Triceps brachii, left. 3 hidden.");
   await page.goBack();
   await expect(announcer(page)).toHaveText("Triceps brachii, left, selected. Isolated.");
   await page.evaluate((id) => window.__viewer!.select(id), "biceps_brachii_left");
   await panel(page).getByTestId("panel-hide").click();
-  await expect(announcer(page)).toHaveText("Biceps brachii, left, hidden. 2 hidden.");
+  await expect(announcer(page)).toHaveText("Hidden: Biceps brachii, left. 2 hidden.");
   await page.getByTestId("show-all-hidden").click();
   await expect(announcer(page)).toHaveText("All hidden structures shown.");
   expect(await since()).toEqual([
-    "Triceps brachii, left, hidden. 3 hidden.",
+    "Hidden: Triceps brachii, left. 3 hidden.",
     "Triceps brachii, left, selected. Isolated.",
     "Biceps brachii, left, selected. Isolated.",
-    "Biceps brachii, left, hidden. 2 hidden.",
+    "Hidden: Biceps brachii, left. 2 hidden.",
     "All hidden structures shown.",
   ]);
 });

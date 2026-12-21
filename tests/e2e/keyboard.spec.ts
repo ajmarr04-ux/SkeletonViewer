@@ -199,9 +199,9 @@ test.describe("keyboard only", () => {
     await expect(page.getByTestId("layers-panel")).toBeVisible();
     const rowOfFocus = () => page.evaluate(() => (document.activeElement?.closest(".layer-row") as HTMLElement | null)?.dataset.layer ?? null);
     // M11 (plan decision 5): two more stops on the way, the system's disclosure button and its group control, each with a ring.
-    // (A safety cap on the Tab presses, past every preset button: M18 DG added "Thorax in section".)
+    // (A safety cap on the Tab presses, past every preset button: M18 DG added "Thorax in section", M22 EJ the six cardiovascular presets.)
     const passed: string[] = [];
-    for (let i = 0; i < 16 && (await rowOfFocus()) !== "muscles"; i++) {
+    for (let i = 0; i < 24 && (await rowOfFocus()) !== "muscles"; i++) {
       await page.keyboard.press("Tab");
       const id = await page.evaluate(() => (document.activeElement as HTMLElement | null)?.dataset.testid ?? "");
       if (id.startsWith("system-musculoskeletal-")) {
@@ -249,7 +249,7 @@ test.describe("keyboard only", () => {
     await tabTo(page, "Layers");
     await page.keyboard.press("Enter");
     const rowOfFocus = () => page.evaluate(() => (document.activeElement?.closest(".layer-row") as HTMLElement | null)?.dataset.layer ?? null);
-    for (let i = 0; i < 16 && (await rowOfFocus()) !== "muscles"; i++) await page.keyboard.press("Tab");
+    for (let i = 0; i < 24 && (await rowOfFocus()) !== "muscles"; i++) await page.keyboard.press("Tab");
     await page.keyboard.press("ArrowLeft");
     await page.keyboard.press("ArrowLeft");
     await expect(page).toHaveURL(/layers=b:on,c:off,l:off,m:on/);
@@ -324,7 +324,7 @@ test.describe("keyboard only", () => {
     await page.keyboard.press("x");
     await expect(page).toHaveURL(new RegExp(`hid=${first}(&|$)`));
     expect((await state(page)).sel).toBeNull();
-    await expect(page.getByTestId("announcer")).toHaveText(/, hidden\. 1 hidden\.$/);
+    await expect(page.getByTestId("announcer")).toHaveText(/^Hidden: .+\. 1 hidden\.$/);
     await page.keyboard.press("Tab");
     expect((await state(page)).cursor).toBe(second);
     // Leave the view, come back, Shift+Tab: the last stop is a muscle, as one stop, never one of its parts.

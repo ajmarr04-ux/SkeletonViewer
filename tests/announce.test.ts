@@ -110,9 +110,9 @@ describe("depth, Hide, antagonists (rows 3, 4, 8)", () => {
     expect(depthAnnouncement(0, 0)).toBe("All muscles shown.");
   });
   it("Hide and Show all", () => {
-    expect(hiddenAnnouncement("biceps_brachii_left", 3)).toBe("Biceps brachii, left, hidden. 3 hidden.");
-    expect(hiddenAnnouncement("femur_left", 1)).toBe("Femur, left, hidden. 1 hidden.");
-    expect(hiddenAnnouncement("sternum", 2)).toBe("Sternum, hidden. 2 hidden.");
+    expect(hiddenAnnouncement("biceps_brachii_left", 3)).toBe("Hidden: Biceps brachii, left. 3 hidden.");
+    expect(hiddenAnnouncement("femur_left", 1)).toBe("Hidden: Femur, left. 1 hidden.");
+    expect(hiddenAnnouncement("sternum", 2)).toBe("Hidden: Sternum. 2 hidden.");
     expect(ALL_SHOWN_ANNOUNCEMENT).toBe("All hidden structures shown.");
   });
   it("antagonists: the count is the muscles the toggle adds (parts as their muscle)", () => {
@@ -228,7 +228,7 @@ describe("one message per action (risk 3)", () => {
   });
   it("an explicit message (Hide) wins over the isolation change it causes", () => {
     const before = { ...base, sel: "femur_left" };
-    expect(compose(before, base, "Femur, left, hidden. 1 hidden.")).toBe("Femur, left, hidden. 1 hidden.");
+    expect(compose(before, base, "Hidden: Femur, left. 1 hidden.")).toBe("Hidden: Femur, left. 1 hidden.");
   });
   it("antagonists on and off; cleared by a change of tier, not announced separately", () => {
     const t2 = { ...base, sel: "triceps_brachii_left", tier: 2 as const, layers: MUSCLES_ON };
