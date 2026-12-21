@@ -23,6 +23,8 @@ import ids from "../../content/ids.json";
 import { displayName } from "../content/names";
 import { clickObject, cycleSectionMode, drawnIds, expandRegion, flipSectionSide, stepSectionBy, focusRegion, goBack, leaveRegion, hasMesh, hideSelected, hideStructure, layerOfId, parentOf, selectObject, setSection, shiftClickObject, showAllHidden, showRelated, stepHideUndo } from "../state/selection";
 import { isolationView, isPickableIn, shownIn, viewOf } from "../scene/isolation";
+import { resolveClick } from "../state/isolation";
+import { LONG_PRESS_MS, LONG_PRESS_PX } from "../state/structureMenu";
 import { memberSet, membersOf } from "../regions/index";
 import { useLayerBatches } from "../scene/layerRegistry";
 import { softEntries } from "../content/softRegistry";
@@ -308,7 +310,7 @@ export function CameraRig({ skeleton, debug, bench = null }: Props) {
     el.setAttribute("role", "img");
     el.setAttribute(
       "aria-label",
-      "3D skeleton. Click a bone to select it, Escape to go back. Arrow keys orbit, Shift and arrows pan, plus and minus zoom, H resets the view, F frames the selection, R and E show its related structures and its wider group, X hides it, Shift and a click hides a structure without selecting it, Shift X shows everything hidden, and Control Z undoes a hide (Control Shift Z redoes it). Tab moves through the visible structures, left and right square brackets jump to the previous or next layer, and Enter selects one (a muscle, then its parts); X hides the one Tab is on; Escape then Tab leaves the view.",
+      "3D skeleton. Click a bone to select it, Escape to go back. Arrow keys orbit, Shift and arrows pan, plus and minus zoom, H resets the view, F frames the selection, R and E show its related structures and its wider group, X hides it, Shift and a click hides a structure without selecting it, Shift X shows everything hidden, Control Z undoes a hide (Control Shift Z redoes it), and a right click, a long press or Shift F10 opens a menu of actions for a structure. Tab moves through the visible structures, left and right square brackets jump to the previous or next layer, and Enter selects one (a muscle, then its parts); X hides the one Tab is on; Escape then Tab leaves the view.",
     );
     el.style.touchAction = "none";
 
@@ -513,6 +515,8 @@ export function CameraRig({ skeleton, debug, bench = null }: Props) {
     controls.addEventListener("controlstart", () => {
       armed.current = true;
       userMoving.current = true;
+      // An orbit closes the structure menu (SPEC-quick-hide §2).
+      useViewer.getState().closeStructureMenu();
     });
     controls.addEventListener("controlend", () => {
       userMoving.current = false;
@@ -599,6 +603,16 @@ export function CameraRig({ skeleton, debug, bench = null }: Props) {
         case "hideUndo":
           stepHideUndo(a.direction);
           break;
+        case "menu": {
+          // Shift + F10 or the Menu key (SPEC-quick-hide §2): on the Tab cursor's structure, else the selection,
+          // at its centre on screen (the canvas's centre when it is out of view); with neither, the view's menu.
+          const id = cursorNow() ?? useViewer.getState().sel;
+          const r = el.getBoundingClientRect();
+          const at = id === null ? null : onScreen(id);
+          const p = at && at.inView ? at : { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+          useViewer.getState().openStructureMenu(id, p.x, p.y);
+          break;
+        }
         case "showAll":
           showAllHidden();
           break;
@@ -894,10 +908,58 @@ export function CameraRig({ skeleton, debug, bench = null }: Props) {
     let lastPointerType = "mouse";
     // Shift held when the press began: a Shift + click hides instead of selecting (SPEC-quick-hide §1).
     let shiftPress = false;
+    // A right click or Ctrl + click (§2): its own click-vs-drag state, so a right drag still pans and nothing selects.
+    let menuTaps = INITIAL_TAP_STATE;
+    /** The structure menu at a point: on what a click there would select (the menu's Select is that click), or on empty space. */
+    const openMenuAt = (x: number, y: number, touch: boolean) => {
+      const picked = pick(x, y, touch);
+      const st = useViewer.getState();
+      st.openStructureMenu(picked === null ? null : resolveClick(picked, st.sel, parentOf), x, y);
+    };
+    // The touch long press (§2): one finger held 500 ms within 10 px opens the menu, and undoes any orbit it began.
+    let longPress: { id: number; x: number; y: number; timer: number; start: CameraState } | null = null;
+    const endLongPress = () => {
+      if (longPress) window.clearTimeout(longPress.timer);
+      longPress = null;
+    };
+    const onLongPress = (type: PointerSample["type"], e: PointerEvent) => {
+      if (e.pointerType !== "touch") return;
+      if (type === "down") {
+        endLongPress();
+        if (touches.size > 1 || useViewer.getState().explode > 0) return;
+        const at = { id: e.pointerId, x: e.clientX, y: e.clientY, start: pose(false) };
+        const timer = window.setTimeout(() => {
+          if (!longPress || longPress.id !== at.id) return;
+          longPress = null;
+          // No orbit and no inertia left behind: the drag is cancelled and the view put back where the press began.
+          controls.cancel();
+          go(at.start, false);
+          dragging(false);
+          taps = INITIAL_TAP_STATE;
+          openMenuAt(at.x, at.y, true);
+        }, LONG_PRESS_MS);
+        longPress = { ...at, timer };
+        return;
+      }
+      if (!longPress || longPress.id !== e.pointerId) return;
+      if (type === "move" && Math.hypot(e.clientX - longPress.x, e.clientY - longPress.y) <= LONG_PRESS_PX && touches.size <= 1) return;
+      endLongPress();
+    };
     const onPointer = (type: PointerSample["type"]) => (e: PointerEvent) => {
+      onLongPress(type, e);
+      if (type !== "down") {
+        // A menu press ends as a click (≤ 5 px, ≤ 500 ms): the menu; anything more was a pan.
+        const m = tapStep(menuTaps, { type, id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp });
+        menuTaps = m.state;
+        if (m.tap && useViewer.getState().explode === 0) openMenuAt(m.tap.x, m.tap.y, false);
+      }
       // Only the primary button selects (a right or middle press pans); with Shift it hides.
       if (type === "down") {
         const intent = pressIntent(e);
+        if (intent === "menu") {
+          menuTaps = tapStep(INITIAL_TAP_STATE, { type, id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp }).state;
+          return;
+        }
         if (intent === null) return;
         lastPointerType = e.pointerType;
         shiftPress = intent === "hide";

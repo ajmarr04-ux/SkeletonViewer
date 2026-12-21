@@ -89,6 +89,8 @@ export type KeyAction =
   | { kind: "hide" }
   /** Show every hidden structure: the toolbar's "Show all" chip (Shift + X, M10 decision 5). */
   | { kind: "showAll" }
+  /** Open the structure menu (SPEC-quick-hide §2): Shift + F10 or the Menu key. */
+  | { kind: "menu" }
   /** Undo or redo the last hide action (SPEC-quick-hide §3): Ctrl/Cmd + Z, Ctrl/Cmd + Shift + Z, Ctrl + Y. */
   | { kind: "hideUndo"; direction: "undo" | "redo" }
   /** The next tier: R "Show related" / "Show attachments" (tier 1), E "Expand region" / "Show functional group" (tier 2) (M10 decision 5). */
@@ -116,6 +118,7 @@ export const DOLLY_STEP = 0.9;
  * anything else with Ctrl, Alt or Meta held is left to the browser.
  */
 export function keyAction(e: KeyInput): KeyAction | null {
+  if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "ContextMenu" || (e.key === "F10" && e.shiftKey))) return { kind: "menu" };
   if ((e.ctrlKey || e.metaKey) && !e.altKey) {
     const k = e.key.toLowerCase();
     if (k === "z") return { kind: "hideUndo", direction: e.shiftKey ? "redo" : "undo" };
@@ -306,10 +309,14 @@ export function tabCursor(visibleIds: readonly string[], current: string | null,
 
 /**
  * What a press does if it ends as a click (≤ 5 px and ≤ 500 ms: `tapStep`; anything more is a drag, as before):
- * the primary button selects, with Shift (a mouse) hides (SPEC-quick-hide §1); any other button does
- * nothing on a click (a right or middle drag pans). Shift + left-drag still pans: only a click hides.
+ * the primary button selects, with Shift (a mouse) hides (SPEC-quick-hide §1); the right button, or Ctrl +
+ * the primary one, opens the structure menu (§2); the middle button does nothing on a click. Every drag is
+ * unchanged: Shift + left and right drags pan, a left drag orbits.
  */
-export function pressIntent(p: { pointerType: string; button: number; shiftKey: boolean }): "select" | "hide" | null {
-  if (p.pointerType === "mouse" && p.button !== 0) return null;
-  return p.pointerType === "mouse" && p.shiftKey ? "hide" : "select";
+export function pressIntent(p: { pointerType: string; button: number; shiftKey: boolean; ctrlKey?: boolean }): "select" | "hide" | "menu" | null {
+  if (p.pointerType !== "mouse") return "select";
+  // A right click, or Ctrl + click (a Mac's right click), opens the structure menu (QH-2); a right drag still pans.
+  if (p.button === 2 || (p.button === 0 && p.ctrlKey === true)) return "menu";
+  if (p.button !== 0) return null;
+  return p.shiftKey ? "hide" : "select";
 }

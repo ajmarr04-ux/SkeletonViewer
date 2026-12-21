@@ -49,7 +49,17 @@ test("Shift + click hides a bone without selecting it; Shift + drag still pans",
   await page.evaluate(() => window.__viewer!.select("humerus_left"));
   await expect(page.getByTestId("info-panel")).toHaveAttribute("data-id", "humerus_left");
   const box = (await page.locator("canvas").boundingBox())!;
-  await shiftClick(page, { x: box.x + 12, y: box.y + box.height / 2 });
+  const empty = await page.evaluate(() => {
+    const c = document.querySelector("canvas")!.getBoundingClientRect();
+    for (let fx = 0.95; fx > 0.05; fx -= 0.05) {
+      const x = c.left + c.width * fx;
+      const y = c.top + c.height * 0.5;
+      if (document.elementFromPoint(x, y)?.tagName === "CANVAS" && window.__viewer!.pick(x, y) === null) return { x, y };
+    }
+    return null;
+  });
+  expect(empty, "an empty point on the canvas").not.toBeNull();
+  await shiftClick(page, empty!);
   await page.waitForTimeout(300);
   await expect(page.getByTestId("info-panel")).toHaveAttribute("data-id", "humerus_left");
   await expect(debug(page)).toHaveAttribute("data-hidden", "1");

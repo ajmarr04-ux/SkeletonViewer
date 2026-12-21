@@ -82,10 +82,11 @@ describe("Shift + click", () => {
     expect(resolveClick("bone", "muscle", parentOf)).toBe("bone");
   });
 
-  it("only a click hides: Shift + the left button hides, the left button alone selects, the right and middle buttons do nothing on a click", () => {
+  it("only a click hides: Shift + the left button hides, the left button alone selects, the right button (or Ctrl + left) opens the menu (QH-2), the middle does nothing", () => {
     expect(pressIntent({ pointerType: "mouse", button: 0, shiftKey: true })).toBe("hide");
     expect(pressIntent({ pointerType: "mouse", button: 0, shiftKey: false })).toBe("select");
-    expect(pressIntent({ pointerType: "mouse", button: 2, shiftKey: true })).toBeNull();
+    expect(pressIntent({ pointerType: "mouse", button: 2, shiftKey: true })).toBe("menu");
+    expect(pressIntent({ pointerType: "mouse", button: 0, shiftKey: false, ctrlKey: true })).toBe("menu");
     expect(pressIntent({ pointerType: "mouse", button: 1, shiftKey: false })).toBeNull();
     // Touch and pen select; Shift on them changes nothing.
     expect(pressIntent({ pointerType: "touch", button: 0, shiftKey: true })).toBe("select");

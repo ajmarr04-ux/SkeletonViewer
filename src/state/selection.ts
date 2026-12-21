@@ -12,7 +12,7 @@
 import { attachedBoneOf, attachedKey, groupLayer, isGroupKey } from "../content/groups";
 import { loadTreeOf } from "../content/softTreeLoader";
 import { loadSoftContent } from "../content/softContentLoader";
-import { ALL_SHOWN_ANNOUNCEMENT, hiddenAnnouncement, hideUndoAnnouncement, NOTHING_TO_REDO, NOTHING_TO_UNDO, structuresCounted } from "../content/announce";
+import { ALL_SHOWN_ANNOUNCEMENT, hiddenAnnouncement, hideUndoAnnouncement, NOTHING_TO_REDO, NOTHING_TO_UNDO, showOnlyAnnouncement, structuresCounted } from "../content/announce";
 import { displayName } from "../content/names";
 import { hideTargets, isSoftId, softEntry, softLayerOf } from "../content/softRegistry";
 import { hasMesh, isEagerId, isKnownId, layerOfId } from "../content/index";
@@ -348,6 +348,31 @@ export function stepHideUndo(direction: "undo" | "redo"): void {
   st.say(hideUndoAnnouncement(direction, r.step.subject, hides ? r.step.hid.length : r.step.shown.length, hides));
 }
 export const undoHideAction = (): void => stepHideUndo("undo");
+
+/**
+ * The structure menu's "Show only this" (SPEC-quick-hide §2): the structure selected at tier 0 with the others
+ * hidden, not ghosted (the toolbar's Ghosts toggle, which stays as set afterwards). No `hid=` list: Back leaves it
+ * as any isolation.
+ */
+export function showOnlyThis(id: string): void {
+  if (!isKnownId(id)) return;
+  selectObject(id);
+  setGhostMode("hide");
+  useViewer.getState().say(showOnlyAnnouncement(id));
+}
+
+/** The structure menu's "Show related": the structure selected, then its tier 1 (when the kind has one and it can be shown). */
+export function showRelatedOf(id: string): void {
+  if (!isKnownId(id)) return;
+  selectObject(id);
+  showRelated();
+}
+
+/** The structure menu's "Turn off the <layer> layer": the layer the structure is on, Off. */
+export function turnOffLayerOf(id: string): void {
+  const layer = layerOfId(id);
+  if (layer !== null) setLayerMode(layer as Layer, "off");
+}
 export const redoHideAction = (): void => stepHideUndo("redo");
 /** The other side of a pair, keeping the tier (plan decision 8). */
 export const switchSide = (id: string): void => {

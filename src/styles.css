@@ -81,6 +81,20 @@ dialog.attribution::backdrop { background: rgb(0 0 0 / 0.5); }
   border: 0; border-radius: 6px; background: transparent; color: #e8eaed; font: inherit; cursor: pointer;
 }
 .menu-item:hover, .menu-item:focus-visible { background: rgb(255 255 255 / 0.1); }
+/* The structure menu (SPEC-quick-hide §2): at the pointer, over everything but dialogs. */
+.structure-menu {
+  position: fixed; z-index: 30; min-width: 220px; max-width: min(320px, calc(100vw - 16px)); padding: 6px;
+  border-radius: 10px; background: #26292e; border: 1px solid #3c4043; box-shadow: 0 6px 20px rgb(0 0 0 / 0.4);
+  font-size: 14px;
+}
+.structure-menu-title {
+  padding: 6px 12px 8px; font-weight: 600; color: #e8eaed; border-bottom: 1px solid #3c4043; margin-bottom: 4px;
+  overflow-wrap: anywhere;
+}
+.structure-menu-item { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 36px; }
+.structure-menu-item:focus { background: rgb(255 255 255 / 0.1); outline: 2px solid #8ab4f8; outline-offset: -2px; }
+.structure-menu-item[aria-disabled="true"] { cursor: default; color: #bdc1c6; }
+.structure-menu-hint { color: #bdc1c6; font-size: 12px; white-space: nowrap; }
 .settings { padding: 4px 8px; font-size: 14px; }
 .settings fieldset { border: 0; margin: 0; padding: 0; }
 .settings legend { font-weight: 600; margin-bottom: 6px; }

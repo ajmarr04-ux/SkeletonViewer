@@ -120,6 +120,13 @@ export type ViewerState = {
   toast: { text: string; seq: number; undo?: true } | null;
   showToast: (text: string) => void;
   showUndoToast: (text: string) => void;
+  /**
+   * The structure menu (SPEC-quick-hide §2), open on a structure (`id`, already resolved as a click would) or on
+   * empty space (`id` null), at a point in client px; `seq` reopens it at a new place. Not in the URL.
+   */
+  structureMenu: { id: string | null; x: number; y: number; seq: number } | null;
+  openStructureMenu: (id: string | null, x: number, y: number) => void;
+  closeStructureMenu: () => void;
   /** The hide undo/redo stack (SPEC-quick-hide §3; `src/state/hideUndo.ts`): not in the URL. */
   hideUndo: HideUndo;
   setHideUndo: (u: HideUndo) => void;
@@ -314,6 +321,9 @@ export const useViewer = create<ViewerState>()((set, get) => ({
   showToast: (text) =>
     set((s) => ({ toast: { text, seq: (s.toast?.seq ?? 0) + 1 }, announce: { text, seq: (s.announce?.seq ?? 0) + 1 } })),
   showUndoToast: (text) => set((s) => ({ toast: { text, seq: (s.toast?.seq ?? 0) + 1, undo: true } })),
+  structureMenu: null,
+  openStructureMenu: (id, x, y) => set((s) => ({ structureMenu: { id, x, y, seq: (s.structureMenu?.seq ?? 0) + 1 } })),
+  closeStructureMenu: () => set((s) => (s.structureMenu === null ? s : { structureMenu: null })),
   hideUndo: EMPTY_HIDE_UNDO,
   setHideUndo: (hideUndo) => set({ hideUndo }),
   hovered: null,

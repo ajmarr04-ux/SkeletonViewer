@@ -180,6 +180,8 @@ export function hideUndoAnnouncement(direction: "undo" | "redo", subject: string
   if (direction === "redo") return `Redo: ${what} ${hides ? "hidden" : "shown again"}.`;
   return `Undo: ${what} ${hides ? "shown again" : "hidden again"}.`;
 }
+/** The structure menu's "Show only this" (SPEC-quick-hide §6): "Showing only Femur, left." */
+export const showOnlyAnnouncement = (id: string): string => `Showing only ${spokenName(id)}.`;
 /** Ctrl+Z or Ctrl+Shift+Z with nothing to undo or redo. */
 export const NOTHING_TO_UNDO = "Nothing to undo.";
 export const NOTHING_TO_REDO = "Nothing to redo.";

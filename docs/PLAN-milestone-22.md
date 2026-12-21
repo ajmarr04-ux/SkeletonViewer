@@ -58,7 +58,7 @@ The cardiovascular system made usable: relationships, content, panels, tree, sea
 | EG–EI | routine | Vessel waves (≤ 3 batches each, about 8 batches in all: left and midline, 111 full and 226 brief), then the mirror, synonyms, `contentPending` removed, goldens listed for the user's approval | ≤ 3 content-writers per wave | EF's brief | `validate-content` passes; every left and midline vessel written; goldens approved and written | EG done (2026-12-17): A–C written, goldens approved and written; EH done (2026-12-17): D–F written, goldens approved and written; EI done (2026-12-18): right side, synonyms, veins' `contentPending` removed, goldens written (standing approval); QUESTIONS 190 answered (a) on 2026-12-20, the arteries' `contentPending` removed: every vessel written |
 | EJ | design | Panels, tree, search and the six presets for the cardiovascular kinds | none | §6, §11 M22 | panel and tree tests; presets in `tests/layers.test.ts`; goldens listed and approved | Done (2026-12-20); goldens written (standing approval) |
 | QH-1 | routine | Quick hide: Shift+click to hide, the hide undo/redo stack (Ctrl+Z / Ctrl+Shift+Z, 50 steps), its toast and announcements | none | `SPEC-quick-hide.md` | unit and e2e tests; no golden changes; existing gestures unchanged | Done (2026-12-21), one session |
-| QH-2 | routine | Quick hide: the structure menu (right-click, 500 ms long press, Shift+F10) | none | `SPEC-quick-hide.md` | e2e on mouse, touch and keyboard; axe-core on the menu | Not started |
+| QH-2 | routine | Quick hide: the structure menu (right-click, 500 ms long press, Shift+F10) | none | `SPEC-quick-hide.md` | e2e on mouse, touch and keyboard; axe-core on the menu | Done (2026-12-21), one session |
 | QH-3 | routine | Quick hide: the hidden list, the optional compact `hz=` URL, docs (STATUS, CLAUDE.md) | none | `SPEC-quick-hide.md` | e2e; URL round trip; docs updated | Not started |
 | EK | design | Thin-structure interaction (§8): centreline picking tolerance, hover brightening, `labelAnchor: "centreline"`, `{` / `}` tree walk, section caps on the aorta and venae cavae | none | §8, the centreline files (M21 DW) | unit and e2e tests, also on the organs' ducts; draw calls unchanged | Not started |
 | EL | routine | Heart colour (QUESTIONS 180), colour-vision test; the worst-case draw-call measurement; wrap-up, `/m22/` | none | §9, §10 | colour-vision test passes; worst case < 20 draw calls; exit criteria ticked | Not started |
@@ -87,6 +87,27 @@ The cardiovascular system made usable: relationships, content, panels, tree, sea
 7. **Key choice:** `{` / `}` walk the branching tree. `[` / `]` keep jumping layers (M13 BQ).
 
 ## Session notes
+
+### QH-2 notes
+- **Opening** (`CameraRig.tsx`):
+  - A right click or Ctrl + click (`pressIntent` → "menu") is tracked by its own click-vs-drag state under the unchanged rule (≤ 5 px, ≤ 500 ms), so a right drag still pans and the click selects nothing. The browser's own menu was already prevented on the canvas.
+  - A touch long press: one finger, 500 ms, within 10 px. When it fires, camera-controls' drag is cancelled and the view is put back where the press began, so no orbit or inertia is left. A second finger or a move beyond 10 px cancels it.
+  - `Shift+F10` or the Menu key (`keyAction` → "menu") opens it on the Tab cursor's structure, else the selection, at its centre on screen; with neither, the view's menu at the canvas's centre.
+  - The menu opens on what a click there would select (`resolveClick`), so its Select is that click and its Hide is Shift + click.
+- **Items** (`src/state/structureMenu.ts`, pure):
+  - On a structure: Select, Hide (Shift+click), Show only this, the kind's tier-1 button text from the registry ("Show related", "Show attachments", "Show connections"), disabled with `tierBlockedReason`'s reason or "Not available for this structure", Turn off the <layer> layer (the registry's label), and Show all hidden (N) while N > 0.
+  - On empty space: Show all hidden (N), Undo hide (disabled with nothing to undo), Reset view.
+- **"Show only this"** (`showOnlyThis`) selects at tier 0 and sets Ghosts to hide (`ghost=0`, no `hid=` list), saying "Showing only Femur, left." Back leaves the selection. The Ghosts toggle stays at hide afterwards, as the toolbar's toggle would; switch it back from the toolbar.
+- **The menu** (`StructureMenu.tsx`):
+  - The title is the display name ("View" on empty space). It is a `role="menu"` labelled by the title, and every item is a `menuitem`; a disabled item keeps focus and shows its reason.
+  - Arrows, Home and End walk the items; Enter or a click runs one; Esc or Tab closes it, and focus goes back where it was.
+  - Placed at the point, kept inside the viewport (`placeMenu`).
+  - Closes on a press elsewhere, the wheel and an orbit (`controlstart`). On a phone it is the same popover by the finger.
+- **Found on the way:** QH-1's "Shift + click on empty space does nothing" check clicked at the canvas's left edge, which is under the desktop sidebar. Both specs now find an empty point that really is on the canvas (`elementFromPoint`).
+- **Tests:**
+  - `tests/structureMenu.test.ts` (8): items, order, reasons, the arrow walk, placement, the keys, the long-press limits. `tests/hideUndo.test.ts`'s press-intent case is updated for the menu.
+  - `tests/e2e/structuremenu.spec.ts` (5): right click and right drag, Ctrl + click, Esc and focus, Select, Show only this then Back, Show related, Turn off the layer, the empty-space menu, Shift + F10, closing on an orbit, a long press and a one-finger drag on a touch screen, axe-core on the menu (desktop, empty space, phone).
+- **Goldens:** none changed.
 
 ### QH-1 notes
 - **Shift + click** (`pressIntent`, `src/camera/input.ts`): a mouse press with Shift that ends as a click, under the unchanged ≤ 5 px / ≤ 500 ms rule, hides what a click would select (`shiftClickObject` = `hideStructure(resolveClick(…))`). A Shift double click doesn't centre. Shift + drag still pans.
