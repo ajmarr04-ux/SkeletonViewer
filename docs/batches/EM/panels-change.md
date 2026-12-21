@@ -1,6 +1,6 @@
 # M23 EM: the changed `panels.json` entries
 
-Every entry of `tests/golden/panels.json` that the two new sections change (SPEC-circulatory.md §7.3). Nothing else in any golden changes: `tiers`, `urls`, `search`, `tree` and `regions` are identical, and each of these entries differs from its golden only by the added sections (checked by stripping them and comparing).
+Every entry of `tests/golden/panels.json` that the two new sections change (SPEC-circulatory.md §7.3). Approved by the user on 2026-12-21, with the cruciate ligaments added (QUESTIONS 195). Nothing else in any golden changes: `tiers`, `urls`, `search`, `tree` and `regions` are identical, and each of these entries differs from its golden only by the added sections (checked by stripping them and comparing).
 
 The summary counts the entries with each section; the per-kind tables name the links (– = the section is left out).
 
@@ -10,12 +10,13 @@ The summary counts the entries with each section; the per-kind tables name the l
 | tooth | 4 | 4 | 0 |
 | muscle | 147 | 147 | 49 |
 | muscle_part | 10 | 10 | 2 |
+| ligament | 4 | 4 | 0 |
 | organ | 18 | 17 | 10 |
 | organ_part | 11 | 11 | 9 |
 | gland | 7 | 7 | 2 |
-| **all** | **206** | **205** | **72** |
+| **all** | **210** | **209** | **72** |
 
-Named by the vessels but left without the sections (plan decision 1, QUESTIONS 195): 4 ligaments (the cruciate ligaments, both sides), 1 membrane (`greater_omentum`), 2 lymphoid organs (`spleen`, `thymus`). The heart's parts already show theirs as Supplied by / Drained by (M22).
+Named by the vessels but left without the sections (QUESTIONS 195): 1 membrane (`greater_omentum`), 2 lymphoid organs (`spleen`, `thymus`). The heart's parts already show theirs as Supplied by / Drained by (M22).
 
 ## bone (9)
 
@@ -206,6 +207,15 @@ Named by the vessels but left without the sections (plan decision 1, QUESTIONS 1
 | `gastrocnemius_medial_head_right` | Popliteal artery | – |
 | `occipitofrontalis_frontal_belly_left` | Supra-orbital artery | – |
 | `occipitofrontalis_frontal_belly_right` | Supra-orbital artery | – |
+
+## ligament (4)
+
+| ID | Blood supply | Venous drainage |
+| --- | --- | --- |
+| `anterior_cruciate_ligament_left` | Middle genicular artery | – |
+| `anterior_cruciate_ligament_right` | Middle genicular artery | – |
+| `posterior_cruciate_ligament_left` | Middle genicular artery | – |
+| `posterior_cruciate_ligament_right` | Middle genicular artery | – |
 
 ## organ (18)
 

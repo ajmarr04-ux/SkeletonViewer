@@ -1,8 +1,9 @@
 // "Blood supply" and "Venous drainage" on other systems' panels
 // (SPEC-circulatory.md §7.3; M23 EM): the inverse of the vessels' `supplies`
 // and `drains_blood_from`, each left out while empty. The organ, muscle and
-// bone kinds list them in their `panel` (after their relationship sections,
-// before Functions and the clinical note; plan decisions 1 and 3). Panels only:
+// bone kinds and the ligaments (the user's answer to QUESTIONS 195) list them
+// in their `panel` (after their relationship sections, before Functions and
+// the clinical note; plan decisions 1 and 3). Panels only:
 // no tier rule of those kinds follows these types (§7.3).
 //
 // A layer whose panels read a type is sent that type's edges in its own chunk

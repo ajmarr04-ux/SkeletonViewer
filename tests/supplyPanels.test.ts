@@ -55,9 +55,17 @@ describe("Blood supply and Venous drainage (spec §7.3)", () => {
     expect(ids(part, "blood-supply")).toEqual(named("supplies", part));
   });
 
-  it("the kinds the vessels name but plan decision 1 leaves without them (ligaments, membranes, lymph structures) get neither section", () => {
+  it("a ligament (the user's answer to QUESTIONS 195): right after Connects", () => {
+    for (const id of ["anterior_cruciate_ligament_left", "posterior_cruciate_ligament_right"]) {
+      expect(ids(id, "blood-supply"), id).toEqual(named("supplies", id));
+      expect(ids(id, "blood-supply")!.length, id).toBeGreaterThan(0);
+      expect(testIds(id).indexOf("blood-supply"), id).toBe(testIds(id).indexOf("connects") + 1);
+    }
+  });
+
+  it("the kinds the vessels name but plan decision 1 leaves without them (cartilage, membranes, lymph structures) get neither section", () => {
     const named = new Set(EDGES.filter((e) => TYPES.includes(e.type)).map((e) => e.to));
-    const without = ["anterior_cruciate_ligament_left", "greater_omentum", "spleen", "thymus"];
+    const without = ["greater_omentum", "spleen", "thymus"];
     for (const id of without) {
       expect(named.has(id), id).toBe(true);
       expect(testIds(id).some((t) => SECTIONS.includes(t)), id).toBe(false);

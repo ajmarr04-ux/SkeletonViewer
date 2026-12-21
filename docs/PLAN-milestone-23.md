@@ -26,7 +26,7 @@ Subagents: none planned. Every session runs in the main session.
 | Session | Kind | Serial task (one sentence) | Fan-out | Inputs | Done when | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | (handover) | routine | Freeze `m22` at the #47 merge (`61468b1`), `current` 23, this plan | none | the user (`/m22/` live) | `m22` frozen, plan written | **Done** (2026-12-21) |
-| EM | design | "Blood supply" and "Venous drainage" panel sections on the organ, muscle and bone kinds (inverse `supplies` / `drains_blood_from`, hidden when empty, links that select the vessel and turn its layer on); the changed `panels.json` entries counted and listed by kind | none | §7.3; the kinds' `panel` sections | panel tests; the golden list approved by the user, then written; no `tiers`, `urls`, `search`, `tree` or `regions` change | **Built; waiting on the user's approval of the golden list** |
+| EM | design | "Blood supply" and "Venous drainage" panel sections on the organ, muscle and bone kinds (inverse `supplies` / `drains_blood_from`, hidden when empty, links that select the vessel and turn its layer on); the changed `panels.json` entries counted and listed by kind | none | §7.3; the kinds' `panel` sections | panel tests; the golden list approved by the user, then written; no `tiers`, `urls`, `search`, `tree` or `regions` change | **Done** (2026-12-21) |
 | EN | routine | axe-core on every new UI state; the keyboard pass (tree walk, picking by keyboard); announcements for the new kinds and links | none | §11 M23; `a11y.spec.ts`, `keyboard.spec.ts`, `announce.spec.ts` | e2e pass; any fix listed | Not started |
 | EO | routine | Sections through the heart and great vessels (each mode, the cut faces and picking on them); the hole report updated for the cardiovascular layers | none | §8.5, M18 DG; `REPORT-sections.md` | `sections:report -- --check` passes; e2e on the heart in section | Not started |
 | EP | design | `STATUS.md` (§1–§3 counts, §9 panels, §12 measurements, §13 differences from `SPEC-circulatory.md`, §14) and `docs/ADDING-A-SYSTEM.md` (the gaps below, each with its fixture or real example) | none | the M20–M22 plans' notes | `tests/docsPaths.test.ts` passes; every gap below closed or noted | Not started |
@@ -35,7 +35,7 @@ Subagents: none planned. Every session runs in the main session.
 ## Exit criteria
 
 - [x] The M22 freeze and handover.
-- [ ] "Blood supply" and "Venous drainage" sections on organ, muscle and bone panels; the golden change listed and approved.
+- [x] "Blood supply" and "Venous drainage" sections on organ, muscle and bone panels (and ligaments); the golden change listed and approved.
 - [ ] axe-core on every new UI state; keyboard pass (tree walk, picking by keyboard); announcements for the new kinds and links.
 - [ ] Sections through the heart and great vessels; the hole report updated.
 - [ ] `STATUS.md` and `docs/ADDING-A-SYSTEM.md` updated with what this phase found (chunking, centreline data, brief entries, cross-system panel sections).
@@ -81,3 +81,4 @@ Subagents: none planned. Every session runs in the main session.
 - **The golden change:** 206 `panels.json` entries (9 bones, 4 teeth, 147 muscles, 10 muscle parts, 18 organs, 11 organ parts, 7 glands), each differing only by the added sections; listed in `docs/batches/EM/panels-change.md`, with three panels as pictures beside it. `tiers`, `urls`, `search`, `tree` and `regions` unchanged.
 - **Sizes (gzip):** main chunk 514.8 kB (unchanged, ≤ 519.7 kB); muscles' content +1.3 kB, organs' +0.9 kB, bones' content +0.2 kB.
 - Tests: `tests/supplyPanels.test.ts` (order, empties, parts, the kinds without, no tier rule, the shipping).
+- **The user's answer (2026-12-21):** the golden approved, with the cruciate ligaments added (QUESTIONS 195): the ligament kind lists both sections after Connects (`jointPanel(…, { supply: true })`; cartilage unchanged). 210 `panels.json` entries written (the 206 plus 4 ligaments); `docs/batches/EM/panels-change.md` updated.

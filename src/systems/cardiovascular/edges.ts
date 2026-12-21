@@ -16,10 +16,10 @@
 //   so derived.
 //
 // Every type ships only in the cardiovascular chunks (`shipsWithOwnSystem`),
-// except to a layer whose panels read it: since M23 EM the organ, muscle and
-// bone kinds show `supplies` / `drains_blood_from` as "Blood supply" and
+// except to a layer whose panels read it: since M23 EM the organ, muscle,
+// ligament and bone kinds show `supplies` / `drains_blood_from` as "Blood supply" and
 // "Venous drainage" (spec §7.3, `supply.ts`), so those two types also ship in
-// the organs' and muscles' chunks and the bones' content chunk (the edges that
+// the organs', muscles' and ligaments' chunks and the bones' content chunk (the edges that
 // reach their structures). No existing kind's tiers follow them.
 import type { EdgeTypeDescriptor } from "../../graph/types";
 

@@ -1,16 +1,15 @@
-# Handoff: written 2026-12-21 during M23 EM
+# Handoff: written 2026-12-21 after M23 EM
 
 ## Waiting on the user
-- **EM's golden change:** 206 `panels.json` entries gain "Blood supply" / "Venous drainage" (list: `docs/batches/EM/panels-change.md`). Until approved, `tests/golden.test.ts > panels` fails (the only failure). On approval: `npm run golden -- --write --force`, then `npm run check`, tick EM in the plan, commit.
-- QUESTIONS 195 (which kinds get the sections), and with defaults 194, 193, 192, 191, 189, 187, 186.
+- With defaults, QUESTIONS 194, 193, 192, 191, 189, 187, 186.
 
 **Standing approval (2026-12-18):** golden changes confined to cardiovascular IDs and caused by cardiovascular content or descriptors may be written without asking. It does **not** cover EM's entries.
 
 ## Next session
-**EN** (routine) once EM's golden is written: axe-core on every new UI state, the keyboard pass (tree walk, picking by keyboard), announcements for the new kinds and links (`docs/PLAN-milestone-23.md`). The new Blood supply / Venous drainage links are among the states to cover.
+**EN** (routine): axe-core on every new UI state, the keyboard pass (tree walk, picking by keyboard), announcements for the new kinds and links (`docs/PLAN-milestone-23.md`). The new Blood supply / Venous drainage links are among the states to cover.
 
 ## State
-- EM built: `src/systems/cardiovascular/supply.ts`, the bones', muscles' and organs' panel lists, `edgeTypeShipLayers` widened to the layers whose panels read a type (registry), `tests/supplyPanels.test.ts`. Main chunk 514.8 kB.
+- EM done: 210 `panels.json` entries approved and written (bones, teeth, muscles, parts, the cruciate ligaments, organs, organ parts, glands; QUESTIONS 195 answered). `src/systems/cardiovascular/supply.ts`, the bones', muscles', ligaments' and organs' panel lists, `edgeTypeShipLayers` widened to the layers whose panels read a type (registry), `tests/supplyPanels.test.ts`. Main chunk 514.8 kB.
 - QUESTIONS: 1–195, the next is 196.
 
 ## Things the next session must know
