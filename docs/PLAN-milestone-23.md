@@ -107,4 +107,9 @@ Subagents: none planned. Every session runs in the main session.
   - The stale sentence about deciding stencil caps "after the M18 bench" now gives M19 DJ's decision.
   - `npm run sections:report -- --check` passes.
 - **Sizes:** main chunk 515.9 kB gzip (was 515.0; the new function is in `section.ts`, which the main chunk holds), limit 519.7 kB.
-
+- **QUESTIONS 196 answered: (b), close them (same day).** `holeMaxEdges` 16 → 48 in the arteries' and veins' `build.json`, both layers rebuilt (`models:parity` against the committed files: only the pulmonary trunk, the basilar venous plexus and the two cavernous sinuses differ; nothing moved).
+  - Only the chunks that hold them were replaced (`arteries-thorax`, `veins-head`), with the two manifests. The other rebuilt chunks differed by AO bake noise only, so the committed ones stay.
+  - The hole report drops from 86 to 82 structures (50 with open edges; the veins have none). Region membership is unchanged; its triangle totals, and the totals pinned in `tests/budget.test.ts` and `tests/regionMembership.test.ts`, rise by 44 at high and 42 at low. No golden changed.
+  - `npm run adjacency`: the same pairs; only the measured shares between the trunk and its three valve leaflets changed (`adjacency-heart.json`).
+  - The e2e cuts the pulmonary trunk in all four modes and requires every point to cap.
+  - Open, cosmetic: while the trunk is selected, patches of its outline hull show on an oblique cut face (`docs/batches/EO/closed-ends.png`, top left). A sliver was there before the discs. Not diagnosed.

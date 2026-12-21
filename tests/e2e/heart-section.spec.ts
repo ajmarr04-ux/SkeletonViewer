@@ -9,9 +9,9 @@ import { cutPoints, type Dir } from "./sectionCheck";
 // face that isn't the background is the structure's cap, and a click there
 // picks it. The chambers are thick-walled shells, so the points checked are in
 // the cut wall (`cutInside`), not the cavity; the shells are open along their
-// rims and the pulmonary trunk at its ends (the source's, QUESTIONS 182 and
-// 196), so a cut near those shows the background through, and each cut checks
-// up to 8 points. The transverse cuts through the
+// rims (the source's, QUESTIONS 182), so a cut near those shows the background
+// through, and each cut checks up to 8 points. The pulmonary trunk's open ends
+// are closed by the build (QUESTIONS 196). The transverse cuts through the
 // aorta and the venae cavae are in thin.spec.ts (M22 EK).
 
 type Rgb = [number, number, number];
@@ -43,19 +43,21 @@ async function probe(page: Page, points: { x: number; y: number }[]) {
   return page.evaluate((ps) => ps.map(({ x, y }) => ({ px: window.__viewer!.pixel(x, y), picked: window.__viewer!.pick(x, y) })), points);
 }
 const isBackground = (px: Rgb) => Math.hypot(px[0] - BACKGROUND[0], px[1] - BACKGROUND[1], px[2] - BACKGROUND[2]) <= 40;
-// Candidates per cut: an open shell's rim, or an open tube's end, can mislead the best one (QUESTIONS 182, 196).
+// Candidates per cut: an open shell's rim can mislead the best one (QUESTIONS 182).
 const CANDIDATES = 8;
 
 /**
  * Cut `id` (drawn alone) through its middle in `mode`: of the points inside its cut, the best that shows a cap
- * (not the background) must be picked as `id`, and at least one must. How many showed the background is noted.
+ * (not the background) must be picked as `id`, and at least one must (all of them, with `closed`). How many
+ * showed the background is noted.
  */
-async function checkCut(page: Page, id: string, mode: Mode) {
+async function checkCut(page: Page, id: string, mode: Mode, closed = false) {
   const points = await cutPoints(page, id, mode, FROM[mode], { dir: OBLIQUE, inside: CANDIDATES });
   const seen = await probe(page, points);
   const capped = seen.filter((s) => !isBackground(s.px));
   const where = `${id} ${mode}: ${JSON.stringify(seen)}`;
   expect(capped.length, where).toBeGreaterThan(0);
+  if (closed) expect(capped.length, where).toBe(seen.length);
   // Drawn alone: whatever isn't the background is the structure's cap, and picks it.
   for (const c of capped) expect(c.picked, where).toBe(id);
   test.info().annotations.push({ type: "holes", description: `${id} ${mode}: ${seen.length - capped.length} of ${seen.length} points show the background` });
@@ -100,10 +102,11 @@ for (const [layer, code, ids] of [
     for (const id of ids) {
       await page.evaluate((i) => window.__viewer!.select(i), id);
       await expect.poll(() => page.evaluate(() => window.__viewer!.state().sel)).toBe(id);
-      // The pulmonary trunk is an open tube in the source (both ends, 23 edges each): an oblique cut looks down
-      // it and out through its far end, so Match view shows the background (QUESTIONS 196).
-      const modes = id === "pulmonary_trunk" ? (["s", "c"] as const) : (["s", "c", "v"] as const);
-      for (const mode of modes) await checkCut(page, id, mode);
+      // The pulmonary trunk's ends are closed by the build (`holeMaxEdges` 48, QUESTIONS 196): its transverse cut
+      // is checked here too, and no point of any of its cuts may look out through an end.
+      const trunk = id === "pulmonary_trunk";
+      const modes = trunk ? (["t", "s", "c", "v"] as const) : (["s", "c", "v"] as const);
+      for (const mode of modes) await checkCut(page, id, mode, trunk);
     }
     expect(errors).toEqual([]);
   });

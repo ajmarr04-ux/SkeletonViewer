@@ -55,7 +55,7 @@
   },
   "cleanup": {
     "mergeDist": 1e-06,
-    "holeMaxEdges": 16,
+    "holeMaxEdges": 48,
     "bboxTol": 0.0001,
     "orient": "volume+ao"
   },
