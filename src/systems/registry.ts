@@ -269,11 +269,17 @@ export const EDGE_TYPES: readonly EdgeTypeDescriptor[] = [
 ];
 /**
  * The lazy layers an edge type may ship in: its own system's, for a type with
- * `shipsWithOwnSystem` (M17 CW, plan decision 7); undefined for any other type.
+ * `shipsWithOwnSystem` (M17 CW, plan decision 7), and any other lazy layer
+ * whose panels read it (M23 EM: a muscle's "Blood supply" reads the vessels'
+ * `supplies`, so the muscles' chunk carries the edges that reach a muscle);
+ * undefined for any other type. The eager layer's panels get theirs from its
+ * content chunk (`readEagerContentEdges`), never the main chunk.
  */
 export function edgeTypeShipLayers(type: string): ReadonlySet<LayerId> | undefined {
   const s = SYSTEMS.find((x) => "edgeTypes" in x && (x.edgeTypes as readonly EdgeTypeDescriptor[]).some((t) => t.id === type && t.shipsWithOwnSystem));
-  return s ? new Set(layersOfSystem(s.id).filter((l) => l !== EAGER_LAYER)) : undefined;
+  if (!s) return undefined;
+  const readers = LAZY_LAYERS.filter((l) => layerDescriptor(l).system !== s.id && panelEdgeTypes(l).has(type));
+  return new Set([...layersOfSystem(s.id).filter((l) => l !== EAGER_LAYER), ...readers]);
 }
 /** The body regions' membership edge type's ID (`located_in`). */
 export const LOCATED_IN: string = REGIONS.edgeType.id;
@@ -298,7 +304,10 @@ export function treeWalkSteps(kind: KindId, dir: "up" | "down"): string[] | null
 }
 
 /** The edge type IDs a layer's panels read (its kinds' sections: links, groups, exclusions). */
+const panelTypes = new Map<LayerId, ReadonlySet<string>>();
 export function panelEdgeTypes(id: LayerId): ReadonlySet<string> {
+  const known = panelTypes.get(id);
+  if (known) return known;
   const index = edgeTypeIndex(EDGE_TYPES);
   const names = layerDescriptor(id).kinds.flatMap((k) =>
     (k.panel ?? []).flatMap((s) => {
@@ -307,7 +316,9 @@ export function panelEdgeTypes(id: LayerId): ReadonlySet<string> {
       return [];
     }),
   );
-  return new Set(names.map((n) => index.byLabel(n)!.type.id));
+  const types = new Set(names.map((n) => index.byLabel(n)!.type.id));
+  panelTypes.set(id, types);
+  return types;
 }
 
 export const systemDescriptor = (system: SystemId): SystemDescriptor => SYSTEMS.find((s) => s.id === system)!;

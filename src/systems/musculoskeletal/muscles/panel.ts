@@ -4,6 +4,7 @@
 // origin, insertion, actions and innervation come from its muscle's file and
 // say so. The breadcrumb is `Muscles › region › muscle › part`.
 
+import { BLOOD_SUPPLY, VENOUS_DRAINAGE } from "../../cardiovascular/supply";
 import type { PanelChrome, PanelContext, PanelSection, PartTypeSpec } from "../../types";
 
 /** The regions of content/muscle-hierarchy.json (checked in tests/nestedSelection.test.ts). */
@@ -83,6 +84,8 @@ const sections = (withParts: boolean): readonly PanelSection[] => [
   { title: "Synergists", testId: "synergists", render: "links", edges: "synergist_of", order: "id", empty: "None found." },
   { title: "Antagonists", testId: "antagonists", render: "links", edges: "antagonist_of", exclude: "synergist_of", order: "id", empty: "None found." },
   { title: "Innervation", testId: "innervation", render: "text", field: "innervation", format: "line", inherit: "parent", empty: "Not listed." },
+  BLOOD_SUPPLY,
+  VENOUS_DRAINAGE,
   { title: "Clinical note", testId: "clinical", render: "text", field: "clinicalNote", format: "prose", empty: "None." },
 ];
 

@@ -5,8 +5,11 @@
 // matter can fill. Every section is shown while the file is unwritten: the
 // parts (from the ID table) and the measured neighbours are real before the
 // content is; a written relationship says "Not written yet" until its file is
-// (`needsContent`), then is left out while empty.
+// (`needsContent`), then is left out while empty. Blood supply and Venous
+// drainage (M23 EM) are the vessels' links to them, on every kind but the
+// membrane (plan decision 1).
 import type { PanelChrome, PanelContext, PanelSection, PartTypeSpec } from "../types";
+import { BLOOD_SUPPLY, VENOUS_DRAINAGE } from "../cardiovascular/supply";
 import { ORGAN_SYSTEM_LABELS } from "./systems";
 
 const SUMMARY = { title: "Summary", testId: "summary", render: "text", field: "summary", format: "html" } as const satisfies PanelSection;
@@ -47,12 +50,14 @@ export const ORGAN_SECTIONS = [
   RECEIVES,
   COVERED_BY,
   LIES_AGAINST,
+  BLOOD_SUPPLY,
+  VENOUS_DRAINAGE,
   FUNCTIONS,
   CLINICAL,
 ] as const satisfies readonly PanelSection[];
 
 /** A part's organ is the chrome's "Part of" line; its organ system is its organ's. */
-export const PART_SECTIONS = [SUMMARY, CONTINUOUS, GIVES_OFF, RECEIVES, COVERED_BY, LIES_AGAINST, FUNCTIONS, CLINICAL] as const satisfies readonly PanelSection[];
+export const PART_SECTIONS = [SUMMARY, CONTINUOUS, GIVES_OFF, RECEIVES, COVERED_BY, LIES_AGAINST, BLOOD_SUPPLY, VENOUS_DRAINAGE, FUNCTIONS, CLINICAL] as const satisfies readonly PanelSection[];
 
 export const DUCT_SECTIONS = [
   SUMMARY,
@@ -63,6 +68,8 @@ export const DUCT_SECTIONS = [
   RECEIVES,
   CONTINUOUS,
   LIES_AGAINST,
+  BLOOD_SUPPLY,
+  VENOUS_DRAINAGE,
   FUNCTIONS,
   CLINICAL,
 ] as const satisfies readonly PanelSection[];
@@ -72,6 +79,8 @@ export const GLAND_SECTIONS = [
   ORGAN_SYSTEM,
   { title: "Hormones", testId: "hormones", render: "list", field: "hormones" },
   LIES_AGAINST,
+  BLOOD_SUPPLY,
+  VENOUS_DRAINAGE,
   FUNCTIONS,
   CLINICAL,
 ] as const satisfies readonly PanelSection[];

@@ -5,6 +5,7 @@
 
 import ids from "../../../../content/ids.json" with { type: "json" };
 import { groupTrail, regionLabel, TOOTH_TYPES } from "../../../content/labels";
+import { BLOOD_SUPPLY, VENOUS_DRAINAGE } from "../../cardiovascular/supply";
 import type { PanelChrome, PanelContext, PanelSection } from "../../types";
 
 const GROUPS = new Map((ids as { id: string; group: string[] }[]).map((e) => [e.id, e.group]));
@@ -81,6 +82,8 @@ const sections = (noMuscles: string): readonly PanelSection[] => [
       noneReason: "Show attached muscles: no muscles attach here.",
     },
   },
+  BLOOD_SUPPLY,
+  VENOUS_DRAINAGE,
   { title: "Clinical note", testId: "clinical", render: "text", field: "clinical", format: "prose", empty: "None." },
 ];
 
