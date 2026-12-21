@@ -140,8 +140,14 @@ export function sidebarRows(open: ReadonlySet<string>): TreeRow[] {
   return out;
 }
 
+/**
+ * A row's identity in the sidebar (M23 EN): `s:<id>` for a structure, `g:<key>` for any other row. A group's key can
+ * equal a structure's ID (the heart layer's root and the heart), so the DOM id, React key and roving focus use this.
+ */
+export const rowIdent = (r: Pick<TreeRow, "kind" | "key">): string => `${r.kind === "leaf" ? "s" : "g"}:${r.key}`;
+
 export type TreeMove =
-  | { kind: "focus"; key: string }
+  | { kind: "focus"; key: string; at: number }
   | { kind: "open"; key: string }
   | { kind: "close"; key: string }
   | { kind: "openSiblings"; keys: string[] }
@@ -152,26 +158,30 @@ export type TreeMove =
  * closed group or moves into an open one, Left closes an open group or moves
  * to the parent, Home / End, `*` opens every sibling group.
  */
-export function treeKey(rows: readonly TreeRow[], open: ReadonlySet<string>, current: string, key: string): TreeMove {
-  const i = rows.findIndex((r) => r.key === current);
-  if (i < 0) return rows[0] ? { kind: "focus", key: rows[0].key } : { kind: "none" };
+export function treeKey(rows: readonly TreeRow[], open: ReadonlySet<string>, current: string, key: string, at = rows.findIndex((r) => r.key === current)): TreeMove {
+  const i = at;
+  if (i < 0 || i >= rows.length) return rows[0] ? { kind: "focus", key: rows[0].key, at: 0 } : { kind: "none" };
   const row = rows[i]!;
-  const focus = (r: TreeRow | undefined): TreeMove => (r ? { kind: "focus", key: r.key } : { kind: "none" });
+  const focus = (k: number): TreeMove => (rows[k] ? { kind: "focus", key: rows[k].key, at: k } : { kind: "none" });
   switch (key) {
     case "ArrowDown":
-      return focus(rows[i + 1]);
+      return focus(i + 1);
     case "ArrowUp":
-      return focus(rows[i - 1]);
+      return focus(i - 1);
     case "Home":
-      return focus(rows[0]);
+      return focus(0);
     case "End":
-      return focus(rows[rows.length - 1]);
+      return focus(rows.length - 1);
     case "ArrowRight":
       if (!openable(row)) return { kind: "none" };
-      return open.has(row.key) ? focus(rows[i + 1]) : { kind: "open", key: row.key };
-    case "ArrowLeft":
+      return open.has(row.key) ? focus(i + 1) : { kind: "open", key: row.key };
+    case "ArrowLeft": {
       if (openable(row) && open.has(row.key)) return { kind: "close", key: row.key };
-      return row.parent ? { kind: "focus", key: row.parent } : { kind: "none" };
+      if (!row.parent) return { kind: "none" };
+      // The parent is the nearest row above one level up with that key (a group's key can be a structure's ID too).
+      for (let k = i - 1; k >= 0; k--) if (rows[k]!.level === row.level - 1 && rows[k]!.key === row.parent) return focus(k);
+      return { kind: "none" };
+    }
     case "*":
       return { kind: "openSiblings", keys: rows.filter((r) => r.parent === row.parent && openable(r)).map((r) => r.key) };
     default:
@@ -181,14 +191,13 @@ export function treeKey(rows: readonly TreeRow[], open: ReadonlySet<string>, cur
 
 /**
  * Type-ahead: the next row after `current` (wrapping) whose label starts with
- * `prefix`. With `fromCurrent` (a longer prefix being typed) the current row counts too.
+ * `prefix` (the row itself). With `fromCurrent` (a longer prefix being typed) the current row counts too.
  */
-export function typeAhead(rows: readonly TreeRow[], current: string, prefix: string, fromCurrent = false): string | null {
+export function typeAhead(rows: readonly TreeRow[], current: string, prefix: string, fromCurrent = false, at = rows.findIndex((r) => r.key === current)): TreeRow | null {
   const p = prefix.toLowerCase();
-  const i = rows.findIndex((r) => r.key === current);
   for (let k = fromCurrent ? 0 : 1; k <= rows.length; k++) {
-    const r = rows[(i + k) % rows.length]!;
-    if (r.label.toLowerCase().startsWith(p)) return r.key;
+    const r = rows[(at + k + rows.length) % rows.length]!;
+    if (r.label.toLowerCase().startsWith(p)) return r;
   }
   return null;
 }

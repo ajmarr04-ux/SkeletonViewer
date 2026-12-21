@@ -403,3 +403,86 @@ test.describe("axe: M19 session DK (plan decision 6): the organs and sections", 
     expect(errors).toEqual([]);
   });
 });
+
+test.describe("axe: M23 session EN, the lymphatic and cardiovascular states", () => {
+  // One structure of each new kind, with its layer On, waiting for a section only its kind has.
+  const PANELS: [string, string, string][] = [
+    ["femoral_artery_left", "branches", "an artery (Arises from … Supplies)"],
+    ["femoral_vein_left", "tributaries", "a vein (Opens into … Drains)"],
+    ["heart", "parts", "the heart (its parts, Supplied by, Drained by)"],
+    ["anterior_leaflet_of_left_atrioventricular_valve", "summary", "a heart part with no model (valve leaflet, its no-model note)"],
+    ["left_ventricle", "gives-rise-to", "a chamber (Gives rise to, Receives blood from)"],
+    ["bucinator_node_left", "drains-lymph-from", "a lymph node (Drains lymph from)"],
+    ["spleen", "lies-against", "a lymphoid organ"],
+    ["abductor_digiti_minimi_foot_left", "blood-supply", "a muscle's Blood supply and Venous drainage (M23 EM)"],
+    ["calcaneus_left", "blood-supply", "a bone's Blood supply"],
+    ["ileum", "venous-drainage", "an organ's Blood supply and Venous drainage"],
+  ];
+  test("the vessels', the heart's and the lymph structures' panels; Blood supply and Venous drainage on other kinds", async ({ page }) => {
+    test.setTimeout(420_000);
+    const errors = await open(page, "&layers=b:on,m:on,o:on,y:on,h:on,r:on,v:on");
+    for (const [id, section, what] of PANELS) {
+      await page.evaluate((x) => window.__viewer!.select(x), id);
+      await expect(page.getByTestId("info-panel")).toHaveAttribute("data-id", id, { timeout: 120_000 });
+      await expect(page.getByTestId("info-panel").getByTestId(`section-${section}`)).toBeVisible({ timeout: 120_000 });
+      await axe(page, `panel: ${what}`);
+    }
+    expect(errors).toEqual([]);
+  });
+
+  test("the sidebar's Lymphatic and Cardiovascular rows, the heart and the arteries open to a limb", async ({ page }) => {
+    test.setTimeout(180_000);
+    const errors = await open(page);
+    await page.getByTestId("sidebar-toggle").click();
+    const tree = page.getByTestId("tree");
+    // The layer roots (`.tree-group`): the heart's root shares its key with the heart's own row (M23 EN).
+    for (const key of ["lymph_nodes", "heart", "arteries"]) {
+      const row = tree.locator(`.tree-group[data-key="${key}"]`);
+      await expect(row).toBeVisible();
+      if ((await row.getAttribute("aria-expanded")) !== "true") await row.click();
+      await expect(row).toHaveAttribute("aria-expanded", "true", { timeout: 60_000 });
+    }
+    await expect(tree.locator('.tree-leaf[data-key="heart"]')).toBeVisible();
+    await tree.locator('[data-key="arteries.upper_limb_left"]').click();
+    await expect(tree.locator('[data-key^="arteries.upper_limb_left."]').first()).toBeVisible({ timeout: 60_000 });
+    await tree.locator('[data-key^="arteries.upper_limb_left."]').first().click(); // its first trunk, down to the arteries
+    await expect(tree.locator('[data-key="brachial_artery_left"]')).toBeVisible({ timeout: 60_000 });
+    // Every row's id is unique (the heart's root and the heart's row once shared one).
+    const ids = await tree.locator("[role=treeitem]").evaluateAll((rows) => rows.map((r) => r.id));
+    expect(new Set(ids).size).toBe(ids.length);
+    await axe(page, "sidebar, the lymph nodes, the heart and the left upper limb's arteries open");
+    expect(errors).toEqual([]);
+  });
+
+  test("the cardiovascular presets pressed", async ({ page }) => {
+    test.setTimeout(240_000);
+    const errors = await open(page);
+    await page.getByRole("button", { name: "Layers", exact: true }).click();
+    for (const id of ["heart", "heart-great-vessels", "arteries-upper-limb-left"]) {
+      const preset = page.getByTestId(`layers-preset-${id}`);
+      await preset.click();
+      await expect(preset).toHaveAttribute("aria-pressed", "true", { timeout: 60_000 });
+      await axe(page, `Layers panel, the ${id} preset pressed`);
+    }
+    expect(errors).toEqual([]);
+  });
+
+  test("the structure menu on an artery; the hidden list with a vessel in it", async ({ page }) => {
+    test.setTimeout(240_000);
+    const errors = await open(page, "&layers=b:on,r:on,v:on&sel=femoral_artery_left");
+    await expect(page.getByTestId("info-panel")).toHaveAttribute("data-id", "femoral_artery_left", { timeout: 120_000 });
+    await page.locator("canvas").focus();
+    await page.keyboard.press("Shift+F10");
+    await expect(page.getByRole("menu", { name: "Femoral artery (left)" })).toBeVisible();
+    await axe(page, "the structure menu on an artery");
+    await page.keyboard.press("Escape");
+    await page.getByTestId("info-panel").getByTestId("panel-hide").click();
+    await page.evaluate(() => window.__viewer!.select("femoral_vein_left"));
+    await expect(page.getByTestId("info-panel")).toHaveAttribute("data-id", "femoral_vein_left", { timeout: 120_000 });
+    await page.getByTestId("info-panel").getByTestId("panel-hide").click();
+    await page.getByTestId("hidden-chip").click();
+    await expect(page.getByTestId("hidden-list").getByTestId("hidden-row")).toHaveCount(2);
+    await axe(page, "the hidden list with an artery and a vein");
+    expect(errors).toEqual([]);
+  });
+});

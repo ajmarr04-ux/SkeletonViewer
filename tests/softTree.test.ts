@@ -19,7 +19,7 @@ import {
 import { buildIndex, makeSearcher, mergeSearchers } from "../src/content/search";
 import { looksLikeTreeGroup as looksLikeSoftGroup } from "../src/systems/registry";
 import { isSoftNode, nodeMembers, type SoftTreeItem, type SoftTreeNode } from "../src/tree/types";
-import { SOFT_ROOT_KEYS, TOP_KEYS, sidebarRows, systemRowKey, treeKey, visibleRows } from "../src/content/tree";
+import { SOFT_ROOT_KEYS, TOP_KEYS, rowIdent, sidebarRows, systemRowKey, treeKey, typeAhead, visibleRows } from "../src/content/tree";
 import { systemTree } from "../scripts/lib/soft-tree-data";
 import { TREE_SYSTEMS } from "../src/systems/registry";
 import { groupView } from "../src/scene/isolation";
@@ -165,7 +165,7 @@ describe("soft groups, registered", () => {
     const long = rows2.find((r) => r.key === "triceps_brachii_long_head_left")!;
     expect(long).toMatchObject({ kind: "leaf", label: "Long head", level: 6, parent: "triceps_brachii_left" });
     expect(treeKey(rows2, opened, "triceps_brachii_left", "ArrowLeft")).toEqual({ kind: "close", key: "triceps_brachii_left" });
-    expect(treeKey(rows2, opened, "triceps_brachii_long_head_left", "ArrowLeft")).toEqual({ kind: "focus", key: "triceps_brachii_left" });
+    expect(treeKey(rows2, opened, "triceps_brachii_long_head_left", "ArrowLeft")).toEqual({ kind: "focus", key: "triceps_brachii_left", at: rows2.indexOf(rows2.find((r) => r.key === "triceps_brachii_left")!) });
     expect(rows2.find((r) => r.key === "muscles")!.count).toBe(nodeMembers(tree.roots[0]!).length);
     expect(SOFT_ROOT_KEYS).toEqual(["muscles", "ligaments", "cartilage", "organs", "membranes", "lymph_nodes", "heart", "arteries", "veins"]);
   });
@@ -196,8 +196,8 @@ describe("soft groups, registered", () => {
     expect(rows.find((r) => r.key === "triceps_brachii_long_head_left")!.level).toBe(7);
     // Left from a layer root goes to the system row; the system row closes.
     expect(treeKey(rows, open, "muscles", "ArrowLeft")).toEqual({ kind: "close", key: "muscles" });
-    expect(treeKey(rows, open, TOP_KEYS[0]!, "ArrowUp")).toEqual({ kind: "focus", key: sys });
-    expect(treeKey(rows, new Set(), "ligaments", "ArrowLeft")).toEqual({ kind: "focus", key: sys });
+    expect(treeKey(rows, open, TOP_KEYS[0]!, "ArrowUp")).toEqual({ kind: "focus", key: sys, at: 0 });
+    expect(treeKey(rows, new Set(), "ligaments", "ArrowLeft")).toEqual({ kind: "focus", key: sys, at: 0 });
     expect(treeKey(rows, open, sys, "ArrowLeft")).toEqual({ kind: "close", key: sys });
     // Collapsed: the system rows alone.
     expect(sidebarRows(new Set(TOP_KEYS)).map((r) => r.key)).toEqual([sys, systemRowKey(TREE_SYSTEMS[1]!.id), systemRowKey(TREE_SYSTEMS[2]!.id), systemRowKey(TREE_SYSTEMS[3]!.id)]);
@@ -262,5 +262,32 @@ describe("soft-tissue search (M9 plan decision 12)", () => {
     expect(ids("femur").slice(0, 2).sort()).toEqual(["femur_left", "femur_right"]);
     expect(ids("kneecap").slice(0, 2).sort()).toEqual(["patella_left", "patella_right"]);
     expect(ids("left femur")[0]).toBe("femur_left");
+  });
+});
+
+describe("a group key that is also a structure's ID (M23 EN: the heart layer's root and the heart)", () => {
+  beforeAll(() => registerSoftTree(tree));
+  afterAll(() => resetSoftTree());
+  // The sidebar with the heart root open: the root's key and the heart's ID are both "heart".
+  const open = new Set([...TOP_KEYS, ...TREE_SYSTEMS.map((t) => systemRowKey(t.id)), "heart"]);
+  const rowsNow = () => sidebarRows(open);
+  const bothIn = (rows: ReturnType<typeof sidebarRows>) => rows.map((r, i) => [r, i] as const).filter(([r]) => r.key === "heart");
+  it("both rows are there, with distinct identities", () => {
+    const rows = rowsNow();
+    const both = bothIn(rows);
+    expect(both.map(([r]) => r.kind)).toEqual(["group", "leaf"]);
+    expect(new Set(rows.map(rowIdent)).size).toBe(rows.length);
+  });
+  it("the keys move from the row the focus is on, not the first with its key", () => {
+    const rows = rowsNow();
+    const [[, root], [leaf, at]] = bothIn(rows) as unknown as [[unknown, number], [ReturnType<typeof sidebarRows>[number], number]];
+    expect(treeKey(rows, open, "heart", "ArrowDown", root)).toEqual({ kind: "focus", key: "heart", at });
+    expect(treeKey(rows, open, "heart", "ArrowDown", at)).toEqual({ kind: "focus", key: rows[at + 1]!.key, at: at + 1 });
+    expect(treeKey(rows, open, "heart", "ArrowUp", at)).toEqual({ kind: "focus", key: "heart", at: root });
+    // Left from the heart goes to its parent, the root (one level up), not to itself.
+    expect(leaf.parent).toBe("heart");
+    expect(treeKey(rows, open, "heart", "ArrowLeft", at)).toEqual({ kind: "focus", key: "heart", at: root });
+    // Type-ahead from the root finds the heart's row after it, not the root again.
+    expect(typeAhead(rows, "heart", "heart", true, root + 1)).toBe(leaf);
   });
 });

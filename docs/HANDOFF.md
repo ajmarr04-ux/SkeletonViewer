@@ -1,4 +1,4 @@
-# Handoff: written 2026-12-21 after M23 EM
+# Handoff: written 2026-12-21 after M23 EN
 
 ## Waiting on the user
 - With defaults, QUESTIONS 194, 193, 192, 191, 189, 187, 186.
@@ -6,9 +6,10 @@
 **Standing approval (2026-12-18):** golden changes confined to cardiovascular IDs and caused by cardiovascular content or descriptors may be written without asking. It does **not** cover EM's entries.
 
 ## Next session
-**EN** (routine): axe-core on every new UI state, the keyboard pass (tree walk, picking by keyboard), announcements for the new kinds and links (`docs/PLAN-milestone-23.md`). The new Blood supply / Venous drainage links are among the states to cover.
+**EO** (routine): sections through the heart and great vessels (each mode, the cut faces and picking on them); the hole report updated for the cardiovascular layers (`docs/PLAN-milestone-23.md`).
 
 ## State
+- EN done: axe, keyboard and announcement e2e for the lymphatic and cardiovascular states; the sidebar's rows now have an identity (`rowIdent`) because the heart root and the heart share the key `heart` (plan EN notes).
 - EM done: 210 `panels.json` entries approved and written (bones, teeth, muscles, parts, the cruciate ligaments, organs, organ parts, glands; QUESTIONS 195 answered). `src/systems/cardiovascular/supply.ts`, the bones', muscles', ligaments' and organs' panel lists, `edgeTypeShipLayers` widened to the layers whose panels read a type (registry), `tests/supplyPanels.test.ts`. Main chunk 514.8 kB.
 - QUESTIONS: 1–195, the next is 196.
 
