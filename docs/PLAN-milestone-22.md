@@ -59,7 +59,7 @@ The cardiovascular system made usable: relationships, content, panels, tree, sea
 | EJ | design | Panels, tree, search and the six presets for the cardiovascular kinds | none | §6, §11 M22 | panel and tree tests; presets in `tests/layers.test.ts`; goldens listed and approved | Done (2026-12-20); goldens written (standing approval) |
 | QH-1 | routine | Quick hide: Shift+click to hide, the hide undo/redo stack (Ctrl+Z / Ctrl+Shift+Z, 50 steps), its toast and announcements | none | `SPEC-quick-hide.md` | unit and e2e tests; no golden changes; existing gestures unchanged | Done (2026-12-21), one session |
 | QH-2 | routine | Quick hide: the structure menu (right-click, 500 ms long press, Shift+F10) | none | `SPEC-quick-hide.md` | e2e on mouse, touch and keyboard; axe-core on the menu | Done (2026-12-21), one session |
-| QH-3 | routine | Quick hide: the hidden list, the optional compact `hz=` URL, docs (STATUS, CLAUDE.md) | none | `SPEC-quick-hide.md` | e2e; URL round trip; docs updated | Not started |
+| QH-3 | routine | Quick hide: the hidden list, the optional compact `hz=` URL, docs (STATUS, CLAUDE.md) | none | `SPEC-quick-hide.md` | e2e; URL round trip; docs updated | Done (2026-12-21), one session; Quick hide took three sessions |
 | EK | design | Thin-structure interaction (§8): centreline picking tolerance, hover brightening, `labelAnchor: "centreline"`, `{` / `}` tree walk, section caps on the aorta and venae cavae | none | §8, the centreline files (M21 DW) | unit and e2e tests, also on the organs' ducts; draw calls unchanged | Not started |
 | EL | routine | Heart colour (QUESTIONS 180), colour-vision test; the worst-case draw-call measurement; wrap-up, `/m22/` | none | §9, §10 | colour-vision test passes; worst case < 20 draw calls; exit criteria ticked | Not started |
 
@@ -87,6 +87,15 @@ The cardiovascular system made usable: relationships, content, panels, tree, sea
 7. **Key choice:** `{` / `}` walk the branching tree. `[` / `]` keep jumping layers (M13 BQ).
 
 ## Session notes
+
+### QH-3 notes
+- **The chip** is now a button ("N hidden", `data-testid="hidden-chip"`) that opens the hidden list as a dialog (`Popover` takes the chip's own look); Show all is the list's first button (`show-all-hidden`, `Shift+X` as before). On phones the list sits inline in "More". Four e2e that clicked the chip to show all now open it first (`layers`, `announce`, `a11y`, `keyboard`: the chip's name is "1 hidden", and focus lands on "Show all (1)").
+- **Rows** (`hiddenRows`, pure): newest first (the store's set and `hid=` keep the order structures were hidden; an undone step comes back as newest), grouped by layer in the order of each group's newest row, the layer's label from the registry with a count. A whole whose every part is hidden is one row (hiding a muscle hides its parts), at its newest part; a part hidden on its own keeps its own row.
+- **Show** (`showHiddenOne`): a `replace` like Show all (no history entry), one undo step named by the row, "Shown again: Triceps brachii, left. 1 hidden." and the "Shown again: … · Undo" toast. Focus moves to the row that takes the place, or to Show all; showing the last row closes the list and focuses the canvas.
+- **The row highlight** was cheap, so it is in: the row under the pointer or keyboard focus sets store `listHover`, and `Isolation.tsx` points the hover outline at the hidden structure (a whole's first part). The inverted hull is drawn from the batch's buffers whatever the instance's visibility, so with the structure itself hidden it shows as a light silhouette where it sits (checked by a screenshot; debug `data-outline-hover`).
+- **`hz=` skipped** (spec §5 makes it optional): ranks in the ID index shift whenever a system is added or a structure renamed, so an old compact link would silently hide the wrong structures; a stable table would cost far more than the 1 kB allowed. Recorded in STATUS §14. The `hid=` round trip is tested.
+- **Tests:** `tests/hiddenList.test.ts` (5); `tests/e2e/hiddenlist.spec.ts` (5): the list, its order and outline, Show and its undo, the keyboard, a whole muscle as one row, the last row, the link round trip, axe-core on the list, the phone's "More".
+- **Goldens:** none changed.
 
 ### QH-2 notes
 - **Opening** (`CameraRig.tsx`):

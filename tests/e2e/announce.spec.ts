@@ -104,6 +104,7 @@ test("a selection that turns its layer on: one folded message, then loaded; Hide
   await page.evaluate((id) => window.__viewer!.select(id), "biceps_brachii_left");
   await panel(page).getByTestId("panel-hide").click();
   await expect(announcer(page)).toHaveText("Hidden: Biceps brachii, left. 2 hidden.");
+  await page.getByTestId("hidden-chip").click();
   await page.getByTestId("show-all-hidden").click();
   await expect(announcer(page)).toHaveText("All hidden structures shown.");
   expect(await since()).toEqual([

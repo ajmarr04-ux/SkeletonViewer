@@ -233,11 +233,14 @@ test.describe("keyboard only", () => {
     await expect.poll(async () => (await state(page)).sel).toBeNull();
     await expect(page).toHaveURL(/hid=femur_left/);
     await page.locator("body").focus();
-    const chip = await tabTo(page, /hidden · Show all$/);
+    // Since Quick hide (QH-3) the chip opens the hidden list; focus starts on its Show all.
+    const chip = await tabTo(page, /^1 hidden$/);
     expect(chip.ring).toBe(true);
     await page.keyboard.press("Enter");
+    expect((await focused(page))?.name).toBe("Show all (1)");
+    await page.keyboard.press("Enter");
     await expect(page).not.toHaveURL(/hid=/);
-    await expect(page.getByTestId("show-all-hidden")).toHaveCount(0);
+    await expect(page.getByTestId("hidden-chip")).toHaveCount(0);
     expect(errors).toEqual([]);
   });
   test("M10: the M9 journey by keys only (decision 5)", async ({ page }) => {

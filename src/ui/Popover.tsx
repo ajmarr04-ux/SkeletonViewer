@@ -6,13 +6,15 @@ type Props = {
   /** "menu" for a list of actions, "dialog" for a settings panel. */
   kind: "menu" | "dialog";
   children: (close: () => void) => ReactNode;
+  /** The button's own look (the hidden chip): its class, content in place of the icon and label, test ID and tooltip. */
+  button?: { className?: string; content?: ReactNode; testId?: string; title?: string };
 };
 
 /**
  * A toolbar button that opens a panel above it. Escape or a click outside
  * closes it and returns focus to the button. A menu's items take arrow keys.
  */
-export function Popover({ label, icon, kind, children }: Props) {
+export function Popover({ label, icon, kind, children, button: look }: Props) {
   const [open, setOpen] = useState(false);
   const id = useId();
   const button = useRef<HTMLButtonElement>(null);
@@ -59,16 +61,21 @@ export function Popover({ label, icon, kind, children }: Props) {
       <button
         ref={button}
         type="button"
-        className="tool"
+        className={look?.className ?? "tool"}
+        data-testid={look?.testId}
         aria-label={label}
-        title={label}
+        title={look?.title ?? label}
         aria-haspopup={kind === "menu" ? "menu" : "dialog"}
         aria-expanded={open}
         aria-controls={open ? id : undefined}
         onClick={() => setOpen((o) => !o)}
       >
-        {icon}
-        <span className="tool-label">{label}</span>
+        {look?.content ?? (
+          <>
+            {icon}
+            <span className="tool-label">{label}</span>
+          </>
+        )}
       </button>
       {open && (
         <div

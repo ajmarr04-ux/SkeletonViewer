@@ -12,13 +12,14 @@
 import { attachedBoneOf, attachedKey, groupLayer, isGroupKey } from "../content/groups";
 import { loadTreeOf } from "../content/softTreeLoader";
 import { loadSoftContent } from "../content/softContentLoader";
-import { ALL_SHOWN_ANNOUNCEMENT, hiddenAnnouncement, hideUndoAnnouncement, NOTHING_TO_REDO, NOTHING_TO_UNDO, showOnlyAnnouncement, structuresCounted } from "../content/announce";
+import { ALL_SHOWN_ANNOUNCEMENT, hiddenAnnouncement, hideUndoAnnouncement, NOTHING_TO_REDO, NOTHING_TO_UNDO, showOnlyAnnouncement, shownAgainAnnouncement, structuresCounted } from "../content/announce";
 import { displayName } from "../content/names";
 import { hideTargets, isSoftId, softEntry, softLayerOf } from "../content/softRegistry";
 import { hasMesh, isEagerId, isKnownId, layerOfId } from "../content/index";
 import { structureLoaded, tiers } from "../content/appGraph";
 import { isRegionKey } from "../regions/index";
 import { useLayerBatches } from "../scene/layerRegistry";
+import { withoutRow } from "./hiddenList";
 import { applyHideStep, hideStep, pushHideStep, redoHide, undoHide } from "./hideUndo";
 import { FULL_SKELETON, isolationStep, resolveClick, type HistoryStep, type Isolation, type IsolationAction, type ParentOf } from "./isolation";
 import { COLOUR_MODE_KEY, type ColourMode } from "../scene/regionColours";
@@ -320,6 +321,23 @@ export function showAllHidden(): void {
   recordHideStep(before, new Set(), null);
   st.showUndoToast(`${structuresCounted(before.size)} shown`);
   st.say(ALL_SHOWN_ANNOUNCEMENT);
+}
+
+/**
+ * The hidden list's "Show" (SPEC-quick-hide §4): one row's structures shown again (a whole's parts, or the one
+ * structure), named by the row's ID. One `replace` like Show all, one undo step, the "Shown again: … · Undo" toast.
+ */
+export function showHiddenOne(id: string, targets: readonly string[]): void {
+  const st = useViewer.getState();
+  const before = st.hidden;
+  const next = withoutRow(before, targets);
+  if (next.length === before.size) return;
+  st.setHidden(next);
+  if (st.listHover === id) st.setListHover(null);
+  window.history.replaceState(window.history.state, "", urlWith({ hid: next.slice(0, HIDDEN_URL_CAP) }));
+  recordHideStep(before, new Set(next), id);
+  st.showUndoToast(`Shown again: ${displayName(id)}`);
+  st.say(shownAgainAnnouncement(id, next.length));
 }
 
 function recordHideStep(before: ReadonlySet<string>, after: ReadonlySet<string>, subject: string | null): void {

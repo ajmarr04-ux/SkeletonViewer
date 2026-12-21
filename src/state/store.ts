@@ -127,6 +127,9 @@ export type ViewerState = {
   structureMenu: { id: string | null; x: number; y: number; seq: number } | null;
   openStructureMenu: (id: string | null, x: number, y: number) => void;
   closeStructureMenu: () => void;
+  /** The hidden list's row under the pointer or keyboard focus (SPEC-quick-hide §4): its structure gets the hover outline, though hidden. */
+  listHover: string | null;
+  setListHover: (id: string | null) => void;
   /** The hide undo/redo stack (SPEC-quick-hide §3; `src/state/hideUndo.ts`): not in the URL. */
   hideUndo: HideUndo;
   setHideUndo: (u: HideUndo) => void;
@@ -324,6 +327,8 @@ export const useViewer = create<ViewerState>()((set, get) => ({
   structureMenu: null,
   openStructureMenu: (id, x, y) => set((s) => ({ structureMenu: { id, x, y, seq: (s.structureMenu?.seq ?? 0) + 1 } })),
   closeStructureMenu: () => set((s) => (s.structureMenu === null ? s : { structureMenu: null })),
+  listHover: null,
+  setListHover: (listHover) => set((s) => (s.listHover === listHover ? s : { listHover })),
   hideUndo: EMPTY_HIDE_UNDO,
   setHideUndo: (hideUndo) => set({ hideUndo }),
   hovered: null,

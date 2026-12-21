@@ -6,6 +6,7 @@ import type { BatchedSkeleton } from "./batchSkeleton";
 import { Color } from "three";
 import { applyBaseColours, applyLayerView, paint, boneAccent, drawnColourMode, isPickableIn, PLAIN, viewOf, visibleCount, type BaseTint, type SceneView } from "./isolation";
 import { subscribeGraph } from "../content/appGraph";
+import { hideTargets } from "../content/softRegistry";
 import { useLayerBatches, usePatchBatch, type LayerBatches, type PatchBatch } from "./layerRegistry";
 import { EAGER_LAYER, LAZY_LAYERS, type LazyLayerId } from "../systems/registry";
 import { BONE_COLOUR, tintFor } from "./material";
@@ -192,6 +193,9 @@ export function Isolation({ scene, onStats }: { scene: SkeletonScene | null; onS
         view.jointPartner ??
         (st.hovered !== null && !view.focusIds.includes(st.hovered) && hoverLayer !== null && isPickableIn(view, hoverLayer, st.hovered) ? st.hovered : null);
       const hoverColour = view.jointPartner !== null ? OUTLINE.joint.colour : OUTLINE.hover.colour;
+      // The hidden list's row (SPEC-quick-hide §4): the hover outline on the hidden structure (a whole's first part),
+      // drawn from the batch's buffers though the instance itself is hidden, so it shows where the structure is.
+      const listHover = st.listHover !== null && st.hidden.size > 0 ? (hideTargets(st.listHover).find((id) => st.hidden.has(id)) ?? null) : null;
       const targets: { outlines: SkeletonScene["outlines"]; more: readonly Outline[]; batch: BatchedSkeleton }[] = [
         { outlines: scene.outlines, more: [], batch: scene.skeleton },
       ];
@@ -206,7 +210,7 @@ export function Isolation({ scene, onStats }: { scene: SkeletonScene | null; onS
         setOutlineTarget(t.outlines.selected, t.batch, mine[0] ?? null);
         t.more.forEach((o, i) => setOutlineTarget(o, t.batch, mine[i + 1] ?? null));
         setOutlineColour(t.outlines.hover, hoverColour);
-        setOutlineTarget(t.outlines.hover, t.batch, has(hover));
+        setOutlineTarget(t.outlines.hover, t.batch, has(listHover ?? hover));
       }
       const both = view.both.filter((id) => scene.skeleton.instanceOf.has(id));
       scene.both.forEach((o, i) => setOutlineTarget(o, scene.skeleton, both[i] ?? null));
@@ -294,6 +298,7 @@ export function Isolation({ scene, onStats }: { scene: SkeletonScene | null; onS
         s.ghostMode !== prev.ghostMode ||
         s.ghostOpacity !== prev.ghostOpacity ||
         s.hovered !== prev.hovered ||
+        s.listHover !== prev.listHover ||
         s.joint !== prev.joint ||
         s.colourMode !== prev.colourMode ||
         s.uniformColours !== prev.uniformColours ||

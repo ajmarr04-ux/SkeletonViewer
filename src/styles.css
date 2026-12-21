@@ -479,3 +479,19 @@ dialog.region-picker::backdrop { background: rgb(0 0 0 / 0.5); }
 .budget-prompt p { margin: 0 0 8px; }
 .budget-prompt-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .debug .debug-budget { margin: 6px 0 0; }
+/* The hidden list (SPEC-quick-hide §4): Show all, then the hidden structures by layer, newest first. */
+.hidden-list { display: flex; flex-direction: column; gap: 4px; min-width: 240px; max-width: min(360px, calc(100vw - 32px)); max-height: min(60vh, 420px); overflow-y: auto; }
+.hidden-list-all { font-weight: 600; }
+.hidden-list-group ul { list-style: none; margin: 0; padding: 0; }
+.hidden-list-heading { margin: 6px 8px 2px; font-size: 12px; font-weight: 600; color: #bdc1c6; text-transform: none; }
+.hidden-list-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 4px 2px 8px; border-radius: 6px; }
+.hidden-list-row:hover { background: rgb(255 255 255 / 0.06); }
+.hidden-list-name { overflow-wrap: anywhere; }
+.hidden-list-show {
+  flex: none; min-height: 32px; min-width: 44px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent;
+  color: #8ab4f8; font: inherit; font-weight: 600; cursor: pointer;
+}
+.hidden-list-show:hover, .hidden-list-show:focus-visible { background: rgb(255 255 255 / 0.1); }
+.hidden-list-show:focus-visible { outline: 2px solid #8ab4f8; outline-offset: 1px; }
+.hidden-list-empty { margin: 6px 8px; color: #bdc1c6; }
+.more-heading { margin: 6px 8px 2px; font-weight: 600; }

@@ -281,7 +281,7 @@ test("Hide: the button and X hide, the chip shows all, browser Back un-hides", a
   await page.locator("canvas").focus();
   await page.keyboard.press("x");
   await expect(page).toHaveURL(/hid=femur_left,humerus_left/);
-  const chip = page.getByTestId("show-all-hidden");
+  const chip = page.getByTestId("hidden-chip");
   await expect(chip).toHaveAccessibleName(/2 hidden/);
   // Back: the humerus is back, selected; the femur stays hidden.
   await page.goBack();
@@ -290,6 +290,8 @@ test("Hide: the button and X hide, the chip shows all, browser Back un-hides", a
   // Show all: one replace, nothing hidden.
   await page.keyboard.press("Escape");
   await expect(page.getByTestId("info-panel")).toHaveCount(0);
+  // Since Quick hide (QH-3) the chip opens the hidden list, which has Show all.
+  await page.getByTestId("hidden-chip").click();
   await page.getByTestId("show-all-hidden").click();
   await expect(debug).toHaveAttribute("data-hidden", "0");
   await expect(page).not.toHaveURL(/hid=/);
@@ -304,7 +306,7 @@ test("a hid= link keeps bones and soft-tissue structures hidden", async ({ page 
   const debug = page.getByTestId("debug");
   await expect(debug).toHaveAttribute("data-solid", "233");
   await expect.poll(() => counts(page)).toMatch(new RegExp(`ligaments:${EXPECTED.ligaments - 1}/0`));
-  await expect(page.getByTestId("show-all-hidden")).toBeAttached();
+  await expect(page.getByTestId("hidden-chip")).toBeAttached();
 });
 
 test.describe("phone: hit proxies with the ligaments on (plan risk 3)", () => {
