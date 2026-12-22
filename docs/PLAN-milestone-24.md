@@ -100,6 +100,7 @@ ES comes before ET because the build splits the nerves by region: with the cavit
 - **Colour:** provisional `#e8d27a`; three ghost pairs fail and are recorded (QUESTIONS 206). EU settles it.
 - **Goldens** (`docs/batches/ET/goldens.md`), not written yet: 311 new IDs, and the changes that a new layer makes to existing entries.
 - **Main chunk:** 520.0 kB of 533.
+- **Browser tests:** all 279 run once (27 min): 275 passed; the 4 failures were tests holding the old counts or last row, and one wrong wait in the new `nerves.spec.ts`. All 4 pass after the fix; no app code changed for them.
 - **ADDING-A-SYSTEM gaps (M27):** a coarser `maxAngle` needs the centreline test's tolerance; a generic script may not use a layer's name as a JSON key; `tests/softContent.test.ts` and `tests/centrelines.test.ts` aren't in its list of tests a new layer touches.
 
 ### ES (2026-12-22): the cranial cavity, vertebral canal and perineum
