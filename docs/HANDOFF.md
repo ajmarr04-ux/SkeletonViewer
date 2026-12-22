@@ -1,25 +1,25 @@
-# Handoff: written 2026-12-21 after M23 EO
+# Handoff: written 2026-12-22 after M23 EP
 
 ## Waiting on the user
 - With defaults, QUESTIONS 194, 193, 192, 191, 189, 187, 186.
+- Should a lymphoid organ's tier 2 show the vessels that supply or drain it, as `SPEC-circulatory.md` §7.2 asks? It was left out of M22 and changes lymphatic goldens (the spleen, thymus and tonsils). Default: leave it as a recorded difference (`STATUS.md` §13, §14).
 
-**Standing approval (2026-12-18):** golden changes confined to cardiovascular IDs and caused by cardiovascular content or descriptors may be written without asking. It does **not** cover EM's entries.
+**Standing approval (2026-12-18):** golden changes confined to cardiovascular IDs and caused by cardiovascular content or descriptors may be written without asking. It does **not** cover lymphatic IDs.
 
 ## Next session
-**EP** (design): `STATUS.md` (§1–§3 counts, §9 panels, §12 measurements, §13 differences from `SPEC-circulatory.md`, §14) and `docs/ADDING-A-SYSTEM.md` (the plan's gap list, plus the cross-system panel sections (EM) and the sidebar row identity (EN)) (`docs/PLAN-milestone-23.md`).
+**EPA** (design): bring the main chunk from 523.2 kB back under 519.7 kB (`SPEC-circulatory.md` §2.4: compact the ID index's wire format first, generic and tested; don't raise the ceiling), and add a check that fails when the limit is passed. Start from `src/content/indexCodec.ts` and `scripts/lib/index-plugin.ts`; the index data is about 31 kB gzipped. Then **EQ** (`docs/HANDOVER-M23.md`, wrap-up).
 
 ## State
-- EO done: `cutInside` / `cutInsidePoints` (`src/state/section.ts`, debug `__viewer.cutInside(id, n)`), `cutPoints` in `tests/e2e/sectionCheck.ts`, `tests/e2e/heart-section.spec.ts` (the four chambers in every mode, the whole heart, the great vessels sagittal, coronal and Match view). The hole report gives each layer's hole cap and says when a hole under the cap stayed open because the fill made no faces for it (plan EO notes). Main chunk 515.9 kB.
-- QUESTIONS 196 answered (b): the vessels' `holeMaxEdges` is 48, both layers rebuilt, the pulmonary trunk, basilar plexus and cavernous sinuses closed (plan EO notes). The outline patches on cut faces are fixed (the hull's depth push follows its width, `outlineSectionOffset`).
-- EN done: axe, keyboard and announcement e2e for the new states; sidebar row identity (`rowIdent`).
-- EM done: 210 `panels.json` entries approved and written; `src/systems/cardiovascular/supply.ts`; `edgeTypeShipLayers` widened.
+- EP done: `STATUS.md` and `docs/ADDING-A-SYSTEM.md` cover M20–M23 (plan EP notes).
+- The outline patches on cut faces are fixed (`outlineSectionOffset`, plan EO notes).
+- EM, EN, EO done; QUESTIONS 196 answered and built.
 - QUESTIONS: 1–196, the next is 197.
 
 ## Things the next session must know
-- `STATUS.md`'s `holeMaxEdges` row (§4) needs the lymphatic (16), the heart (0) and the vessels (48); its triangle totals rose by 44 (everything at high is 2,719,586).
-- `STATUS.md` §8 (cross-sections) still says "45 structures" have open edges; the report now says 50, with the heart. EP should take the figures from `assets/build/REPORT-sections.md`.
+- **Measure the main chunk** with `gzip -9` over every script `dist/index.html` names (`index` **and** `registry`). Vite's printed size of `index` leaves `registry` out; that is how M22 and M23 recorded about 515 kB.
 - A heart part selected alone still draws its sibling parts (the whole's view); a test that needs one part alone hides the others (`hid=`).
 - A layer whose panels read another system's `shipsWithOwnSystem` type gets those edges in its chunk (EM).
 - The multi-outline relies on `gl_VertexID` being the index value under `drawElements` and on a BatchedMesh's vertices being contiguous per geometry (three 0.187). Re-check it if three is upgraded.
 - A no-mesh vessel whose neighbours change moves region: re-run `npm run regions` and `npm run docs:tables` before `npm run check`.
+- Playwright's web server rebuilds `dist/` when nothing is on port 4173, so to test another build, serve it yourself and check that the old server has really stopped (stop vite's own process, not the `npx` around it).
 - Run `bash scripts/setup-blender.sh` first.

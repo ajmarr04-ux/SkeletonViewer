@@ -72,7 +72,7 @@ The cardiovascular system made usable: relationships, content, panels, tree, sea
 - [x] Quick hide (`SPEC-quick-hide.md`): Shift+click, the structure menu, hide undo/redo, the hidden list; no golden changes.
 - [x] Heart colour (`#d2603c`, QUESTIONS 180); colour-vision test.
 - [x] The worst-case draw-call measurement (every layer On, a muscle at tier 2 with antagonists, a section, an artery at tier 2): under 20, and the aorta's tier 2 renders inside it (17; `tests/e2e/worstcase.spec.ts`).
-- [x] Main chunk ≤ 519.7 kB (514.8 kB).
+- [ ] Main chunk ≤ 519.7 kB. **Corrected in M23 EP: 522.0 kB, not 514.8.** The figure left out the `registry` chunk (see M23's EP notes); fixed in M23 EPA.
 - [x] `npm run check` passes in a fresh clone (1,242 tests); the full Playwright run passes (262).
 - [x] **Hosted copy is live and linked below** (frozen at `61468b1`, the #47 merge; confirmed live by the user 2026-12-21): `/m22/`: https://ajmarr04-ux.github.io/SkeletonViewer/m22/
 
