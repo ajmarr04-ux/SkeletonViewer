@@ -6,7 +6,7 @@ import { DoubleSide, FrontSide, MeshStandardMaterial, Raycaster, ShaderMaterial,
 import { afterEach, describe, expect, it } from "vitest";
 import { CAP_SHADE, capColour, SCENE_BACKGROUND } from "../src/scene/material";
 import { deltaE2000, linearToSrgb, parseHex, simulateCvd, srgbToLinear, toLab, type Rgb } from "../src/scene/regionColours";
-import { clippedMaterials, clipRayToSection, clipWithSection, keptBySection, OUTLINE_SECTION_OFFSET, SECTION_PLANES, sectionPlaneNow, setSectionPlane } from "../src/scene/sectionClip";
+import { clippedMaterials, clipRayToSection, clipWithSection, keptBySection, outlineSectionOffset, SECTION_PLANES, sectionPlaneNow, setHullWidth, setSectionPlane } from "../src/scene/sectionClip";
 import { cutCentroid, cutInside, cutInsidePoints, keptStretch, type Plane, type Vec3 } from "../src/state/section";
 import { LAYER_IDS, LAZY_LAYERS, layerDescriptor } from "../src/systems/registry";
 import { layerContent } from "../src/systems/registry.content";
@@ -46,7 +46,11 @@ describe("sectionClip: one shared plane on every batch material", () => {
     expect(SECTION_PLANES[0]!.constant).toBe(PLANE.constant);
     expect(cap.side).toBe(DoubleSide);
     expect(ghost.side).toBe(FrontSide);
-    expect([hull.polygonOffset, hull.polygonOffsetFactor, hull.polygonOffsetUnits]).toEqual([true, OUTLINE_SECTION_OFFSET.factor, OUTLINE_SECTION_OFFSET.units]);
+    expect([hull.polygonOffset, hull.polygonOffsetFactor, hull.polygonOffsetUnits]).toEqual([true, outlineSectionOffset(1).factor, 8]);
+    // The push follows the hull's width in device pixels, and covers its displacement on any slope.
+    setHullWidth(hull, 6);
+    expect(hull.polygonOffsetFactor).toBe(outlineSectionOffset(6).factor);
+    for (const px of [1.5, 3, 6, 9]) expect(outlineSectionOffset(px).factor).toBeGreaterThan(Math.SQRT2 * px);
     // A material made while the section is on starts in the On state.
     const late = clipWithSection(new MeshStandardMaterial(), "cap");
     expect(late.side).toBe(DoubleSide);

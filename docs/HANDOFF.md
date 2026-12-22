@@ -10,7 +10,7 @@
 
 ## State
 - EO done: `cutInside` / `cutInsidePoints` (`src/state/section.ts`, debug `__viewer.cutInside(id, n)`), `cutPoints` in `tests/e2e/sectionCheck.ts`, `tests/e2e/heart-section.spec.ts` (the four chambers in every mode, the whole heart, the great vessels sagittal, coronal and Match view). The hole report gives each layer's hole cap and says when a hole under the cap stayed open because the fill made no faces for it (plan EO notes). Main chunk 515.9 kB.
-- QUESTIONS 196 answered (b): the vessels' `holeMaxEdges` is 48, both layers rebuilt, the pulmonary trunk, basilar plexus and cavernous sinuses closed (plan EO notes). Open, cosmetic: the selected trunk's outline shows in patches on an oblique cut face (`docs/batches/EO/closed-ends.png`).
+- QUESTIONS 196 answered (b): the vessels' `holeMaxEdges` is 48, both layers rebuilt, the pulmonary trunk, basilar plexus and cavernous sinuses closed (plan EO notes). The outline patches on cut faces are fixed (the hull's depth push follows its width, `outlineSectionOffset`).
 - EN done: axe, keyboard and announcement e2e for the new states; sidebar row identity (`rowIdent`).
 - EM done: 210 `panels.json` entries approved and written; `src/systems/cardiovascular/supply.ts`; `edgeTypeShipLayers` widened.
 - QUESTIONS: 1–196, the next is 197.

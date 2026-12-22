@@ -16,7 +16,7 @@
 import { BackSide, BufferGeometry, Color, Matrix4, Mesh, ShaderMaterial, Vector2 } from "three";
 import type { BatchedSkeleton } from "./batchSkeleton";
 import { SELECTION_OUTLINE_COLOUR } from "./material";
-import { clipWithSection } from "./sectionClip";
+import { clipWithSection, setHullWidth } from "./sectionClip";
 
 /** Outline widths in CSS pixels and colours (sRGB). */
 export const OUTLINE = {
@@ -128,6 +128,7 @@ export function setOutlineViewport(o: Outline, widthPx: number, heightPx: number
   const u = o.mesh.material.uniforms;
   (u.uPixel!.value as Vector2).set(2 / Math.max(1, widthPx * dpr), 2 / Math.max(1, heightPx * dpr));
   u.uWidth!.value = o.widthPx * dpr;
+  setHullWidth(o.mesh.material, o.widthPx * dpr);
 }
 
 export function disposeOutline(o: Outline): void {

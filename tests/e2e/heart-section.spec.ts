@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import vesselIds from "../../content/vessel-ids.json" with { type: "json" };
+import { SELECTION_OUTLINE_COLOUR } from "../../src/scene/material";
 import { cutPoints, type Dir } from "./sectionCheck";
 
 // M23 EO (SPEC-circulatory.md §8.5, §11 M23): cross-sections through the
@@ -109,5 +110,47 @@ for (const [layer, code, ids] of [
       for (const mode of modes) await checkCut(page, id, mode, trunk);
     }
     expect(errors).toEqual([]);
+  });
+}
+
+// The selection's hull stays behind the cut face: it is a thin ring round the structure, never a patch on it. The
+// trunk's flat end, seen steeply through a Match-view cut, showed it in patches (M23 EO), larger on dense screens.
+for (const dpr of [1, 2]) {
+  test(`the pulmonary trunk's selection outline doesn't show on its cut face (pixel ratio ${dpr})`, async ({ browser, baseURL }) => {
+    test.setTimeout(240_000);
+    const context = await browser.newContext({ baseURL, viewport: { width: 1000, height: 700 }, deviceScaleFactor: dpr });
+    const page = await context.newPage();
+    const errors = await open(page, "&layers=b:on,r:on&sel=pulmonary_trunk&ghost=0", "arteries");
+    await cutPoints(page, "pulmonary_trunk", "v", "anterior", { dir: OBLIQUE });
+    await page.waitForTimeout(500);
+    // The page's own chrome also uses blues: the canvas alone.
+    await page.addStyleTag({ content: "body * { visibility: hidden !important; } canvas { visibility: visible !important; }" });
+    const png = (await page.screenshot()).toString("base64");
+    const { outline, patch } = await page.evaluate(
+      async ({ png, hex, reach }) => {
+        const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob());
+        const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+        const ctx = canvas.getContext("2d")!;
+        ctx.drawImage(bitmap, 0, 0);
+        const { data, width, height } = ctx.getImageData(0, 0, bitmap.width, bitmap.height);
+        const want = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+        const blue = (x: number, y: number) => want.every((w, k) => Math.abs(data[4 * (y * width + x) + k]! - w) <= 12);
+        let outline = 0;
+        let patch = 0;
+        for (let y = reach; y < height - reach; y++)
+          for (let x = reach; x < width - reach; x++) {
+            if (!blue(x, y)) continue;
+            outline++;
+            // Blue this far in every direction is wider than any ring.
+            if ([[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]].every(([dx, dy]) => blue(x + dx! * reach, y + dy! * reach))) patch++;
+          }
+        return { outline, patch };
+      },
+      { png, hex: SELECTION_OUTLINE_COLOUR, reach: 5 * dpr },
+    );
+    expect(outline, "the ring is still drawn").toBeGreaterThan(200);
+    expect(patch, `${patch} of ${outline} outline pixels lie inside a patch`).toBe(0);
+    expect(errors).toEqual([]);
+    await context.close();
   });
 }
