@@ -1,21 +1,22 @@
-# Handoff: written 2026-12-22 after M24 session ER
+# Handoff: written 2026-12-22 after M24 session ERD (the drawn nerves)
 
 ## Waiting on the user
-- **D3 (QUESTIONS 201, 202): do the missing nerves get entries with no model?** The mapping has the spec's 18 and 10 more, left and right (56 IDs). If the user wants fewer, edit `MISSING` in `generate_nerve_ids.py` (and `content/nerves/major.json` if it names one), run `npm run nerve-ids`, and fix the counts in `tests/nerve-ids.test.ts`. `GROUP_PARENT` uses the mandibular nerve and the two cords.
-- **QUESTIONS 204: draw the missing nerves ourselves?** The user asked for it; three were tried (`src/systems/nervous/mapping/pilot/`, pictures in `docs/batches/ER/`). If yes, plan a session before ES (the regions place nerves by their centrelines) with a way for the build to take our curves, the "drawn for this app" note and the attribution line.
+- Nothing blocks ES. A reviewer who knows the anatomy should check the 21 drawn nerves (QUESTIONS 204).
 - With defaults, QUESTIONS 203, 200, 199, 198, 197, 194, 193, 192, 191, 189, 187, 186.
 
 **No standing golden approval.** Every golden change is shown to the user first.
 
 ## Next session
-**ES: the cranial cavity and vertebral canal regions** (D5, D6), once D3 is answered. Read `docs/PLAN-milestone-24.md` (the difference table, the ES row, the ER notes) and the spec sections the row names. It ends with a golden list for the user.
+**ES: the cranial cavity and vertebral canal regions** (D5, D6). D3 is answered. Read `docs/PLAN-milestone-24.md` (the difference table, the ES row, the ERD and ER notes) and the spec sections the row names. It ends with a golden list for the user.
 
 ## State
-- M23 is frozen at `bc06f3e`, `"current": 24`. No app code has changed since M23; ER added the audit, the mapping, its test and docs. The nervous system isn't registered (ET).
+- M23 is frozen at `bc06f3e`, `"current": 24`. No app code has changed since M23; ER added the audit and the mapping; ERD the 21 nerves we drew (`content/nerves/drawn.json`) and the build step that takes them. The nervous system isn't registered (ET).
 - Main chunk 517.8 kB; `npm run check-main-chunk` still holds 519.7. ET raises it to 533 (D8).
 - QUESTIONS: 1–204, the next is 205.
 
 ## Things the next session must know
+- The drawn nerves were fitted to the committed models. After a change to those, run `npm run draw-nerves`, then `npm run nerve-ids`.
+- ET's jobs for them (the `drawn` field, the panel note, `ATTRIBUTION.md`, a coarser high angle to stay under 3.0 M) are in the plan's ERD notes.
 - `assets/audit/nervous.json` covers all of collection 7, brain included (`place`), with triangle counts at five curve settings for ET.
 - **A panel change needs the e2e run, not only the goldens.** EM's new sections broke two section lists in `tests/e2e/attached.spec.ts`, and only EQ's full run found it. Search `tests/e2e/` for the headings when a panel changes.
 - Cavity precedence needs `yieldsToCavity` on the region that gives way; `cranium` doesn't have it yet (ES).

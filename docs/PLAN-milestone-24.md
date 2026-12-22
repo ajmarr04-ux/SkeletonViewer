@@ -49,7 +49,8 @@ The spec's recommendations are the defaults until the user answers. In M24 the c
 | Session | Kind | Serial task (one sentence) | Fan-out | Inputs | Done when | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | (handover) | routine | Freeze `m23` at the #48 merge (`bc06f3e`), `current` 24, add the spec, this plan with the mismatch list | none | the user (`/m23/` live; the spec) | `m23` frozen, plan written | **Done** (2026-12-22) |
-| ER | design | Nerve mapping script: names, sides, defect table, ganglia, missing nerves, `nerve-parents.json`, `major.json` (QUESTIONS from 197) | none | §3, §4.1, HANDOVER-M23 §6 | every nerve curve and peripheral mesh mapped or excluded with a reason; tests like `tests/vessel-ids.test.ts`; **report-back: counts, defects, the missing list (D3)** | **Done** (2026-12-22); D3 waits on the user |
+| ER | design | Nerve mapping script: names, sides, defect table, ganglia, missing nerves, `nerve-parents.json`, `major.json` (QUESTIONS from 197) | none | §3, §4.1, HANDOVER-M23 §6 | every nerve curve and peripheral mesh mapped or excluded with a reason; tests like `tests/vessel-ids.test.ts`; **report-back: counts, defects, the missing list (D3)** | **Done** (2026-12-22); D3 answered: 21 of the 28 missing nerves drawn by us, 7 text only |
+| ERD | design | The user's request: draw the missing nerves (QUESTIONS 204) | none | ER | 21 nerves on both sides, clear of the solids, buildable; pictures for the user | **Done** (2026-12-22) |
 | ES | design | The two cavities, the perineum, `admits` for the nervous system (`plannedSystems`), and the list of every existing ID that moves | none | §4.3, D5, D6 | volumes fitted by rule, screenshot in `?debug&regions`; **gate: the user approves the regions and the golden list** | Not started |
 | ET | routine | Register the nervous system with the `nerves` layer (placeholder kinds, provisional colour), the 533 kB ceiling, build it chunked, tune both LODs | none | ER, ES, §4.2, D8 | `check-models` passes; low ≤ 40 % of high; everything at high ≤ 3.0 M; the new IDs' goldens shown to the user | Not started |
 | EU | design | The brightness rule per layer pair (generic), the nerve colour search, the screenshots with simulated colour blindness | none | ET, §4.4, §9, D1 | the test holds the rule; **gate: the user picks the colour and the ghost option** | Not started |
@@ -81,6 +82,14 @@ ES comes before ET because the build splits the nerves by region: with the cavit
 
 (Each session adds its notes here, newest first.)
 
+### ERD (2026-12-22): the drawn nerves
+- **21 nerves on both sides (42 IDs) drawn by us**, 7 left as text (QUESTIONS 204, the user's decision). `src/systems/nervous/mapping/drawn/`: `routes.ts` holds the waypoints, `route.ts` (`npm run draw-nerves`) pushes them clear of the solids and writes `content/nerves/drawn.json` and `assets/audit/REPORT-drawn-nerves.md`. The deepest overlap is 1.7 mm. 15 pictures in `docs/batches/ER/`.
+- **IDs:** 297 of the 311 now have a mesh; `drawn: true` on the 42; `nerve-to-id.json` has a `drawn` section and maps each to `drawn:<id>`.
+- **Build:** `source.drawn` in `build.json` (optional); `add_drawn_curves` makes them as Blender curves in the open source, and every later step (curve stage, centrelines, bounds) treats them like the source's. Tested in `npm run test:blender`; the first real build is ET's.
+- **For ET:** add `"drawn": "content/nerves/drawn.json"` to the nerves' `build.json`; the panel note and the `ATTRIBUTION.md` line ("drawn for this app, not from Z-Anatomy"). The 42 curves add 66,784 triangles at 8 / 10° and 24,900 at 6 / 30°, so everything at high would pass 3.0 M at 8 / 10°: use a coarser high angle (8 / 15° makes the source's curves 230,404).
+- **For ES:** the drawn centrelines count when nerves are placed in regions.
+- **For M25:** `nerve-parents.json` covers the source's nerves only; the drawn ones' parents are written by hand.
+
 ### ER (2026-12-22): the nerve mapping
 - **Audit** of the whole of collection 7 (`src/systems/nervous/mapping/audit_nervous.py`, `npm run audit-nervous`, about 60 s in Blender): `assets/audit/nervous.json`, `REPORT-nervous.md`. 585 geometry objects: 246 nerve curves, 9 peripheral meshes, 329 for M26 (brain, cord, eye, ear), 1 lettering mesh. M26 reads the same JSON.
 - **Mapping** (`generate_nerve_ids.py`, `npm run nerve-ids`): **311 IDs**, 255 with a mesh (every nerve object, one each, none excluded) and 56 without; 305 nerves, 6 ganglia; 155 left/right pairs and the cauda equina. 44 major left or midline (87 IDs). Groups: cranial 36, cervical plexus 5, brachial plexus 55, thoracic 2, lumbar plexus 14, sacral plexus 31, spinal nerves 7, autonomic 6 (left and midline).
@@ -88,6 +97,5 @@ ES comes before ET because the build splits the nerves by region: with the cavit
 - **Missing** (201–202, D3): the spec's 18 and 10 more. The spec's "about a fifth of links have no target": measured, 22 of 216 left and midline muscle files name one of the spec's, 59 (27 %) one of either list.
 - **For ET (LOD settings):** the low LOD at 6 / 30° is 104,876 triangles, 35 % of the high at 8 / 10° (302,532). 6 / 20° is 46 %, over the 40 % limit. High at 8 / 12° is 264,004 and at 8 / 15° 230,404. The nine meshes add 63,230 before decimation.
 - **For M25:** the source has "Subclavian nerve" (nerve to subclavius) and "Posterior interosseous nerve of forearm"; the muscles' texts use "posterior interosseous nerve", "nerve to mylohyoid", "upper/lower subscapular nerves", so the alias list needs those. `nerve-parents.json` is a seed only.
-- **Drawn-nerve pilot** (after the report-back, the user's request; QUESTIONS 204): phrenic, recurrent laryngeal and inferior gluteal, both sides, routed against the source's structures; pictures in `docs/batches/ER/`. Nothing shipped.
 - Not registered (ET does that), so no golden and no app file changed.
 - **ADDING-A-SYSTEM gap (M27):** it doesn't say that an ID list can be committed before its system is registered.

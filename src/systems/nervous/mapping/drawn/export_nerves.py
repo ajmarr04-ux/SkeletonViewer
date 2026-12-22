@@ -1,6 +1,6 @@
 """Drawn-nerve pilot (M24, QUESTIONS 204): the source nerves' centrelines, for routing and pictures.
 
-    .cache/venv/bin/python -I src/systems/nervous/mapping/pilot/export_nerves.py   (from the repo root, about 15 s)
+    .cache/venv/bin/python -I src/systems/nervous/mapping/drawn/export_nerves.py   (from the repo root, about 15 s)
 
 Writes .cache/nerve-pilot/nerves.json: ID -> {r: bevel radius, s: centreline splines} in glTF metres. Read-only.
 """

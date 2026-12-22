@@ -3,11 +3,12 @@
 Usage: python3 src/systems/nervous/mapping/generate_nerve_ids.py   (npm run nerve-ids)
 
 Reads the collection-7 audit (assets/audit/nervous.json, from `npm run audit-nervous`;
-no Blender here), content/nerves/major.json and, for the collision check, every
+no Blender here), content/nerves/major.json, content/nerves/drawn.json (the nerves this
+project drew because the source has none, QUESTIONS 204; `npm run draw-nerves`) and, for the collision check, every
 other system's ID file. Writes:
 
   content/nerve-ids.json            one entry per nerve and ganglion (SPEC-nervous §3)
-  assets/mapping/nerve-to-id.json   map, missing, missingNoId, excluded, policies, major,
+  assets/mapping/nerve-to-id.json   map, drawn, missing, missingNoId, excluded, policies, major,
                                     sourceGroups, notes
   assets/mapping/nerve-parents.json each drawn nerve's source parent, as an ID, and both
                                     sides' (spec §4.1: a seed for M25's branching, never
@@ -18,7 +19,7 @@ repeats or collides with another system's, a named side disagrees with the geome
 outside SIDE_OK, a sided ID has no twin or a different name on the other side, a
 table names an object the audit doesn't have, or a name has a character no rule covers.
 
-Nothing here adds geometry, or anatomy beyond names and grouping (CLAUDE.md ground
+Nothing here adds geometry (the drawn nerves' is drawn/route.ts's), or anatomy beyond names and grouping (CLAUDE.md ground
 rules). The brain, cord, eye and ear (`place: neuraxis`) are M26's and are only counted.
 """
 from __future__ import annotations
@@ -31,6 +32,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[4]
 AUDIT = ROOT / "assets/audit/nervous.json"
 MAJOR = ROOT / "content/nerves/major.json"
+DRAWN = ROOT / "content/nerves/drawn.json"
 OTHER_IDS = [ROOT / "content" / f for f in ("ids.json", "soft-ids.json", "organ-ids.json", "lymph-ids.json", "vessel-ids.json")]
 IDS_OUT = ROOT / "content/nerve-ids.json"
 MAP_OUT = ROOT / "assets/mapping/nerve-to-id.json"
@@ -91,8 +93,10 @@ GROUP_PARENT = {
     "Branches of posterior cord of brachial plexus.g": "posterior_cord_of_brachial_plexus",
 }
 
-# Nerves the source doesn't draw: no-mesh IDs on both sides (spec §0 D3, §4.1; QUESTIONS
-# 201 for the spec's own list, 202 for the ones this mapping adds).
+# Nerves the source doesn't draw (spec §0 D3, §4.1; QUESTIONS 201 for the spec's own list,
+# 202 for the ones this mapping adds). Those in content/nerves/drawn.json have our own curve
+# (`drawn: true`, mapped to `drawn:<id>`, which the build makes; QUESTIONS 204, the user's
+# decision); the other seven stay no-mesh IDs, UNDRAWN saying why.
 # name: (kind, group, from, why)
 SPEC, ADDED = "spec", "added"
 MISSING = {
@@ -124,6 +128,12 @@ MISSING = {
     "Suboccipital nerve": ("nerve", "spinal_nerves", ADDED, "the posterior ramus of the first cervical nerve; named by 4 muscles"),
     "Nerve to obturator internus": ("nerve", "sacral_plexus", ADDED, "named by 2 muscles"),
     "Nerve to levator ani": ("nerve", "sacral_plexus", ADDED, "named by 3 muscles"),
+}
+
+UNDRAWN = {
+    **dict.fromkeys(["Supraorbital nerve", "Nasociliary nerve", "Lacrimal nerve"], "probably part of the source's ophthalmic nerve curve already"),
+    "Infraorbital nerve": "probably part of the source's maxillary nerve curve already",
+    **dict.fromkeys(["Cervical plexus", "Pharyngeal plexus", "Pelvic splanchnic nerves"], "a network, which one drawn course would misstate"),
 }
 
 NOTES = {
@@ -199,14 +209,26 @@ def main() -> int:
         source_groups[id_] = [g.removesuffix(".g") for g in o["groups"]]
 
     missing: dict[str, str] = {}
+    drawn: dict[str, str] = {}
+    curves_drawn = json.loads(DRAWN.read_text())["nerves"]
     for name, (kind, group, origin, why) in MISSING.items():
         for side in ("left", "right"):
             id_ = f"{snake(name)}_{side}"
-            rows.append({"id": id_, "name": name, "latin": None, "kind": kind, "layer": LAYER, "side": side, "group": [group], "meshAvailable": False})
-            missing[id_] = f"not in the source: {why} (QUESTIONS {201 if origin == SPEC else 202})"
+            ours = id_ in curves_drawn
+            if ours == (name in UNDRAWN):
+                fail(f"{id_}: must be in drawn.json or in UNDRAWN, and not in both")
+            rows.append({"id": id_, "name": name, "latin": None, "kind": kind, "layer": LAYER, "side": side, "group": [group],
+                         "meshAvailable": ours, **({"drawn": True} if ours else {})})
+            reason = f"not in the source: {why} (QUESTIONS {201 if origin == SPEC else 202})"
+            if ours:
+                drawn[id_] = reason
+            else:
+                missing[id_] = f"{reason}; not drawn: {UNDRAWN[name]} (QUESTIONS 204)"
             source_groups[id_] = []
 
     # --- checks
+    if set(curves_drawn) - set(drawn):
+        fail(f"drawn.json: not missing from the source: {sorted(set(curves_drawn) - set(drawn))}")
     for table in (UNSUFFIXED_SIDE, MIDLINE, SIDE_OK, MISFILED):
         for name in table:
             if name not in by_name:
@@ -230,7 +252,7 @@ def main() -> int:
             fail(f"{r['id']}: not snake_case")
         if r["side"] != "midline":
             t = by_id.get(twin_of(r["id"]))
-            if t is None or any(t[k] != r[k] for k in ("name", "kind", "group", "meshAvailable")):
+            if t is None or any(t.get(k) != r.get(k) for k in ("name", "kind", "group", "meshAvailable", "drawn")):
                 fail(f"{r['id']}: its twin is missing or differs")
     for g, p in GROUP_PARENT.items():
         if f"{p}_left" not in by_id:
@@ -281,8 +303,9 @@ def main() -> int:
     curves = [o for o in objs if o["type"] == "CURVE"]
     out = {
         "source": f"Z-Anatomy Startup.blend, commit 71919ee: {audit['source'].split(', ')[-1]}",
-        "readme": "Generated by src/systems/nervous/mapping/generate_nerve_ids.py from assets/audit/nervous.json. map: ID -> source object (one each; nothing is joined). missing: nerves the source doesn't draw, as no-mesh IDs, with the reason. excluded: none (no nerve object is left out). policies: the defect tables and totals. major: why each major nerve gets a full entry (spec §5.4). sourceGroups: each ID's chain of source groups, innermost first. notes: the rules.",
-        "map": {r["id"]: [source_of[r["id"]]] for r in rows if r["id"] in source_of},
+        "readme": "Generated by src/systems/nervous/mapping/generate_nerve_ids.py from assets/audit/nervous.json. map: ID -> source object (one each; nothing is joined), or `drawn:<id>` for a nerve this project drew (content/nerves/drawn.json). drawn: those, and why they had to be. missing: nerves neither the source nor we draw, as no-mesh IDs, with the reason. excluded: none (no nerve object is left out). policies: the defect tables and totals. major: why each major nerve gets a full entry (spec §5.4). sourceGroups: each ID's chain of source groups, innermost first. notes: the rules.",
+        "map": {r["id"]: [source_of.get(r["id"], f"drawn:{r['id']}")] for r in rows if r["meshAvailable"]},
+        "drawn": {r["id"]: drawn[r["id"]] for r in rows if r["id"] in drawn},
         "missing": {r["id"]: missing[r["id"]] for r in rows if r["id"] in missing},
         "missingNoId": [],
         "excluded": {},
@@ -301,10 +324,10 @@ def main() -> int:
     }
     MAP_OUT.write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
     PARENTS_OUT.write_text(json.dumps({
-        "readme": "Generated by src/systems/nervous/mapping/generate_nerve_ids.py. For each nerve and ganglion with a mesh: its source parent object, and that parent as an ID; at the top of a source group, `sourceGroup` instead, with a parent only where the group stands for a nerve (`byGroup`: the mandibular nerve, the three cords). A seed for M25's `nerve_branch_of`, confirmed per item and never copied blindly (SPEC-nervous §4.1).",
+        "readme": "Generated by src/systems/nervous/mapping/generate_nerve_ids.py. For each nerve and ganglion the source draws: its source parent object, and that parent as an ID; at the top of a source group, `sourceGroup` instead, with a parent only where the group stands for a nerve (`byGroup`: the mandibular nerve, the three cords). A seed for M25's `nerve_branch_of`, confirmed per item and never copied blindly (SPEC-nervous §4.1).",
         "parents": {r["id"]: parents[r["id"]] for r in rows if r["id"] in parents},
     }, indent=1, ensure_ascii=False) + "\n")
-    print(f"generate_nerve_ids: {len(rows)} IDs ({sum(r['meshAvailable'] for r in rows)} with a mesh, {len(missing)} without; "
+    print(f"generate_nerve_ids: {len(rows)} IDs ({sum(r['meshAvailable'] for r in rows)} with a mesh, {len(drawn)} of them drawn by us, {len(missing)} without; "
           f"{sum(r['kind'] == 'ganglion' for r in rows)} ganglia; {len(major)} major; "
           f"{sum(r['side'] != 'right' for r in rows)} left or midline)")
     return 0

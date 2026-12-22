@@ -8,6 +8,7 @@ import boneIds from "../content/ids.json";
 import mapping from "../assets/mapping/nerve-to-id.json";
 import nerveParents from "../assets/mapping/nerve-parents.json";
 import majorList from "../content/nerves/major.json";
+import drawnFile from "../content/nerves/drawn.json";
 import audit from "../assets/audit/nervous.json";
 
 // M24 session ER: the nerves' ID list and its mapping to the source (SPEC-nervous.md §3, §4.1).
@@ -22,6 +23,8 @@ type Nerve = {
   group: string[];
   major?: boolean;
   meshAvailable: boolean;
+  /** Drawn by this project, not the source (QUESTIONS 204). */
+  drawn?: boolean;
 };
 type AuditRow = { name: string; type: string; place: string; parent: string; centroid: number[]; sideFromX: string; rebuilt?: Record<string, { tris: number }> };
 
@@ -29,6 +32,8 @@ const entries = nerveIds as Nerve[];
 const byId = new Map(entries.map((e) => [e.id, e]));
 const map = mapping.map as Record<string, string[]>;
 const missing = mapping.missing as Record<string, string>;
+const drawn = mapping.drawn as Record<string, string>;
+const curves = drawnFile.nerves as unknown as Record<string, { radiusMm: number; taper?: number; splines: [number, number, number][][] }>;
 const major = mapping.major as Record<string, string[]>;
 const parents = nerveParents.parents as Record<string, { sourceParent: string | null; parent: string | null; sourceGroup?: string; byGroup?: boolean }>;
 const all = (audit as unknown as { objects: AuditRow[] }).objects;
@@ -42,9 +47,10 @@ const count = (list: Nerve[], key: (e: Nerve) => string) => {
 };
 
 describe("the nerves' ID list (M24 ER)", () => {
-  it("has 311 IDs, 255 with a mesh and 56 without", () => {
+  it("has 311 IDs, 297 with a mesh (42 drawn by us) and 14 without", () => {
     expect(entries).toHaveLength(311);
-    expect(entries.filter((e) => e.meshAvailable)).toHaveLength(255);
+    expect(entries.filter((e) => e.meshAvailable)).toHaveLength(297);
+    expect(entries.filter((e) => e.drawn)).toHaveLength(42);
     expect(count(entries, (e) => e.kind)).toEqual({ nerve: 305, ganglion: 6 });
     expect(count(entries, (e) => e.side)).toEqual({ midline: 1, left: 155, right: 155 });
     expect(new Set(entries.map((e) => e.layer))).toEqual(new Set(["nerves"]));
@@ -104,7 +110,7 @@ describe("the nerves' ID list (M24 ER)", () => {
 describe("the nerves' mapping (M24 ER)", () => {
   it("maps every nerve curve and peripheral mesh of collection 7 exactly once", () => {
     expect(objects).toHaveLength(255);
-    const mapped = Object.values(map).flat();
+    const mapped = Object.entries(map).filter(([id]) => !drawn[id]).flatMap(([, names]) => names);
     expect([...mapped].sort()).toEqual(objects.map((o) => o.name).sort());
     for (const list of Object.values(map)) expect(list).toHaveLength(1);
     expect(mapping.excluded).toEqual({});
@@ -115,15 +121,39 @@ describe("the nerves' mapping (M24 ER)", () => {
     expect(all.filter((o) => o.place === "lettering").map((o) => o.name)).toEqual(["Nervous system & Sense organs.g"]);
   });
 
-  it("every nerve with no mesh has a reason and a QUESTIONS number", () => {
+  it("the 7 nerves with no mesh, on both sides, have a reason and the QUESTIONS numbers", () => {
     expect(Object.keys(missing).sort()).toEqual(entries.filter((e) => !e.meshAvailable).map((e) => e.id).sort());
-    for (const reason of Object.values(missing)) expect(reason).toMatch(/^not in the source: .{10,} \(QUESTIONS 20[12]\)$/);
-    for (const id of ["phrenic_nerve_left", "recurrent_laryngeal_nerve_right", "inferior_gluteal_nerve_left"]) expect(missing[id], id).toBeDefined();
+    for (const reason of Object.values(missing)) expect(reason).toMatch(/^not in the source: .{10,} \(QUESTIONS 20[12]\); not drawn: .{10,} \(QUESTIONS 204\)$/);
+    expect(Object.keys(missing)).toHaveLength(14);
+  });
+
+  it("the 21 drawn nerves, on both sides: ours, marked, mapped to their own curve", () => {
+    const ids = entries.filter((e) => e.drawn).map((e) => e.id).sort();
+    expect(Object.keys(curves).sort()).toEqual(ids);
+    expect(Object.keys(drawn).sort()).toEqual(ids);
+    for (const id of ids) {
+      expect(map[id]).toEqual([`drawn:${id}`]);
+      expect(missing[id], id).toBeUndefined();
+    }
+  });
+
+  it("each drawn curve is on its own side, as thick as the source's nerves, and joined up", () => {
+    for (const [id, c] of Object.entries(curves)) {
+      const sign = byId.get(id)!.side === "left" ? 1 : -1;
+      expect(c.radiusMm, id).toBeGreaterThanOrEqual(0.3);
+      expect(c.radiusMm, id).toBeLessThanOrEqual(1.7);
+      const twin = curves[twinOf(id)]!;
+      expect([twin.radiusMm, twin.splines.length], id).toEqual([c.radiusMm, c.splines.length]);
+      const all = c.splines.flat();
+      expect(all.reduce((s, p) => s + p[0], 0) * sign, id).toBeGreaterThan(0);
+      for (const s of c.splines) for (let i = 1; i < s.length; i++) expect(Math.hypot(...s[i]!.map((v, k) => v - s[i - 1]![k]!)), id).toBeLessThan(20);
+    }
   });
 
   it("a side by name agrees with the geometry, but for the right vagus nerve", () => {
     const off: string[] = [];
     for (const [id, [source]] of Object.entries(map)) {
+      if (drawn[id]) continue;
       const e = byId.get(id)!;
       const o = objectByName.get(source!)!;
       const suffix = source!.match(/\.([lr])$/)?.[1];
@@ -137,7 +167,7 @@ describe("the nerves' mapping (M24 ER)", () => {
   });
 
   it("nerve-parents.json: the source parent as an ID, never across the midline", () => {
-    expect(Object.keys(parents).sort()).toEqual(Object.keys(map).sort());
+    expect(Object.keys(parents).sort()).toEqual(Object.keys(map).filter((id) => !drawn[id]).sort());
     for (const [id, p] of Object.entries(parents)) {
       const o = objectByName.get(map[id]![0]!)!;
       if (p.byGroup) expect(p.sourceGroup).toBeDefined();

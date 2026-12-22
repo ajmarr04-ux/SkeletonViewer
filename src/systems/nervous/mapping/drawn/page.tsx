@@ -1,5 +1,5 @@
 /**
- * Drawn-nerve pilot: one picture (`?shot=<key>`, `views.ts`), lit by the app's `<Lighting />`.
+ * The drawn nerves: one picture (`?shot=<key>`, `views.ts`), lit by the app's `<Lighting />`.
  * Left pane: the new nerves picked out. Right pane: every nerve in one colour, as a layer would draw them.
  */
 import { useEffect, useMemo, useState } from "react";
@@ -11,12 +11,15 @@ import { FOV_DEG } from "../../../../camera/math";
 import { NERVE, NEW, SHOTS } from "./views";
 
 type Nerves = Record<string, { r: number; s: [number, number, number][][] }>;
+type Drawn = Record<string, { radiusMm: number; taper?: number; splines: [number, number, number][][] }>;
 type Meshes = Record<string, { p: number[]; i: number[] }>;
+const metres = (d: Drawn): Nerves =>
+  Object.fromEntries(Object.entries(d).map(([id, n]) => [id, { r: n.radiusMm / 1000, s: n.splines.map((s) => s.map((p) => p.map((c) => c / 1000) as [number, number, number])) }]));
 const shot = SHOTS[new URLSearchParams(location.search).get("shot")!]!;
 
 function Tubes({ nerves, colour }: { nerves: Nerves; colour: string }) {
   const geometries = useMemo(
-    () => Object.values(nerves).flatMap((n) => n.s.filter((s) => s.length > 1).map((s) => new TubeGeometry(new CatmullRomCurve3(s.map((p) => new Vector3(...p))), s.length * 3, n.r, 8))),
+    () => Object.values(nerves).flatMap((n) => n.s.filter((s) => s.length > 1).map((s) => new TubeGeometry(new CatmullRomCurve3(s.map((p) => new Vector3(...p)), false, "centripetal"), s.length * 4, n.r, 8))),
     [nerves],
   );
   return geometries.map((g, i) => (
@@ -63,7 +66,7 @@ function Rig() {
 function Page() {
   const [data, setData] = useState<[Nerves, Nerves, Meshes] | null>(null);
   useEffect(() => {
-    void Promise.all(["nerves", "drawn", "meshes"].map((f) => fetch(`/data/${f}.json`).then((r) => r.json()))).then((d) => setData(d as [Nerves, Nerves, Meshes]));
+    void Promise.all(["nerves", "drawn", "meshes"].map((f) => fetch(`/data/${f}.json`).then((r) => r.json()))).then(([n, d, m]) => setData([n as Nerves, metres(d as Drawn), m as Meshes]));
   }, []);
   if (!data) return null;
   return (

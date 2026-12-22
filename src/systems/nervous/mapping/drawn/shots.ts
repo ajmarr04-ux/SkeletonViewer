@@ -1,7 +1,7 @@
 /**
- * Drawn-nerve pilot: renders `views.ts` to docs/batches/ER/ (pixel ratio 2), after `export_nerves.py` and `route.ts`.
+ * The drawn nerves: renders `views.ts` to docs/batches/ER/ (pixel ratio 2), after `export_nerves.py` and `route.ts`.
  *
- *   npx tsx src/systems/nervous/mapping/pilot/shots.ts [key…]
+ *   npx tsx src/systems/nervous/mapping/drawn/shots.ts [key…]
  */
 import { mkdirSync, readFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
@@ -19,7 +19,7 @@ const server = await createServer({
   root: here,
   configFile: false,
   logLevel: "warn",
-  plugins: [react(), { name: "pilot-data", configureServer: (s) => void s.middlewares.use("/data", (req, res) => void res.end(readFileSync(join(repo, ".cache/nerve-pilot", basename(req.url!)))) ) }],
+  plugins: [react(), { name: "nerve-data", configureServer: (s) => void s.middlewares.use("/data", (req, res) => void res.end(readFileSync(join(repo, ".cache/nerve-pilot", basename(req.url!)))) ) }],
   server: { port: 4193, strictPort: false, fs: { allow: [repo] } },
 });
 await server.listen();
@@ -37,7 +37,7 @@ try {
     console.log(`wrote docs/batches/ER/${key}.png`);
     await page.close();
   };
-  for (let i = 0; i < all.length; i += 3) await Promise.all(all.slice(i, i + 3).map(draw));
+  for (let i = 0; i < all.length; i += 4) await Promise.all(all.slice(i, i + 4).map(draw));
 } finally {
   await browser.close();
   await server.close();
