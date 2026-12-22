@@ -51,7 +51,7 @@ The spec's recommendations are the defaults until the user answers. In M24 the c
 | (handover) | routine | Freeze `m23` at the #48 merge (`bc06f3e`), `current` 24, add the spec, this plan with the mismatch list | none | the user (`/m23/` live; the spec) | `m23` frozen, plan written | **Done** (2026-12-22) |
 | ER | design | Nerve mapping script: names, sides, defect table, ganglia, missing nerves, `nerve-parents.json`, `major.json` (QUESTIONS from 197) | none | §3, §4.1, HANDOVER-M23 §6 | every nerve curve and peripheral mesh mapped or excluded with a reason; tests like `tests/vessel-ids.test.ts`; **report-back: counts, defects, the missing list (D3)** | **Done** (2026-12-22); D3 answered: 21 of the 28 missing nerves drawn by us, 7 text only |
 | ERD | design | The user's request: draw the missing nerves (QUESTIONS 204) | none | ER | 21 nerves on both sides, clear of the solids, buildable; pictures for the user | **Done** (2026-12-22) |
-| ES | design | The two cavities, the perineum, `admits` for the nervous system (`plannedSystems`), and the list of every existing ID that moves | none | §4.3, D5, D6 | volumes fitted by rule, screenshot in `?debug&regions`; **gate: the user approves the regions and the golden list** | Built; at the gate |
+| ES | design | The two cavities, the perineum, `admits` for the nervous system (`plannedSystems`), and the list of every existing ID that moves | none | §4.3, D5, D6 | volumes fitted by rule, screenshot in `?debug&regions`; **gate: the user approves the regions and the golden list** | **Done**, approved 2026-12-22 |
 | ET | routine | Register the nervous system with the `nerves` layer (placeholder kinds, provisional colour), the 533 kB ceiling, build it chunked, tune both LODs | none | ER, ES, §4.2, D8 | `check-models` passes; low ≤ 40 % of high; everything at high ≤ 3.0 M; the new IDs' goldens shown to the user | Not started |
 | EU | design | The brightness rule per layer pair (generic), the nerve colour search, the screenshots with simulated colour blindness | none | ET, §4.4, §9, D1 | the test holds the rule; **gate: the user picks the colour and the ghost option** | Not started |
 | EV | routine | Wrap-up: nerves e2e (region chunks, picking, sections), draw calls, main chunk, `STATUS.md`, fresh-clone check, full Playwright, `/m24/` | none | everything above | exit criteria ticked | Not started |
@@ -64,7 +64,7 @@ ES comes before ET because the build splits the nerves by region: with the cavit
 - [ ] D8: the new startup ceiling, held by `npm run check-main-chunk`.
 - [x] Nerve mapping, the defect table, `nerve-parents.json`, the missing-nerve IDs (D3). **Report back.**
 - [ ] Nerve build, chunked, with the low LOD measured.
-- [ ] The cranial cavity and vertebral canal regions; the perineum's `admits`. **Region checkpoint** with the golden change list (D5, D6).
+- [x] The cranial cavity and vertebral canal regions; the perineum's `admits`. **Region checkpoint** with the golden change list (D5, D6).
 - [ ] The nerve colour by the extended test. **Colour checkpoint** (D1).
 - [ ] No regression with the nerves Off; draw calls under 20; registry isolation allowlist empty.
 - [ ] `npm run check` passes in a fresh clone; the full Playwright run passes.
@@ -87,7 +87,7 @@ ES comes before ET because the build splits the nerves by region: with the cavit
 - **111 existing structures move**, listed in `docs/batches/ES/changes.md`: 98 into the cranial cavity (2 of them also into the vertebral canal), 11 into the perineum, and the 2 vertebral veins only lose the cranium. No bone, muscle, ligament or cartilage changes. **No vessel changes its home region, so the vessel files aren't split again.**
 - **Differences from the spec** (QUESTIONS 205): the cranial cavity admits the organs too; the perineum stops yielding to the pelvic cavity; 9 overrides.
 - **`nervous` is in `plannedSystems`.** ET must take it out when it registers the system, or `regions:volumes` fails.
-- **Golden:** only `regions.json` differs (`region:cranial_cavity` and `region:vertebral_canal` are new). It isn't written: `tests/golden.test.ts` fails until the user approves.
+- **Golden:** only `regions.json` differs (`region:cranial_cavity` and `region:vertebral_canal` are new). Approved by the user on 2026-12-22 and written; its changes are exactly the 111 listed.
 - The fixture's `located-in.json` was regenerated. The phone's Thorax falls to 244,104 triangles.
 
 ### ERD (2026-12-22): the drawn nerves

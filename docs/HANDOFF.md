@@ -1,14 +1,14 @@
-# Handoff: written 2026-12-22 after M24 session ES (the new body regions), at the region checkpoint
+# Handoff: written 2026-12-22 after M24 session ES (the new body regions)
 
 ## Waiting on the user
-- **The region checkpoint blocks ET.** The user approves the two new regions, the 111 changes in `docs/batches/ES/changes.md` and the choices in QUESTIONS 205. On a yes: `npm run golden -- --write --force` (only `regions.json` may change), `npm run check`, tick the exit criterion, commit.
+- Nothing blocks ET. The user approved the regions, the 111 changes and QUESTIONS 205 on 2026-12-22.
 - A reviewer who knows the anatomy should check the 21 drawn nerves (QUESTIONS 204).
 - With defaults, QUESTIONS 203, 200, 199, 198, 197, 194, 193, 192, 191, 189, 187, 186.
 
 **No standing golden approval.** Every golden change is shown to the user first.
 
 ## Next session
-**ET: register the nervous system with the `nerves` layer**, once the regions are approved. Read `docs/PLAN-milestone-24.md` (the ET row, the ES, ERD and ER notes) and the spec sections the row names. Take `nervous` out of `plannedSystems`.
+**ET: register the nervous system with the `nerves` layer**. Read `docs/PLAN-milestone-24.md` (the ET row, the ES, ERD and ER notes) and the spec sections the row names. Take `nervous` out of `plannedSystems`.
 
 ## State
 - M23 is frozen at `bc06f3e`, `"current": 24`. No app code has changed since M23; ES changed only region data; ER added the audit and the mapping; ERD the 21 nerves we drew (`content/nerves/drawn.json`) and the build step that takes them. The nervous system isn't registered (ET).
