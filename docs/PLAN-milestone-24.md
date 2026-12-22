@@ -1,0 +1,82 @@
+# Milestone 24 Plan: Nerves: mapping, geometry, regions, colour (SPEC-nervous M24)
+
+Source of truth: `SPEC-nervous.md` (M24–M27), §11 M24, with §0, §2–§4, §9, §10 and §13. The groundwork is `docs/HANDOVER-M23.md` §6 and `docs/HANDOVER-M19.md` §6. The steps follow `docs/ADDING-A-SYSTEM.md`; note every gap (M27 fixes the doc).
+
+`SPEC-nervous.md` wins over the earlier specs where they conflict; on facts about the build, `docs/HANDOVER-M23.md` wins over it. `CLAUDE.md`'s ground rules and `docs/WORKFLOW_NEW.md` still apply. QUESTIONS continue at **197**.
+
+Subagents: none planned. The mapping is a script with judgement tables in the main session.
+
+## Goal
+
+The nerves' geometry, placed and coloured, with no content yet:
+- **Mapping (§4.1):** `src/systems/nervous/mapping/generate_nerve_ids.py` → `content/nerve-ids.json`, `assets/mapping/nerve-to-id.json`, `assets/mapping/nerve-parents.json`; the defect table; the missing nerves as no-mesh IDs (D3).
+- **Regions (§4.3):** two cavities, `cranial_cavity` and `vertebral_canal` (D5); the perineum opened (D6); the nervous system admitted wherever the cardiovascular system is.
+- **Build (§4.2):** the `nerves` layer through the curve stage, chunked by body region, with the low LOD measured (≤ 40 % of high).
+- **Colour (§4.4):** the brightness rule per layer pair (ΔL\* ≥ 12), generic, and the nerve colour (D1).
+- **Startup code ceiling** 533 kB (D8).
+
+**Nothing else changes:**
+- Existing goldens stay identical, except the region memberships that D5 and D6 change, listed for approval. New IDs only add entries, which are also shown before they are written. No standing approval covers this system.
+- No regression with the nerves Off. Phone budget 450 k. Draw calls under 20.
+
+## Where the spec and the build differ
+
+Checked on 2026-12-22 against the repo. The spec's intent stands; the right-hand column is what M24–M27 will do.
+
+| # | Spec says | The build | What this plan does |
+| --- | --- | --- | --- |
+| 1 | D1: a pale yellow near `#e8d27a`, and no special case for ghosted nerves | **These two conflict.** Measured with the app's own pair rule: solid `#e8d27a` passes every pair under normal vision, deuteranopia and protanopia, and its L\* is 84 against 38 (arteries), 48 (veins) and 46 (muscles). Its ghost fails, only at the slider's most opaque setting (0.5; the default is 0.1): muscles 3.7 and dimmed muscles 4.3 under deuteranopia, heart 4.4 under protanopia (the rule is 8). A search of 1,020 yellows (12-step grid) found **none** that passes with its ghosts | §9 says to stop and ask when none passes. EU prepares the options with pictures: a lower ghost limit for nerves (recommended), or accepting the named pairs. **Needs the user** |
+| 2 | §4.2: 8 sides / 10° high and 6 / 20° low "are the vessels' settings" | The vessels ship at 6 / **30°** for low; 20° left them at 44–47 % of high (M21 EA) | Start at 30° |
+| 3 | §10: M26's bench decides the desktop budget | The nerves alone reach it: 2.72 M + about 0.30 M = **3.02 M**, over the 3.0 M budget in M24, two milestones before the bench | Fit the nerves under 3.0 M by a slightly larger high-LOD angle (about 20 k triangles less). D7 stays in M26 |
+| 4 | §4.2: centreline samples go to the manifest | They go to a file beside it, `centrelines-<layer>.json` (M21 DW) | Follow the build |
+| 5 | D5: cavity precedence takes the brain out of `cranium` | Precedence only applies to regions marked `yieldsToCavity`, and `cranium` isn't | ES marks it. `posterior_neck` stays unmarked, so a focus on the neck still shows the cervical cord |
+| 6 | D5: the new cavities admit nervous and cardiovascular | The pituitary's two lobes and the pineal gland are **organs**, today in `cranium` (the pituitary in `face` too). A cranial cavity without them would leave them out of the brain's own region | Recommend admitting the organs to `cranial_cavity` too; 3 more golden entries. **Asked at the region checkpoint** |
+| 7 | D5: "dural sinuses, cerebral arteries" move | 122 arteries and 41 veins are in `cranium` today; those inside the skull will move | Full list at the region checkpoint |
+| 8 | §10: if draw calls pass the limit, merge the outline batches first | Done in M22 EL; the worst case of 15 already includes it | M26 needs another remedy if it goes over 20 |
+| 9 | §7.3 limits measured neighbours to the neuraxis, bones and ganglia; §7.4 gives the eye's tier 2 the extraocular muscles through them | They can't come from pairs that aren't measured | For M26: also measure the eye against the muscles, or use written links |
+| 10 | §3: the cochlear nerve is a ganglion "if it is a mesh" | It is a curve on the left (`Cochlear nerve.l`) and a mesh with no side suffix, presumably the right one | ER maps both to one kind, `nerve`, siding the mesh by position |
+| 11 | §5.1: `emerges_from` entries that name brain parts are validated in M26; §11 lists it in M27 | (An inconsistency in the spec) | Validate in M26, as soon as the IDs exist |
+| 12 | §5.3: the "posterior interosseous" alias needs the deep branch of the radial nerve | The source has "Posterior interosseous nerve of forearm" itself | A plain alias in M25 |
+
+Not checked: the spec's "about a fifth of the muscle nerve-supply links have no target" (§0 D3). M25's seeding report measures it.
+
+## The user's decisions (D1–D9)
+
+The spec's recommendations are the defaults until the user answers. In M24 the checkpoints are D1 (EU), D3 (ER), D5 and D6 (ES). D8 is taken as recommended. D2 and D4 are M26, D7 is M26, D9 is M25.
+
+## Progress
+
+| Session | Kind | Serial task (one sentence) | Fan-out | Inputs | Done when | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| (handover) | routine | Freeze `m23` at the #48 merge (`bc06f3e`), `current` 24, add the spec, this plan with the mismatch list | none | the user (`/m23/` live; the spec) | `m23` frozen, plan written | **Done** (2026-12-22) |
+| ER | design | Nerve mapping script: names, sides, defect table, ganglia, missing nerves, `nerve-parents.json`, `major.json` (QUESTIONS from 197) | none | §3, §4.1, HANDOVER-M23 §6 | every nerve curve and peripheral mesh mapped or excluded with a reason; tests like `tests/vessel-ids.test.ts`; **report-back: counts, defects, the missing list (D3)** | Not started |
+| ES | design | The two cavities, the perineum, `admits` for the nervous system (`plannedSystems`), and the list of every existing ID that moves | none | §4.3, D5, D6 | volumes fitted by rule, screenshot in `?debug&regions`; **gate: the user approves the regions and the golden list** | Not started |
+| ET | routine | Register the nervous system with the `nerves` layer (placeholder kinds, provisional colour), the 533 kB ceiling, build it chunked, tune both LODs | none | ER, ES, §4.2, D8 | `check-models` passes; low ≤ 40 % of high; everything at high ≤ 3.0 M; the new IDs' goldens shown to the user | Not started |
+| EU | design | The brightness rule per layer pair (generic), the nerve colour search, the screenshots with simulated colour blindness | none | ET, §4.4, §9, D1 | the test holds the rule; **gate: the user picks the colour and the ghost option** | Not started |
+| EV | routine | Wrap-up: nerves e2e (region chunks, picking, sections), draw calls, main chunk, `STATUS.md`, fresh-clone check, full Playwright, `/m24/` | none | everything above | exit criteria ticked | Not started |
+
+ES comes before ET because the build splits the nerves by region: with the cavities and `admits` settled first, the model files are split once.
+
+## Exit criteria (spec §11 M24)
+
+- [x] The handover (`m23` frozen at `bc06f3e`); the list of mismatches between the spec and the build.
+- [ ] D8: the new startup ceiling, held by `npm run check-main-chunk`.
+- [ ] Nerve mapping, the defect table, `nerve-parents.json`, the missing-nerve IDs (D3). **Report back.**
+- [ ] Nerve build, chunked, with the low LOD measured.
+- [ ] The cranial cavity and vertebral canal regions; the perineum's `admits`. **Region checkpoint** with the golden change list (D5, D6).
+- [ ] The nerve colour by the extended test. **Colour checkpoint** (D1).
+- [ ] No regression with the nerves Off; draw calls under 20; registry isolation allowlist empty.
+- [ ] `npm run check` passes in a fresh clone; the full Playwright run passes.
+- [ ] **Hosted copy is live and linked below**: `/m24/`: https://ajmarr04-ux.github.io/SkeletonViewer/m24/
+
+## Decisions made in this plan (say if any should change)
+
+1. **One layer in M24.** `nerves` only; `neuraxis` is registered in M26 when its geometry exists.
+2. **No content in M24.** The nerves get placeholder panels (Summary, name search) until M25, as the vessels had in M21.
+3. **The cavities are fitted round the skull and the vertebrae, not the brain,** so that mapping the brain in M26 doesn't refit them and move the vessels a second time.
+4. **The nerves stay within the 3.0 M desktop budget in M24** (difference 3).
+5. **Layer codes:** new letters, chosen in ET so they don't clash with `b c l m o p y h r v` and the fixture's `w`.
+
+## Session notes
+
+(Each session adds its notes here, newest first.)

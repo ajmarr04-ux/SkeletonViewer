@@ -2,7 +2,7 @@
 
 Rewritten for the platform on 2026-11-29 (M15 session CI) and brought up to date for the organs phase (M16–M19) in M19 session DL and for the lymphatic and cardiovascular phase (M20–M23) on 2026-12-22 (M23 session EP). It describes the build as it stands, for whoever writes the next spec or adds the next system; the milestone notes it replaces are in the plans (`docs/PLAN-milestone-16.md` to `23`). `STATUS-M10.md` stays frozen as the starting point of the platform phase (the platform spec calls it "STATUS §n").
 
-**Specs.** `SPEC (2).md` is the bone spec (M1–M5; it calls itself `SPEC.md`). `SPEC-musculoskeletal.md` adds muscle, ligament and cartilage layers (M6–M10) and wins where they conflict. `SPEC-platform.md` (M11–M15) turns the app into a registry-driven platform and wins over both. `SPEC-organs.md` (M16–M19) adds the first non-musculoskeletal system, the **organs**, and cross-sections, and wins over all three. `SPEC-circulatory.md` (M20–M23) adds the **lymphatic** and **cardiovascular** systems and wins over all four; `SPEC-quick-hide.md` is a small add-on built in M22. `/m1/` to `/m22/` are live and frozen on GitHub Pages (`README.md` has the links); the main site, https://ajmarr04-ux.github.io/SkeletonViewer/, follows `main`.
+**Specs.** `SPEC (2).md` is the bone spec (M1–M5; it calls itself `SPEC.md`). `SPEC-musculoskeletal.md` adds muscle, ligament and cartilage layers (M6–M10) and wins where they conflict. `SPEC-platform.md` (M11–M15) turns the app into a registry-driven platform and wins over both. `SPEC-organs.md` (M16–M19) adds the first non-musculoskeletal system, the **organs**, and cross-sections, and wins over all three. `SPEC-circulatory.md` (M20–M23) adds the **lymphatic** and **cardiovascular** systems and wins over all four; `SPEC-quick-hide.md` is a small add-on built in M22. `/m1/` to `/m23/` are live and frozen on GitHub Pages (`README.md` has the links); the main site, https://ajmarr04-ux.github.io/SkeletonViewer/, follows `main`. `SPEC-nervous.md` (M24–M27) adds the **nervous system and sense organs** and wins over all of them; nothing of it is built yet (`docs/PLAN-milestone-24.md`).
 
 **The organs phase in one paragraph.** M16 audited and mapped Z-Anatomy's collection 8, built the organs and membranes layers (with a generic curve stage in the Blender build), gave body regions an `admits` list and seven cavity regions, and placed the organs in them. M17 gave the organs their relationships (five authored edge types and `adjacent_to`, measured from geometry), tier rules, panels, tree, presets and content for all 112 IDs, and made the labels follow what is visible. M18 added cross-sections over every layer. M19 ran a device bench (every layer solid held the PC's 75 Hz, so the desktop budget rose from 1.5 M to 2.0 M; stencil capping was not built, as QUESTIONS 158 is unanswered), extended the accessibility tests to the new UI, and rewrote this file and `docs/ADDING-A-SYSTEM.md`.
 
@@ -651,7 +651,7 @@ The musculoskeletal programme added +19.1 kB over M5, against the spec's +150 kB
 - Ghosts can't be picked; depth peel, Hide and regions hide rather than ghost.
 - Explode moves bones only, along box centres.
 - Search covers names, Latin, common names, synonyms and FDI numbers, not the summaries; bone words also match muscles ("femur" finds the femoris muscles).
-- The site deploys only from `main` through `.github/workflows/deploy.yml`; a second Pages workflow would overwrite it. `deploy/pages.json` freezes `m1`–`m23`, with `"current": null` (no milestone in progress).
+- The site deploys only from `main` through `.github/workflows/deploy.yml`; a second Pages workflow would overwrite it. `deploy/pages.json` freezes `m1`–`m23`, with `"current": 24`.
 
 ---
 
@@ -659,7 +659,7 @@ The musculoskeletal programme added +19.1 kB over M5, against the spec's +150 kB
 
 ```
 /
-├─ SPEC (2).md, SPEC-musculoskeletal.md, SPEC-platform.md, SPEC-organs.md, SPEC-circulatory.md   the five specs (the later wins); SPEC-quick-hide.md
+├─ SPEC (2).md, SPEC-musculoskeletal.md, SPEC-platform.md, SPEC-organs.md, SPEC-circulatory.md, SPEC-nervous.md   the six specs (the later wins); SPEC-quick-hide.md
 ├─ STATUS.md, STATUS-M10.md     this file; the frozen starting point of the platform phase
 ├─ CLAUDE.md, README.md         session notes and key files; milestone links
 ├─ index.html, package.json, tsconfig.json, vite.config.ts, playwright.config.ts
