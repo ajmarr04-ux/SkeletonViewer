@@ -15,9 +15,12 @@
 //   only source; the arteries and veins aren't sources, the user's decision),
 //   so derived.
 //
-// Every type ships only in the cardiovascular chunks (`shipsWithOwnSystem`):
-// an artery that supplies a muscle never changes the muscles' chunks, and no
-// existing kind's tiers or panels follow these types until M23 (spec §7.3).
+// Every type ships only in the cardiovascular chunks (`shipsWithOwnSystem`),
+// except to a layer whose panels read it: since M23 EM the organ, muscle,
+// ligament and bone kinds show `supplies` / `drains_blood_from` as "Blood supply" and
+// "Venous drainage" (spec §7.3, `supply.ts`), so those two types also ship in
+// the organs', muscles' and ligaments' chunks and the bones' content chunk (the edges that
+// reach their structures). No existing kind's tiers follow them.
 import type { EdgeTypeDescriptor } from "../../graph/types";
 
 export const CARDIOVASCULAR_EDGES = [

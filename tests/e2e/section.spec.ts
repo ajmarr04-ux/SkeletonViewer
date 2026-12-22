@@ -12,6 +12,7 @@ test("a transverse cut through the femur shows its cap; the cap is the femur's (
   // The left thigh: the femur is its only bone, so nothing lies beyond the cut (without a cap: the background).
   await page.goto("./?lod=low&debug&reg=thigh_left");
   await expect(page.getByTestId("debug")).toHaveAttribute("data-complete", "true", { timeout: 60_000 });
+  await page.waitForFunction(() => window.__viewer !== undefined);
   const before = await page.evaluate(() => window.__viewer!.section());
   expect(before.plane).toBeNull();
   const at = await cutThrough(page, "femur_left", "t", "superior");
@@ -36,6 +37,7 @@ test("a coronal cut through the liver with the organs on shows its segments' cap
   test.setTimeout(180_000);
   await page.goto("./?lod=low&debug&layers=b:on,o:on");
   await expect(page.getByTestId("debug")).toHaveAttribute("data-complete", "true", { timeout: 60_000 });
+  await page.waitForFunction(() => window.__viewer !== undefined);
   await expect(page.getByTestId("layers-report").locator("[data-layer=organs]")).toHaveAttribute("data-nodes", /\d+/, { timeout: 120_000 });
   const at = await cutThrough(page, "liver_segment_vii", "c", "anterior");
   await expectCap(page, "liver_segment_vii", at);
@@ -45,6 +47,7 @@ type V3 = [number, number, number];
 const ready = async (page: import("@playwright/test").Page, url: string) => {
   await page.goto(url);
   await expect(page.getByTestId("debug")).toHaveAttribute("data-complete", "true", { timeout: 60_000 });
+  await page.waitForFunction(() => window.__viewer !== undefined);
 };
 /** The `t` position whose plane passes through height `y` (from the plane at 0 and at 1). */
 async function transverseAt(page: import("@playwright/test").Page, y: number): Promise<number> {

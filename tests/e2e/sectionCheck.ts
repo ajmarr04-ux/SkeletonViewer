@@ -9,32 +9,66 @@ import { expect, type Page } from "@playwright/test";
 // beyond the hollow cut instead, so the callers make sure nothing does (a body
 // region with the structure alone in it): then it would be the background.
 
-type Mode = "t" | "s" | "c";
+type Mode = "t" | "s" | "c" | "v";
+/** Match view's direction (unit), written as the URL writes it. */
+export type Dir = readonly [number, number, number];
 type Rgb = [number, number, number];
 const BACKGROUND: Rgb = [0x1d, 0x21, 0x26];
 const dist = (a: Rgb, b: Rgb) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
-/** The section at `mode` through the centre of `id`'s box; returns the client point on its cut face. */
-export async function cutThrough(page: Page, id: string, mode: Mode, from: "superior" | "anterior" | "right"): Promise<{ x: number; y: number }> {
-  const ends = await page.evaluate((m) => {
-    const v = window.__viewer!;
-    v.setSection(`${m}:0`);
-    const a = v.section().plane!;
-    v.setSection(`${m}:1`);
-    const b = v.section().plane!;
-    return { d: a.normal, s0: -a.constant, s1: -b.constant };
-  }, mode);
+/**
+ * The section at `mode` through the centre of `id`'s box, framed from `from`;
+ * returns the client point on its cut face. Match view (`v`) takes `dir`, the
+ * plane's direction (unit). The point is `cutPoint`'s.
+ */
+export async function cutThrough(
+  page: Page,
+  id: string,
+  mode: Mode,
+  from: "superior" | "anterior" | "right",
+  opts: { dir?: Dir } = {},
+): Promise<{ x: number; y: number }> {
+  return (await cutPoints(page, id, mode, from, opts))[0]!;
+}
+
+/**
+ * As `cutThrough`, but with `inside` the points are `cutInside`'s, up to
+ * `inside` of them, best first: they hold for a hollow section (a heart
+ * chamber, M23 EO).
+ */
+export async function cutPoints(
+  page: Page,
+  id: string,
+  mode: Mode,
+  from: "superior" | "anterior" | "right",
+  opts: { dir?: Dir; inside?: number } = {},
+): Promise<{ x: number; y: number }[]> {
+  const tail = mode === "v" ? `:${(opts.dir ?? [0, 0, -1]).map((x) => x.toFixed(3)).join(",")}` : "";
+  const ends = await page.evaluate(
+    ({ m, t }) => {
+      const v = window.__viewer!;
+      v.setSection(`${m}:0${t}`);
+      const a = v.section().plane!;
+      v.setSection(`${m}:1${t}`);
+      const b = v.section().plane!;
+      return { d: a.normal, s0: -a.constant, s1: -b.constant };
+    },
+    { m: mode, t: tail },
+  );
   const centre = (await page.evaluate((i) => window.__viewer!.bone(i), id))!.centre;
   const s = ends.d[0] * centre[0] + ends.d[1] * centre[1] + ends.d[2] * centre[2];
   const at = (s - ends.s0) / (ends.s1 - ends.s0);
   expect(at).toBeGreaterThan(0);
   expect(at).toBeLessThan(1);
-  await page.evaluate(({ m, a }) => window.__viewer!.setSection(`${m}:${a.toFixed(3)}`), { m: mode, a: at });
+  await page.evaluate(({ m, a, t }) => window.__viewer!.setSection(`${m}:${a.toFixed(3)}${t}`), { m: mode, a: at, t: tail });
   expect(await page.evaluate(({ i, f }) => window.__viewer!.frameBone(i, f), { i: id, f: from })).toBe(true);
   await page.mouse.move(2, 2);
-  const point = await page.evaluate((i) => window.__viewer!.cutPoint(i), id);
-  expect(point, `${id} crosses the plane`).not.toBeNull();
-  return page.evaluate((p) => window.__viewer!.project(p), point!);
+  const points = await page.evaluate(
+    ({ i, inside }) => (inside ? window.__viewer!.cutInside(i, inside) : [window.__viewer!.cutPoint(i)].filter((p) => p !== null)),
+    { i: id, inside: opts.inside ?? 0 },
+  );
+  expect(points.length, `${id} crosses the plane`).toBeGreaterThan(0);
+  return page.evaluate((ps) => ps.map((p) => window.__viewer!.project(p)), points);
 }
 
 /** The cap pixel check: an opaque, warm (not blue) face that turns bluer when the structure is selected. */

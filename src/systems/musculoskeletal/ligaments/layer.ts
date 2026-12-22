@@ -38,7 +38,7 @@ export const ligaments = defineLayer({
       labelPriority: 2,
       searchFields: STRUCTURE_SEARCH,
       tiers: jointTiers("connects"),
-      panel: jointPanel("Connects", "connects", "connects"),
+      panel: jointPanel("Connects", "connects", "connects", { supply: true }),
       chrome: jointChrome("Ligament", LABEL),
     },
   ],

@@ -61,7 +61,7 @@ The cardiovascular system made usable: relationships, content, panels, tree, sea
 | QH-2 | routine | Quick hide: the structure menu (right-click, 500 ms long press, Shift+F10) | none | `SPEC-quick-hide.md` | e2e on mouse, touch and keyboard; axe-core on the menu | Done (2026-12-21), one session |
 | QH-3 | routine | Quick hide: the hidden list, the optional compact `hz=` URL, docs (STATUS, CLAUDE.md) | none | `SPEC-quick-hide.md` | e2e; URL round trip; docs updated | Done (2026-12-21), one session; Quick hide took three sessions |
 | EK | design | Thin-structure interaction (§8): centreline picking tolerance, hover brightening, `labelAnchor: "centreline"`, `{` / `}` tree walk, section caps on the aorta and venae cavae | none | §8, the centreline files (M21 DW) | unit and e2e tests, also on the organs' ducts; draw calls unchanged | Done (2026-12-21) |
-| EL | routine | Heart colour (QUESTIONS 180), colour-vision test; the worst-case draw-call measurement; wrap-up, `/m22/` | none | §9, §10 | colour-vision test passes; worst case < 20 draw calls; exit criteria ticked | Done (2026-12-21); the PR, merge and `/m22/` wait for the user |
+| EL | routine | Heart colour (QUESTIONS 180), colour-vision test; the worst-case draw-call measurement; wrap-up, `/m22/` | none | §9, §10 | colour-vision test passes; worst case < 20 draw calls; exit criteria ticked | Done (2026-12-21); merged as #47 (`61468b1`), `/m22/` live |
 
 ## Exit criteria
 
@@ -72,9 +72,9 @@ The cardiovascular system made usable: relationships, content, panels, tree, sea
 - [x] Quick hide (`SPEC-quick-hide.md`): Shift+click, the structure menu, hide undo/redo, the hidden list; no golden changes.
 - [x] Heart colour (`#d2603c`, QUESTIONS 180); colour-vision test.
 - [x] The worst-case draw-call measurement (every layer On, a muscle at tier 2 with antagonists, a section, an artery at tier 2): under 20, and the aorta's tier 2 renders inside it (17; `tests/e2e/worstcase.spec.ts`).
-- [x] Main chunk ≤ 519.7 kB (514.8 kB).
+- [ ] Main chunk ≤ 519.7 kB. **Corrected in M23 EP: 522.0 kB, not 514.8.** The figure left out the `registry` chunk (see M23's EP notes); fixed in M23 EPA.
 - [x] `npm run check` passes in a fresh clone (1,242 tests); the full Playwright run passes (262).
-- [ ] **Hosted copy is live and linked below**: `/m22/`: https://ajmarr04-ux.github.io/SkeletonViewer/m22/
+- [x] **Hosted copy is live and linked below** (frozen at `61468b1`, the #47 merge; confirmed live by the user 2026-12-21): `/m22/`: https://ajmarr04-ux.github.io/SkeletonViewer/m22/
 
 ## Decisions
 

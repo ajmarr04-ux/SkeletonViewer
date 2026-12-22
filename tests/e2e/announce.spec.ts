@@ -32,6 +32,7 @@ async function open(page: Page, query = "") {
   });
   await page.goto(`./?lod=low&debug${query}`);
   await expect(page.getByTestId("debug")).toHaveAttribute("data-complete", "true", { timeout: 60_000 });
+  await page.waitForFunction(() => window.__viewer !== undefined);
 }
 
 const said = (page: Page) => page.evaluate(() => window.__said ?? []);
@@ -262,9 +263,70 @@ test("sections: a mode, a step, Flip, the lock, Off; Thorax in section as one me
   // Thorax in section: the layers, the region and the section, as one message (then the loads).
   await page.goto("./?lod=low&debug");
   await expect(page.getByTestId("debug")).toHaveAttribute("data-complete", "true", { timeout: 60_000 });
+  await page.waitForFunction(() => window.__viewer !== undefined);
   await openLayers(page);
   since = await mark(page);
   await page.getByTestId("layers-preset-thorax-section").click();
   await expect.poll(async () => (await since())[0]).toMatch(/^Thorax in section: organs on, bones and muscles ghosted, the thorax cut coronally\./);
   await expect.poll(async () => (await since()).filter((t) => !/ loaded\.$/.test(t))).toHaveLength(1);
+});
+
+test("cardiovascular: tiers counted by kind (arteries, veins, the heart and its parts); a Blood supply link turns its layer on in one message", async ({ page }) => {
+  test.setTimeout(360_000);
+  await open(page, "&layers=b:on,m:on,h:on,r:on,v:on");
+  const tiers = async (id: string, selected: string, t1: string | RegExp, t2: string | RegExp) => {
+    const since = await mark(page);
+    await page.evaluate((x) => window.__viewer!.select(x), id);
+    await expect(panel(page)).toHaveAttribute("data-id", id, { timeout: 120_000 });
+    await expect(announcer(page)).toHaveText(selected);
+    await expect(panel(page).getByTestId("show-related")).toBeEnabled({ timeout: 120_000 });
+    await panel(page).getByTestId("show-related").click();
+    await expect(announcer(page)).toHaveText(t1);
+    await panel(page).getByTestId("expand-region").click();
+    await expect(announcer(page)).toHaveText(t2);
+    expect((await since()).filter((t) => !/ loaded\.$/.test(t))).toHaveLength(3);
+  };
+  // An artery: its branches, then its territory (the structures it supplies, by kind).
+  await tiers(
+    "femoral_artery_left",
+    "Femoral artery, left, selected. Isolated.",
+    /^Femoral artery, left: branches shown, \d+ arteries\.$/,
+    /^Femoral artery, left: territory shown, \d+ bones, \d+ muscles and \d+ arteries\.$/,
+  );
+  // A vein: its tributaries, then its drainage area.
+  await tiers("femoral_vein_left", "Femoral vein, left, selected. Isolated.", /^Femoral vein, left: tributaries shown, \d+ veins\.$/, /^Femoral vein, left: drainage area shown, \d+ muscles and \d+ veins\.$/);
+  // The heart: its great vessels, then its coronary vessels and neighbours; a chamber, part of the heart.
+  await tiers(
+    "heart",
+    "Heart, selected. Isolated.",
+    /^Heart: great vessels shown, \d+ parts of the heart, \d+ arteries and \d+ veins\.$/,
+    /^Heart: coronary vessels and neighbours shown, (?:\d+ muscles?, )?\d+ parts of the heart, \d+ arteries and \d+ veins\.$/,
+  );
+  await tiers(
+    "left_ventricle",
+    "Left ventricle, selected. Part of heart.",
+    /^Left ventricle: connections shown, \d+ parts of the heart and \d+ artery\.$/,
+    /^Left ventricle: neighbours shown, (?:\d+ muscles?, )?\d+ parts of the heart, \d+ arteries and \d+ veins\.$/,
+  );
+
+  // A muscle's Blood supply link with the arteries Off: the selection, the layer folded in, then loaded.
+  await page.goto("./?lod=low&debug&layers=b:on,m:on&sel=abductor_digiti_minimi_foot_left");
+  await expect(page.getByTestId("debug")).toHaveAttribute("data-complete", "true", { timeout: 60_000 });
+  await page.waitForFunction(() => window.__viewer !== undefined);
+  const link = panel(page).getByTestId("section-blood-supply").getByTestId("link-lateral_plantar_artery_left");
+  await expect(link).toBeVisible({ timeout: 120_000 });
+  const since = await mark(page);
+  await link.click();
+  await expect(announcer(page)).toHaveText("Arteries loaded.", { timeout: 150_000 });
+  expect(await since()).toEqual(["Lateral plantar artery, left, selected. Isolated. Arteries on, loading.", "Arteries loaded."]);
+  // And a Venous drainage link back the same way, with the veins.
+  await page.goto("./?lod=low&debug&layers=b:on,m:on&sel=abductor_digiti_minimi_foot_left");
+  await expect(page.getByTestId("debug")).toHaveAttribute("data-complete", "true", { timeout: 60_000 });
+  await page.waitForFunction(() => window.__viewer !== undefined);
+  const vein = panel(page).getByTestId("section-venous-drainage").getByTestId("link-lateral_plantar_veins_left");
+  await expect(vein).toBeVisible({ timeout: 120_000 });
+  const since2 = await mark(page);
+  await vein.click();
+  await expect(announcer(page)).toHaveText("Veins loaded.", { timeout: 150_000 });
+  expect(await since2()).toEqual(["Lateral plantar veins, left, selected. Isolated. Veins on, loading.", "Veins loaded."]);
 });

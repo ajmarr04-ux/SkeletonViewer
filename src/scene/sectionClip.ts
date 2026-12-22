@@ -6,8 +6,8 @@
 //   are drawn double-sided, and their back faces (the inside of a cut structure)
 //   take the cap branch of the shared shader (`material.ts`).
 // - "clip": clipped only (the ghosts, the role patches).
-// - "outline": the inverted-hull outlines, clipped and pushed back a little in
-//   depth while a section is on, so a cut structure's hull doesn't fight its cap.
+// - "outline": the inverted-hull outlines, clipped and pushed back in depth by
+//   their width while a section is on, so a cut structure's hull stays behind its cap.
 //
 // With the section Off the shared array is empty, so three.js compiles exactly
 // M17's programs (its clipping define is the plane count, 0) and the solid
@@ -24,8 +24,23 @@ const PLANE = new Plane();
 const registered = new Map<Material, ClipRole>();
 let current: SectionPlane | null = null;
 
-/** Depth push of the outline hulls while a section is on (polygon offset factor and units). */
-export const OUTLINE_SECTION_OFFSET = { factor: 2, units: 8 } as const;
+/**
+ * Depth push of an outline hull while a section is on (polygon offset factor
+ * and units), from the hull's width in device pixels. The hull is moved that
+ * far across the screen but keeps its depth, so on a sloping face it lies up to
+ * `width × slope` in front of the face it came from: pushed back less, it beats
+ * the cap (whose depth is that far wall's) and shows in patches on the cut
+ * (M23 EO). The factor multiplies the larger of the x and y slopes, which is
+ * down to 1/√2 of the slope itself; one pixel to spare.
+ */
+export const outlineSectionOffset = (hullPx: number): { factor: number; units: number } => ({ factor: Math.ceil(Math.SQRT2 * hullPx) + 1, units: 8 });
+const hullPxOf = new WeakMap<Material, number>();
+
+/** Tell the section how wide an outline material's hull is (device pixels); its depth push follows. */
+export function setHullWidth(m: Material, hullPx: number): void {
+  hullPxOf.set(m, hullPx);
+  if (registered.has(m)) applyTo(m, "outline");
+}
 
 function applyTo(m: Material, role: ClipRole): void {
   const on = current !== null;
@@ -37,8 +52,9 @@ function applyTo(m: Material, role: ClipRole): void {
     }
   } else if (role === "outline") {
     m.polygonOffset = on;
-    m.polygonOffsetFactor = on ? OUTLINE_SECTION_OFFSET.factor : 0;
-    m.polygonOffsetUnits = on ? OUTLINE_SECTION_OFFSET.units : 0;
+    const push = outlineSectionOffset(hullPxOf.get(m) ?? 1);
+    m.polygonOffsetFactor = on ? push.factor : 0;
+    m.polygonOffsetUnits = on ? push.units : 0;
   }
 }
 

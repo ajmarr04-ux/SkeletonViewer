@@ -6,6 +6,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { LAYER_IDS, layerLabel } from "../../src/systems/registry";
+import { buildConfig } from "../lib/build-config";
 import { readIds, root } from "../lib/content-files";
 import { readLayerIds } from "../lib/index-plugin";
 import { manifestFile } from "../lib/model-checks";
@@ -23,7 +24,10 @@ const names = new Map<string, string>(([...(reg ? [] : readIds()), ...readLayerI
 const name = (id: string) => names.get(id) ?? id;
 const layers: SectionLayer[] = reg?.modelFiles
   ? Object.entries(reg.modelFiles).map(([id, where]) => ({ id, label: reg.layers.find((l) => l.id === id)?.label ?? id, manifest: readJson<SectionManifest>(where.manifest), name }))
-  : LAYER_IDS.map((id) => ({ id, label: layerLabel(id), manifest: readJson<SectionManifest>(join("assets/build", manifestFile(id))), name }));
+  : LAYER_IDS.map((id) => {
+      const cfg = buildConfig(id);
+      return { id, label: layerLabel(id), manifest: readJson<SectionManifest>(join("assets/build", manifestFile(id))), name, holeMaxEdges: "cleanup" in cfg ? cfg.cleanup.holeMaxEdges : null };
+    });
 const text = renderSectionsReport(sectionHoles(layers));
 
 if (reg) {

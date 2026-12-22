@@ -12,6 +12,7 @@ const HEADS = ["triceps_brachii_lateral_head_left", LONG, "triceps_brachii_media
 async function ready(page: Page) {
   await page.goto("./?lod=low&debug&layers=b:on,m:on");
   await expect(page.getByTestId("debug")).toHaveAttribute("data-complete", "true", { timeout: 60_000 });
+  await page.waitForFunction(() => window.__viewer !== undefined);
   await expect(page.getByTestId("layers-report").locator("[data-layer=muscles]")).toHaveAttribute("data-nodes", String(MUSCLE_MESHES), {
     timeout: 120_000,
   });

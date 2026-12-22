@@ -4,7 +4,7 @@ import type { SearchHit, Searcher } from "../content/search";
 import { loadLayerSearch, loadSearch, mergeSearchers } from "../content/searchLoader";
 import { isSoftId, softEntry } from "../content/softRegistry";
 import { loadTree } from "../content/softTreeLoader";
-import { TOP_KEYS, openable, sidebarRows, systemOfRowKey, systemRowKey, treeKey, typeAhead, type TreeRow } from "../content/tree";
+import { TOP_KEYS, openable, rowIdent, sidebarRows, systemOfRowKey, systemRowKey, treeKey, typeAhead, type TreeRow } from "../content/tree";
 import { hasMesh, isolateGroup, selectAndFrame, selectLink } from "../state/selection";
 import { useViewer } from "../state/store";
 import { layerOfId } from "../content/index";
@@ -17,7 +17,8 @@ import { PHONE_QUERY, useMedia } from "./useMedia";
 export const SIDEBAR_ID = "sidebar";
 const TOGGLE_ID = "sidebar-toggle";
 const SEARCH_ID = "sidebar-search";
-const rowId = (key: string) => `tree-${key}`;
+/** A row's DOM id, from its identity (`rowIdent`: a group's key can equal a structure's ID). */
+const rowId = (ident: string) => `tree-${ident}`;
 const optionId = (id: string) => `result-${id}`;
 
 /** True when a key press is meant for a text field, not a shortcut. */
@@ -316,7 +317,8 @@ function Tree({ onChosen }: { onChosen: () => void }) {
   const sel = useViewer((s) => s.sel);
   const grp = useViewer((s) => s.grp);
   const [groupsOpen, setOpen] = useState<ReadonlySet<string>>(() => new Set(TOP_KEYS));
-  const [focusKey, setFocusKey] = useState<string>(TOP_KEYS[0] ?? "");
+  // The focused row's identity (`rowIdent`), not its key: the heart layer's root and the heart share a key (M23 EN).
+  const [focusKey, setFocusKey] = useState<string>(rowIdent({ kind: "system", key: TOP_KEYS[0] ?? "" }));
   // The system rows (M14 plan decision 6): open unless collapsed, shared with the Layers panel.
   const collapsed = useViewer((s) => s.collapsedSystems);
   const toggleSystem = useViewer((s) => s.toggleSystem);
@@ -356,12 +358,12 @@ function Tree({ onChosen }: { onChosen: () => void }) {
     const own = sel !== null ? system : (treeSystemOf(target) ?? EAGER_SYSTEM);
     if (useViewer.getState().collapsedSystems.has(own)) toggleSystem(own);
     // A tooth-type group isn't in the tree's branches: its row sits under Teeth.
-    setFocusKey(target);
+    setFocusKey(rowIdent({ kind: sel !== null ? "leaf" : "group", key: target }));
   }, [target, sel, treeVersion]);
   useEffect(() => {
     if (target === null) return;
-    document.getElementById(rowId(target))?.scrollIntoView({ block: "nearest" });
-  }, [target, rows]);
+    document.getElementById(rowId(rowIdent({ kind: sel !== null ? "leaf" : "group", key: target })))?.scrollIntoView({ block: "nearest" });
+  }, [target, sel, rows]);
 
   // Move DOM focus after a keyboard move (not after a selection elsewhere).
   useEffect(() => {
@@ -370,7 +372,8 @@ function Tree({ onChosen }: { onChosen: () => void }) {
     document.getElementById(rowId(focusKey))?.focus();
   }, [focusKey, rows]);
   // If the focused row is hidden (its group closed), fall back to the first row.
-  const tabKey = rows.some((r) => r.key === focusKey) ? focusKey : (rows[0]?.key ?? "");
+  const tabAt = Math.max(0, rows.findIndex((r) => rowIdent(r) === focusKey));
+  const tabKey = rows[tabAt] ? rowIdent(rows[tabAt]) : "";
 
   const toggle = (key: string) => {
     const system = systemOfRowKey(key);
@@ -396,14 +399,14 @@ function Tree({ onChosen }: { onChosen: () => void }) {
     void isolateGroup(key);
     onChosen();
   };
-  const focusRow = (key: string) => {
+  const focusRow = (row: TreeRow) => {
     moveFocus.current = true;
-    setFocusKey(key);
+    setFocusKey(rowIdent(row));
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLUListElement>) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    const row = rows.find((r) => r.key === tabKey);
+    const row = rows[tabAt];
     if (!row) return;
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
@@ -415,10 +418,10 @@ function Tree({ onChosen }: { onChosen: () => void }) {
       isolate(row.key);
       return;
     }
-    const move = treeKey(rows, open, row.key, e.key);
+    const move = treeKey(rows, open, row.key, e.key, tabAt);
     if (move.kind !== "none") {
       e.preventDefault();
-      if (move.kind === "focus") focusRow(move.key);
+      if (move.kind === "focus") focusRow(rows[move.at]!);
       else if (move.kind === "open" || move.kind === "close") toggle(move.key);
       else if (move.kind === "openSiblings") {
         for (const k of move.keys) if (!open.has(k) && systemOfRowKey(k) !== null) toggle(k);
@@ -433,7 +436,7 @@ function Tree({ onChosen }: { onChosen: () => void }) {
       const text = now - t.at < TYPE_AHEAD_MS ? t.text + e.key : e.key;
       typed.current = { text, at: now };
       const repeat = text.length > 1 && [...text].every((c) => c === text[0]);
-      const hit = repeat ? typeAhead(rows, row.key, text[0]!) : typeAhead(rows, row.key, text, text.length > 1);
+      const hit = repeat ? typeAhead(rows, row.key, text[0]!, false, tabAt) : typeAhead(rows, row.key, text, text.length > 1, tabAt);
       if (hit) focusRow(hit);
     }
   };
@@ -442,11 +445,13 @@ function Tree({ onChosen }: { onChosen: () => void }) {
     <>
       <ul role="tree" aria-label="Body" aria-describedby="tree-help" className="tree" data-testid="tree" onKeyDown={onKeyDown}>
         {rows.map((r) => {
-          const selected = r.key === sel || (sel === null && r.key === grp);
+          // A structure's row is selected with it; any other row is the isolated group's (the two can share a key).
+          const ident = rowIdent(r);
+          const selected = r.kind === "leaf" ? r.key === sel : sel === null && r.key === grp;
           return (
             <li
-              key={r.key}
-              id={rowId(r.key)}
+              key={ident}
+              id={rowId(ident)}
               role="treeitem"
               aria-level={r.level}
               aria-posinset={r.pos}
@@ -454,13 +459,13 @@ function Tree({ onChosen }: { onChosen: () => void }) {
               aria-expanded={openable(r) ? open.has(r.key) : undefined}
               aria-busy={open.has(r.key) && loadingSystems.some((sys) => sys === rootSystem(r.key)) ? true : undefined}
               aria-selected={selected}
-              tabIndex={r.key === tabKey ? 0 : -1}
+              tabIndex={ident === tabKey ? 0 : -1}
               className={`tree-row tree-${r.kind}`}
               data-key={r.key}
               style={{ paddingLeft: 4 + (r.level - 1) * 16 }}
               onClick={(e) => {
                 e.stopPropagation();
-                setFocusKey(r.key);
+                setFocusKey(ident);
                 activate(r);
               }}
             >
@@ -477,7 +482,7 @@ function Tree({ onChosen }: { onChosen: () => void }) {
                   data-testid={`expand-${r.key}`}
                   onClick={(e) => {
                     e.stopPropagation();
-                    setFocusKey(r.key);
+                    setFocusKey(ident);
                     toggle(r.key);
                   }}
                 >
@@ -499,7 +504,7 @@ function Tree({ onChosen }: { onChosen: () => void }) {
                   data-testid={`isolate-${r.key}`}
                   onClick={(e) => {
                     e.stopPropagation();
-                    setFocusKey(r.key);
+                    setFocusKey(ident);
                     isolate(r.key);
                   }}
                 >

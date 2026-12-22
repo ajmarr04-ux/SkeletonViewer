@@ -43,6 +43,7 @@ test("arteries: the left upper limb fetches only its chunks and their bytes, the
 
   await page.goto(`./?lod=low&debug&layers=b:on,r:on&reg=${REGION}`);
   await expect(page.getByTestId("debug")).toHaveAttribute("data-complete", "true", { timeout: 60_000 });
+  await page.waitForFunction(() => window.__viewer !== undefined);
   const regionNodes = ARTERIES.filter((id) => REGION_CHUNKS.includes(MEMBERSHIP.structures[id]!.home!)).length;
   await expect(row).toHaveAttribute("data-nodes", String(regionNodes), { timeout: 120_000 });
   await expect(row).toHaveAttribute("data-bounds-ok", "true");
@@ -73,6 +74,7 @@ test("the arteries of the upper limb (left) preset: the limb's arteries isolated
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("./?lod=low&debug");
   await expect(page.getByTestId("debug")).toHaveAttribute("data-complete", "true", { timeout: 60_000 });
+  await page.waitForFunction(() => window.__viewer !== undefined);
   await page.getByRole("button", { name: "Layers", exact: true }).click();
   const preset = page.getByTestId("layers-preset-arteries-upper-limb-left");
   await preset.click();

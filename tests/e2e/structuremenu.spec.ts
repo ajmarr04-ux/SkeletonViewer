@@ -13,6 +13,7 @@ async function open(page: Page, query = "") {
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(`./?lod=low&debug${query}`);
   await expect(page.getByTestId("debug")).toHaveAttribute("data-complete", "true", { timeout: 60_000 });
+  await page.waitForFunction(() => window.__viewer !== undefined);
   return errors;
 }
 async function centreOf(page: Page, id: string) {

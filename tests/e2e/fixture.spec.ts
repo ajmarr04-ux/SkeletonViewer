@@ -14,6 +14,7 @@ const WIDGETS = ids.map((e) => e.id);
 
 async function bonesShown(page: Page) {
   await expect(page.getByTestId("debug")).toHaveAttribute("data-complete", "true", { timeout: 60_000 });
+  await page.waitForFunction(() => window.__viewer !== undefined);
 }
 
 async function openPanel(page: Page) {

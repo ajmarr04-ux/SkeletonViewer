@@ -8,8 +8,8 @@
 // - A lymphoid organ: tier 1 "Show close neighbours" = its lobes (a lobe: its
 //   organ, which is drawn as its lobes, itself left out) and what it lies
 //   against among the lymphatic structures and the organs; tier 2 "Show all
-//   neighbours" = what it lies against on every layer. The vessels that supply
-//   or drain it join tier 2 with the cardiovascular system (M22).
+//   neighbours" = what it lies against on every layer, and the vessels that
+//   supply or drain it (M23 EPA), which come with the vessel layers' chunks.
 import type { KindTiers } from "../../graph/types";
 
 const LYMPHOID = ["lymph_nodes", "organs"];
@@ -34,8 +34,8 @@ export const LYMPHOID_ORGAN_TIERS = {
     wording: { label: "close neighbours", button: { text: "Show close neighbours", title: "Show its lobes and the organs and lymphoid structures it lies against", shown: "Shown" } },
   },
   t2: {
-    steps: [{ tier: "t1" }, { follow: "lymph_adjacent_to", from: "self+parts" }],
+    steps: [{ tier: "t1" }, { follow: ["lymph_adjacent_to", "supplied by", "drained by"], from: "self+parts" }],
     order: "id",
-    wording: { label: "neighbours", button: { text: "Show all neighbours", title: "Show everything it lies against", shown: "Shown" } },
+    wording: { label: "neighbours", button: { text: "Show all neighbours", title: "Show everything it lies against and the vessels that supply or drain it", shown: "Shown" } },
   },
 } as const satisfies KindTiers;

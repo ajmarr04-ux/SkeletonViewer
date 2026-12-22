@@ -234,6 +234,112 @@ export function cutCentroid(triangles: Iterable<readonly [Vec3, Vec3, Vec3]>, pl
 }
 
 /**
+ * A point on the plane inside the structure's cut (M23 EO): unlike
+ * `cutCentroid`, it holds for a hollow, thick-walled or open section (a heart
+ * chamber's wall, where the centroid falls in the cavity). Each triangle that
+ * crosses the plane leaves a segment there, with an outward side: its face
+ * normal laid in the plane (the build orients every mesh outward). From up to
+ * 128 segments an in-plane ray goes inward, square to the segment, to the first
+ * segment it meets; if that one faces back out (the ray leaves the material
+ * there) the halfway point is a candidate, inside the material by the winding
+ * alone. The candidate furthest from every segment wins: the middle of the
+ * thickest stretch of cut face. Null when nothing crosses the plane or no ray
+ * finds a way out. An open or wrongly wound sheet (the heart's open shells,
+ * QUESTIONS 182) can still mislead it: `cutInsidePoints` gives the next best.
+ */
+export function cutInside(triangles: Iterable<readonly [Vec3, Vec3, Vec3]>, plane: Plane): Vec3 | null {
+  return cutInsidePoints(triangles, plane, 1)[0] ?? null;
+}
+
+/** Up to `count` of `cutInside`'s candidates, best first, each further from the ones before than its own clearance. */
+export function cutInsidePoints(triangles: Iterable<readonly [Vec3, Vec3, Vec3]>, plane: Plane, count: number): Vec3[] {
+  const n = plane.normal;
+  const dot = (x: readonly number[], y: readonly number[]) => x[0]! * y[0]! + x[1]! * y[1]! + x[2]! * y[2]!;
+  const d = (p: Vec3) => dot(n, p) + plane.constant;
+  // An in-plane basis (u, v) and the plane's point nearest the origin.
+  const a: Vec3 = Math.abs(n[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0];
+  const ua = dot(a, n);
+  const u0: Vec3 = [a[0] - ua * n[0], a[1] - ua * n[1], a[2] - ua * n[2]];
+  const ul = Math.hypot(...u0);
+  const u: Vec3 = [u0[0] / ul, u0[1] / ul, u0[2] / ul];
+  const v: Vec3 = [n[1] * u[2] - n[2] * u[1], n[2] * u[0] - n[0] * u[2], n[0] * u[1] - n[1] * u[0]];
+  const o: Vec3 = [-plane.constant * n[0], -plane.constant * n[1], -plane.constant * n[2]];
+  type P2 = readonly [number, number];
+  // A segment's ends, and its outward normal in the plane (unit).
+  const segs: { s0: P2; s1: P2; out: P2 }[] = [];
+  for (const tri of triangles) {
+    const pts: P2[] = [];
+    for (let i = 0; i < 3 && pts.length < 2; i++) {
+      const p = tri[i]!;
+      const q = tri[(i + 1) % 3]!;
+      const dp = d(p);
+      const dq = d(q);
+      if ((dp < 0 && dq < 0) || (dp > 0 && dq > 0) || dp === dq) continue;
+      const t = dp / (dp - dq);
+      const x: Vec3 = [p[0] + t * (q[0] - p[0]) - o[0], p[1] + t * (q[1] - p[1]) - o[1], p[2] + t * (q[2] - p[2]) - o[2]];
+      pts.push([dot(x, u), dot(x, v)]);
+    }
+    if (pts.length < 2) continue;
+    const [p0, p1, p2] = tri;
+    const e1 = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]];
+    const e2 = [p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]];
+    const fn = [e1[1]! * e2[2]! - e1[2]! * e2[1]!, e1[2]! * e2[0]! - e1[0]! * e2[2]!, e1[0]! * e2[1]! - e1[1]! * e2[0]!];
+    const out0: P2 = [dot(fn, u), dot(fn, v)];
+    const ol = Math.hypot(out0[0], out0[1]);
+    if (ol === 0 || (pts[0]![0] === pts[1]![0] && pts[0]![1] === pts[1]![1])) continue;
+    segs.push({ s0: pts[0]!, s1: pts[1]!, out: [out0[0] / ol, out0[1] / ol] });
+  }
+  if (segs.length === 0) return [];
+  // The first segment other than `skip` that the ray from `p` along `r` (unit) meets: its index and distance.
+  const firstHit = (p: P2, r: P2, skip: number): { k: number; t: number } | null => {
+    let best: { k: number; t: number } | null = null;
+    segs.forEach(({ s0, s1 }, k) => {
+      if (k === skip) return;
+      const ex = s1[0] - s0[0];
+      const ey = s1[1] - s0[1];
+      const den = r[0] * ey - r[1] * ex;
+      if (Math.abs(den) < 1e-15) return;
+      const wx = s0[0] - p[0];
+      const wy = s0[1] - p[1];
+      const t = (wx * ey - wy * ex) / den;
+      const s = (wx * r[1] - wy * r[0]) / den;
+      if (t > 1e-9 && s >= 0 && s <= 1 && (best === null || t < best.t)) best = { k, t };
+    });
+    return best;
+  };
+  const clearance = (p: P2): number => {
+    let best = Infinity;
+    for (const { s0, s1 } of segs) {
+      const ex = s1[0] - s0[0];
+      const ey = s1[1] - s0[1];
+      const l2 = ex * ex + ey * ey;
+      const t = Math.min(1, Math.max(0, ((p[0] - s0[0]) * ex + (p[1] - s0[1]) * ey) / l2));
+      best = Math.min(best, Math.hypot(p[0] - s0[0] - t * ex, p[1] - s0[1] - t * ey));
+    }
+    return best;
+  };
+  const step = Math.max(1, Math.floor(segs.length / 128));
+  const found: { p: P2; c: number }[] = [];
+  for (let k = 0; k < segs.length; k += step) {
+    const { s0, s1, out } = segs[k]!;
+    const m: P2 = [(s0[0] + s1[0]) / 2, (s0[1] + s1[1]) / 2];
+    const r: P2 = [-out[0], -out[1]];
+    const hit = firstHit(m, r, k);
+    // The ray must leave the material where it meets the next segment: that segment faces along the ray.
+    if (hit === null || segs[hit.k]!.out[0] * r[0] + segs[hit.k]!.out[1] * r[1] <= 0) continue;
+    const c: P2 = [m[0] + (r[0] * hit.t) / 2, m[1] + (r[1] * hit.t) / 2];
+    found.push({ p: c, c: clearance(c) });
+  }
+  found.sort((x, y) => y.c - x.c);
+  const chosen: { p: P2; c: number }[] = [];
+  for (const f of found) {
+    if (chosen.length >= count) break;
+    if (chosen.every((g) => Math.hypot(g.p[0] - f.p[0], g.p[1] - f.p[1]) > Math.max(g.c, f.c))) chosen.push(f);
+  }
+  return chosen.map(({ p: [x, y] }) => [o[0] + x * u[0] + y * v[0], o[1] + x * u[1] + y * v[1], o[2] + x * u[2] + y * v[2]] as Vec3);
+}
+
+/**
  * The stretch of a ray on the plane's kept side (M18 plan decision 9), as
  * distances along `dir` (unit length) from `origin`: `start` is where it enters
  * the kept side (0 if it starts there), `end` where it leaves it (Infinity if it

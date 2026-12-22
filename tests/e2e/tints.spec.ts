@@ -11,6 +11,7 @@ const LONG = "triceps_brachii_long_head_left";
 async function ready(page: Page, query: string, layers: string[] = ["muscles"]) {
   await page.goto(`./?lod=low&debug&${query}`);
   await expect(page.getByTestId("debug")).toHaveAttribute("data-complete", "true", { timeout: 60_000 });
+  await page.waitForFunction(() => window.__viewer !== undefined);
   for (const l of layers)
     await expect(page.getByTestId("layers-report").locator(`[data-layer=${l}]`)).toHaveAttribute("data-nodes", String(MESHES(l)), { timeout: 120_000 });
 }

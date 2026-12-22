@@ -1,8 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 import softIds from "../../content/soft-ids.json" with { type: "json" };
+import vesselIds from "../../content/vessel-ids.json" with { type: "json" };
 
 type Soft = { id: string; layer: string; parent?: string | null; parts?: string[]; meshAvailable: boolean };
 const SOFT = new Map((softIds as Soft[]).map((e) => [e.id, e]));
+const VESSEL_LAYER = new Map((vesselIds as { id: string; layer: string }[]).map((e) => [e.id, e.layer]));
 
 // Milestone 5 session O, plan step 11: the keyboard-only pass, scripted.
 // Only page.keyboard is used to drive the app (no clicks, no window.__viewer
@@ -476,6 +478,77 @@ test.describe("keyboard only", () => {
     await expect(picker.getByTestId("region-map-sets").locator("[data-set=inside]")).toHaveAttribute("aria-pressed", "true");
     await page.keyboard.press("Escape");
     await expect(picker).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+  // M23 EN: the cardiovascular states by keys only.
+  test("M23: picking an artery with the Tab cursor, the tree walk by { and }, a Blood supply link, the heart in the tree", async ({ page }) => {
+    test.setTimeout(420_000);
+    const errors = await open(page, "&layers=b:on,r:on");
+    await expect(page.getByTestId("layers-report").locator("[data-layer=arteries]")).toHaveAttribute("data-nodes", /^[1-9]\d*$/, { timeout: 150_000 });
+    await page.locator("body").focus();
+    await tabTo(page, /^3D skeleton/);
+    // Tab puts the cursor on a bone; ] jumps it to the next layer's first stop, an artery; Enter selects it.
+    await page.keyboard.press("Tab");
+    expect(SOFT.has((await state(page)).cursor!)).toBe(false);
+    await page.keyboard.press("]");
+    const artery = (await state(page)).cursor!;
+    expect(VESSEL_LAYER.get(artery)).toBe("arteries");
+    await page.keyboard.press("Enter");
+    await expect.poll(async () => (await state(page)).sel).toBe(artery);
+    await expect(page.getByTestId("info-panel")).toHaveAttribute("data-id", artery, { timeout: 120_000 });
+    // Enter hands over from the cursor to the selection; { and } then walk the selection up and down the branching
+    // tree, announced (the Tab cursor's own walk is in thin.spec.ts).
+    expect((await state(page)).cursor).toBeNull();
+    const announcer = page.getByTestId("announcer");
+    await page.keyboard.press("{");
+    await expect(announcer).toHaveText(/^(Up: .+\. Selected\.|Nothing above it\.)$/, { timeout: 15_000 });
+    if ((await announcer.textContent())!.startsWith("Up: ")) {
+      const parent = (await state(page)).sel!;
+      expect(parent).not.toBe(artery);
+      expect(VESSEL_LAYER.get(parent)).toBe("arteries");
+      await page.keyboard.press("}");
+      await expect(announcer).toHaveText(/^Down: .+\. Selected\.$/);
+      await expect.poll(async () => (await state(page)).sel).not.toBe(parent);
+    }
+
+    // A muscle's Blood supply link: Tab reaches it (with a ring), Enter selects the artery and turns its layer On.
+    await page.goto("./?lod=low&debug&layers=b:on,m:on&sel=abductor_digiti_minimi_foot_left");
+    await expect(page.getByTestId("debug")).toHaveAttribute("data-complete", "true", { timeout: 60_000 });
+    await expect(page.getByTestId("info-panel").getByTestId("section-blood-supply")).toBeVisible({ timeout: 120_000 });
+    await page.locator("body").focus();
+    const link = await tabTo(page, "Lateral plantar artery");
+    expect(link.ring, "focus ring on the Blood supply link").toBe(true);
+    await page.keyboard.press("Enter");
+    await expect.poll(async () => (await state(page)).sel).toBe("lateral_plantar_artery_left");
+    await expect(page).toHaveURL(/r:on/);
+
+    // The tree: the heart layer's root and the heart share a key; the arrows move between the two rows and on.
+    await page.keyboard.press("/");
+    await page.keyboard.press("Tab");
+    const row = () => page.evaluate(() => {
+      const el = document.activeElement as HTMLElement | null;
+      return `${el?.classList.contains("tree-leaf") ? "leaf" : "group"}:${el?.dataset.key ?? ""}`;
+    });
+    await page.keyboard.press("End");
+    await expect.poll(row).toBe("group:veins");
+    for (let i = 0; i < 400 && (await row()) !== "group:heart"; i++) await page.keyboard.press("ArrowUp");
+    expect(await row()).toBe("group:heart");
+    const root = page.getByTestId("tree").locator('.tree-group[data-key="heart"]');
+    if ((await root.getAttribute("aria-expanded")) !== "true") await page.keyboard.press("ArrowRight");
+    await expect(root).toHaveAttribute("aria-expanded", "true", { timeout: 60_000 });
+    await page.keyboard.press("ArrowDown");
+    await expect.poll(row).toBe("leaf:heart");
+    expect((await focused(page))?.ring, "focus ring on the heart's row").toBe(true);
+    await page.keyboard.press("ArrowDown");
+    await expect.poll(row).not.toBe("leaf:heart"); // on to the next row, not back to the root
+    expect(await row()).not.toBe("group:heart");
+    await page.keyboard.press("ArrowUp");
+    await expect.poll(row).toBe("leaf:heart");
+    await page.keyboard.press("ArrowUp");
+    await expect.poll(row).toBe("group:heart");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    await expect.poll(async () => (await state(page)).sel).toBe("heart");
     expect(errors).toEqual([]);
   });
 });

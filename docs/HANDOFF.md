@@ -1,25 +1,25 @@
-# Handoff: written 2026-12-21 at the end of M22 EL
+# Handoff: written 2026-12-22 after M23 EQ
 
 ## Waiting on the user
-- **The M22 merge:** the PR from `claude/keen-clarke-32a10a` to `main`, its merge and the `/m22/` hosted copy. Only when the user asks.
-- With defaults, QUESTIONS 194, 193, 192, 191, 189, 187, 186 (180 is settled at `#d2603c` unless the user picks another colour).
+- **The M23 pull request and merge** (only when the user asks). After the deploy, the user confirms that `/m23/` is live: https://ajmarr04-ux.github.io/SkeletonViewer/m23/
+- **The next spec** (nervous system and sense organs), from `docs/HANDOVER-M23.md`.
+- With defaults, QUESTIONS 194, 193, 192, 191, 189, 187, 186; for the next spec, 184 (the nerves' colour).
 
-**Standing approval (2026-12-18):** golden changes confined to cardiovascular IDs and caused by cardiovascular content or descriptors may be written without asking, until the end of the cardiovascular work (the exact wording is in the plan's "Nothing else changes"). M23's supply sections on *existing* panels still need the user's approval.
+**Standing approval (2026-12-18):** golden changes confined to cardiovascular IDs and caused by cardiovascular content or descriptors may be written without asking. It ends with this phase; a new system needs its own.
 
 ## Next session
-**The M23 handover** (CLAUDE.md "Milestone handover"), once M22 is merged and the user confirms `/m22/` is live:
-1. Freeze `m22` in `deploy/pages.json` at the merge commit; `current` → 23.
-2. Tick "Hosted copy is live" in `docs/PLAN-milestone-22.md` and update README's row.
-3. Write `docs/PLAN-milestone-23.md` from `SPEC-circulatory.md` §11 M23 (supply on existing panels, polish).
+No session is left in M23, and with it the lymphatic and cardiovascular phase is done. When the new spec arrives: the milestone handover in `CLAUDE.md` (freeze `m23` at its merge commit once `/m23/` is confirmed live, `current` 24, `docs/PLAN-milestone-24.md`), then `docs/ADDING-A-SYSTEM.md`.
 
 ## State
-- M22 sessions ED to EL done, with Quick hide (QH-1 to QH-3). Every exit criterion ticked except the hosted copy.
-- EL: the worst case is 17 draw calls (the aorta at tier 2, every layer On, a section; `tests/e2e/worstcase.spec.ts`). A selected whole's other parts are now one multi-outline draw call (the heart was 27 draw calls, now 12).
-- Main chunk 514.8 kB gzipped (≤ 519.7 kB).
-- QUESTIONS: 1–194, the next is 195.
+- EM to EQ done; every exit criterion of `docs/PLAN-milestone-23.md` is ticked except the hosted copy.
+- Main chunk 517.8 kB of 519.7 (`npm run check-main-chunk`).
+- QUESTIONS: 1–196, the next is 197.
 
 ## Things the next session must know
-- `{` / `}` move the Tab cursor when there is one, else the selection (EK notes).
-- The multi-outline relies on `gl_VertexID` being the index value under `drawElements` and on a BatchedMesh's vertices being contiguous per geometry (three 0.187). Re-check it if three is upgraded (`tests/scene-isolation.test.ts` checks the ranges; the EL notes describe the screenshots).
+- **A panel change needs the e2e run, not only the goldens.** EM's new sections broke two section lists in `tests/e2e/attached.spec.ts`, and only EQ's full run found it. Search `tests/e2e/` for the headings when a panel changes.
+- The main chunk has 1.9 kB left, so the next spec must set its own ceiling (`docs/HANDOVER-M23.md` §8).
+- A heart part selected alone still draws its sibling parts (the whole's view); a test that needs one part alone hides the others (`hid=`).
+- The multi-outline relies on `gl_VertexID` being the index value under `drawElements` and on a BatchedMesh's vertices being contiguous per geometry (three 0.187). Re-check it if three is upgraded.
 - A no-mesh vessel whose neighbours change moves region: re-run `npm run regions` and `npm run docs:tables` before `npm run check`.
+- Playwright's web server rebuilds `dist/` when nothing is on port 4173, so to test another build, serve it yourself and check that the old server has really stopped (stop vite's own process, not the `npx` around it).
 - Run `bash scripts/setup-blender.sh` first.

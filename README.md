@@ -30,7 +30,8 @@ muscles, ligaments and cartilage, per [`SPEC-musculoskeletal.md`](SPEC-musculosk
 | 19: Polish and measurement (device benches and the desktop budget, accessibility on the new UI, the organs in STATUS and ADDING-A-SYSTEM) | https://ajmarr04-ux.github.io/SkeletonViewer/m19/ | Live (frozen at `f269971`; [plan](docs/PLAN-milestone-19.md)) |
 | 20: Natural organ colours (each organ its own colour, Natural / Uniform in Settings), then the lymphatic system (lymph nodes, spleen, thymus, tonsils) | https://ajmarr04-ux.github.io/SkeletonViewer/m20/ | Live (frozen at `2b98cd5`; [plan](docs/PLAN-milestone-20.md)) |
 | 21: Cardiovascular geometry (the heart, arteries and veins mapped and built; region chunking; centreline membership; the budget bench) | https://ajmarr04-ux.github.io/SkeletonViewer/m21/ | Live (frozen at `a06759f`, the #46 merge; [plan](docs/PLAN-milestone-21.md)) |
-| 22: Cardiovascular relationships, content and interaction (branching and supply, vessel and heart content, thin-structure picking and labels), plus Quick hide | https://ajmarr04-ux.github.io/SkeletonViewer/m22/ | In progress, follows `main` until frozen ([plan](docs/PLAN-milestone-22.md)) |
+| 22: Cardiovascular relationships, content and interaction (branching and supply, vessel and heart content, thin-structure picking and labels), plus Quick hide | https://ajmarr04-ux.github.io/SkeletonViewer/m22/ | Live (frozen at `61468b1`, the #47 merge; [plan](docs/PLAN-milestone-22.md)) |
+| 23: Supply on existing panels, and polish (Blood supply and Venous drainage sections, accessibility and keyboard pass, sections through the heart, the phase's docs and handover) | https://ajmarr04-ux.github.io/SkeletonViewer/m23/ | In progress, follows `main` until frozen ([plan](docs/PLAN-milestone-23.md)) |
 
 Known issues and requested changes for later milestones: [`docs/BACKLOG.md`](docs/BACKLOG.md).
 

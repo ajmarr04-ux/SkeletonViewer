@@ -127,20 +127,20 @@ describe("tree (plan step 2)", () => {
   it("moves like a WAI-ARIA tree", () => {
     const open = new Set(["axial"]);
     const rows = visibleRows(open);
-    expect(treeKey(rows, open, "axial", "ArrowDown")).toEqual({ kind: "focus", key: "axial.skull" });
-    expect(treeKey(rows, open, "axial", "ArrowRight")).toEqual({ kind: "focus", key: "axial.skull" });
+    expect(treeKey(rows, open, "axial", "ArrowDown")).toEqual({ kind: "focus", key: "axial.skull", at: rows.findIndex((r) => r.key === "axial.skull") });
+    expect(treeKey(rows, open, "axial", "ArrowRight")).toEqual({ kind: "focus", key: "axial.skull", at: rows.findIndex((r) => r.key === "axial.skull") });
     expect(treeKey(rows, open, "axial.skull", "ArrowRight")).toEqual({ kind: "open", key: "axial.skull" });
     expect(treeKey(rows, open, "axial", "ArrowLeft")).toEqual({ kind: "close", key: "axial" });
-    expect(treeKey(rows, open, "axial.skull", "ArrowLeft")).toEqual({ kind: "focus", key: "axial" });
-    expect(treeKey(rows, open, "axial.skull", "Home")).toEqual({ kind: "focus", key: "axial" });
-    expect(treeKey(rows, open, "axial", "End")).toEqual({ kind: "focus", key: "veins" });
+    expect(treeKey(rows, open, "axial.skull", "ArrowLeft")).toEqual({ kind: "focus", key: "axial", at: rows.findIndex((r) => r.key === "axial") });
+    expect(treeKey(rows, open, "axial.skull", "Home")).toEqual({ kind: "focus", key: "axial", at: rows.findIndex((r) => r.key === "axial") });
+    expect(treeKey(rows, open, "axial", "End")).toEqual({ kind: "focus", key: "veins", at: rows.findIndex((r) => r.key === "veins") });
     expect(treeKey(rows, open, "axial.skull", "*")).toEqual({ kind: "openSiblings", keys: ["axial.skull", "axial.vertebral_column", "axial.thorax"] });
   });
   it("type-ahead finds the next row by its label", () => {
     const rows = visibleRows(new Set(["axial"]));
-    expect(typeAhead(rows, "axial", "t")).toBe("axial.thorax");
-    expect(typeAhead(rows, "axial.thorax", "t")).toBe("dentition");
-    expect(typeAhead(rows, "axial", "ve", true)).toBe("axial.vertebral_column");
+    expect(typeAhead(rows, "axial", "t")?.key).toBe("axial.thorax");
+    expect(typeAhead(rows, "axial.thorax", "t")?.key).toBe("dentition");
+    expect(typeAhead(rows, "axial", "ve", true)?.key).toBe("axial.vertebral_column");
     expect(typeAhead(rows, "axial", "zz")).toBeNull();
   });
 });
