@@ -530,7 +530,7 @@ test.describe("keyboard only", () => {
       return `${el?.classList.contains("tree-leaf") ? "leaf" : "group"}:${el?.dataset.key ?? ""}`;
     });
     await page.keyboard.press("End");
-    await expect.poll(row).toBe("group:veins");
+    await expect.poll(row).toBe("group:nerves"); // last since M24 ET
     for (let i = 0; i < 400 && (await row()) !== "group:heart"; i++) await page.keyboard.press("ArrowUp");
     expect(await row()).toBe("group:heart");
     const root = page.getByTestId("tree").locator('.tree-group[data-key="heart"]');
