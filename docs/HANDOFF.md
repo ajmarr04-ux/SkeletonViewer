@@ -1,17 +1,19 @@
-# Handoff: written 2026-12-22 after M23 EQ
+# Handoff: written 2026-12-22 after the M23 handover
 
 ## Waiting on the user
-- **The M23 pull request and merge** (only when the user asks). After the deploy, the user confirms that `/m23/` is live: https://ajmarr04-ux.github.io/SkeletonViewer/m23/
 - **The next spec** (nervous system and sense organs), from `docs/HANDOVER-M23.md`.
 - With defaults, QUESTIONS 194, 193, 192, 191, 189, 187, 186; for the next spec, 184 (the nerves' colour).
 
 **Standing approval (2026-12-18):** golden changes confined to cardiovascular IDs and caused by cardiovascular content or descriptors may be written without asking. It ends with this phase; a new system needs its own.
 
 ## Next session
-No session is left in M23, and with it the lymphatic and cardiovascular phase is done. When the new spec arrives: the milestone handover in `CLAUDE.md` (freeze `m23` at its merge commit once `/m23/` is confirmed live, `current` 24, `docs/PLAN-milestone-24.md`), then `docs/ADDING-A-SYSTEM.md`.
+**M24 planning, once the user has added the nervous system spec.** The lymphatic and cardiovascular phase is done: M23 is merged (#48), confirmed live and frozen at `bc06f3e`, with `"current": null` in `deploy/pages.json`, as after M15.
+1. Read the spec against `docs/HANDOVER-M23.md` (§6 groundwork, §8 recommendation) and ask the user about any conflict.
+2. Set `current` to 24, write `docs/PLAN-milestone-24.md`, add the README row, and name the spec in `CLAUDE.md` (which earlier specs it wins over) and `STATUS.md`.
+3. Then follow `docs/ADDING-A-SYSTEM.md`.
 
 ## State
-- EM to EQ done; every exit criterion of `docs/PLAN-milestone-23.md` is ticked except the hosted copy.
+- EM to EQ done; every exit criterion of `docs/PLAN-milestone-23.md` is ticked.
 - Main chunk 517.8 kB of 519.7 (`npm run check-main-chunk`).
 - QUESTIONS: 1–196, the next is 197.
 

@@ -651,7 +651,7 @@ The musculoskeletal programme added +19.1 kB over M5, against the spec's +150 kB
 - Ghosts can't be picked; depth peel, Hide and regions hide rather than ghost.
 - Explode moves bones only, along box centres.
 - Search covers names, Latin, common names, synonyms and FDI numbers, not the summaries; bone words also match muscles ("femur" finds the femoris muscles).
-- The site deploys only from `main` through `.github/workflows/deploy.yml`; a second Pages workflow would overwrite it. `deploy/pages.json` freezes `m1`–`m22`, with `"current": 23`.
+- The site deploys only from `main` through `.github/workflows/deploy.yml`; a second Pages workflow would overwrite it. `deploy/pages.json` freezes `m1`–`m23`, with `"current": null` (no milestone in progress).
 
 ---
 
