@@ -444,11 +444,11 @@ test("the sidebar has a row per system; the demo's tree chunk loads only when it
   const row = (key: string) => tree.locator(`[data-key="${key}"]`);
   const ms = row("system:musculoskeletal");
   const demo = row("system:demo");
-  // The organs (M16 CQ), lymphatic (M20 DS) and cardiovascular (M21 DY) systems sit between them.
-  for (const [r, label, pos] of [[ms, "Musculoskeletal", "1"], [row("system:organs"), "Organs", "2"], [row("system:lymphatic"), "Lymphatic", "3"], [row("system:cardiovascular"), "Cardiovascular", "4"], [demo, "Demo", "5"]] as const) {
+  // The organs (M16 CQ), lymphatic (M20 DS) cardiovascular (M21 DY) and nervous (M24 ET) systems sit between them.
+  for (const [r, label, pos] of [[ms, "Musculoskeletal", "1"], [row("system:organs"), "Organs", "2"], [row("system:lymphatic"), "Lymphatic", "3"], [row("system:cardiovascular"), "Cardiovascular", "4"], [row("system:nervous"), "Nervous", "5"], [demo, "Demo", "6"]] as const) {
     await expect(r).toHaveAttribute("aria-level", "1");
     await expect(r).toHaveAttribute("aria-posinset", pos);
-    await expect(r).toHaveAttribute("aria-setsize", "5");
+    await expect(r).toHaveAttribute("aria-setsize", "6");
     await expect(r).toHaveAttribute("aria-expanded", "true");
     await expect(r).toHaveText(new RegExp(`^.${label}$`));
   }

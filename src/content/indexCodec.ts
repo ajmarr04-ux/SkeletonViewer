@@ -45,6 +45,8 @@ export type PackedIndex = {
     /** The table's first value is "" (none). */
     partType: Column;
     mesh: number[];
+    /** The rows (not entries) marked `drawn`: few, so a list and not a column. */
+    drawn: number[];
     /** 0 = none. */
     depth: number[];
     /** Per row: 0, or each part's place in the index less the structure's own. */
@@ -88,6 +90,7 @@ export function decodeIndex(p: PackedIndex): IndexData {
     entries.push(right);
   };
   const partsAt: [e: SoftId, at: number, parts: number[]][] = [];
+  const drawn = new Set(c.drawn);
   let r = 0;
   let m = 0;
   for (const side of c.side) {
@@ -98,6 +101,7 @@ export function decodeIndex(p: PackedIndex): IndexData {
     const e: SoftId = { ...named[r]!, kind: value(c.kind, r), layer: value(c.layer, r), side: SIDES[side]!, mesh: c.mesh[r] === 1 };
     const partType = value<NonNullable<SoftId["partType"]>>(c.partType, r);
     if (partType) e.partType = partType;
+    if (drawn.has(r)) e.drawn = true;
     if (c.depth[r]) e.depth = c.depth[r] as SoftId["depth"];
     const parts = c.parts[r];
     if (parts) partsAt.push([e, entries.length, parts]);
@@ -193,6 +197,7 @@ export function encodeIndex(data: IndexData): PackedIndex {
       layer: column(rows.map((e) => e.layer)),
       partType: column(rows.map((e) => e.partType ?? ""), [""]),
       mesh: rows.map((e) => (e.mesh ? 1 : 0)),
+      drawn: rows.flatMap((e, i) => (e.drawn ? [i] : [])),
       depth: rows.map((e) => e.depth ?? 0),
       parts: rows.map(partsOf),
     },

@@ -241,6 +241,8 @@ export type PanelChrome = {
   trail(ctx: PanelContext): { trail: string[]; parentCrumb?: number | null };
   /** Shown instead of the 3D view's Hide for a structure without a mesh (the wisdom teeth). */
   noModelNote?: string;
+  /** Shown for a structure this project drew because the source model lacks it (the ID row's `drawn`; QUESTIONS 204). */
+  drawnNote?: string;
   /** The "Part of" line under the title. */
   partOf?: true;
   /** The common name: always (a placeholder while unwritten) or only when the file names one. */

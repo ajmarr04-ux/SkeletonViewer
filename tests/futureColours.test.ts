@@ -40,8 +40,8 @@ const touches = (id?: string) => (p: readonly [Entry, Entry]) => (id ? p[0].laye
 const mine = checked.filter(touches());
 
 describe("future-system colours (M14 decision 10): recorded, not shipped", () => {
-  it("proposes the nerves, not a registered layer (lymph nodes registered in M20 DS, the arteries and veins in M21 EA)", () => {
-    expect(FILE.layers.map((f) => f.id)).toEqual(["nerves"]);
+  it("proposes nothing more: every proposed layer is registered (lymph nodes in M20 DS, the arteries and veins in M21 EA, the nerves in M24 ET)", () => {
+    expect(FILE.layers.map((f) => f.id)).toEqual([]);
     for (const f of FILE.layers) expect(LAYER_IDS as readonly string[]).not.toContain(f.id);
     // Each in full, three ghosts and dimmed, against every other colour and each other.
     expect(TABLE.filter((e) => future.has(e.layer ?? ""))).toHaveLength(5 * FUTURE.length);
@@ -56,7 +56,7 @@ describe("future-system colours (M14 decision 10): recorded, not shipped", () =>
   }
 
   it("records the registered layers that were proposed here with their descriptors' colours (M16 CQ)", () => {
-    expect(FILE.registered.map((f) => f.id)).toEqual(["organs", "membranes", "lymph_nodes", "arteries", "veins"]);
+    expect(FILE.registered.map((f) => f.id)).toEqual(["organs", "membranes", "lymph_nodes", "arteries", "veins", "nerves"]);
     for (const f of FILE.registered) {
       expect(isLayerId(f.id), f.id).toBe(true);
       const c = layerDescriptor(f.id as never).colour;

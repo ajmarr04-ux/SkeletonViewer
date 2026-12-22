@@ -173,7 +173,7 @@ def build_file(src, out_dir, manifest_dir, layer_id, cfg_path, cfg, f, plan_file
     bpy.ops.wm.open_mainfile(filepath=src)
     names = [n for parts in idmap.values() for n in parts]
     if source.get("drawn"):  # our own curves (M24): their audit row is their bounds as made
-        by_name.update(add_drawn_curves(read_json(source["drawn"])["nerves"], set(names)))
+        by_name.update(add_drawn_curves(read_json(source["drawn"])["curves"], set(names)))
     memo = {}
     curve_rows = rebuild_curves(names, curve_setting(curves_cfg, "high"), memo)
     geo = extract_open(idmap)

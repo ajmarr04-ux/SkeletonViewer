@@ -54,7 +54,7 @@ const blendSource = z.strictObject({
   ids: repoPath,
   audit: repoPath,
   /**
-   * Curves this project drew because the source lacks the structure (M24, QUESTIONS 204): `{ nerves: { <id>: … } }`,
+   * Curves this project drew because the source lacks the structure (M24, QUESTIONS 204): `{ curves: { <id>: … } }`,
    * made in the open source before the curve stage as `drawn:<id>`, the name the mapping gives them.
    */
   drawn: repoPath.optional(),

@@ -210,7 +210,7 @@ def main() -> int:
 
     missing: dict[str, str] = {}
     drawn: dict[str, str] = {}
-    curves_drawn = json.loads(DRAWN.read_text())["nerves"]
+    curves_drawn = json.loads(DRAWN.read_text())["curves"]
     for name, (kind, group, origin, why) in MISSING.items():
         for side in ("left", "right"):
             id_ = f"{snake(name)}_{side}"

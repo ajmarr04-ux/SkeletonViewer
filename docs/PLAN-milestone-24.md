@@ -52,7 +52,7 @@ The spec's recommendations are the defaults until the user answers. In M24 the c
 | ER | design | Nerve mapping script: names, sides, defect table, ganglia, missing nerves, `nerve-parents.json`, `major.json` (QUESTIONS from 197) | none | §3, §4.1, HANDOVER-M23 §6 | every nerve curve and peripheral mesh mapped or excluded with a reason; tests like `tests/vessel-ids.test.ts`; **report-back: counts, defects, the missing list (D3)** | **Done** (2026-12-22); D3 answered: 21 of the 28 missing nerves drawn by us, 7 text only |
 | ERD | design | The user's request: draw the missing nerves (QUESTIONS 204) | none | ER | 21 nerves on both sides, clear of the solids, buildable; pictures for the user | **Done** (2026-12-22) |
 | ES | design | The two cavities, the perineum, `admits` for the nervous system (`plannedSystems`), and the list of every existing ID that moves | none | §4.3, D5, D6 | volumes fitted by rule, screenshot in `?debug&regions`; **gate: the user approves the regions and the golden list** | **Done**, approved 2026-12-22 |
-| ET | routine | Register the nervous system with the `nerves` layer (placeholder kinds, provisional colour), the 533 kB ceiling, build it chunked, tune both LODs | none | ER, ES, §4.2, D8 | `check-models` passes; low ≤ 40 % of high; everything at high ≤ 3.0 M; the new IDs' goldens shown to the user | Not started |
+| ET | routine | Register the nervous system with the `nerves` layer (placeholder kinds, provisional colour), the 533 kB ceiling, build it chunked, tune both LODs | none | ER, ES, §4.2, D8 | `check-models` passes; low ≤ 40 % of high; everything at high ≤ 3.0 M; the new IDs' goldens shown to the user | **Done but for the goldens**, which wait for the user's approval (2026-12-22) |
 | EU | design | The brightness rule per layer pair (generic), the nerve colour search, the screenshots with simulated colour blindness | none | ET, §4.4, §9, D1 | the test holds the rule; **gate: the user picks the colour and the ghost option** | Not started |
 | EV | routine | Wrap-up: nerves e2e (region chunks, picking, sections), draw calls, main chunk, `STATUS.md`, fresh-clone check, full Playwright, `/m24/` | none | everything above | exit criteria ticked | Not started |
 
@@ -61,9 +61,9 @@ ES comes before ET because the build splits the nerves by region: with the cavit
 ## Exit criteria (spec §11 M24)
 
 - [x] The handover (`m23` frozen at `bc06f3e`); the list of mismatches between the spec and the build.
-- [ ] D8: the new startup ceiling, held by `npm run check-main-chunk`.
+- [x] D8: the new startup ceiling, held by `npm run check-main-chunk` (533 kB; 520.0 today).
 - [x] Nerve mapping, the defect table, `nerve-parents.json`, the missing-nerve IDs (D3). **Report back.**
-- [ ] Nerve build, chunked, with the low LOD measured.
+- [x] Nerve build, chunked, with the low LOD measured.
 - [x] The cranial cavity and vertebral canal regions; the perineum's `admits`. **Region checkpoint** with the golden change list (D5, D6).
 - [ ] The nerve colour by the extended test. **Colour checkpoint** (D1).
 - [ ] No regression with the nerves Off; draw calls under 20; registry isolation allowlist empty.
@@ -81,6 +81,26 @@ ES comes before ET because the build splits the nerves by region: with the cavit
 ## Session notes
 
 (Each session adds its notes here, newest first.)
+
+### ET (2026-12-22): the nerves registered and built
+- **Registered:** system `nervous`, layer `nerves`, code `n` (decision 5), Off by default, chunked by body region; placeholder kinds `nerve` and `ganglion`; tree by plexus or division; no presets, edges or content until M25. `nervous` is out of `plannedSystems`.
+- **Build settings, measured for all 288 curves** (the 42 drawn ones included, which ER's figures left out):
+
+  | High | Curves | | Low | Curves |
+  | --- | ---: | --- | --- | ---: |
+  | 8 / 10° | 369,316 | | 6 / 30° | 129,776 |
+  | 8 / 15° (planned) | 281,732 | | **6 / 45°** | **99,836** |
+  | **8 / 18°** | **245,188** | | 6 / 60° | 85,028 |
+  | 8 / 20° | 228,548 | | | |
+
+  With nine meshes the layer is **273,992 / 108,994** (low 39.8 % of high), 1.66 / 0.84 MB in 10 chunks per LOD. **Everything at high: 2,993,578**, 6 k under the 3.0 M budget, so M26 can't add a layer without D7's decision. 8 / 15° would have passed the budget.
+- **Coarser bends:** at 18° a tube cuts its bends by up to 1.1 mm (the saphenous nerve), inside the build's 1.5 mm tolerance. `tests/centrelines.test.ts` allows a layer over 10° its own `boundsTol`; the others keep 0.1 mm.
+- **Nothing that existed moved:** no old structure's regions changed, no old model file changed. The phone's Thorax with every layer is 284,848 (450 k budget).
+- **Drawn nerves:** `drawn` ships in the index and the panel says "Drawn for this app…"; the attribution page has a paragraph. The key in `content/nerves/drawn.json` is now `curves` (the generic build may not name a layer).
+- **Colour:** provisional `#e8d27a`; three ghost pairs fail and are recorded (QUESTIONS 206). EU settles it.
+- **Goldens** (`docs/batches/ET/goldens.md`), not written yet: 311 new IDs, and the changes that a new layer makes to existing entries.
+- **Main chunk:** 520.0 kB of 533.
+- **ADDING-A-SYSTEM gaps (M27):** a coarser `maxAngle` needs the centreline test's tolerance; a generic script may not use a layer's name as a JSON key; `tests/softContent.test.ts` and `tests/centrelines.test.ts` aren't in its list of tests a new layer touches.
 
 ### ES (2026-12-22): the cranial cavity, vertebral canal and perineum
 - **Two cavities, 24 boxes**, fitted round bones and ligaments (`content/regions/README.md` says how). Checked against the source's brain and cord, which weren't used in the fit: 278 of 286 parts have at least 60 % of their points inside; the other 8 (the poles of the brain) 31 % or more.

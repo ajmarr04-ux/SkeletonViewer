@@ -33,7 +33,7 @@ const byId = new Map(entries.map((e) => [e.id, e]));
 const map = mapping.map as Record<string, string[]>;
 const missing = mapping.missing as Record<string, string>;
 const drawn = mapping.drawn as Record<string, string>;
-const curves = drawnFile.nerves as unknown as Record<string, { radiusMm: number; taper?: number; splines: [number, number, number][][] }>;
+const curves = drawnFile.curves as unknown as Record<string, { radiusMm: number; taper?: number; splines: [number, number, number][][] }>;
 const major = mapping.major as Record<string, string[]>;
 const parents = nerveParents.parents as Record<string, { sourceParent: string | null; parent: string | null; sourceGroup?: string; byGroup?: boolean }>;
 const all = (audit as unknown as { objects: AuditRow[] }).objects;

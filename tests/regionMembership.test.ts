@@ -403,8 +403,8 @@ describe("the shipped index (main chunk)", () => {
     // The musculoskeletal 1,499,634 / 449,623 plus the organs and membranes (M16 CQ).
     // M20 DS: the lymph nodes (69,902 / 24,920).
     // M21 DY: the heart (59,990 / 19,991). M21 EA: the arteries (510,044 / 180,932) and veins (269,998 / 89,998).
-    expect(sum).toBe(1_499_634 + 249_974 + 60_000 + 69_902 + 59_990 + 510_086 + 270_000);
-    expect(LAYER_IDS.reduce((s, l) => s + regionTriangles(l, "low", null), 0)).toBe(449_623 + 75_230 + 17_996 + 24_920 + 19_991 + 180_974 + 89_998);
+    expect(sum).toBe(1_499_634 + 249_974 + 60_000 + 69_902 + 59_990 + 510_086 + 270_000 + 273_992);
+    expect(LAYER_IDS.reduce((s, l) => s + regionTriangles(l, "low", null), 0)).toBe(449_623 + 75_230 + 17_996 + 24_920 + 19_991 + 180_974 + 89_998 + 108_994);
   });
 });
 
@@ -418,7 +418,7 @@ describe("centreline membership on the real data (M21 EB, SPEC-circulatory §5.2
   it("places every curve-built structure by its samples, and nothing else", () => {
     const by = Object.entries(real.structures).filter(([, m]) => m.by === "centreline").map(([id]) => id);
     expect(by.sort()).toEqual([...lines.keys()].sort());
-    expect(by.length).toBe(642); // 39 organ ducts and tubes, 391 arteries, 212 veins
+    expect(by.length).toBe(930); // 39 organ ducts and tubes, 391 arteries, 212 veins, 288 nerves (M24 ET)
   });
 
   it("its stored shares and home are the samples' (so a tube's radius can't spill it)", () => {

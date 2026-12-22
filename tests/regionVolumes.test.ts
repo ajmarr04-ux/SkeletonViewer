@@ -265,8 +265,8 @@ describe("the committed files", () => {
     expect(structureSystems(fixtureRegistry).get(WIDGET_IDS[0]!)).toBe(widgets.system);
   });
   it("admits (M16 plan decision 9, M20 DR, M24 ES): the walls, the back and every limb region take the musculoskeletal, lymphatic, cardiovascular and nervous systems; the trunk's cavities the organs in place of the musculoskeletal; the perineum (D6) and the two nervous cavities (D5) their own lists; the rest every system", () => {
-    // Planned until M24 ET registers the nerves layer.
-    expect(file.plannedSystems).toEqual(["nervous"]);
+    // The nervous system was planned until M24 ET registered it.
+    expect(file.plannedSystems).toBeUndefined();
     const own: Record<string, string[]> = {
       perineum: ["musculoskeletal", "cardiovascular", "nervous"], // organs stay out (M16 CS: the bladder)
       cranial_cavity: ["organs", "cardiovascular", "nervous"], // organs: the pituitary's lobes and the pineal gland

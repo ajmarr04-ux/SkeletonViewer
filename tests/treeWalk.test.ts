@@ -44,8 +44,8 @@ describe("the tree walk (SPEC-circulatory §8.4)", () => {
     expect(treeWalkSteps("artery", "down")).toEqual(["continues_as", "has branch", "gives rise to"]);
     expect(treeWalkSteps("bone", "up")).toBeNull();
   });
-  it("every kind with a centreline label anchor is a curve-built kind with a walk", () => {
+  it("every kind with a centreline label anchor is a curve-built kind (the nerves' walk waits for M25's branches)", () => {
     const kinds = LAYER_IDS.flatMap((l) => layerDescriptor(l).kinds).filter((k) => k.labelAnchor === "centreline");
-    expect(kinds.map((k) => k.id).sort()).toEqual(["artery", "duct", "vein"]);
+    expect(kinds.map((k) => k.id).sort()).toEqual(["artery", "duct", "nerve", "vein"]);
   });
 });

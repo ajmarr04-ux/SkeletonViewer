@@ -1,0 +1,71 @@
+{
+  "source": {
+    "blend": "z-anatomy",
+    "collections": [
+      "7: Nervous system & Sense organs"
+    ],
+    "mapping": "assets/mapping/nerve-to-id.json",
+    "ids": "content/nerve-ids.json",
+    "audit": "assets/audit/nervous.json",
+    "filter": {
+      "layer": "nerves"
+    },
+    "drawn": "content/nerves/drawn.json"
+  },
+  "files": [
+    {
+      "stem": "nerves",
+      "overlay": null,
+      "mapKey": "map",
+      "lods": {
+        "high": {
+          "targetTris": 274000,
+          "maxMiB": 2.4,
+          "alpha": 0.85
+        },
+        "low": {
+          "targetTris": 109000,
+          "maxMiB": 1.0,
+          "alpha": 0.6
+        }
+      },
+      "minTris": 300,
+      "weights": [],
+      "aoMinSpread": 0.05
+    }
+  ],
+  "chunking": "region",
+  "compress": {
+    "vp": 14
+  },
+  "curves": {
+    "high": {
+      "sides": 8,
+      "maxAngle": 18,
+      "boundsTol": 0.0015
+    },
+    "low": {
+      "sides": 6,
+      "maxAngle": 45,
+      "boundsTol": 0.0035
+    },
+    "cap": 10000,
+    "fillCaps": true,
+    "boundsTol": 0.0015,
+    "centrelineStep": 0.005
+  },
+  "cleanup": {
+    "mergeDist": 1e-06,
+    "holeMaxEdges": 48,
+    "bboxTol": 0.0001,
+    "orient": "volume+ao"
+  },
+  "ao": {
+    "method": "cycles",
+    "scope": "object",
+    "samples": 32,
+    "distance": 0.02,
+    "flipBelow": 0.3
+  },
+  "material": "bone"
+}

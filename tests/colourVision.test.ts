@@ -29,6 +29,11 @@ const swatchesOf = (layer: string) => {
   if (!file) return undefined;
   return Object.fromEntries(Object.entries((readJson(file) as ColourTable).swatches).map(([n, s]) => [n, s.hex]));
 };
+/**
+ * Pairs a layer's *provisional* colour is known to fail until the user picks the real one (M24 ET: the nerves, QUESTIONS
+ * 206; M24 EU settles it and empties the list). Held exactly: a new failure, or one that goes away, fails the test.
+ */
+const CONFLICTS = (readJson("tests/fixtures/future-colours.json") as { registered: { id: string; conflicts?: { pair: string; vision: string; dE: number }[] }[] }).registered.flatMap((r) => r.conflicts ?? []);
 const LAYERS = registryLayers({ structures: swatchesOf });
 const TABLE = colourTable(LAYERS, { dimmed: true });
 const { all, checked, exemptWhy } = pairsOf(LAYERS, TABLE);
@@ -79,8 +84,9 @@ describe("colour vision: every colour that can be on screen at once (M10 decisio
   });
 
   for (const kind of VISIONS) {
-    it(`ΔE2000 ≥ 8 (≥ 20 for the tints' neighbours) for every pair that can meet${kind ? ` under ${kind}` : ""}`, () => {
-      expect(lowPairs(checked, kind)).toEqual([]);
+    it(`ΔE2000 ≥ 8 (≥ 20 for the tints' neighbours) for every pair that can meet${kind ? ` under ${kind}` : ""}, but a provisional colour's recorded conflicts`, () => {
+      const known = CONFLICTS.filter((c) => c.vision === (kind ?? "normal")).map((c) => ({ pair: c.pair, d: c.dE }));
+      expect(lowPairs(checked, kind).map(({ pair, d }) => ({ pair, d }))).toEqual(known);
     });
   }
 

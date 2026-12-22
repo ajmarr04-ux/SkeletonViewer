@@ -17,13 +17,15 @@ import { cardiovascularSystem } from "../../../src/systems/cardiovascular/system
 import { membranes } from "../../../src/systems/organs/membranes/layer";
 import { organs } from "../../../src/systems/organs/organs/layer";
 import { organsSystem } from "../../../src/systems/organs/system";
+import { nerves } from "../../../src/systems/nervous/nerves/layer";
+import { nervousSystem } from "../../../src/systems/nervous/system";
 import { regions } from "../../../src/systems/regions";
 import type { LayerDescriptor, RegionsDescriptor, SystemDescriptor } from "../../../src/systems/types";
 import { demo } from "./demo/system";
 import { widgets } from "./demo/widgets/layer";
 
-export const SYSTEMS = [musculoskeletal, organsSystem, lymphaticSystem, cardiovascularSystem, demo] as const satisfies readonly SystemDescriptor[];
-export const REGISTRY = [bones, cartilage, ligaments, muscles, organs, membranes, lymphNodes, heart, arteries, veins, widgets] as const satisfies readonly LayerDescriptor[];
+export const SYSTEMS = [musculoskeletal, organsSystem, lymphaticSystem, cardiovascularSystem, nervousSystem, demo] as const satisfies readonly SystemDescriptor[];
+export const REGISTRY = [bones, cartilage, ligaments, muscles, organs, membranes, lymphNodes, heart, arteries, veins, nerves, widgets] as const satisfies readonly LayerDescriptor[];
 
 /** The body regions (M13): the `located_in` edge type and the membership file. */
 export const REGIONS = regions satisfies RegionsDescriptor;

@@ -16,17 +16,17 @@ import type { LinksOrder, PanelChrome, PanelContext, PanelSection } from "../sys
 
 type Side = "left" | "right" | "midline";
 /** One structure as the ID index knows it, whichever layer. */
-type IndexEntry = { id: string; name: string; kind: string; layer: string; side: Side; parent: string | null; partType: string | null; parts: readonly string[]; mesh: boolean };
+type IndexEntry = { id: string; name: string; kind: string; layer: string; side: Side; parent: string | null; partType: string | null; parts: readonly string[]; mesh: boolean; drawn: boolean };
 
 type EagerEntry = { id: string; name: string; kind: string; side: Side; meshAvailable: boolean };
 const EAGER = new Map((ids as EagerEntry[]).map((e) => [e.id, e]));
 
 function indexEntry(id: string): IndexEntry | undefined {
   const b = EAGER.get(id);
-  if (b) return { id, name: b.name, kind: b.kind, layer: layerOfId(id)!, side: b.side, parent: null, partType: null, parts: [], mesh: b.meshAvailable };
+  if (b) return { id, name: b.name, kind: b.kind, layer: layerOfId(id)!, side: b.side, parent: null, partType: null, parts: [], mesh: b.meshAvailable, drawn: false };
   const e = lazyEntry(id);
   if (!e) return undefined;
-  return { id, name: e.name, kind: e.kind, layer: e.layer, side: e.side, parent: e.parent ?? null, partType: e.partType ?? null, parts: e.parts ?? [], mesh: e.mesh };
+  return { id, name: e.name, kind: e.kind, layer: e.layer, side: e.side, parent: e.parent ?? null, partType: e.partType ?? null, parts: e.parts ?? [], mesh: e.mesh, drawn: e.drawn === true };
 }
 
 /** A structure's content record: its compiled fields (Latin name, summary HTML…) and, for a front-matter layer, the front matter. */
@@ -102,7 +102,7 @@ export type PanelModel = {
   pair: { left: string; right: string } | null;
   badges: string[];
   draft: boolean;
-  /** For kinds with a no-model note: the note when there's no mesh, else null; undefined for the others. */
+  /** For kinds with a no-model note: that note when there's no mesh, the drawn note for a structure this project drew, else null; undefined for the others. */
   note: string | null | undefined;
   /** Something is drawn for it: its own mesh, or its parts'. */
   meshAvailable: boolean;
@@ -319,7 +319,7 @@ export function panelModel(id: string, inputs: PanelInputs): PanelModel | null {
     badges: [...chrome.badges(ctx)],
     draft: chrome.draft === "always" || !written || r.reviewed !== true,
     // A parent drawn as its parts (a lung, the liver) has a model; only a structure with neither gets the note.
-    note: chrome.noModelNote === undefined ? undefined : e.mesh || e.parts.length > 0 ? null : chrome.noModelNote,
+    note: chrome.noModelNote === undefined ? undefined : e.drawn ? (chrome.drawnNote ?? null) : e.mesh || e.parts.length > 0 ? null : chrome.noModelNote,
     meshAvailable: e.mesh || e.parts.length > 0,
     sections: list.map((s) => sectionModel(s, ctx, g)).filter((s): s is SectionModel => s !== null),
     trail,
