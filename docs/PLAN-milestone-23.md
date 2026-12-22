@@ -31,7 +31,7 @@ Subagents: none planned. Every session runs in the main session.
 | EO | routine | Sections through the heart and great vessels (each mode, the cut faces and picking on them); the hole report updated for the cardiovascular layers | none | §8.5, M18 DG; `REPORT-sections.md` | `sections:report -- --check` passes; e2e on the heart in section | **Done** (2026-12-21) |
 | EP | design | `STATUS.md` (§1–§3 counts, §9 panels, §12 measurements, §13 differences from `SPEC-circulatory.md`, §14) and `docs/ADDING-A-SYSTEM.md` (the gaps below, each with its fixture or real example) | none | the M20–M22 plans' notes | `tests/docsPaths.test.ts` passes; every gap below closed or noted | **Done** (2026-12-22) |
 | EPA | design | Bring the main chunk back under 519.7 kB (523.2 now): compact the ID index's wire format (generic, with a test), and a check that fails when the limit is passed | none | EP notes; `src/content/indexCodec.ts`, `scripts/lib/index-plugin.ts`; §2.4 | ≤ 519.7 kB by the EP measure; no golden changed; the check in `npm run check` or the build | **Done** (2026-12-22) |
-| EQ | routine | `docs/HANDOVER-M23.md` (outcome, platform changes, performance, adjacency, regions, groundwork for the nervous system from collection 7, open items, recommendation); wrap-up: fresh-clone `npm run check`, the full Playwright run, exit criteria, `/m23/` | none | `docs/HANDOVER-M19.md`'s shape; `assets/audit/curve-spike.json` (nerves) | handover written; checks pass; the PR, merge and `/m23/` when the user asks | Not started |
+| EQ | routine | `docs/HANDOVER-M23.md` (outcome, platform changes, performance, adjacency, regions, groundwork for the nervous system from collection 7, open items, recommendation); wrap-up: fresh-clone `npm run check`, the full Playwright run, exit criteria, `/m23/` | none | `docs/HANDOVER-M19.md`'s shape; `assets/audit/curve-spike.json` (nerves) | handover written; checks pass; the PR, merge and `/m23/` when the user asks | **Done** (2026-12-22); the PR, merge and `/m23/` wait for the user |
 
 ## Exit criteria
 
@@ -40,9 +40,9 @@ Subagents: none planned. Every session runs in the main session.
 - [x] axe-core on every new UI state; keyboard pass (tree walk, picking by keyboard); announcements for the new kinds and links.
 - [x] Sections through the heart and great vessels; the hole report updated.
 - [x] `STATUS.md` and `docs/ADDING-A-SYSTEM.md` updated with what this phase found (chunking, centreline data, brief entries, cross-system panel sections).
-- [ ] `docs/HANDOVER-M23.md` for the nervous system spec, with the same shape as HANDOVER-M19.
+- [x] `docs/HANDOVER-M23.md` for the nervous system spec, with the same shape as HANDOVER-M19.
 - [x] Main chunk ≤ 519.7 kB: **517.8 kB** at EPA (523.2 at EP); `npm run check-main-chunk` holds it.
-- [ ] `npm run check` passes in a fresh clone; the full Playwright run passes.
+- [x] `npm run check` passes in a fresh clone; the full Playwright run passes (see the EQ notes).
 - [ ] **Hosted copy is live and linked below**: `/m23/`: https://ajmarr04-ux.github.io/SkeletonViewer/m23/
 
 ## Decisions
@@ -131,3 +131,14 @@ Subagents: none planned. Every session runs in the main session.
 - **Sizes (`gzip -9`):** the index 16.6 → 10.9 kB; **main chunk 523.2 → 517.8 kB**, 1.9 kB under the ceiling.
 - **The check:** `npm run check-main-chunk` (last in `npm run check`, so also in the deploy; about 15 s) builds into `.cache/main-chunk` and measures every script the page names, with the `gzip` command: Node's zlib reads about 1.3 kB higher than the series the ceiling comes from. Given the build from before the compaction, it fails (523.2 kB). Tests: `tests/mainChunk.test.ts`.
 - **Goldens:** none changed by the compaction.
+
+### EQ notes (routine, 2026-12-22)
+- **`docs/HANDOVER-M23.md`** for the nervous system spec. Beyond the committed figures, it has two new measurements (read-only, about 15 s of Blender each; scratch scripts, the rules are in its §6):
+  - **How the brain nests:** the cortex patches are shells lying on the white matter and can be clicked directly; 28 of 32 brainstem nuclei, 26 of 29 spinal cord parts and 8 of 9 parts of the eye are buried in their outer structure and need a depth peel, a section or the tree.
+  - **Innervation:** 116 of the 216 muscles with an innervation text match a nerve in the source exactly (117 links, 31 nerves). Several well-known nerves are missing from the source, among them the phrenic, recurrent laryngeal and inferior gluteal.
+- **Fresh clone** (`372792a`): `npm ci` and `npm run check` pass: 1,266 tests, 1 skipped by design, main chunk 517.8 kB.
+- **Full Playwright run** (277 tests, both projects, 25.7 min): 274 passed, 3 failed. All three were faults in the tests, not the app:
+  - Two section lists in `attached.spec.ts` (triceps brachii, the anterior cruciate ligament) didn't have EM's approved "Blood supply" section. EM and EN didn't run that spec. Corrected; the panels agree with `panels.json`.
+  - `tiers.spec.ts` read `window.__viewer` before the app had set it, which happens only on a busy machine (it passed in EPA's run and 3 of 3 alone). Fifteen specs lacked the wait that the others have; all have it now.
+  - Every changed spec was run again: 89 of 89 pass.
+- **Goldens:** none changed. No app code changed in EQ.

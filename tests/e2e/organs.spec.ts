@@ -33,6 +33,7 @@ test("organs: lobe click → lung → lobe → Show connections → Show neighbo
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("./?lod=low&debug&layers=b:off,o:on");
   await expect(page.getByTestId("debug")).toHaveAttribute("data-complete", "true", { timeout: 60_000 });
+  await page.waitForFunction(() => window.__viewer !== undefined);
   await expect(report(page).locator("[data-layer=organs]")).toHaveAttribute("data-nodes", String(ORGAN_MESHES), { timeout: 120_000 });
 
   // A point on the lobe, seen from behind (from the front the superior lobe covers its centre), that a click really picks.

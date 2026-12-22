@@ -69,7 +69,7 @@ test("muscle and part panels: sections in the spec's order, Parts and Part of as
   test.setTimeout(180_000);
   await open(page, "sel=triceps_brachii_left");
   await expect(panel(page)).toHaveAttribute("data-id", "triceps_brachii_left", { timeout: 30_000 });
-  const headings = ["Summary", "Parts", "Origin", "Insertion", "Actions", "Synergists", "Antagonists", "Innervation", "Clinical note"];
+  const headings = ["Summary", "Parts", "Origin", "Insertion", "Actions", "Synergists", "Antagonists", "Innervation", "Blood supply", "Clinical note"];
   await expect(panel(page).locator(".panel-section > h3")).toHaveText(headings, { timeout: 10_000 });
   await expect(page.getByTestId("section-origin").getByTestId("link-scapula_left")).toContainText("Infraglenoid tubercle · Long head");
   await expect(page.getByTestId("section-insertion").getByTestId("link-ulna_left")).toContainText("Olecranon");
@@ -81,7 +81,7 @@ test("muscle and part panels: sections in the spec's order, Parts and Part of as
   // A part from the Parts list: the muscle → part step (a push).
   await page.getByTestId("section-parts").getByTestId("link-triceps_brachii_long_head_left").click();
   await expect.poll(() => param(page, "sel")).toBe("triceps_brachii_long_head_left");
-  await expect(panel(page).locator(".panel-section > h3")).toHaveText(headings.filter((h) => h !== "Parts"));
+  await expect(panel(page).locator(".panel-section > h3")).toHaveText(headings.filter((h) => h !== "Parts" && h !== "Blood supply")); // The artery is written for the whole muscle (M23 EM).
   await expect(page.getByTestId("section-insertion")).toContainText("As the whole muscle (Triceps brachii)");
   await expect(page.getByTestId("section-actions").getByRole("heading", { name: "With the whole muscle" })).toBeVisible();
   await expect(page.getByTestId("section-innervation")).toContainText("(as the whole muscle)");
@@ -95,7 +95,7 @@ test("ligament and cartilage panels: Joint, Connects / Attached to (links), Func
   test.setTimeout(180_000);
   await open(page, "sel=anterior_cruciate_ligament_left");
   await expect(panel(page)).toHaveAttribute("data-id", "anterior_cruciate_ligament_left", { timeout: 30_000 });
-  await expect(panel(page).locator(".panel-section > h3")).toHaveText(["Summary", "Joint", "Connects", "Functions", "Clinical note"], { timeout: 10_000 });
+  await expect(panel(page).locator(".panel-section > h3")).toHaveText(["Summary", "Joint", "Connects", "Blood supply", "Functions", "Clinical note"], { timeout: 10_000 });
   await expect(page.getByTestId("section-joint")).toHaveText(/Knee joint/);
   await axe(page, "ligament panel");
   await page.getByTestId("section-connects").getByTestId("link-tibia_left").click();

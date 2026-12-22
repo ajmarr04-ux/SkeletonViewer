@@ -20,6 +20,7 @@ async function view(page: Page, query: string) {
   await page.goto(`./?lod=low&debug&${EVERY_ON}&cut=t:0.5${query}`);
   const debug = page.getByTestId("debug");
   await expect(debug).toHaveAttribute("data-complete", "true", { timeout: 60_000 });
+  await page.waitForFunction(() => window.__viewer !== undefined);
   const report = page.getByTestId("layers-report");
   for (const l of LAZY_LAYERS) await expect(report.locator(`[data-layer=${l}]`)).toHaveAttribute("data-nodes", String(NODES[l]), { timeout: 180_000 });
   await page.mouse.move(5, 400); // no hover outline from a stray pointer

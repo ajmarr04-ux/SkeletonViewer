@@ -31,6 +31,7 @@ test("journey: skeleton → muscles on → triceps → long head → attachments
   // 1. The full skeleton, nothing selected.
   await page.goto("./?lod=low&debug");
   await expect(debug(page)).toHaveAttribute("data-complete", "true", { timeout: 60_000 });
+  await page.waitForFunction(() => window.__viewer !== undefined);
   await expect(panel(page)).toHaveCount(0);
   const start = await page.evaluate(() => history.length);
 

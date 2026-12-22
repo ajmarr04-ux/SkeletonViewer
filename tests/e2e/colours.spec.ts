@@ -15,6 +15,7 @@ const UNIFORM = "#bea5a5";
 async function organsReady(page: Page, url: string) {
   await page.goto(url);
   await expect(page.getByTestId("debug")).toHaveAttribute("data-complete", "true", { timeout: 60_000 });
+  await page.waitForFunction(() => window.__viewer !== undefined);
   await expect(page.getByTestId("layers-report").locator("[data-layer=organs]")).toHaveAttribute("data-nodes", /\d+/, { timeout: 120_000 });
 }
 const drawn = (page: Page, id: string, ghost = false) => page.evaluate(({ id, ghost }) => window.__viewer!.drawnColour(id, ghost), { id, ghost });
@@ -63,6 +64,7 @@ test("the membranes: the omenta fatty yellow, the serous membranes the layer blu
   const membranes = JSON.parse(readFileSync(new URL("../../content/membranes/colours.json", import.meta.url), "utf8")) as typeof table;
   await page.goto("./?lod=low&debug&layers=b:on,p:on");
   await expect(page.getByTestId("debug")).toHaveAttribute("data-complete", "true", { timeout: 60_000 });
+  await page.waitForFunction(() => window.__viewer !== undefined);
   await expect(page.getByTestId("layers-report").locator("[data-layer=membranes]")).toHaveAttribute("data-nodes", /\d+/, { timeout: 120_000 });
   const blue = membranes.swatches.serosa!.hex;
   expect(near(await drawn(page, "greater_omentum"), membranes.swatches[membranes.ids.greater_omentum!]!.hex)).toBe(true);

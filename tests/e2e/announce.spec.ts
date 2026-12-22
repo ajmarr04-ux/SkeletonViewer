@@ -32,6 +32,7 @@ async function open(page: Page, query = "") {
   });
   await page.goto(`./?lod=low&debug${query}`);
   await expect(page.getByTestId("debug")).toHaveAttribute("data-complete", "true", { timeout: 60_000 });
+  await page.waitForFunction(() => window.__viewer !== undefined);
 }
 
 const said = (page: Page) => page.evaluate(() => window.__said ?? []);
@@ -262,6 +263,7 @@ test("sections: a mode, a step, Flip, the lock, Off; Thorax in section as one me
   // Thorax in section: the layers, the region and the section, as one message (then the loads).
   await page.goto("./?lod=low&debug");
   await expect(page.getByTestId("debug")).toHaveAttribute("data-complete", "true", { timeout: 60_000 });
+  await page.waitForFunction(() => window.__viewer !== undefined);
   await openLayers(page);
   since = await mark(page);
   await page.getByTestId("layers-preset-thorax-section").click();
@@ -310,6 +312,7 @@ test("cardiovascular: tiers counted by kind (arteries, veins, the heart and its 
   // A muscle's Blood supply link with the arteries Off: the selection, the layer folded in, then loaded.
   await page.goto("./?lod=low&debug&layers=b:on,m:on&sel=abductor_digiti_minimi_foot_left");
   await expect(page.getByTestId("debug")).toHaveAttribute("data-complete", "true", { timeout: 60_000 });
+  await page.waitForFunction(() => window.__viewer !== undefined);
   const link = panel(page).getByTestId("section-blood-supply").getByTestId("link-lateral_plantar_artery_left");
   await expect(link).toBeVisible({ timeout: 120_000 });
   const since = await mark(page);
@@ -319,6 +322,7 @@ test("cardiovascular: tiers counted by kind (arteries, veins, the heart and its 
   // And a Venous drainage link back the same way, with the veins.
   await page.goto("./?lod=low&debug&layers=b:on,m:on&sel=abductor_digiti_minimi_foot_left");
   await expect(page.getByTestId("debug")).toHaveAttribute("data-complete", "true", { timeout: 60_000 });
+  await page.waitForFunction(() => window.__viewer !== undefined);
   const vein = panel(page).getByTestId("section-venous-drainage").getByTestId("link-lateral_plantar_veins_left");
   await expect(vein).toBeVisible({ timeout: 120_000 });
   const since2 = await mark(page);

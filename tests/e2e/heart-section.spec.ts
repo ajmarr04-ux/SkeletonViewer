@@ -31,6 +31,7 @@ async function open(page: Page, query: string, layer: string) {
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(`./?lod=low&debug${query}`);
   await expect(page.getByTestId("debug")).toHaveAttribute("data-complete", "true", { timeout: 60_000 });
+  await page.waitForFunction(() => window.__viewer !== undefined);
   await expect(page.getByTestId("layers-report").locator(`[data-layer=${layer}]`)).toHaveAttribute("data-nodes", /\d+/, { timeout: 150_000 });
   return errors;
 }
