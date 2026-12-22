@@ -95,6 +95,19 @@ describe("lymphatic tiers (spec §7.2)", () => {
     expect(t("spleen", "t2")).toEqual(expect.arrayContaining([...t("spleen", "t1"), ...near("spleen")]));
   });
 
+  it("a lymphoid organ's tier 2 adds the vessels that supply or drain it, only while the vessels are On (M23 EPA)", () => {
+    const g = createGraph(EDGE_TYPES);
+    g.add("all", compileGraphFromDisk().edges);
+    const real = tierEngine(tierContext(g, { kindOf: (id) => kinds.get(id), rank: indexRank(entries) }));
+    const VESSELS = { spleen: ["splenic_artery", "splenic_vein"], thymus: ["brachiocephalic_vein_left"] };
+    const off = { ...ALL_ON, arteries: "off", veins: "off" } as LayerModes;
+    for (const [id, vessels] of Object.entries(VESSELS)) {
+      expect(real.related(id, "t2", ALL_ON)).toEqual(expect.arrayContaining(vessels));
+      expect((real.related(id, "t1", ALL_ON) ?? []).filter((x) => vessels.includes(x))).toEqual([]);
+      expect((real.related(id, "t2", off) ?? []).filter((x) => ["arteries", "veins"].includes(layerOf(x)))).toEqual([]);
+    }
+  });
+
   it("the thymus (drawn as its lobes): tier 1 its lobes and their close neighbours; a lobe's tier 1 has its organ and the other lobe", () => {
     expect(t("thymus", "t1").slice(0, 2)).toEqual(["lobe_of_thymus_left", "lobe_of_thymus_right"]);
     expect(t("lobe_of_thymus_left", "t1")).toEqual(expect.arrayContaining(["thymus", "lobe_of_thymus_right"]));
