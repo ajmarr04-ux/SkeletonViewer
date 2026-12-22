@@ -25,7 +25,7 @@ Checked on 2026-12-22 against the repo. The spec's intent stands; the right-hand
 
 | # | Spec says | The build | What this plan does |
 | --- | --- | --- | --- |
-| 1 | D1: a pale yellow near `#e8d27a`, and no special case for ghosted nerves | **These two conflict.** Measured with the app's own pair rule: solid `#e8d27a` passes every pair under normal vision, deuteranopia and protanopia, and its L\* is 84 against 38 (arteries), 48 (veins) and 46 (muscles). Its ghost fails, only at the slider's most opaque setting (0.5; the default is 0.1): muscles 3.7 and dimmed muscles 4.3 under deuteranopia, heart 4.4 under protanopia (the rule is 8). A search of 1,020 yellows (12-step grid) found **none** that passes with its ghosts | §9 says to stop and ask when none passes. EU prepares the options with pictures: a lower ghost limit for nerves (recommended), or accepting the named pairs. **Needs the user** |
+| 1 | D1: a pale yellow near `#e8d27a`, and no special case for ghosted nerves | **These two conflict.** Measured with the app's own pair rule: solid `#e8d27a` passes every pair under normal vision, deuteranopia and protanopia, and its L\* is 84 against 38 (arteries), 48 (veins) and 46 (muscles). Its ghost fails, only at the slider's most opaque setting (0.5; the default is 0.1): muscles 3.7 and dimmed muscles 4.3 under deuteranopia, heart 4.4 under protanopia (the rule is 8). A search of 1,020 yellows (12-step grid) found **none** that passes with its ghosts | §9 says to stop and ask when none passes. EU prepares the options with pictures: a lower ghost limit for nerves (recommended), or accepting the named pairs. **Needs the user**. Settled in EU: a 25 % ghost limit |
 | 2 | §4.2: 8 sides / 10° high and 6 / 20° low "are the vessels' settings" | The vessels ship at 6 / **30°** for low; 20° left them at 44–47 % of high (M21 EA) | Start at 30° |
 | 3 | §10: M26's bench decides the desktop budget | The nerves alone reach it: 2.72 M + about 0.30 M = **3.02 M**, over the 3.0 M budget in M24, two milestones before the bench | Fit the nerves under 3.0 M by a slightly larger high-LOD angle (about 20 k triangles less). D7 stays in M26 |
 | 4 | §4.2: centreline samples go to the manifest | They go to a file beside it, `centrelines-<layer>.json` (M21 DW) | Follow the build |
@@ -53,7 +53,7 @@ The spec's recommendations are the defaults until the user answers. In M24 the c
 | ERD | design | The user's request: draw the missing nerves (QUESTIONS 204) | none | ER | 21 nerves on both sides, clear of the solids, buildable; pictures for the user | **Done** (2026-12-22) |
 | ES | design | The two cavities, the perineum, `admits` for the nervous system (`plannedSystems`), and the list of every existing ID that moves | none | §4.3, D5, D6 | volumes fitted by rule, screenshot in `?debug&regions`; **gate: the user approves the regions and the golden list** | **Done**, approved 2026-12-22 |
 | ET | routine | Register the nervous system with the `nerves` layer (placeholder kinds, provisional colour), the 533 kB ceiling, build it chunked, tune both LODs | none | ER, ES, §4.2, D8 | `check-models` passes; low ≤ 40 % of high; everything at high ≤ 3.0 M; the new IDs' goldens shown to the user | **Done (2026-12-22)** |
-| EU | design | The brightness rule per layer pair (generic), the nerve colour search, the screenshots with simulated colour blindness | none | ET, §4.4, §9, D1 | the test holds the rule; **gate: the user picks the colour and the ghost option** | **Prepared; waiting on the user's choice** (2026-12-22) |
+| EU | design | The brightness rule per layer pair (generic), the nerve colour search, the screenshots with simulated colour blindness | none | ET, §4.4, §9, D1 | the test holds the rule; **gate: the user picks the colour and the ghost option** | **Done (2026-12-22):** the user chose `#e8d27a` with a 25 % ghost limit |
 | EV | routine | Wrap-up: nerves e2e (region chunks, picking, sections), draw calls, main chunk, `STATUS.md`, fresh-clone check, full Playwright, `/m24/` | none | everything above | exit criteria ticked | Not started |
 
 ES comes before ET because the build splits the nerves by region: with the cavities and `admits` settled first, the model files are split once.
@@ -65,7 +65,7 @@ ES comes before ET because the build splits the nerves by region: with the cavit
 - [x] Nerve mapping, the defect table, `nerve-parents.json`, the missing-nerve IDs (D3). **Report back.**
 - [x] Nerve build, chunked, with the low LOD measured.
 - [x] The cranial cavity and vertebral canal regions; the perineum's `admits`. **Region checkpoint** with the golden change list (D5, D6).
-- [ ] The nerve colour by the extended test. **Colour checkpoint** (D1).
+- [x] The nerve colour by the extended test. **Colour checkpoint** (D1).
 - [ ] No regression with the nerves Off; draw calls under 20; registry isolation allowlist empty.
 - [ ] `npm run check` passes in a fresh clone; the full Playwright run passes.
 - [ ] **Hosted copy is live and linked below**: `/m24/`: https://ajmarr04-ux.github.io/SkeletonViewer/m24/
@@ -86,7 +86,7 @@ ES comes before ET because the build splits the nerves by region: with the cavit
 - **Brightness rule (generic):** a layer names the layers it must differ from and the least ΔL* (`colour.lightness`); held for every solid, shade and dimmed form under normal vision, deuteranopia and protanopia. `#e8d27a` passes at 12 with room: arteries ≥ 42, veins ≥ 28, muscles ≥ 35, the tendon shade 23.
 - **Correction to difference 1 and ET:** the ghost doesn't fail "only at the most opaque setting". The table held three slider positions; `ghostSweep` holds all 46. The nerves' ghost fails from 26 to 50 %, worst at 36 % (ΔE 0.4 against the muscles, protanopia). So accepting "three pairs" would mean accepting half the slider.
 - **No colour avoids it:** any light colour fading over a dark background passes through the muscles' mid tone. Of 331 yellows and tans that pass as solids, the best is clear up to 33 %.
-- **Ghost limit (generic, set by no layer yet):** `colour.ghostMax`, applied by `ghostOpacityFor` wherever a ghost's opacity is set.
+- **Ghost limit (generic, 0.25 on the nerves, the user's choice):** `colour.ghostMax`, applied by `ghostOpacityFor` wherever a ghost's opacity is set.
 - **Also found:** the bones' ghost has a mild gap against dimmed muscles at 33–49 % (QUESTIONS 207).
 - **Pictures:** `docs/batches/EU/` (three visions side by side; simulated from the screenshots with the test's own matrices).
 

@@ -6,7 +6,7 @@ import { OUTLINE } from "../src/scene/outline";
 import { contrastRatio, parseHex, toLab, type Rgb } from "../src/scene/regionColours";
 import { keyStrip } from "../src/content/structureColours";
 import { colourTable, drawnColourMode, ghostSweep, hex, lightnessPairs, lowPairs, over, pairsOf, registryLayers, VISIONS } from "./lib/colourTable";
-import { LAZY_LAYERS, systemOfLayer, type LazyLayerId } from "../src/systems/registry";
+import { ghostOpacityFor, LAZY_LAYERS, systemOfLayer, type LazyLayerId } from "../src/systems/registry";
 import { layerContent, SYSTEM_CONTENT } from "../src/systems/registry.content";
 import type { ColourTable } from "../src/content/structureColours";
 import { readJson, readLayerColours } from "../scripts/lib/content-files";
@@ -31,8 +31,8 @@ const swatchesOf = (layer: string) => {
   return Object.fromEntries(Object.entries((readJson(file) as ColourTable).swatches).map(([n, s]) => [n, s.hex]));
 };
 /**
- * Pairs a layer's *provisional* colour is known to fail until the user picks the real one (M24 ET: the nerves, QUESTIONS
- * 206; M24 EU settles it and empties the list). Held exactly: a new failure, or one that goes away, fails the test.
+ * Pairs a layer's *provisional* colour is known to fail until the user picks the real one (the nerves from M24 ET to EU,
+ * QUESTIONS 206; none today). Held exactly: a new failure, or one that goes away, fails the test.
  */
 const CONFLICTS = (readJson("tests/fixtures/future-colours.json") as { registered: { id: string; conflicts?: { pair: string; vision: string; dE: number }[] }[] }).registered.flatMap((r) => r.conflicts ?? []);
 const LAYERS = registryLayers({ structures: swatchesOf });
@@ -121,6 +121,9 @@ describe("colour vision: every colour that can be on screen at once (M10 decisio
     const layers = (ghostMax?: number) => LAYERS.map((l) => (l.id === "nerves" ? { ...l, ghostMax } : l));
     const run = (max?: number) => ghostSweep(layers(max), colourTable(layers(max), { dimmed: true }), GHOST_OPACITY);
     if (!LAYERS.some((l) => l.id === "nerves")) return;
+    // The app draws the nerves at their limit whatever the slider says, and another layer at the slider's value.
+    expect([0.1, 0.25, 0.5].map((o) => ghostOpacityFor("nerves" as LazyLayerId, o))).toEqual([0.1, 0.25, 0.25]);
+    expect(ghostOpacityFor("muscles" as LazyLayerId, 0.5)).toBe(0.5);
     expect(run().nerves).toBeDefined();
     expect(run(0.26).nerves).toBeDefined();
     expect(run(0.25).nerves).toBeUndefined();

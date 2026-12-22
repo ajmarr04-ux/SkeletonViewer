@@ -1,14 +1,14 @@
-# Handoff: written 2026-12-22 after M24 session EU (the nerve colour, waiting on the user)
+# Handoff: written 2026-12-22 after M24 session EU (the nerve colour)
 
 ## Waiting on the user
-- **D1, the nerves' ghost (QUESTIONS 206).** Recommended: `ghostMax: 0.25` on the nerves' colour (`nerves/layer.ts`). Then empty the nerves' `conflicts` and `ghostSweep` rows and refresh `nearest` in `tests/fixtures/future-colours.json`, fix the pointers in STATUS §10 and `layer.ts`, and close EU.
+- Nothing blocks EV. The user chose the nerves' colour on 2026-12-22: `#e8d27a`, ghosts never above 25 %.
 - A reviewer who knows the anatomy should check the 21 drawn nerves (QUESTIONS 204).
 - With defaults, QUESTIONS 203, 200, 199, 198, 197, 194, 193, 192, 191, 189, 187, 186.
 
 **No standing golden approval.** Every golden change is shown to the user first.
 
 ## Next session
-Finish EU with the user's answer, then **EV** (the plan's row: the milestone's end).
+**EV: the milestone's end** (the plan's EV row and exit criteria). Run the full Playwright suite again: EU changed how ghosts are drawn, and only `npm run check` and three specs (nerves, isolate, tints) ran after it.
 
 ## State
 - M23 is frozen at `bc06f3e`, `"current": 24`. The nervous system is registered with one layer, `nerves` (code `n`), geometry only.
@@ -17,7 +17,7 @@ Finish EU with the user's answer, then **EV** (the plan's row: the milestone's e
 - QUESTIONS: 1–207, the next is 208.
 
 ## Things the next session must know
-- The nerves' colour is provisional; its three failing pairs are the `conflicts` of its entry in `tests/fixtures/future-colours.json`, held exactly by `tests/colourVision.test.ts`. EU must empty the list (or the user accepts it).
+- A layer's ghosts may stop below the slider (`colour.ghostMax`; the nerves at 0.25). A new light layer needs the same check: `ghostSweep` in `tests/colourVision.test.ts` fails with the range.
 - The drawn nerves were fitted to the committed models. After a change to those, run `npm run draw-nerves`, then `npm run nerve-ids`.
 - **A panel change needs the e2e run, not only the goldens.** EM's new sections broke two section lists in `tests/e2e/attached.spec.ts`, and only EQ's full run found it. Search `tests/e2e/` for the headings when a panel changes.
 - Cavity precedence needs `yieldsToCavity` on the region that gives way: `cranium` has it since ES, and the perineum lost it.

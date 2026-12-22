@@ -1,5 +1,5 @@
 {
-  "note": "M14 plan decision 10: proposed base colours for future systems, recorded for the next spec and not shipped (nothing in src/ reads this). Checked by tests/futureColours.test.ts against the shipped pair rule, with colour-by-region paused while another system's layer is on (accepted by the user in BW). Hues to revisit later. Since M16 CQ the organs system is registered: its two layers moved to `registered` (their colours are the descriptors', checked by tests/colourVision.test.ts; the nearest neighbours recorded here with the proposals above in the table). Since M20 DS the lymphatic layer is registered too, with the proposed colour and dim. M21 DY registered the heart (never proposed here; its colour is checked against these proposals): the nerves' nearest under protanopia is now the heart. M21 EA registered the arteries and veins: their proposals (`proposed`, with a 40 % dim) failed the legend's 3:1 and the section caps, rules this file's test doesn't hold; the shipped colours, with no dim, are the nearest that pass every rule (QUESTIONS 183). After EA the user chose the arteries red and the veins blue (#b40404, #2a66fc); the nerves' proposal now fails one pair, recorded in its `conflicts` and held there by the test until the nerves' spec picks again (QUESTIONS 184). M24 ET registered the nerves with a provisional colour, the spec's pale yellow, no dim (QUESTIONS 206): its pairs that fail are in its `conflicts`, held there exactly by tests/colourVision.test.ts until M24 EU picks the colour.",
+  "note": "M14 plan decision 10: proposed base colours for future systems, recorded for the next spec and not shipped (nothing in src/ reads this). Checked by tests/futureColours.test.ts against the shipped pair rule, with colour-by-region paused while another system's layer is on (accepted by the user in BW). Hues to revisit later. Since M16 CQ the organs system is registered: its two layers moved to `registered` (their colours are the descriptors', checked by tests/colourVision.test.ts; the nearest neighbours recorded here with the proposals above in the table). Since M20 DS the lymphatic layer is registered too, with the proposed colour and dim. M21 DY registered the heart (never proposed here; its colour is checked against these proposals): the nerves' nearest under protanopia is now the heart. M21 EA registered the arteries and veins: their proposals (`proposed`, with a 40 % dim) failed the legend's 3:1 and the section caps, rules this file's test doesn't hold; the shipped colours, with no dim, are the nearest that pass every rule (QUESTIONS 183). After EA the user chose the arteries red and the veins blue (#b40404, #2a66fc); the nerves' proposal now fails one pair, recorded in its `conflicts` and held there by the test until the nerves' spec picks again (QUESTIONS 184). M24 ET registered the nerves with a provisional colour, the spec's pale yellow, no dim (QUESTIONS 206): M24 EU: the user kept it, with the layer's ghosts never above 25 % (`ghostMax`), so nothing conflicts. `ghostSweep`: the Ghost opacity settings at which a layer's ghost is too close to another layer's colour (QUESTIONS 207).",
   "layers": [],
   "registered": [
     {
@@ -118,38 +118,21 @@
       "proposed": "#dc9600",
       "material": "#e8d27a",
       "since": "M24 ET",
-      "provisional": "M24 EU: the user picks the colour (SPEC-nervous D1, QUESTIONS 206)",
+      "settled": "M24 EU: the user chose this yellow with its ghosts held to 25 % (SPEC-nervous D1, QUESTIONS 206)",
       "nearest": {
         "normal": {
           "pair": "nerves/origin",
           "dE": 9.3
         },
         "deuteranopia": {
-          "pair": "muscles/ghost:nerves@0.5",
-          "dE": 3.7
+          "pair": "nerves/origin",
+          "dE": 8
         },
         "protanopia": {
-          "pair": "heart/ghost:nerves@0.5",
-          "dE": 4.4
-        }
-      },
-      "conflicts": [
-        {
           "pair": "muscles/ghost:nerves@0.5",
-          "vision": "deuteranopia",
-          "dE": 3.7
-        },
-        {
-          "pair": "ghost:nerves@0.5/dim:muscles",
-          "vision": "deuteranopia",
-          "dE": 4.3
-        },
-        {
-          "pair": "heart/ghost:nerves@0.5",
-          "vision": "protanopia",
-          "dE": 4.4
+          "dE": 8.2
         }
-      ]
+      }
     }
   ],
   "ghostSweep": {
@@ -159,13 +142,6 @@
       "worst": 40,
       "dE": 5,
       "pair": "dim:muscles protanopia"
-    },
-    "nerves": {
-      "from": 26,
-      "to": 50,
-      "worst": 36,
-      "dE": 0.4,
-      "pair": "muscles protanopia"
     }
   }
 }
