@@ -36,11 +36,12 @@ describe("body map geometry", () => {
     expect(inConvex([...hull].reverse(), [1, 1])).toBe(true);
     expect(inConvex(hull, [3, 1])).toBe(false);
   });
-  it("nested volumes: the orbit and the oral cavity in the face, the ear in the cranium; the cavities (M16 CR) in the walls and the pelvis", () => {
+  it("nested volumes: the orbit and the oral cavity in the face, the ear in the cranium; the cavities (M16 CR) in the walls and the pelvis, the cranial cavity (M24 ES) in the cranium", () => {
     expect(Object.fromEntries(containers(V.regions))).toEqual({
       orbit: "face",
       oral_cavity: "face",
       ear: "cranium",
+      cranial_cavity: "cranium",
       mediastinum: "thoracic_wall",
       pleural_cavity_left: "thoracic_wall",
       pleural_cavity_right: "thoracic_wall",
@@ -75,13 +76,13 @@ describe("the generated body map (real volumes)", () => {
   });
   it("inside views (M16 CR): the regions the skeleton isn't admitted to, each on one view at least, over their walls drawn as context", () => {
     const deep = V.regions.filter(inside).map((r) => r.key);
-    expect(deep.sort()).toEqual(["abdominal_cavity_lower", "abdominal_cavity_upper", "mediastinum", "pelvic_cavity", "pleural_cavity_left", "pleural_cavity_right", "retroperitoneum"]);
+    expect(deep.sort()).toEqual(["abdominal_cavity_lower", "abdominal_cavity_upper", "cranial_cavity", "mediastinum", "pelvic_cavity", "pleural_cavity_left", "pleural_cavity_right", "retroperitoneum", "vertebral_canal"]);
     const shown = new Set([...keys("front", "inside"), ...keys("back", "inside")]);
     expect(deep.filter((k) => !shown.has(k))).toEqual([]);
     expect(keys("back", "inside")).toContain("retroperitoneum");
     for (const v of map.views) {
       for (const s of v.shapes) expect(deep.includes(s.key), `${v.set}:${v.view} ${s.key}`).toBe(v.set === "inside");
-      if (v.set === "inside") expect(v.context!.map((c) => c.key)).toEqual(["thoracic_wall", "abdominal_wall", "pelvis"]);
+      if (v.set === "inside") expect(v.context!.map((c) => c.key)).toEqual(["cranium", "thoracic_wall", "abdominal_wall", "pelvis"]);
       else expect(v.context).toBeUndefined();
     }
   });

@@ -264,21 +264,30 @@ describe("the committed files", () => {
     expect(checkRegionsFile(file, new Set(real.keys()))).toEqual([`core: anchor ${WIDGET_IDS[0]} is not a structure with a mesh`]);
     expect(structureSystems(fixtureRegistry).get(WIDGET_IDS[0]!)).toBe(widgets.system);
   });
-  it("admits (M16 plan decision 9, M20 DR): the walls, the back and every limb region take the musculoskeletal system and the two planned systems, the perineum (M16 CS) the musculoskeletal system only; the cavities (M16 CR) the organs and the two planned systems; the rest every system", () => {
-    const only = (system: string) => volumes.regions.filter((r) => r.admits?.[0] === system).map((r) => r.key);
-    const planned = ["lymphatic", "cardiovascular"];
-    // M20 DS: lymphatic is registered now, so only cardiovascular was still planned; M21 DY registered it (the heart layer).
-    expect(file.plannedSystems).toBeUndefined();
-    for (const r of volumes.regions.filter((r) => r.admits)) expect(r.admits, r.key).toEqual(r.key === "perineum" ? ["musculoskeletal"] : [r.admits![0], ...planned]);
-    const trunk = ["thoracic_wall", "abdominal_wall", "posterior_abdominal_wall", "perineum", "back_thoracic", "back_lumbar", "back_sacral"]; // perineum: M16 CS (the user, keeping the bladder out)
+  it("admits (M16 plan decision 9, M20 DR, M24 ES): the walls, the back and every limb region take the musculoskeletal, lymphatic, cardiovascular and nervous systems; the trunk's cavities the organs in place of the musculoskeletal; the perineum (D6) and the two nervous cavities (D5) their own lists; the rest every system", () => {
+    // Planned until M24 ET registers the nerves layer.
+    expect(file.plannedSystems).toEqual(["nervous"]);
+    const own: Record<string, string[]> = {
+      perineum: ["musculoskeletal", "cardiovascular", "nervous"], // organs stay out (M16 CS: the bladder)
+      cranial_cavity: ["organs", "cardiovascular", "nervous"], // organs: the pituitary's lobes and the pineal gland
+      vertebral_canal: ["cardiovascular", "nervous"],
+    };
+    const back = ["back_thoracic", "back_lumbar", "back_sacral"];
+    const walls = ["thoracic_wall", "abdominal_wall", "posterior_abdominal_wall", ...back];
     const limbs = volumes.regions.filter((r) => /^(upper|lower)_limb_/.test(r.coarse)).map((r) => r.key);
-    const cavities = ["mediastinum", "pleural_cavity_left", "pleural_cavity_right", "abdominal_cavity_upper", "abdominal_cavity_lower", "retroperitoneum", "pelvic_cavity"];
-    expect(only("musculoskeletal").sort()).toEqual([...trunk, ...limbs].sort());
-    expect(only("organs").sort()).toEqual([...cavities].sort());
-    expect(volumes.regions.filter((r) => r.admits).length).toBe(trunk.length + limbs.length + cavities.length);
-    // Cavity precedence (M20 DR): the cavities win over the walls, back and limbs (the perineum included); the head, neck and bony pelvis neither.
-    expect(volumes.regions.filter((r) => r.cavity).map((r) => r.key)).toEqual(cavities);
-    expect(volumes.regions.filter((r) => r.yieldsToCavity).map((r) => r.key).sort()).toEqual([...trunk, ...limbs].sort());
+    const trunkCavities = ["mediastinum", "pleural_cavity_left", "pleural_cavity_right", "abdominal_cavity_upper", "abdominal_cavity_lower", "retroperitoneum", "pelvic_cavity"];
+    const rest = ["lymphatic", "cardiovascular", "nervous"];
+    const expected = new Map<string, string[]>([
+      ...Object.entries(own),
+      ...[...walls, ...limbs].map((k) => [k, ["musculoskeletal", ...rest]] as [string, string[]]),
+      ...trunkCavities.map((k) => [k, ["organs", ...rest]] as [string, string[]]),
+    ]);
+    const listed = volumes.regions.filter((r) => r.admits);
+    for (const r of listed) expect(r.admits, r.key).toEqual(expected.get(r.key));
+    expect(listed.length).toBe(expected.size);
+    // Cavity precedence (M20 DR): the cavities win over the walls, back and limbs, and since M24 ES over the cranium. The face, neck, bony pelvis and perineum neither win nor yield.
+    expect(volumes.regions.filter((r) => r.cavity).map((r) => r.key)).toEqual(["cranial_cavity", ...trunkCavities, "vertebral_canal"]);
+    expect(volumes.regions.filter((r) => r.yieldsToCavity).map((r) => r.key).sort()).toEqual(["cranium", ...walls, ...limbs].sort());
   });
   it("the resolved volumes list every fine region, each with shapes, and every coarse region in use", () => {
     const { regions, coarse } = expandRegions(file);
