@@ -8,6 +8,8 @@ Rewritten for the platform on 2026-11-29 (M15 session CI) and brought up to date
 
 **The lymphatic and cardiovascular phase in one paragraph.** M20 gave the organs natural per-structure colours, then added the lymphatic system (164 structures) with brief content entries, cavity precedence and edges that end in a body region. M21 mapped Z-Anatomy's collection 5 and built the heart, arteries and veins: curves rebuilt at a setting per LOD, centreline samples for every tube, region membership from those samples, and the first real layers chunked by body region; the desktop budget rose to 3.0 M on the user's bench. M22 gave them their written links, tiers, panels, trees and content, made thin tubes easy to pick, label and walk, and added Quick hide. M23 put "Blood supply" and "Venous drainage" on the bones', muscles', ligaments' and organs' panels, extended the accessibility tests, and checked sections through the heart and great vessels.
 
+**The nervous phase so far.** M24 mapped the peripheral nerves of Z-Anatomy's collection 7 (311 IDs, 21 nerves a side drawn by this project because the source lacks them, 14 with no model), added the cranial cavity and vertebral canal regions, built the `nerves` layer chunked by body region, and settled its colour with a brightness rule and a ghost limit. Its relationships and content are M25's; the brain, spinal cord, eye and ear are M26 and M27.
+
 **Contents.** 1 What the app is · 2 Systems, layers and kinds · 3 What a new system needs · 4 Descriptor reference · 5 Edge types · 6 Model source and pipeline · 7 Loading and rendering · 8 Content formats · 9 Selection, tiers, panels, search · 10 Colour · 11 Body regions · 12 Measured performance · 13 Where the build differs from the specs · 14 Known bugs and loose ends · 15 Folder layout
 
 ---
@@ -66,6 +68,8 @@ A checklist. `docs/ADDING-A-SYSTEM.md` gives the same steps in order, each with 
 - [ ] Synonyms (`content/synonyms.json`, with `groups` for named sets if the tree has `sets`) and depth (if the layer has a `depth` control).
 
 **Geometry**
+- Everything at high is 6 k triangles under the 3.0 M desktop budget: the next layer needs the budget decision (D7, M26).
+- The 21 drawn nerves' courses are approximate and unreviewed (QUESTIONS 204).
 - [ ] `build.json` beside `layer.ts` (§4): source, files with LOD targets and size caps, decimation weights, cleanup (`holeMaxEdges` low enough to keep open ends that the anatomy needs: the organs and lymph nodes 16, the vessels 48, the heart 0), AO, compression, and `curves` if the mapping holds curve objects, per LOD and with `centrelineStep` for tubes (`npm run test:blender` tests the stage). The drawn total should stay under the budgets (3.0 M triangles desktop, 450 k phone; the governor caps or prompts above that, §11); everything at high is already 2.72 M, so a new layer's budget is a decision for the spec.
 - [ ] `npm run build-models -- --layer <id>` (into `.cache/` by default), `npm run check-models`, then `--write-manifests` and commit the `.glb` files and manifests.
 - [ ] Body regions: add the system to the `admits` of every fine region it belongs in (a cavity that admits only it keeps its structures out of the walls; the picker then shows Inside views for it with no extra work), then `npm run regions` for the `located_in` edges. Structures without a mesh inherit (`inheritAll`).
@@ -118,6 +122,8 @@ Types: `src/systems/types.ts` (runtime), `src/systems/contentTypes.ts` (authorin
 | `colour.keyLabel`, `colour.debug` | Legend entry name if not the label; M6's debug-view colour | `Legend.tsx`; `debugFacts` → `src/scene/DebugLayers.tsx` |
 | `colour.shades` | Named shades a part type can use (the muscles' `tendon`) | `partTypeShade`, `shadeOf` (`src/layers/softIds.ts`) |
 | `colour.dim` | Context dimming amount when related to another layer's focus (muscles 0.35, organs 0.4; none on the heart, arteries and veins: no red passes with one) | `src/scene/dimming.ts` |
+| `colour.lightness` | Layers it must differ from in brightness, and by how much (`{ with, min }`, L*; M24 EU: the nerves against the arteries, veins and muscles, 12) | `tests/lib/colourTable.ts` |
+| `colour.ghostMax` | The most opaque its ghosts are drawn, whatever the slider says (M24 EU: the nerves 0.25) | `ghostOpacityFor` → `LayerScenes.tsx`, `Isolation.tsx` |
 | `colour.neverWith` | Layers it is never drawn with (their pairs are skipped) | `tests/lib/colourTable.ts` |
 | `models.file` | `public/models/<file>-<lod>.glb` (a file stem has no `_`, so it may differ from the layer ID: the lymph nodes' is `lymph`; their manifest is still `manifest-<layer>.json`) | `src/layers/urls.ts`, `scripts/lib/model-checks.ts`, `build-plan.ts` |
 | `models.eager` | Loaded with the main chunk (one layer: bones), else the first time it isn't Off | `EAGER_LAYER`, `LAZY_LAYERS` → `Viewer.tsx`, `LayerScenes.tsx` |
@@ -612,6 +618,15 @@ The musculoskeletal programme added +19.1 kB over M5, against the spec's +150 kB
 | `heart_part` siblings "in the same valve or chamber group" | A leaflet with its valve's; a papillary muscle with its atrioventricular valve; a chamber with the chambers | The spec's words read literally (QUESTIONS 186) |
 | "Blood supply" and "Venous drainage" on organ, muscle and bone panels | Those layers' kinds and the ligaments | The user added the cruciate ligaments (QUESTIONS 195) |
 
+### The nervous spec (`SPEC-nervous.md`)
+
+| Spec says | What was built | Why |
+| --- | --- | --- |
+| The missing nerves are text entries with no model (D3) | 21 of them, on each side, are drawn by this project and say so in their panel; 14 IDs stay without a model | The user's decision (QUESTIONS 204) |
+| Curves at 8 sides / 10° and 6 / 20° | 8 / 18° and 6 / 45° | The desktop budget with the drawn nerves in, and low ≤ 40 % of high (M24 ET) |
+| Ghosted nerves keep the standard opacity (D1) | Never above 25 % | Above it a fading yellow looks like solid muscle to a colour-blind eye, and no yellow avoids it (QUESTIONS 206, the user's choice) |
+| The cranial cavity admits the nervous and cardiovascular systems | And the organs | The pituitary and pineal glands sit there (QUESTIONS 205) |
+
 ---
 
 ## 14. Known bugs and loose ends
@@ -638,7 +653,7 @@ The musculoskeletal programme added +19.1 kB over M5, against the spec's +150 kB
 - A preset without a group pressed after one with a group and the same modes ("Organs" after "Respiratory") changes nothing and says nothing (QUESTIONS 159).
 
 **Build and tooling**
-- The main chunk has 1.9 kB left under its ceiling (§12), so a new system needs its own ceiling in its spec, or more compaction. What is left to pack: the region membership and triangle totals (4.9 kB), the bones' edges with their own ID table (about 3.4 kB), the joint nodes (2.5 kB) and `content/ids.json` (2.4 kB, shipped as it is).
+- The main chunk has 12.8 kB left under its ceiling (§12), which has to last through M27. What is left to pack: the region membership and triangle totals (4.9 kB), the bones' edges with their own ID table (about 3.4 kB), the joint nodes (2.5 kB) and `content/ids.json` (2.4 kB, shipped as it is).
 - The multi-outline relies on `gl_VertexID` being the index value under `drawElements` and on a BatchedMesh keeping each geometry's vertices together (three 0.187): check it when three is upgraded.
 - Vite warns about chunks over 500 kB raw; "configLoader: native" warnings; the `THREE.Clock` deprecation; `KHR_parallel_shader_compile` unsupported (SwiftShader).
 - `?lod=high` skips the preloaded low file (a browser warning); `?debug` reads pixels ("GPU stall due to ReadPixels").
