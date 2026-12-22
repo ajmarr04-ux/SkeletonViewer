@@ -57,8 +57,8 @@ test("nerves: a drawn nerve and a nerve with no model each say so; a source nerv
     ["median_nerve_left", null, ""],
   ] as const) {
     await page.goto(`./?lod=low&debug&layers=b:on,n:on&sel=${id}`);
-    await expect(page.getByTestId("debug")).toHaveAttribute("data-focus", id, { timeout: 120_000 });
-    await expect(panel).toBeVisible();
+    await expect(panel).toBeVisible({ timeout: 120_000 });
+    await expect.poll(() => page.evaluate(() => window.__viewer?.state().sel), { timeout: 120_000 }).toBe(id); // data-focus names only what is drawn
     if (note) await expect(panel.getByTestId(note)).toContainText(text);
     for (const other of ["drawn-note", "no-model-note"]) if (other !== note) await expect(panel.getByTestId(other)).toHaveCount(0);
   }
