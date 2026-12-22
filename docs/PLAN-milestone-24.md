@@ -88,5 +88,6 @@ ES comes before ET because the build splits the nerves by region: with the cavit
 - **Missing** (201–202, D3): the spec's 18 and 10 more. The spec's "about a fifth of links have no target": measured, 22 of 216 left and midline muscle files name one of the spec's, 59 (27 %) one of either list.
 - **For ET (LOD settings):** the low LOD at 6 / 30° is 104,876 triangles, 35 % of the high at 8 / 10° (302,532). 6 / 20° is 46 %, over the 40 % limit. High at 8 / 12° is 264,004 and at 8 / 15° 230,404. The nine meshes add 63,230 before decimation.
 - **For M25:** the source has "Subclavian nerve" (nerve to subclavius) and "Posterior interosseous nerve of forearm"; the muscles' texts use "posterior interosseous nerve", "nerve to mylohyoid", "upper/lower subscapular nerves", so the alias list needs those. `nerve-parents.json` is a seed only.
+- **Drawn-nerve pilot** (after the report-back, the user's request; QUESTIONS 204): phrenic, recurrent laryngeal and inferior gluteal, both sides, routed against the source's structures; pictures in `docs/batches/ER/`. Nothing shipped.
 - Not registered (ET does that), so no golden and no app file changed.
 - **ADDING-A-SYSTEM gap (M27):** it doesn't say that an ID list can be committed before its system is registered.

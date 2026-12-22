@@ -2,6 +2,7 @@
 
 ## Waiting on the user
 - **D3 (QUESTIONS 201, 202): do the missing nerves get entries with no model?** The mapping has the spec's 18 and 10 more, left and right (56 IDs). If the user wants fewer, edit `MISSING` in `generate_nerve_ids.py` (and `content/nerves/major.json` if it names one), run `npm run nerve-ids`, and fix the counts in `tests/nerve-ids.test.ts`. `GROUP_PARENT` uses the mandibular nerve and the two cords.
+- **QUESTIONS 204: draw the missing nerves ourselves?** The user asked for it; three were tried (`src/systems/nervous/mapping/pilot/`, pictures in `docs/batches/ER/`). If yes, plan a session before ES (the regions place nerves by their centrelines) with a way for the build to take our curves, the "drawn for this app" note and the attribution line.
 - With defaults, QUESTIONS 203, 200, 199, 198, 197, 194, 193, 192, 191, 189, 187, 186.
 
 **No standing golden approval.** Every golden change is shown to the user first.
@@ -12,7 +13,7 @@
 ## State
 - M23 is frozen at `bc06f3e`, `"current": 24`. No app code has changed since M23; ER added the audit, the mapping, its test and docs. The nervous system isn't registered (ET).
 - Main chunk 517.8 kB; `npm run check-main-chunk` still holds 519.7. ET raises it to 533 (D8).
-- QUESTIONS: 1–203, the next is 204.
+- QUESTIONS: 1–204, the next is 205.
 
 ## Things the next session must know
 - `assets/audit/nervous.json` covers all of collection 7, brain included (`place`), with triangle counts at five curve settings for ET.
