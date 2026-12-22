@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { readIndexData } from "../scripts/lib/index-plugin";
 import { hasMesh, indexNode, isKnownId, layerOfId, lazyEntries } from "../src/content/index";
 import { displayName } from "../src/content/names";
-import { decodeIndex, encodeIndex } from "../src/content/indexCodec";
+import { decodeIndex, encodeIndex, plainName } from "../src/content/indexCodec";
 import { fixtureRegistry } from "./fixtures/systems/vite";
 import { WIDGET_IDS } from "./fixtures/systems/demo/widgets/layer";
 
@@ -62,8 +62,18 @@ describe("the index's wire format", () => {
     // 8 organ right sides aren't mirrors of their left (the right lung's lobes and bronchi differ from the left's), so they keep a row (M16 CQ).
     // M21 EA: 10 vessel right sides keep a row too: the 7 twinless lung vessels, and 3 whose mesh flag differs from the left's (the source lacks one side: QUESTIONS 172–173).
     // M22 EI: 9, since QUESTIONS 190 gave the right descending branch of the lateral circumflex femoral artery its mesh.
-    expect(p.entries.filter((r) => typeof r !== "number")).toHaveLength(SOFT.length - leftFirst + 8 + 9);
-    expect(p.nodes.filter((r) => typeof r === "number")).toHaveLength(165);
+    const rows = SOFT.length - leftFirst + 8 + 9;
+    expect(p.entries.ids.split(" ")).toHaveLength(rows);
+    expect([p.entries.kind[1], p.entries.layer[1], p.entries.partType[1], p.entries.mesh, p.entries.depth, p.entries.parts].map((c) => c.length)).toEqual(Array(6).fill(rows));
+    expect(p.nodes.back.filter((b) => b > 0)).toHaveLength(165);
+    expect(p.nodes.ids.split(" ")).toHaveLength(404 - 165);
+  });
+  it("sends a name only where it isn't the ID's own words (M23 EPA)", () => {
+    expect(plainName("femoral_artery_left")).toBe("Femoral artery");
+    const p = encodeIndex(readIndexData());
+    const sent = p.entries.names.split("|");
+    p.entries.ids.split(" ").forEach((id, i) => expect(sent[i] === plainName(id), id).toBe(false));
+    expect(sent.filter((n) => n === "").length).toBeGreaterThan(sent.length * 0.75);
   });
   it("keeps a right side that isn't a mirror, and refuses a parent its muscle doesn't list", () => {
     const base = { kind: "muscle", layer: "muscles", mesh: true } as const;
@@ -78,8 +88,17 @@ describe("the index's wire format", () => {
       nodes: [],
     };
     const p = encodeIndex(d);
-    expect(p.entries.map((r) => typeof r)).toEqual(["object", "object", "object", "number"]);
+    expect(p.entries.ids).toBe("m_left p_left m_right");
+    expect(p.entries.side).toEqual([1, 1, 3, 4]); // left, left, right (not a mirror), the mirror of …
+    expect(p.entries.back).toEqual([2]); // … the entry two back
+    expect(p.entries.parts).toEqual([[1], 0, [1]]);
     expect(sorted(decodeIndex(p))).toEqual(sorted(d));
     expect(() => encodeIndex({ ...d, entries: [d.entries[0]!, { ...d.entries[1]!, parent: undefined }] })).toThrow(/p_left/);
+    // What the format can't write is refused, not lost.
+    const one = (e: Partial<(typeof d.entries)[number]>) => () => encodeIndex({ ...d, entries: [{ ...base, id: "a", name: "A", side: "midline", ...e } as (typeof d.entries)[number]] });
+    expect(one({})).not.toThrow();
+    expect(one({ name: "A|B" })).toThrow(/A\|B/);
+    expect(one({ name: "" })).toThrow(/can't write/);
+    expect(one({ parts: ["gone"] })).toThrow(/gone/);
   });
 });

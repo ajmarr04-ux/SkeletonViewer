@@ -1,22 +1,20 @@
-# Handoff: written 2026-12-22 after M23 EP
+# Handoff: written 2026-12-22 after M23 EPA
 
 ## Waiting on the user
 - With defaults, QUESTIONS 194, 193, 192, 191, 189, 187, 186.
-- Should a lymphoid organ's tier 2 show the vessels that supply or drain it, as `SPEC-circulatory.md` §7.2 asks? It was left out of M22 and changes lymphatic goldens (the spleen, thymus and tonsils). Default: leave it as a recorded difference (`STATUS.md` §13, §14).
 
-**Standing approval (2026-12-18):** golden changes confined to cardiovascular IDs and caused by cardiovascular content or descriptors may be written without asking. It does **not** cover lymphatic IDs.
+**Standing approval (2026-12-18):** golden changes confined to cardiovascular IDs and caused by cardiovascular content or descriptors may be written without asking. It does **not** cover lymphatic IDs (the lymphoid organs' tier 2 was approved on its own and is done).
 
 ## Next session
-**EPA** (design): bring the main chunk from 523.2 kB back under 519.7 kB (`SPEC-circulatory.md` §2.4: compact the ID index's wire format first, generic and tested; don't raise the ceiling), and add a check that fails when the limit is passed. Start from `src/content/indexCodec.ts` and `scripts/lib/index-plugin.ts`; the index data is about 31 kB gzipped. Then **EQ** (`docs/HANDOVER-M23.md`, wrap-up).
+**EQ** (routine), the last of M23: `docs/HANDOVER-M23.md` for the nervous system spec, in the shape of `docs/HANDOVER-M19.md` (outcome, platform changes, performance, adjacency, regions, groundwork for the nerves from collection 7 with `assets/audit/curve-spike.json`, open items, recommendation). Then the wrap-up: `npm run check` in a fresh clone, the full Playwright run with both projects, the exit criteria, `/m23/`. A PR only when the user asks.
 
 ## State
-- EP done: `STATUS.md` and `docs/ADDING-A-SYSTEM.md` cover M20–M23 (plan EP notes).
-- The outline patches on cut faces are fixed (`outlineSectionOffset`, plan EO notes).
-- EM, EN, EO done; QUESTIONS 196 answered and built.
+- EPA done: a lymphoid organ's tier 2 shows the vessels that supply or drain it (goldens: the spleen and thymus); the main chunk is 517.8 kB, under its 519.7 kB ceiling, and `npm run check` now measures it.
+- EM, EN, EO, EP done; the outline patches on cut faces are fixed.
 - QUESTIONS: 1–196, the next is 197.
 
 ## Things the next session must know
-- **Measure the main chunk** with `gzip -9` over every script `dist/index.html` names (`index` **and** `registry`). Vite's printed size of `index` leaves `registry` out; that is how M22 and M23 recorded about 515 kB.
+- **The main chunk has 1.9 kB left.** `npm run check-main-chunk` fails over the ceiling. The handover should ask the next spec for its own ceiling: a system the size of the vessels adds more than that in IDs alone. What is left to pack is listed in `STATUS.md` §14.
 - A heart part selected alone still draws its sibling parts (the whole's view); a test that needs one part alone hides the others (`hid=`).
 - A layer whose panels read another system's `shipsWithOwnSystem` type gets those edges in its chunk (EM).
 - The multi-outline relies on `gl_VertexID` being the index value under `drawElements` and on a BatchedMesh's vertices being contiguous per geometry (three 0.187). Re-check it if three is upgraded.

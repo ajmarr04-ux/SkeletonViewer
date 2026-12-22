@@ -288,7 +288,7 @@ Each node is named by its ID, with one unnamed child holding the quantised mesh.
 1. `index.html` preloads `skeleton-low.glb`. The low model is shown, then the high one (`prefetchModel` starts it as soon as the low one is parsed) swaps in.
 2. `chooseLod` stops at low on small screens, low memory or weak GPUs; `?lod=low|high|both` and Settings override it; the budget governor may cap layers to low (§11).
 3. A lazy layer fetches nothing until it is first On or Ghost. Then the lazy `LayerScenes` chunk mounts its scene, with content-hashed URLs (`virtual:skeleton-model-versions`) and byte progress (`layerLoad` in the store; progress and Retry in the Layers panel). A chunked layer (the arteries, the veins) fetches only the region files the view needs, and merges them into its one batch. Scenes stay mounted when turned Off.
-4. The always-loaded **ID index** (`virtual:skeleton-index`, main chunk, about 31 kB gzip with the region membership and the bones' edges, M23 EP) knows every ID's layer, kind, name, side, parent and depth, the joint nodes, the region membership and triangle totals, so names, links, URLs and the governor work before any layer loads.
+4. The always-loaded **ID index** (`virtual:skeleton-index`, main chunk, about 26 kB gzip with the region membership and the bones' edges; column-packed since M23 EPA, `src/content/indexCodec.ts`) knows every ID's layer, kind, name, side, parent and depth, the joint nodes, the region membership and triangle totals, so names, links, URLs and the governor work before any layer loads.
 
 ### Rendering
 - **`THREE.BatchedMesh`** per layer: one solid and one ghost batch (translucent, sorted, no depth writes), plus one for the patches (`src/scene/batchSkeleton.ts`, `batchLayer`). The instance matrix is the glTF mesh's world matrix; vertices are never moved. The batches live in a main-chunk store (`src/scene/layerRegistry.ts`) driven by `Isolation.tsx`.
@@ -392,7 +392,7 @@ Compiled forms: the bones' content is the lazy `virtual:skeleton-content` (40 kB
 | Gland | its relationships | + its neighbours |
 | Membrane | the organs it covers | + those organs' neighbours |
 | Lymph node | "Show what it drains": the structures it drains (a body region is a panel link only) | + what lies against it (`lymph_adjacent_to`) |
-| Lymphoid organ | "Show close neighbours": its lobes and the lymphatic structures and organs it lies against | "Show all neighbours": what it lies against on every layer |
+| Lymphoid organ | "Show close neighbours": its lobes and the lymphatic structures and organs it lies against | "Show all neighbours": what it lies against on every layer, and the vessels that supply or drain it (M23 EPA) |
 | Heart | "Show great vessels": the vessels that arise from or open into its chambers | + its coronary vessels and what lies against it |
 | Heart part | the rest of its valve or chamber group, and the vessels connected to it | + what lies against it |
 | Artery | "Show branches": what it branches or arises from, its branches, its continuation both ways | "Show territory": + its whole downstream tree and everything that tree supplies |
@@ -483,13 +483,13 @@ Each cue has one job: **hue** says which layer (on a per-structure layer, which 
 
 **Load time** (container only, `npm run perf-load`: Fast 4G, 4× CPU, cold cache, gzip as on Pages, medians of 3). M5: first skeleton 1.90 s and full detail 5.96 s on desktop (budgets 3 / 8 s), 1.91 / 6.08 s on the phone profile (5 / 12 s). Later containers are slower, so figures are compared only within one session: M10 against M9 gave desktop 4.47 / 7.80 s, muscles on 9.01 s. M15 against M14 (CK): desktop 2.05 / 6.34 s and muscles 9.34 s against 2.08 / 6.46 / 9.41 s, the same within spread. M16 against M15 (CT): desktop 2.21 / 5.49 / 3.75 s against 2.37 / 5.81 / 4.12 s, the same within spread. M19 against M18 (DM): desktop 2.22 / 5.23 / 3.61 s against 2.23 / 5.33 / 3.51 s, phone 2.00 / 5.05 / 4.20 s against 2.13 / 5.30 / 4.00 s, the same within spread. Single skeleton runs are bimodal (1.9 s or about 4.5 s), depending on SwiftShader's shader compilation. The muscles layer misses its 3 s budget **in the container** (7–12.6 s for a 1.6 MB file), because the software GPU blocks the main thread; the real-device figure is *unmeasured*. The user's `?debug` skeleton load on `/m7/`: 360 ms (low) and 483 ms (high) on the PC, 176 ms on the iPhone.
 
-**Main chunk** (`gzip -9` CLI over `index` plus its modulepreloads; that is, every script `dist/index.html` names). **It is 3.5 kB over the ceiling of 519.7 kB** (`SPEC-circulatory.md` §2.4), and has been over since M22. The figures noted in M22 EK to M23 EO (514.2 to 515.9 kB) were Vite's printed size of `index` alone and left out the `registry` chunk (14.7 kB); found and corrected in M23 EP by rebuilding M19, M21 and M22 and measuring them this way. The spec's remedy is to compact the ID index first (generic, with a test), not to raise the ceiling: `docs/PLAN-milestone-23.md`, session EPA.
+**Main chunk** (`gzip -9` CLI over `index` plus its modulepreloads; that is, every script `dist/index.html` names). **517.8 kB, under the ceiling of 519.7 kB** (`SPEC-circulatory.md` §2.4) by 1.9 kB. It was over from M22 to M23 EP; M23 EPA compacted the ID index's wire format (16.6 to 10.9 kB on its own) and added `npm run check-main-chunk` (in `npm run check`), which builds the app, measures it this way and fails over the ceiling. The figures noted in M22 EK to M23 EO (514.2 to 515.9 kB) were Vite's printed size of `index` alone and left out the `registry` chunk (14.7 kB); found and corrected in M23 EP by rebuilding M19, M21 and M22 and measuring them this way.
 
-| Build | M5 | M6 | M9 | M10 | M13 | M14 | M15 | M16 | M17 | M18 | M19 | M20 | M21 | M22 | M23 EP |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| kB | 451.0 | 458.4 | 468.1 | 470.1 | 490.9 | 494.6 | 494.5 | 497.0 | 499.4 | 504.7 | 504.7 | 508.5 | 515.1 | **522.0** | **523.2** |
+| Build | M5 | M6 | M9 | M10 | M13 | M14 | M15 | M16 | M17 | M18 | M19 | M20 | M21 | M22 | M23 EP | M23 EPA |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| kB | 451.0 | 458.4 | 468.1 | 470.1 | 490.9 | 494.6 | 494.5 | 497.0 | 499.4 | 504.7 | 504.7 | 508.5 | 515.1 | **522.0** | **523.2** | 517.8 |
 
-The musculoskeletal programme added +19.1 kB over M5, against the spec's +150 kB; the platform phase about +24 kB more (registry, ID index, graph, regions); the organs phase +10.2 kB so far (M16 +2.5 and M17 +2.4: the organs' descriptors, tiers and the label anchor test; M18 +5.3: sections; M19 +0.0), and the lymphatic and cardiovascular phase +18.5 kB (the ID index's 795 new structures and their regions, the descriptors, the thin-structure code and Quick hide). Lazy chunks (`gzip -9`, M23 EP): content bones 39.8 kB, muscles 115.2, ligaments 40.1, arteries 36.5, organs 21.1, veins 19.0, lymph nodes 16.2, cartilage 8.8, heart 4.8, membranes 2.5; search muscles 22.0, arteries 16.5, ligaments 12.5, bones 9.0, veins 8.8, lymph nodes 7.4, organs 5.2, cartilage 2.7, heart 1.3, membranes 0.5; trees musculoskeletal 12.1, cardiovascular 8.0, lymphatic 2.2, organs 1.6; centrelines arteries 40.9, veins 27.9, organs 6.2.
+The musculoskeletal programme added +19.1 kB over M5, against the spec's +150 kB; the platform phase about +24 kB more (registry, ID index, graph, regions); the organs phase +10.2 kB so far (M16 +2.5 and M17 +2.4: the organs' descriptors, tiers and the label anchor test; M18 +5.3: sections; M19 +0.0), and the lymphatic and cardiovascular phase +13.1 kB (+18.5 before the index was compacted: the ID index's 795 new structures and their regions, the descriptors, the thin-structure code and Quick hide). Lazy chunks (`gzip -9`, M23 EP): content bones 39.8 kB, muscles 115.2, ligaments 40.1, arteries 36.5, organs 21.1, veins 19.0, lymph nodes 16.2, cartilage 8.8, heart 4.8, membranes 2.5; search muscles 22.0, arteries 16.5, ligaments 12.5, bones 9.0, veins 8.8, lymph nodes 7.4, organs 5.2, cartilage 2.7, heart 1.3, membranes 0.5; trees musculoskeletal 12.1, cardiovascular 8.0, lymphatic 2.2, organs 1.6; centrelines arteries 40.9, veins 27.9, organs 6.2.
 
 **Container bench** (`npm run bench-container`, SwiftShader; figures compare only within one session):
 - M16 against M15 (CT): bones only 7.5 against 6.8 median FPS; the four musculoskeletal layers 2.5 against 2.4 (1.50 M triangles). Every layer on (`EVERY=1`): 2.9 FPS, 1.24 M triangles, because the governor caps layers to low, the first content that triggers it.
@@ -598,7 +598,6 @@ The musculoskeletal programme added +19.1 kB over M5, against the spec's +150 kB
 | M20 is the lymphatic system | M20 opened with natural colours for the organs and membranes, then the lymphatic system | The user's request (`docs/PLAN-milestone-20.md`) |
 | About 100 node groups, 55 files to write | 158 lymph node IDs | What the source holds |
 | 10 valve leaflets in the source, 599 curves kept by rule B | 9 leaflets; 603 curves | The spec's counts don't reproduce; rule B is read as whole words (QUESTIONS 174, 175) |
-| Lymphoid organ tier 2 adds the vessels that supply or drain it | Not added: neighbours only | Left out of M22; three written links reach a lymphoid organ (§14) |
 | `major.json` marks vessels naming an organ, and more | 132 by the rules at mapping; 173 with `major.json`'s additions and both sides | QUESTIONS 179 |
 | Supply seeds from `scripts/vessels/seed-links.ts` | `src/systems/cardiovascular/mapping/seed-links.ts` (`npm run vessel-seeds`) | Everything system-specific lives in the system's folder |
 | Low curve LOD at 6 sides / 20° | 6 sides / 30° | Low ≤ 40 % of high (35 % and 33 %, M21 EA) |
@@ -610,7 +609,6 @@ The musculoskeletal programme added +19.1 kB over M5, against the spec's +150 kB
 | Edge labels "gives off" and "receives" for branches and tributaries | "has branch", "has tributary" | The organs' ducts already use the spec's labels, and labels must not collide (§7.1) |
 | `heart_part` siblings "in the same valve or chamber group" | A leaflet with its valve's; a papillary muscle with its atrioventricular valve; a chamber with the chambers | The spec's words read literally (QUESTIONS 186) |
 | "Blood supply" and "Venous drainage" on organ, muscle and bone panels | Those layers' kinds and the ligaments | The user added the cruciate ligaments (QUESTIONS 195) |
-| Main chunk ≤ 519.7 kB | 523.2 kB | Missed through a measuring error, still to be fixed (§12) |
 
 ---
 
@@ -619,7 +617,7 @@ The musculoskeletal programme added +19.1 kB over M5, against the spec's +150 kB
 **Content**
 - Nothing is reviewed: all text was drafted from standard references (Gray's, TA Latin) and not checked line by line.
 - `content/QUESTIONS.md` has 196 entries; the next is 197. Number 140 (the volumes take in 22 thoracic vessels) is settled by cavity precedence and centreline membership. Open defaults the user may revisit: 156 (two left basal bronchi), 157 (the anal canal's region), 158 (holes seen in a cut), 159 (a preset that changes nothing says nothing), 186 (a heart part's group), 187 and 189 (textbook neighbours the measurement doesn't find), 191 (the heart parts' Latin), 192–194 (the vessel writers' choices).
-- A lymphoid organ's tier 2 doesn't show the vessels that supply or drain it, though the spec asks for it (§13). Its panel doesn't list them either (QUESTIONS 195). Adding them changes the spleen's, thymus's and tonsils' goldens.
+- A lymphoid organ's panel doesn't list the vessels that supply or drain it (QUESTIONS 195); its tier 2 shows them. The written links reach the spleen and the thymus; none reaches the tonsils or a single lobe of the thymus.
 - 185 patches disagree with the content and are never drawn; 1,373 attachments are tinted whole; the 846 synergist/antagonist overlaps are unreviewed. 12 source patches exist on one side only.
 - No landmark positions, TA2 IDs or articulation `surfaces`.
 
@@ -638,7 +636,7 @@ The musculoskeletal programme added +19.1 kB over M5, against the spec's +150 kB
 - A preset without a group pressed after one with a group and the same modes ("Organs" after "Respiratory") changes nothing and says nothing (QUESTIONS 159).
 
 **Build and tooling**
-- **The main chunk is over its ceiling** (523.2 against 519.7 kB, §12); no test checks it, which is how a wrong figure went unnoticed for a milestone.
+- The main chunk has 1.9 kB left under its ceiling (§12), so a new system needs its own ceiling in its spec, or more compaction. What is left to pack: the region membership and triangle totals (4.9 kB), the bones' edges with their own ID table (about 3.4 kB), the joint nodes (2.5 kB) and `content/ids.json` (2.4 kB, shipped as it is).
 - The multi-outline relies on `gl_VertexID` being the index value under `drawElements` and on a BatchedMesh keeping each geometry's vertices together (three 0.187): check it when three is upgraded.
 - Vite warns about chunks over 500 kB raw; "configLoader: native" warnings; the `THREE.Clock` deprecation; `KHR_parallel_shader_compile` unsupported (SwiftShader).
 - `?lod=high` skips the preloaded low file (a browser warning); `?debug` reads pixels ("GPU stall due to ReadPixels").

@@ -18,7 +18,7 @@ Subagents: none planned. Every session runs in the main session.
 **Nothing else changes:**
 - Existing goldens stay identical except the §7.3 panel entries, listed and approved in EM.
 - The standing approval (2026-12-18) still covers changes confined to cardiovascular IDs. It does **not** cover §7.3: those entries belong to other systems and wait for the user.
-- No new layer, edge type or tier rule.
+- No new layer, edge type or tier rule. (EPA changed one tier rule with the user's approval: the lymphoid organs' tier 2.)
 - The main chunk stays ≤ 519.7 kB. It was 514.8 kB at M22 EL (wrong: 522.0, see the EP notes). Panel sections are descriptors in the lazy content halves where possible, so they should cost the main chunk little; measure it in EM.
 
 ## Progress
@@ -30,7 +30,7 @@ Subagents: none planned. Every session runs in the main session.
 | EN | routine | axe-core on every new UI state; the keyboard pass (tree walk, picking by keyboard); announcements for the new kinds and links | none | §11 M23; `a11y.spec.ts`, `keyboard.spec.ts`, `announce.spec.ts` | e2e pass; any fix listed | **Done** (2026-12-21) |
 | EO | routine | Sections through the heart and great vessels (each mode, the cut faces and picking on them); the hole report updated for the cardiovascular layers | none | §8.5, M18 DG; `REPORT-sections.md` | `sections:report -- --check` passes; e2e on the heart in section | **Done** (2026-12-21) |
 | EP | design | `STATUS.md` (§1–§3 counts, §9 panels, §12 measurements, §13 differences from `SPEC-circulatory.md`, §14) and `docs/ADDING-A-SYSTEM.md` (the gaps below, each with its fixture or real example) | none | the M20–M22 plans' notes | `tests/docsPaths.test.ts` passes; every gap below closed or noted | **Done** (2026-12-22) |
-| EPA | design | Bring the main chunk back under 519.7 kB (523.2 now): compact the ID index's wire format (generic, with a test), and a check that fails when the limit is passed | none | EP notes; `src/content/indexCodec.ts`, `scripts/lib/index-plugin.ts`; §2.4 | ≤ 519.7 kB by the EP measure; no golden changed; the check in `npm run check` or the build | Not started |
+| EPA | design | Bring the main chunk back under 519.7 kB (523.2 now): compact the ID index's wire format (generic, with a test), and a check that fails when the limit is passed | none | EP notes; `src/content/indexCodec.ts`, `scripts/lib/index-plugin.ts`; §2.4 | ≤ 519.7 kB by the EP measure; no golden changed; the check in `npm run check` or the build | **Done** (2026-12-22) |
 | EQ | routine | `docs/HANDOVER-M23.md` (outcome, platform changes, performance, adjacency, regions, groundwork for the nervous system from collection 7, open items, recommendation); wrap-up: fresh-clone `npm run check`, the full Playwright run, exit criteria, `/m23/` | none | `docs/HANDOVER-M19.md`'s shape; `assets/audit/curve-spike.json` (nerves) | handover written; checks pass; the PR, merge and `/m23/` when the user asks | Not started |
 
 ## Exit criteria
@@ -41,7 +41,7 @@ Subagents: none planned. Every session runs in the main session.
 - [x] Sections through the heart and great vessels; the hole report updated.
 - [x] `STATUS.md` and `docs/ADDING-A-SYSTEM.md` updated with what this phase found (chunking, centreline data, brief entries, cross-system panel sections).
 - [ ] `docs/HANDOVER-M23.md` for the nervous system spec, with the same shape as HANDOVER-M19.
-- [ ] Main chunk ≤ 519.7 kB. **523.2 kB at EP: over by 3.5 kB** (session EPA).
+- [x] Main chunk ≤ 519.7 kB: **517.8 kB** at EPA (523.2 at EP); `npm run check-main-chunk` holds it.
 - [ ] `npm run check` passes in a fresh clone; the full Playwright run passes.
 - [ ] **Hosted copy is live and linked below**: `/m23/`: https://ajmarr04-ux.github.io/SkeletonViewer/m23/
 
@@ -122,5 +122,12 @@ Subagents: none planned. Every session runs in the main session.
   - The series in `STATUS.md` §12 is `gzip -9` over `index` and its modulepreloads. From M22 EK on, the figure noted was Vite's printed size of `index` alone, without the `registry` chunk (14.7 kB).
   - Rebuilding the milestones and measuring all scripts gives M19 504.7 (as recorded), M21 515.4 (recorded 515.1), M22 **522.0** (recorded 514.8) and EO 523.1 (recorded 515.9). M22's exit criterion was ticked in error; it is corrected in that plan.
   - The records are corrected, and nothing was changed to reduce the size here: it is code in the always-loaded path, so it has its own session, **EPA**, before EQ. The spec says how: compact the index format first, don't raise the ceiling. The index data is about 31 kB of the total.
-- **Found: a lymphoid organ's tier 2 lacks the vessels that supply or drain it,** which §7.2 asks for once the cardiovascular layers exist (three written links reach one). Recorded in `STATUS.md` §13 and §14. It changes lymphatic goldens, so it waits for the user.
+- **Found: a lymphoid organ's tier 2 lacks the vessels that supply or drain it,** which §7.2 asks for once the cardiovascular layers exist (three written links reach one). Recorded in `STATUS.md` §13 and §14. It changes lymphatic goldens, so it waits for the user (approved, done in EPA).
 - **Goldens:** none changed.
+
+### EPA notes (design, 2026-12-22)
+- **Lymphoid organs' tier 2** (§7.2, the user's approval): `LYMPHOID_ORGAN_TIERS.t2` also follows "supplied by" and "drained by", from the organ and its lobes. The edges come with the vessel layers' chunks, so the vessels show only while those layers are On or Ghost. **Two golden entries changed, both in `tiers.json`:** the spleen (+ splenic artery and vein) and the thymus (+ left brachiocephalic vein). No written link reaches the tonsils or one lobe of the thymus, so theirs are unchanged. Test: `tests/lymphTiers.test.ts`.
+- **The ID index's wire format** (`src/content/indexCodec.ts`): one column per field instead of a row per structure. Kinds, layers and part types are numbers into short tables; IDs are one joined string; a name is sent only where it isn't the ID's own words (`plainName`; about four in five aren't sent); parts are distances within the index. Mirrored right sides still cost no row. It names no layer or kind, and the encoder refuses what it can't write (an ID with a space, a name with "|", a part outside the index). Round trip tested on the real and the fixture data.
+- **Sizes (`gzip -9`):** the index 16.6 → 10.9 kB; **main chunk 523.2 → 517.8 kB**, 1.9 kB under the ceiling.
+- **The check:** `npm run check-main-chunk` (last in `npm run check`, so also in the deploy; about 15 s) builds into `.cache/main-chunk` and measures every script the page names, with the `gzip` command: Node's zlib reads about 1.3 kB higher than the series the ceiling comes from. Given the build from before the compaction, it fails (523.2 kB). Tests: `tests/mainChunk.test.ts`.
+- **Goldens:** none changed by the compaction.
