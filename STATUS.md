@@ -361,7 +361,7 @@ Other authoring files in `content/`:
 | `regions/` | the body regions' list, fits and overrides (§11) | volumes, `located_in` |
 | `organs/`, `lymph/`, `heart/` `adjacency-overrides.json` | hand additions and removals to the measured neighbours, each with a reason | `adjacent_to`, `lymph_adjacent_to`, `heart_adjacent_to` (through `assets/build/adjacency-*.json`) |
 | `organs/colours.json`, `membranes/colours.json` | natural colours: swatches with reasons, then IDs, part types and kinds | the layer's content chunk (`colours`, §10) |
-| `QUESTIONS.md` | 206 choices for a reviewer, many answered; the next is 207 | |
+| `QUESTIONS.md` | 207 choices for a reviewer, many answered; the next is 208 | |
 
 Compiled forms: the bones' content is the lazy `virtual:skeleton-content` (40 kB gzip); each lazy layer's `virtual:skeleton-soft-content-<layer>` (muscles 115, ligaments 40, arteries 37, organs 21, veins 19, lymph nodes 16, cartilage 9, heart 5, membranes 2.5 kB) carries its entries, edges, derived lists and patches; the organs' chunks also carry `adjacent_to` (`shipsWithOwnSystem`: never in the musculoskeletal chunks). The muscles', ligaments', organs' and bones' chunks carry the `supplies` and `drains_blood_from` edges that reach them, because their panels read them (M23 EM).
 
@@ -618,7 +618,7 @@ The musculoskeletal programme added +19.1 kB over M5, against the spec's +150 kB
 
 **Content**
 - Nothing is reviewed: all text was drafted from standard references (Gray's, TA Latin) and not checked line by line.
-- `content/QUESTIONS.md` has 206 entries; the next is 207. Number 140 (the volumes take in 22 thoracic vessels) is settled by cavity precedence and centreline membership. Open defaults the user may revisit: 156 (two left basal bronchi), 157 (the anal canal's region), 158 (holes seen in a cut), 159 (a preset that changes nothing says nothing), 186 (a heart part's group), 187 and 189 (textbook neighbours the measurement doesn't find), 191 (the heart parts' Latin), 192–194 (the vessel writers' choices).
+- `content/QUESTIONS.md` has 207 entries; the next is 208. Number 140 (the volumes take in 22 thoracic vessels) is settled by cavity precedence and centreline membership. Open defaults the user may revisit: 156 (two left basal bronchi), 157 (the anal canal's region), 158 (holes seen in a cut), 159 (a preset that changes nothing says nothing), 186 (a heart part's group), 187 and 189 (textbook neighbours the measurement doesn't find), 191 (the heart parts' Latin), 192–194 (the vessel writers' choices).
 - A lymphoid organ's panel doesn't list the vessels that supply or drain it (QUESTIONS 195); its tier 2 shows them. The written links reach the spleen and the thymus; none reaches the tonsils or a single lobe of the thymus.
 - 185 patches disagree with the content and are never drawn; 1,373 attachments are tinted whole; the 846 synergist/antagonist overlaps are unreviewed. 12 source patches exist on one side only.
 - No landmark positions, TA2 IDs or articulation `surfaces`.

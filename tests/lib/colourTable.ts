@@ -29,6 +29,8 @@ export type LayerColours = {
   shades?: Readonly<Record<string, string>>;
   dim?: number;
   neverWith?: readonly string[];
+  lightness?: readonly { with: string; min: number }[];
+  ghostMax?: number;
   /** A per-structure layer's swatches (name → hex), its Natural setting (M20 DN); `material` stays its Uniform one. */
   structures?: Readonly<Record<string, string>>;
 };
@@ -42,7 +44,7 @@ export const registryLayers = (opts: { structures?: (layer: string) => Readonly<
   LAYER_IDS.map((id) => {
     const c = layerDescriptor(id).colour;
     const structures = c.mode === "per-structure" ? opts.structures?.(id) : undefined;
-    return { id, material: c.material, shades: c.shades, dim: c.dim, neverWith: c.neverWith, ...(structures ? { structures } : {}) };
+    return { id, material: c.material, shades: c.shades, dim: c.dim, neverWith: c.neverWith, lightness: c.lightness, ghostMax: c.ghostMax, ...(structures ? { structures } : {}) };
   });
 
 export const hex = (c: Rgb): string => `#${c.map((x) => Math.round(Math.min(1, Math.max(0, x)) * 255).toString(16).padStart(2, "0")).join("")}`;
@@ -55,6 +57,9 @@ export const over = (fg: string, alpha: number, bg: string): string => {
 
 /** Context dimming (M14 plan decision 9): the app's own rule, `src/scene/dimming.ts` (moved there in BY). */
 export const dim = dimHex;
+
+/** The opacity a layer's ghost is drawn at when the slider says `o` (the app's `ghostOpacityFor`). */
+export const ghostAt = (l: LayerColours, o: number): number => Math.min(o, l.ghostMax ?? 1);
 
 export type Role = "solid" | "shade" | "structure" | "ghost" | "dim" | "tint" | "region" | "mark";
 /** `structure`: the row is a per-structure layer's swatch, in full, ghosted or dimmed form (M20 DN). */
@@ -77,9 +82,9 @@ export function colourTable(layers: readonly LayerColours[], opts: TableOptions 
   // the muscle colour. A per-structure layer's ghosts carry its structures' colours (M20 DN), and its Uniform one.
   for (const l of layers)
     for (const o of [GHOST_OPACITY.min, GHOST_OPACITY.default, GHOST_OPACITY.max]) {
-      out.push({ name: `ghost:${l.id}@${o}`, colour: over(l.material, o, SCENE_BACKGROUND), role: "ghost", layer: l.id });
+      out.push({ name: `ghost:${l.id}@${o}`, colour: over(l.material, ghostAt(l, o), SCENE_BACKGROUND), role: "ghost", layer: l.id });
       for (const [s, c] of Object.entries(l.structures ?? {}))
-        out.push({ name: `ghost:${l.id}:@${s}@${o}`, colour: over(c, o, SCENE_BACKGROUND), role: "ghost", layer: l.id, structure: true });
+        out.push({ name: `ghost:${l.id}:@${s}@${o}`, colour: over(c, ghostAt(l, o), SCENE_BACKGROUND), role: "ghost", layer: l.id, structure: true });
     }
   if (opts.dimmed)
     for (const l of layers) {
@@ -202,4 +207,55 @@ export function lowPairs(pairs: readonly (readonly [Entry, Entry])[], kind: Visi
   return pairs
     .map(([a, b]) => ({ pair: `${a.name}/${b.name}`, d: round1(deltaUnder(kind, a.colour, b.colour)), need: need(a.name, b.name) }))
     .filter((p) => p.d < p.need);
+}
+
+/** L* of a colour under `kind`. */
+const lightnessUnder = (kind: Vision, c: string): number => toLab(kind ? simulateCvd(parseHex(c), kind) : parseHex(c))[0];
+const opaque = (e: Entry) => ["solid", "shade", "structure", "dim"].includes(e.role);
+
+/**
+ * The brightness rule (M24 EU): for each layer pair a descriptor names (`colour.lightness`), every solid form of the one
+ * (its colour, shades, swatches, dimmed forms) against every solid form of the other, under each kind of vision.
+ */
+export function lightnessPairs(layers: readonly LayerColours[], table: readonly Entry[]): { pair: string; vision: string; dL: number; min: number }[] {
+  return layers.flatMap((l) =>
+    (l.lightness ?? []).flatMap(({ with: other, min }) =>
+      table
+        .filter((a) => a.layer === l.id && opaque(a))
+        .flatMap((a) =>
+          table
+            .filter((b) => b.layer === other && opaque(b))
+            .flatMap((b) =>
+              VISIONS.map((v) => ({ pair: `${a.name}/${b.name}`, vision: v ?? "normal", dL: Math.abs(lightnessUnder(v, a.colour) - lightnessUnder(v, b.colour)), min })),
+            ),
+        ),
+    ),
+  );
+}
+
+/**
+ * The Ghost opacity slider, every 1 % step (M24 EU): the settings at which a layer's ghost falls under the pair rule
+ * against anything it can meet, with the lowest ΔE. The pair table holds only the slider's ends and its default, and a
+ * light colour can pass there and match a mid-tone solid in between.
+ */
+export function ghostSweep(layers: readonly LayerColours[], table: readonly Entry[], slider: { min: number; max: number }): Record<string, { from: number; to: number; worst: number; dE: number; pair: string }> {
+  const { checked } = pairsOf(layers, table);
+  const seen = (c: string) => VISIONS.map((v) => toLab(v ? simulateCvd(parseHex(c), v) : parseHex(c)));
+  const out: ReturnType<typeof ghostSweep> = {};
+  for (const l of layers) {
+    const row = table.find((e) => e.role === "ghost" && e.layer === l.id && !e.structure && e.name === `ghost:${l.id}@${slider.max}`)!;
+    const others = checked.filter((p) => p.includes(row)).map(([a, b]) => (a === row ? b : a)).map((e) => ({ name: e.name, lab: seen(e.colour) }));
+    for (let pct = Math.round(slider.min * 100); pct <= Math.round(slider.max * 100); pct++) {
+      const lab = seen(over(l.material, ghostAt(l, pct / 100), SCENE_BACKGROUND));
+      for (const o of others)
+        VISIONS.forEach((v, i) => {
+          const d = round1(deltaE2000(lab[i]!, o.lab[i]!));
+          if (d >= MIN_DE) return;
+          const s = (out[l.id] ??= { from: pct, to: pct, worst: pct, dE: d, pair: "" });
+          s.to = pct;
+          if (d <= s.dE && (d < s.dE || !s.pair)) Object.assign(s, { worst: pct, dE: d, pair: `${o.name} ${v ?? "normal"}` });
+        });
+    }
+  }
+  return out;
 }

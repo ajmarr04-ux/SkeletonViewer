@@ -151,5 +151,21 @@
         }
       ]
     }
-  ]
+  ],
+  "ghostSweep": {
+    "bones": {
+      "from": 33,
+      "to": 49,
+      "worst": 40,
+      "dE": 5,
+      "pair": "dim:muscles protanopia"
+    },
+    "nerves": {
+      "from": 26,
+      "to": 50,
+      "worst": 36,
+      "dE": 0.4,
+      "pair": "muscles protanopia"
+    }
+  }
 }

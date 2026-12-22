@@ -53,7 +53,7 @@ The spec's recommendations are the defaults until the user answers. In M24 the c
 | ERD | design | The user's request: draw the missing nerves (QUESTIONS 204) | none | ER | 21 nerves on both sides, clear of the solids, buildable; pictures for the user | **Done** (2026-12-22) |
 | ES | design | The two cavities, the perineum, `admits` for the nervous system (`plannedSystems`), and the list of every existing ID that moves | none | §4.3, D5, D6 | volumes fitted by rule, screenshot in `?debug&regions`; **gate: the user approves the regions and the golden list** | **Done**, approved 2026-12-22 |
 | ET | routine | Register the nervous system with the `nerves` layer (placeholder kinds, provisional colour), the 533 kB ceiling, build it chunked, tune both LODs | none | ER, ES, §4.2, D8 | `check-models` passes; low ≤ 40 % of high; everything at high ≤ 3.0 M; the new IDs' goldens shown to the user | **Done (2026-12-22)** |
-| EU | design | The brightness rule per layer pair (generic), the nerve colour search, the screenshots with simulated colour blindness | none | ET, §4.4, §9, D1 | the test holds the rule; **gate: the user picks the colour and the ghost option** | Not started |
+| EU | design | The brightness rule per layer pair (generic), the nerve colour search, the screenshots with simulated colour blindness | none | ET, §4.4, §9, D1 | the test holds the rule; **gate: the user picks the colour and the ghost option** | **Prepared; waiting on the user's choice** (2026-12-22) |
 | EV | routine | Wrap-up: nerves e2e (region chunks, picking, sections), draw calls, main chunk, `STATUS.md`, fresh-clone check, full Playwright, `/m24/` | none | everything above | exit criteria ticked | Not started |
 
 ES comes before ET because the build splits the nerves by region: with the cavities and `admits` settled first, the model files are split once.
@@ -81,6 +81,14 @@ ES comes before ET because the build splits the nerves by region: with the cavit
 ## Session notes
 
 (Each session adds its notes here, newest first.)
+
+### EU (2026-12-22): the brightness rule, and the nerve colour's options
+- **Brightness rule (generic):** a layer names the layers it must differ from and the least ΔL* (`colour.lightness`); held for every solid, shade and dimmed form under normal vision, deuteranopia and protanopia. `#e8d27a` passes at 12 with room: arteries ≥ 42, veins ≥ 28, muscles ≥ 35, the tendon shade 23.
+- **Correction to difference 1 and ET:** the ghost doesn't fail "only at the most opaque setting". The table held three slider positions; `ghostSweep` holds all 46. The nerves' ghost fails from 26 to 50 %, worst at 36 % (ΔE 0.4 against the muscles, protanopia). So accepting "three pairs" would mean accepting half the slider.
+- **No colour avoids it:** any light colour fading over a dark background passes through the muscles' mid tone. Of 331 yellows and tans that pass as solids, the best is clear up to 33 %.
+- **Ghost limit (generic, set by no layer yet):** `colour.ghostMax`, applied by `ghostOpacityFor` wherever a ghost's opacity is set.
+- **Also found:** the bones' ghost has a mild gap against dimmed muscles at 33–49 % (QUESTIONS 207).
+- **Pictures:** `docs/batches/EU/` (three visions side by side; simulated from the screenshots with the test's own matrices).
 
 ### ET (2026-12-22): the nerves registered and built
 - **Registered:** system `nervous`, layer `nerves`, code `n` (decision 5), Off by default, chunked by body region; placeholder kinds `nerve` and `ganglion`; tree by plexus or division; no presets, edges or content until M25. `nervous` is out of `plannedSystems`.

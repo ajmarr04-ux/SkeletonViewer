@@ -17,7 +17,16 @@ export const nerves = defineLayer({
   // Provisional (QUESTIONS 206): the spec's own starting point (§4.4, D1). It passes every colour rule but three pairs of
   // the nerves' ghost at the slider's most opaque setting, recorded in tests/fixtures/future-colours.json and held there
   // exactly by tests/colourVision.test.ts. The user picks the colour, and what to do about the ghost, in M24 EU.
-  colour: { material: "#e8d27a", debug: "#e8d27a" },
+  colour: {
+    material: "#e8d27a",
+    debug: "#e8d27a",
+    // D1's brightness rule: the nerves run beside these three.
+    lightness: [
+      { with: "arteries", min: 12 },
+      { with: "veins", min: 12 },
+      { with: "muscles", min: 12 },
+    ],
+  },
   models: {
     file: "nerves",
     eager: false,

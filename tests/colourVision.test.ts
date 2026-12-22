@@ -5,12 +5,13 @@ import { ACCENT_COLOUR, BONE_COLOUR, capColour, SCENE_BACKGROUND } from "../src/
 import { OUTLINE } from "../src/scene/outline";
 import { contrastRatio, parseHex, toLab, type Rgb } from "../src/scene/regionColours";
 import { keyStrip } from "../src/content/structureColours";
-import { colourTable, drawnColourMode, hex, lowPairs, over, pairsOf, registryLayers, VISIONS } from "./lib/colourTable";
+import { colourTable, drawnColourMode, ghostSweep, hex, lightnessPairs, lowPairs, over, pairsOf, registryLayers, VISIONS } from "./lib/colourTable";
 import { LAZY_LAYERS, systemOfLayer, type LazyLayerId } from "../src/systems/registry";
 import { layerContent, SYSTEM_CONTENT } from "../src/systems/registry.content";
 import type { ColourTable } from "../src/content/structureColours";
 import { readJson, readLayerColours } from "../scripts/lib/content-files";
 import { TOUCH_DE, TOUCH_DL, touchingPairs, type Coloured } from "../scripts/lib/colour-pairs";
+import { GHOST_OPACITY } from "../src/state/store";
 import { LEGEND_SURFACE, needsRing, SWATCH_RING } from "../src/ui/swatchRing";
 
 // M10 plan decision 3 (session AL), rebuilt from the registry in M14 BW (plan
@@ -89,6 +90,41 @@ describe("colour vision: every colour that can be on screen at once (M10 decisio
       expect(lowPairs(checked, kind).map(({ pair, d }) => ({ pair, d }))).toEqual(known);
     });
   }
+
+  it("the brightness rule: the layer pairs the descriptors name differ in L* by their minimum under every vision (M24 EU)", () => {
+    const pairs = lightnessPairs(LAYERS, TABLE);
+    const named = LAYERS.flatMap((l) => (l.lightness ?? []).map((x) => [l.id, x.with] as const));
+    for (const [a, b] of named) {
+      expect(LAYER_IDS as readonly string[], b).toContain(b);
+      expect(pairs.some((p) => p.pair === `${a}/${b}`), `${a}/${b}`).toBe(true);
+    }
+    expect(pairs.filter((p) => p.dL < p.min).map((p) => `${p.pair} ${p.vision}: ΔL* ${p.dL.toFixed(1)} < ${p.min}`)).toEqual([]);
+  });
+
+  it("the brightness rule finds a pair of equal lightness, and dimmed forms count (synthetic)", () => {
+    const two = [
+      { id: "a", material: "#777777", lightness: [{ with: "b", min: 12 }] },
+      { id: "b", material: "#787878", dim: 0.4 },
+    ];
+    const low = lightnessPairs(two, colourTable(two, { dimmed: true })).filter((p) => p.dL < p.min);
+    expect(new Set(low.map((p) => p.pair))).toEqual(new Set(["a/b", "a/dim:b"]));
+    expect(low).toHaveLength(6);
+  });
+
+  // The pair table holds the slider's ends and default; this holds every step between (M24 EU, QUESTIONS 206 and 207).
+  it("no layer's ghost looks like another layer's solid colour at any Ghost opacity setting, but the recorded ranges", () => {
+    const found = ghostSweep(LAYERS, TABLE, GHOST_OPACITY);
+    expect(found).toEqual((readJson("tests/fixtures/future-colours.json") as { ghostSweep: unknown }).ghostSweep);
+  });
+
+  it("a layer's own ghost limit holds the sweep (synthetic)", () => {
+    const layers = (ghostMax?: number) => LAYERS.map((l) => (l.id === "nerves" ? { ...l, ghostMax } : l));
+    const run = (max?: number) => ghostSweep(layers(max), colourTable(layers(max), { dimmed: true }), GHOST_OPACITY);
+    if (!LAYERS.some((l) => l.id === "nerves")) return;
+    expect(run().nerves).toBeDefined();
+    expect(run(0.26).nerves).toBeDefined();
+    expect(run(0.25).nerves).toBeUndefined();
+  });
 
   it(`touching structures of a per-structure layer differ by ΔE2000 ≥ ${TOUCH_DE} and ΔL* ≥ ${TOUCH_DL} (M20 DO: the adjacency files)`, () => {
     const colours = new Map<string, Coloured>();

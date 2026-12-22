@@ -1,20 +1,20 @@
-# Handoff: written 2026-12-22 after M24 session ET (the nerves in the app)
+# Handoff: written 2026-12-22 after M24 session EU (the nerve colour, waiting on the user)
 
 ## Waiting on the user
-- Nothing blocks EU. The user approved ET's goldens on 2026-12-22; they are written.
+- **D1, the nerves' ghost (QUESTIONS 206).** Recommended: `ghostMax: 0.25` on the nerves' colour (`nerves/layer.ts`). Then empty the nerves' `conflicts` and `ghostSweep` rows and refresh `nearest` in `tests/fixtures/future-colours.json`, fix the pointers in STATUS §10 and `layer.ts`, and close EU.
 - A reviewer who knows the anatomy should check the 21 drawn nerves (QUESTIONS 204).
 - With defaults, QUESTIONS 203, 200, 199, 198, 197, 194, 193, 192, 191, 189, 187, 186.
 
 **No standing golden approval.** Every golden change is shown to the user first.
 
 ## Next session
-**EU: the brightness rule and the nerve colour** (design; ends in the user's choice). Read `docs/PLAN-milestone-24.md` (the EU row, difference 1, the ET notes), QUESTIONS 206, `SPEC-nervous.md` §4.4, §9 and D1.
+Finish EU with the user's answer, then **EV** (the plan's row: the milestone's end).
 
 ## State
 - M23 is frozen at `bc06f3e`, `"current": 24`. The nervous system is registered with one layer, `nerves` (code `n`), geometry only.
 - Everything at high is 2,993,578 triangles, 6 k under the 3.0 M desktop budget.
 - Main chunk 520.0 kB of 533.
-- QUESTIONS: 1–206, the next is 207.
+- QUESTIONS: 1–207, the next is 208.
 
 ## Things the next session must know
 - The nerves' colour is provisional; its three failing pairs are the `conflicts` of its entry in `tests/fixtures/future-colours.json`, held exactly by `tests/colourVision.test.ts`. EU must empty the list (or the user accepts it).
