@@ -1,19 +1,20 @@
-# Handoff: written 2026-12-22 after M24 session EU (the nerve colour)
+# Handoff: written 2026-12-22 after M24 session EV (the milestone's end)
 
 ## Waiting on the user
-- Nothing blocks EV. The user chose the nerves' colour on 2026-12-22: `#e8d27a`, ghosts never above 25 %.
+- **The merge.** Milestone 24 is ready; open the pull request and merge only when the user says so.
+- After the deploy, the user confirms that https://ajmarr04-ux.github.io/SkeletonViewer/m24/ is live.
 - A reviewer who knows the anatomy should check the 21 drawn nerves (QUESTIONS 204).
-- With defaults, QUESTIONS 203, 200, 199, 198, 197, 194, 193, 192, 191, 189, 187, 186.
+- With defaults, QUESTIONS 207, 203, 200, 199, 198, 197, 194, 193, 192, 191, 189, 187, 186.
 
 **No standing golden approval.** Every golden change is shown to the user first.
 
 ## Next session
-**EV: the milestone's end** (the plan's EV row and exit criteria). Run the full Playwright suite again: EU changed how ghosts are drawn, and only `npm run check` and three specs (nerves, isolate, tints) ran after it.
+**Milestone 25** (the nerves' relationships, content and "Nerve supply" on the muscles' panels), only after the merge and the user's confirmation. Its first session does the handover in `CLAUDE.md`: freeze `m24` at the merge commit, `"current": 25`, tick M24's last exit criterion, update `README.md`, and write `docs/PLAN-milestone-25.md` from `SPEC-nervous.md` §5, §7 and §11. `docs/HANDOVER-M23.md` has the innervation match figures.
 
 ## State
-- M23 is frozen at `bc06f3e`, `"current": 24`. The nervous system is registered with one layer, `nerves` (code `n`), geometry only.
-- Everything at high is 2,993,578 triangles, 6 k under the 3.0 M desktop budget.
-- Main chunk 520.0 kB of 533.
+- `"current": 24`; `m23` is frozen at `bc06f3e`. The nervous system has one layer, `nerves` (code `n`), geometry only.
+- `npm run check` passes in a fresh clone (1,295 tests); the full Playwright run passes (283).
+- Everything at high is 2,993,578 triangles, 6 k under the 3.0 M desktop budget. Main chunk 520.2 kB of 533.
 - QUESTIONS: 1–207, the next is 208.
 
 ## Things the next session must know

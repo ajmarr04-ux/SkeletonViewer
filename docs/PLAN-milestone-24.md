@@ -54,20 +54,20 @@ The spec's recommendations are the defaults until the user answers. In M24 the c
 | ES | design | The two cavities, the perineum, `admits` for the nervous system (`plannedSystems`), and the list of every existing ID that moves | none | §4.3, D5, D6 | volumes fitted by rule, screenshot in `?debug&regions`; **gate: the user approves the regions and the golden list** | **Done**, approved 2026-12-22 |
 | ET | routine | Register the nervous system with the `nerves` layer (placeholder kinds, provisional colour), the 533 kB ceiling, build it chunked, tune both LODs | none | ER, ES, §4.2, D8 | `check-models` passes; low ≤ 40 % of high; everything at high ≤ 3.0 M; the new IDs' goldens shown to the user | **Done (2026-12-22)** |
 | EU | design | The brightness rule per layer pair (generic), the nerve colour search, the screenshots with simulated colour blindness | none | ET, §4.4, §9, D1 | the test holds the rule; **gate: the user picks the colour and the ghost option** | **Done (2026-12-22):** the user chose `#e8d27a` with a 25 % ghost limit |
-| EV | routine | Wrap-up: nerves e2e (region chunks, picking, sections), draw calls, main chunk, `STATUS.md`, fresh-clone check, full Playwright, `/m24/` | none | everything above | exit criteria ticked | Not started |
+| EV | routine | Wrap-up: nerves e2e (region chunks, picking, sections), draw calls, main chunk, `STATUS.md`, fresh-clone check, full Playwright, `/m24/` | none | everything above | exit criteria ticked | **Done** 2026-12-22 (the hosted copy waits for the merge) |
 
 ES comes before ET because the build splits the nerves by region: with the cavities and `admits` settled first, the model files are split once.
 
 ## Exit criteria (spec §11 M24)
 
 - [x] The handover (`m23` frozen at `bc06f3e`); the list of mismatches between the spec and the build.
-- [x] D8: the new startup ceiling, held by `npm run check-main-chunk` (533 kB; 520.0 today).
+- [x] D8: the new startup ceiling, held by `npm run check-main-chunk` (533 kB; 520.2 today).
 - [x] Nerve mapping, the defect table, `nerve-parents.json`, the missing-nerve IDs (D3). **Report back.**
 - [x] Nerve build, chunked, with the low LOD measured.
 - [x] The cranial cavity and vertebral canal regions; the perineum's `admits`. **Region checkpoint** with the golden change list (D5, D6).
 - [x] The nerve colour by the extended test. **Colour checkpoint** (D1).
-- [ ] No regression with the nerves Off; draw calls under 20; registry isolation allowlist empty.
-- [ ] `npm run check` passes in a fresh clone; the full Playwright run passes.
+- [x] No regression with the nerves Off; draw calls under 20; registry isolation allowlist empty.
+- [x] `npm run check` passes in a fresh clone; the full Playwright run passes.
 - [ ] **Hosted copy is live and linked below**: `/m24/`: https://ajmarr04-ux.github.io/SkeletonViewer/m24/
 
 ## Decisions made in this plan (say if any should change)
@@ -81,6 +81,15 @@ ES comes before ET because the build splits the nerves by region: with the cavit
 ## Session notes
 
 (Each session adds its notes here, newest first.)
+
+### EV (2026-12-22): the milestone's end
+- **New e2e tests:** picking within the tolerance and hover on the median nerve (source) and the phrenic nerve (drawn); a transverse cut through the sciatic nerve shows its cap and picks it (`thin.spec.ts`); with the nerves Off, no nerve model, content or centreline file is fetched (`nerves.spec.ts`); a nerve selected in the worst case (`worstcase.spec.ts`).
+- **Draw calls** (every layer On at low, a section): 11; a muscle at tier 2 with antagonists 16; the aorta at tier 2 16; the heart 13; a nerve 12. All under 20, one more than M23.
+- **Fresh clone** (`3c4def2`): `npm ci` and `npm run check` pass: 1,295 tests, 1 skipped by design, main chunk 520.2 kB. The registry allowlist's `files` is empty.
+- **Full Playwright run** (both projects, 26.9 min): 283 passed, none failed.
+- **Load time** against M23 (`bc06f3e`), same session: no regression (STATUS §12). The muscles layer misses its 3 s desktop budget in this container on both builds (3.78 and 3.90 s, software renderer).
+- **Goldens:** none changed. No app code changed in EV.
+- **Not measured:** the frame rate on the user's PC and phone with the nerves On.
 
 ### EU (2026-12-22): the brightness rule, and the nerve colour's options
 - **Brightness rule (generic):** a layer names the layers it must differ from and the least ΔL* (`colour.lightness`); held for every solid, shade and dimmed form under normal vision, deuteranopia and protanopia. `#e8d27a` passes at 12 with room: arteries ≥ 42, veins ≥ 28, muscles ≥ 35, the tendon shade 23.
