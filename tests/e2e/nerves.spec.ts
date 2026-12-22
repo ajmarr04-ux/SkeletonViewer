@@ -63,3 +63,15 @@ test("nerves: a drawn nerve and a nerve with no model each say so; a source nerv
     for (const other of ["drawn-note", "no-model-note"]) if (other !== note) await expect(panel.getByTestId(other)).toHaveCount(0);
   }
 });
+
+test("nerves Off (the default): no nerve model, content or centreline is fetched", async ({ page }) => {
+  const nervous: string[] = [];
+  page.on("request", (r) => {
+    if (/nerve|nervous/.test(r.url())) nervous.push(r.url());
+  });
+  await page.goto("./?lod=both&debug&layers=b:on,m:on,r:on");
+  await expect(page.getByTestId("debug")).toHaveAttribute("data-complete", "true", { timeout: 60_000 });
+  for (const l of ["muscles", "arteries"]) await expect(page.getByTestId("layers-report").locator(`[data-layer=${l}]`)).toHaveAttribute("data-bounds-ok", "true", { timeout: 120_000 });
+  await expect(page.getByTestId("layers-report").locator("[data-layer=nerves]")).toHaveCount(0); // never mounted
+  expect(nervous).toEqual([]);
+});

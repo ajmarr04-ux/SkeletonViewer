@@ -41,7 +41,7 @@ async function steadyDrawCalls(page: Page): Promise<number> {
   return last;
 }
 
-test("worst case: every layer On with a section, a muscle at tier 2 with antagonists, the aorta at tier 2, the heart: under 20 draw calls", async ({ page }) => {
+test("worst case: every layer On with a section, a muscle at tier 2 with antagonists, the aorta at tier 2, the heart, a nerve: under 20 draw calls", async ({ page }) => {
   test.setTimeout(600_000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -68,6 +68,11 @@ test("worst case: every layer On with a section, a muscle at tier 2 with antagon
   // Every part with a mesh outlined (the selection hull plus one multi-outline for the rest).
   await expect.poll(async () => ((await heart.getAttribute("data-outlines-selected")) ?? "").split(",").filter(Boolean).length).toBe(NODES.heart);
   results["+ heart selected"] = await steadyDrawCalls(page);
+
+  // M24 EV: a nerve selected, with its hull (no tiers until M25).
+  const nerve = await view(page, "&sel=sciatic_nerve_left");
+  await expect(nerve).toHaveAttribute("data-focus", "sciatic_nerve_left");
+  results["+ a nerve selected"] = await steadyDrawCalls(page);
 
   console.log("worst-case draw calls (low, every layer On, cut=t:0.5):", JSON.stringify(results));
   for (const [name, n] of Object.entries(results)) {
