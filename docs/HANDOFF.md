@@ -1,7 +1,7 @@
 # Handoff: written 2026-12-22 after M24 session ET (the nerves in the app)
 
 ## Waiting on the user
-- **The goldens of ET** (`docs/batches/ET/goldens.md`). Until they are approved and written, `npm run check` fails in `tests/golden.test.ts` and in `tests/graphTiers.test.ts` ("covers every ID the golden holds"), and nowhere else. On approval: `npm run golden -- --write --force`, check the diff is what the file lists, tick ET in the plan.
+- Nothing blocks EU. The user approved ET's goldens on 2026-12-22; they are written.
 - A reviewer who knows the anatomy should check the 21 drawn nerves (QUESTIONS 204).
 - With defaults, QUESTIONS 203, 200, 199, 198, 197, 194, 193, 192, 191, 189, 187, 186.
 
