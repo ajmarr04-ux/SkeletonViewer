@@ -1,20 +1,21 @@
-# Handoff: written 2026-12-22 after the M24 planning
+# Handoff: written 2026-12-22 after M24 session ER
 
 ## Waiting on the user
-- Nothing blocks session ER. The spec's checkpoints come as the sessions reach them: the mapping report with the missing nerves (ER), the regions and their golden list (ES), the nerves' colour and ghost option (EU).
-- With defaults, QUESTIONS 194, 193, 192, 191, 189, 187, 186.
+- **D3 (QUESTIONS 201, 202): do the missing nerves get entries with no model?** The mapping has the spec's 18 and 10 more, left and right (56 IDs). If the user wants fewer, edit `MISSING` in `generate_nerve_ids.py` (and `content/nerves/major.json` if it names one), run `npm run nerve-ids`, and fix the counts in `tests/nerve-ids.test.ts`. `GROUP_PARENT` uses the mandibular nerve and the two cords.
+- With defaults, QUESTIONS 203, 200, 199, 198, 197, 194, 193, 192, 191, 189, 187, 186.
 
-**No standing golden approval.** The cardiovascular one (2026-12-18) ended with M23. Every golden change is shown to the user first.
+**No standing golden approval.** Every golden change is shown to the user first.
 
 ## Next session
-**ER (design): the nerve mapping.** Read `docs/PLAN-milestone-24.md` (with its table of differences between the spec and the build), `SPEC-nervous.md` §3 and §4.1, and `docs/HANDOVER-M23.md` §6. Copy the vessels: `src/systems/cardiovascular/mapping/generate_vessel_ids.py` and `tests/vessel-ids.test.ts`. End with the report-back: counts, the defect table, the missing list (D3).
+**ES: the cranial cavity and vertebral canal regions** (D5, D6), once D3 is answered. Read `docs/PLAN-milestone-24.md` (the difference table, the ES row, the ER notes) and the spec sections the row names. It ends with a golden list for the user.
 
 ## State
-- M23 is frozen at `bc06f3e`, `"current": 24`. No app code has changed since M23.
+- M23 is frozen at `bc06f3e`, `"current": 24`. No app code has changed since M23; ER added the audit, the mapping, its test and docs. The nervous system isn't registered (ET).
 - Main chunk 517.8 kB; `npm run check-main-chunk` still holds 519.7. ET raises it to 533 (D8).
-- QUESTIONS: 1–196, the next is 197.
+- QUESTIONS: 1–203, the next is 204.
 
 ## Things the next session must know
+- `assets/audit/nervous.json` covers all of collection 7, brain included (`place`), with triangle counts at five curve settings for ET.
 - **A panel change needs the e2e run, not only the goldens.** EM's new sections broke two section lists in `tests/e2e/attached.spec.ts`, and only EQ's full run found it. Search `tests/e2e/` for the headings when a panel changes.
 - Cavity precedence needs `yieldsToCavity` on the region that gives way; `cranium` doesn't have it yet (ES).
 - A heart part selected alone still draws its sibling parts (the whole's view); a test that needs one part alone hides the others (`hid=`).

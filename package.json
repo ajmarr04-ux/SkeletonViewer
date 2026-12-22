@@ -14,6 +14,8 @@
     "audit-lymph": ".cache/venv/bin/python -I src/systems/lymphatic/mapping/audit_lymph.py .cache/z-anatomy/Z-Anatomy/Startup.blend assets/audit/lymph.json",
     "lymph-ids": "python3 src/systems/lymphatic/mapping/generate_lymph_ids.py",
     "audit-vessels": ".cache/venv/bin/python -I src/systems/cardiovascular/mapping/audit_vessels.py .cache/z-anatomy/Z-Anatomy/Startup.blend assets/audit/vessels.json",
+    "audit-nervous": ".cache/venv/bin/python -I src/systems/nervous/mapping/audit_nervous.py .cache/z-anatomy/Z-Anatomy/Startup.blend assets/audit/nervous.json",
+    "nerve-ids": "python3 src/systems/nervous/mapping/generate_nerve_ids.py",
     "vessel-ids": "python3 src/systems/cardiovascular/mapping/generate_vessel_ids.py",
     "vessel-seeds": "tsx src/systems/cardiovascular/mapping/seed-links.ts",
     "check-models": "tsx scripts/check-models.ts",
