@@ -1,0 +1,78 @@
+# Milestone 25 Plan: Nerves: relationships, content, nerve supply (SPEC-nervous M25)
+
+Source of truth: `SPEC-nervous.md` (M24–M27), §11 M25, with §0 (D9), §2, §5, §8.3, §9, §10 and §13. The steps follow `docs/ADDING-A-SYSTEM.md`; note every gap (M27 fixes the doc). The model is M22, which did the same for the vessels (`docs/PLAN-milestone-22.md`).
+
+`SPEC-nervous.md` wins over the earlier specs where they conflict; on facts about the build, `docs/HANDOVER-M23.md` wins over it. `CLAUDE.md`'s ground rules and `docs/WORKFLOW_NEW.md` still apply. QUESTIONS continue at **208**.
+
+Subagents: `content-writer` batches for the nerves only (EY, EZ), at most 3 at once, after a pilot. Everything else runs in the main session.
+
+## Goal
+
+The nerves made usable: what each one branches from, continues as, emerges from and innervates, with written entries.
+
+- **Relationships (§5.1, §5.2):** five edge types (`nerve_branch_of`, `nerve_continues_as`, `emerges_from`, `innervates`, `ganglion_of`), the front-matter schemas with extractors and cross-file checks, and the tier rules ("Show branches", "Show territory"). The spec's other two types are M26's.
+- **Seeds (§5.3):** `innervates` seeded from the muscles' nerve-supply texts and an alias table, with the match report before and after.
+- **Content (§5.4):** 156 left and midline files: 44 major nerves in full, 109 others brief, and 3 ganglia brief (main session). The right side is mirrored.
+- **Panels, tree, search, presets (§5.5):** the tree by plexus or division, then by trunk; six presets.
+- **Nerve supply on the muscles' panels (D9).** **Checkpoint**: a golden change, listed for approval.
+
+**Nothing else changes:**
+- Existing goldens stay identical, except D9's. The nerves' own entries change as their descriptors and content arrive. **No standing approval covers this system:** every golden change is shown to the user before it is written.
+- No regression with the nerves Off. Draw calls under 20. Main chunk ≤ 533 kB (520.2 today). No geometry changes.
+
+## Where the spec and the build differ
+
+Checked on 2026-12-23. The spec's intent stands; the right-hand column is what M25 will do.
+
+| # | Spec says | The build | What this plan does |
+| --- | --- | --- | --- |
+| 1 | About 140 left and midline files, 3 batches after a pilot | 156 (153 nerves, 3 ganglia), 44 of them `major` | A pilot of about 33 nerves, then 3 batches of 40 |
+| 2 | 116 muscles match a nerve today | That was the source's names alone. With M24's additions (the drawn and text-only nerves) a loose name match finds 132 of the 216 texts. Most of the rest are the cranial nerves written with "(CN VII)" and the like, the posterior interosseous nerve, and the anterior and posterior rami | EX measures both figures properly and reports the muscles still unmatched, by reason |
+| 3 | `emergesFrom` names brainstem and cord parts, whose IDs arrive in M26 | A link to an unknown ID fails validation | EW adds a list of expected M26 targets: a file may name one, no edge is made, and the validator counts them until M26 turns them into links |
+| 4 | §9: a nerve in a muscle's related set is brightened "when the Nerve supply links appear" at a muscle's tiers | No muscle tier follows another system's links (M23 decided the same for blood supply), and D9 is a panel section only | No tier change for the muscles. Changing it would alter hundreds of golden entries; say so if it's wanted |
+| 5 | Seed script `scripts/nerves/seed-innervation.ts` | Everything system-specific lives in the system's folder | `src/systems/nervous/mapping/` |
+| 6 | The right side comes from the mirror | The two vagus nerves differ: the source draws the right one down to the stomach (QUESTIONS 198) | The structures are the same nerve; the files mirror unless a sentence describes the model. EX decides, with `handWrittenTwins` if needed |
+| 7 | The posterior interosseous alias may need the radial nerve's deep branch | The source has the nerve itself | A plain alias |
+| 8 | Labels must not collide | "branch of", "continues as", "gives off", "gives rise to" and "part of" are all taken | The spec's longer labels ("branch of nerve", "continues as nerve", …) |
+
+## Progress
+
+| Session | Kind | Serial task (one sentence) | Fan-out | Inputs | Done when | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| (handover) | routine | Freeze `m24` at the #49 merge (`52211f6`), `current` 25, this plan | none | the user (`/m24/` live) | `m24` frozen, plan written | **Done** (2026-12-23) |
+| EW | design | The five edge types, the front-matter schemas, extractors and cross-file checks, the waiting `emergesFrom` targets, the tier rules and wording, the tree walk (`{` / `}`); kinds stay `contentPending` | none | §5.1, §5.2, §8.3, `src/systems/cardiovascular/` as the model | unit tests on front-matter fixtures; tier tests on synthetic edges; no existing golden changes | Not started |
+| EX | design | The `innervates` seeds, `content/nerves/aliases.json` and the match report; the parent seeds; the writers' brief and item lists; one example file per kind and the 3 ganglia | none | EW, §5.3, `assets/mapping/nerve-parents.json` | before/after report; every seed a suggestion with a confidence; examples validate | Not started |
+| EY | routine | The pilot batch, checked in full, the brief fixed, tokens recorded | 1 content-writer | EX's brief | the pilot validates; brief amended | Not started |
+| EZ | routine | The wave, then the mirror, synonyms, `contentPending` removed; the nerves' golden entries listed for approval | 3 content-writers | EY's brief | `validate-content` passes, every nerve written; **goldens approved by the user** | Not started |
+| FA | design | Panels, search fields, the tree by trunk, and the six presets | none | §5.5 | panel, tree and preset tests; the e2e lists updated; **goldens approved by the user** | Not started |
+| FB | design | "Nerve supply" on the muscles' panels, and a rule that the text and the links don't contradict each other | none | D9, `src/systems/cardiovascular/supply.ts` | **gate: the user approves the listed panel changes** | Not started |
+| FC | routine | Wrap-up: nerves e2e (tiers, panels, presets), draw calls with a plexus at tier 2, main chunk, `STATUS.md`, fresh-clone check, full Playwright, `/m25/` | none | everything above | exit criteria ticked | Not started |
+
+## Exit criteria (spec §11 M25)
+
+- [x] The handover (`m24` frozen at `52211f6`); the list of differences between the spec and the build.
+- [ ] Edge types and tier rules (nerves).
+- [ ] Innervation seeds and the alias table, with the before/after match report.
+- [ ] Content (pilot, then batches); validation; synonyms (sciatic, funny bone, vagus, facial, trigeminal).
+- [ ] Panels, tree, search, presets ("Nerves of the upper limb (left/right)", "Nerves of the lower limb (left/right)", "Cranial nerves", "Neurovascular: upper limb (left)").
+- [ ] D9: "Nerve supply" on muscle panels. **Checkpoint**: the golden change approved.
+- [ ] The brachial and sacral plexus tier 2 views stay under 20 draw calls.
+- [ ] No regression with the nerves Off; registry isolation allowlist empty; main chunk ≤ 533 kB.
+- [ ] `npm run check` passes in a fresh clone; the full Playwright run passes.
+- [ ] **Hosted copy is live and linked below**: `/m25/`: https://ajmarr04-ux.github.io/SkeletonViewer/m25/
+
+## Decisions made in this plan (say if any should change)
+
+1. **The kinds stay `contentPending` until EZ,** and the placeholder panels until FA.
+2. **A seed is never copied blindly.** A writer confirms each link; a doubtful one is left out and goes in the batch's questions.
+3. **The muscles' nerve-supply text stays.** It holds the spinal segments; the links add to it (D9).
+4. **Nerve supply goes on muscles and muscle parts,** the spec's list. Organs can be named by `innervates`, so their panels could show it too; FB asks.
+5. **The drawn nerves are written like any other.** The note that this project drew them stays on their panels.
+
+## Session notes
+
+(Each session adds its notes here, newest first.)
+
+### Handover (2026-12-23)
+- `/m24/` confirmed live by the user. `m24` frozen at `52211f6`, `current` 25.
+- The figures in differences 1 and 2 come from the ID table and a quick text match, not from the seeding script.

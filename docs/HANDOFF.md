@@ -1,19 +1,18 @@
-# Handoff: written 2026-12-22 after M24 session EV (the milestone's end)
+# Handoff: written 2026-12-23 after the M25 handover
 
 ## Waiting on the user
-- **The merge.** Milestone 24 is ready; open the pull request and merge only when the user says so.
-- After the deploy, the user confirms that https://ajmarr04-ux.github.io/SkeletonViewer/m24/ is live.
+- Nothing blocks EW. The plan's differences 3 and 4 and its five decisions are defaults the user may change.
 - A reviewer who knows the anatomy should check the 21 drawn nerves (QUESTIONS 204).
 - With defaults, QUESTIONS 207, 203, 200, 199, 198, 197, 194, 193, 192, 191, 189, 187, 186.
 
 **No standing golden approval.** Every golden change is shown to the user first.
 
 ## Next session
-**Milestone 25** (the nerves' relationships, content and "Nerve supply" on the muscles' panels), only after the merge and the user's confirmation. Its first session does the handover in `CLAUDE.md`: freeze `m24` at the merge commit, `"current": 25`, tick M24's last exit criterion, update `README.md`, and write `docs/PLAN-milestone-25.md` from `SPEC-nervous.md` §5, §7 and §11. `docs/HANDOVER-M23.md` has the innervation match figures.
+**EW** (design): the nerves' edge types, front-matter schemas, extractors and checks, tier rules and tree walk (`docs/PLAN-milestone-25.md`). Model: `src/systems/cardiovascular/{edges,schema,tiers,content}.ts` and their tests.
 
 ## State
-- `"current": 24`; `m23` is frozen at `bc06f3e`. The nervous system has one layer, `nerves` (code `n`), geometry only.
-- `npm run check` passes in a fresh clone (1,295 tests); the full Playwright run passes (283).
+- `m24` is frozen at `52211f6`, `"current": 25`. The nervous system has one layer, `nerves` (code `n`): geometry, placeholder panels, no edge types.
+- 311 IDs; 156 left and midline files to write (44 major).
 - Everything at high is 2,993,578 triangles, 6 k under the 3.0 M desktop budget. Main chunk 520.2 kB of 533.
 - QUESTIONS: 1–207, the next is 208.
 
