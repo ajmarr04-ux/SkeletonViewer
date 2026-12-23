@@ -421,7 +421,7 @@ function Body({ model }: { model: PanelModel }) {
         {model.draft && <li className="badge draft">Draft — not yet reviewed</li>}
       </ul>
       {model.note && (
-        <p className="no-model" data-testid="no-model-note">
+        <p className="no-model" data-testid={model.meshAvailable ? "drawn-note" : "no-model-note"}>
           {model.note}
         </p>
       )}

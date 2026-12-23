@@ -95,7 +95,7 @@ describe("fixture registry", () => {
   });
 
   it("the Layers panel: its own group after the musculoskeletal one, with a group mode", () => {
-    expect(SYSTEMS.map((s) => s.id)).toEqual(["musculoskeletal", "organs", "lymphatic", "cardiovascular", "demo"]);
+    expect(SYSTEMS.map((s) => s.id)).toEqual(["musculoskeletal", "organs", "lymphatic", "cardiovascular", "nervous", "demo"]);
     expect(layersOfSystem(DEMO)).toEqual([W]);
     expect(layersOfSystem("musculoskeletal" as SystemId)).not.toContain(W);
     expect(layerLabel(W)).toBe("Widgets");
@@ -210,13 +210,14 @@ describe("fixture files and the content side", () => {
 
   it("the ID table: the real entries unchanged, then the 12 widgets from the fixture's idsFile", () => {
     const realIds = JSON.parse(readFileSync("content/soft-ids.json", "utf8")) as { id: string }[];
-    expect([...idFiles(fixtureRegistry).keys()]).toEqual(["content/soft-ids.json", "content/organ-ids.json", "content/lymph-ids.json", "content/vessel-ids.json", "tests/fixtures/systems/demo/widgets/ids.json"]);
+    expect([...idFiles(fixtureRegistry).keys()]).toEqual(["content/soft-ids.json", "content/organ-ids.json", "content/lymph-ids.json", "content/vessel-ids.json", "content/nerve-ids.json", "tests/fixtures/systems/demo/widgets/ids.json"]);
     // M16 CQ: the organs' rows follow the musculoskeletal ones; M20 DS: then the lymphatic rows.
     realIds.push(...(JSON.parse(readFileSync("content/organ-ids.json", "utf8")) as { id: string }[]));
     realIds.push(...(JSON.parse(readFileSync("content/lymph-ids.json", "utf8")) as { id: string }[]));
     // M21 DY: the heart's rows of the cardiovascular ID file; EA: then the arteries' and the veins', each layer's rows in registry order.
     const vessels = JSON.parse(readFileSync("content/vessel-ids.json", "utf8")) as { id: string; layer: string }[];
     for (const layer of ["heart", "arteries", "veins"]) realIds.push(...vessels.filter((e) => e.layer === layer));
+    realIds.push(...(JSON.parse(readFileSync("content/nerve-ids.json", "utf8")) as { id: string }[])); // M24 ET
     const all = readLayerIds(fixtureRegistry);
     expect(all.slice(0, realIds.length)).toEqual(realIds);
     expect(all.slice(realIds.length).map((e) => e.id)).toEqual([...WIDGET_IDS]);
@@ -444,7 +445,7 @@ describe("the graph, tiers, panel and tree (M12 plan decision 14)", () => {
     expect(nodeMembers(root)).toEqual([...WIDGET_IDS]);
     // The sidebar's roots: the real ones in their order, then this one (the fixture build appends its built root to the
     // real tree, `fixtureTree` in ./fixtures/systems/vite.ts; tests/e2e/fixture.spec.ts opens it).
-    expect(TREE_ROOTS.map((r) => r.key)).toEqual(["muscles", "ligaments", "cartilage", "organs", "membranes", "lymph_nodes", "heart", "arteries", "veins", W]);
+    expect(TREE_ROOTS.map((r) => r.key)).toEqual(["muscles", "ligaments", "cartilage", "organs", "membranes", "lymph_nodes", "heart", "arteries", "veins", "nerves", W]);
     expect(TREE_ROOTS.at(-1)).toEqual({ key: W, label: "Widgets", name: "All widgets", system: "demo" });
   });
 
@@ -454,6 +455,7 @@ describe("the graph, tiers, panel and tree (M12 plan decision 14)", () => {
       { id: "organs", label: "Organs", eager: false, chunk: "virtual:skeleton-tree-organs" },
       { id: "lymphatic", label: "Lymphatic", eager: false, chunk: "virtual:skeleton-tree-lymphatic" },
       { id: "cardiovascular", label: "Cardiovascular", eager: false, chunk: "virtual:skeleton-tree-cardiovascular" },
+      { id: "nervous", label: "Nervous", eager: false, chunk: "virtual:skeleton-tree-nervous" },
       { id: "demo", label: "Demo", eager: false, chunk: "virtual:skeleton-tree-demo" },
     ]);
     expect(treeSystemOf("widgets.gear.rear_train")).toBe("demo");
@@ -466,14 +468,15 @@ describe("the graph, tiers, panel and tree (M12 plan decision 14)", () => {
     const rows = sidebarRows(all);
     const tops = rows.filter((r) => r.level === 1);
     expect(tops.map((r) => [r.key, r.pos, r.size])).toEqual([
-      ["system:musculoskeletal", 1, 5],
-      ["system:organs", 2, 5],
-      ["system:lymphatic", 3, 5],
-      ["system:cardiovascular", 4, 5],
-      ["system:demo", 5, 5],
+      ["system:musculoskeletal", 1, 6],
+      ["system:organs", 2, 6],
+      ["system:lymphatic", 3, 6],
+      ["system:cardiovascular", 4, 6],
+      ["system:nervous", 5, 6],
+      ["system:demo", 6, 6],
     ]);
     // The demo's row holds the widgets' root alone, at level 2, before its chunk loads.
-    expect(rows.slice(rows.indexOf(tops[4]!) + 1).map((r) => [r.key, r.level, r.parent, r.pos, r.size, r.count])).toEqual([[W, 2, "system:demo", 1, 1, null]]);
+    expect(rows.slice(rows.indexOf(tops[5]!) + 1).map((r) => [r.key, r.level, r.parent, r.pos, r.size, r.count])).toEqual([[W, 2, "system:demo", 1, 1, null]]);
     expect([treeLoaded("demo"), treeLoaded("musculoskeletal")]).toEqual([false, false]);
     registerSoftTree({ roots: [widgetsTree(chunk)], sets: [] });
     expect([treeLoaded("demo"), treeLoaded("musculoskeletal")]).toEqual([true, false]);

@@ -453,6 +453,27 @@ def a_per_lod_build_end_to_end():
         assert os.path.getsize(os.path.join(tmp, f"things-{lod}.glb")) > 0
 
 
+@test
+def drawn_curves_follow_their_points_and_build_like_the_source():
+    fresh()
+    pts = [[0, 0, 0], [0, 6, 0], [3, 12, 1], [9, 15, 2]]
+    rows = pl.add_drawn_curves({"n": {"radiusMm": 0.5, "splines": [pts]}, "unused": {"radiusMm": 1, "splines": [pts]}}, {"drawn:n", "other"})
+    eq(list(rows), ["drawn:n"], "only the mapped ones")
+    o = bpy.data.objects["drawn:n"]
+    line = np.array(pl.centreline(o, 0.0001)[0]) * 1000
+    for p in pts:  # glTF millimetres back out, through every control point
+        assert np.linalg.norm(line - np.array(p), axis=1).min() < 0.06, p
+    built = pl.rebuild_curves(["drawn:n"], CFG)["drawn:n"]
+    eq(built["sides"], 8, "sides")
+    co = pl.extract_open({"n": ["drawn:n"]})["n"][0]
+    assert np.abs(co.min(0) - rows["drawn:n"]["bboxMin"]).max() < CFG["boundsTol"]
+    try:
+        pl.add_drawn_curves({}, {"drawn:gone"})
+    except SystemExit:
+        return
+    raise AssertionError("a mapped curve that doesn't exist must fail")
+
+
 def main():
     failed = 0
     for fn in TESTS:

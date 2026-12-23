@@ -46,6 +46,17 @@ export type ColourSpec = {
    * colour-vision test skips their pairs. None today.
    */
   neverWith?: readonly string[];
+  /**
+   * The brightness rule (M24 EU, `SPEC-nervous.md` §4.4): layers this one's colours must also differ from in lightness,
+   * by at least `min` L*, under every kind of colour vision. Lightness survives colour blindness, so it is the cue that
+   * tells thin structures apart. Checked by tests/colourVision.test.ts.
+   */
+  lightness?: readonly { with: string; min: number }[];
+  /**
+   * The most opaque this layer's ghosts are drawn, whatever the Ghost opacity slider says (M24 EU, `SPEC-nervous.md`
+   * §9). Absent: the slider's value. For a light colour that, half faded, looks like another layer's solid one.
+   */
+  ghostMax?: number;
 };
 
 /** A layer's model files (spec §6.3). Their budgets and how they are built are the layer's `build.json` (M15 plan decision 2); `file` and `chunking` must agree with it (tests/buildConfig.test.ts). */
@@ -241,6 +252,8 @@ export type PanelChrome = {
   trail(ctx: PanelContext): { trail: string[]; parentCrumb?: number | null };
   /** Shown instead of the 3D view's Hide for a structure without a mesh (the wisdom teeth). */
   noModelNote?: string;
+  /** Shown for a structure this project drew because the source model lacks it (the ID row's `drawn`; QUESTIONS 204). */
+  drawnNote?: string;
   /** The "Part of" line under the title. */
   partOf?: true;
   /** The common name: always (a placeholder while unwritten) or only when the file names one. */

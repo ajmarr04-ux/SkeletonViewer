@@ -19,7 +19,7 @@ import { TINT_COLOURS, TINT_ROLES, type TintRole } from "../scene/tints";
 import { layerOfId } from "../state/selection";
 import { createMultiOutline, createOutline, disposeOutline, OUTLINE } from "../scene/outline";
 import { useViewer } from "../state/store";
-import { LAZY_LAYERS, layerColour, layerDescriptor, maxPartsOf, OVERLAYS, type LazyLayerId } from "../systems/registry";
+import { ghostOpacityFor, LAZY_LAYERS, layerColour, layerDescriptor, maxPartsOf, OVERLAYS, type LazyLayerId } from "../systems/registry";
 import { loadSoftContent, softContentOf } from "../content/softContentLoader";
 import { loadLayerParts } from "./loadLayer";
 import { layerChunksOf } from "./urls";
@@ -40,7 +40,7 @@ function createMaterials(opacity: number): Materials {
   for (const layer of LAZY_LAYERS) {
     out[layer] = {
       solid: createBoneMaterial(layerColour(layer), `layer-${layer}`),
-      ghost: createGhostMaterial(opacity, layerColour(layer), `ghost-${layer}`),
+      ghost: createGhostMaterial(ghostOpacityFor(layer, opacity), layerColour(layer), `ghost-${layer}`),
     };
   }
   return out;

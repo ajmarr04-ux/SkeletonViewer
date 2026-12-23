@@ -99,6 +99,32 @@ test("a curve-built duct (the ureter) is picked within the tolerance", async ({ 
   expect(errors).toEqual([]);
 });
 
+// M24 EV: a nerve from the source and one this project drew (a tube of our own making, QUESTIONS 204).
+for (const [id, view] of [["median_nerve_left", "anterior"], ["phrenic_nerve_left", "anterior"]] as const) {
+  test(`a nerve (${id.replace(/_/g, " ")}) is picked within the tolerance, and brightens on hover`, async ({ page }) => {
+    test.setTimeout(240_000);
+    const errors = await open(page, `&layers=b:off,n:on&sel=${id}&ghost=0`);
+    await layerWithCentrelines(page, "nerves", id);
+    expect(await page.evaluate(({ i, v }) => window.__viewer!.frameBone(i, v), { i: id, v: view })).toBe(true);
+    await page.mouse.move(2, 2);
+    await page.waitForTimeout(800);
+    const c = await onCentreline(page, id);
+    expect(await pick(page, c.at)).toBe(id);
+    for (const side of [6, -6]) expect(await pick(page, off(c, side)), `mouse ${side} px`).toBe(id);
+    expect(await pick(page, off(c, 16), true), "16 px is within a finger's 20").toBe(id);
+    expect(await pick(page, off(c, 60), true)).toBeNull();
+    await page.evaluate(() => window.__viewer!.back());
+    await expect.poll(() => page.evaluate(() => window.__viewer!.state().sel)).toBeNull();
+    await page.evaluate(({ i, v }) => window.__viewer!.frameBone(i, v), { i: id, v: view });
+    await page.mouse.move(2, 2);
+    await page.waitForTimeout(800);
+    const h = await onCentreline(page, id);
+    await page.mouse.move(h.at.x, h.at.y);
+    await expect(page.getByTestId("debug")).toHaveAttribute("data-hover-lift", id);
+    expect(errors).toEqual([]);
+  });
+}
+
 test("a selected artery's label is anchored on its centreline", async ({ page }) => {
   test.setTimeout(240_000);
   const errors = await open(page, "&layers=b:on,r:on&sel=femoral_artery_left");
@@ -180,18 +206,19 @@ test("a bone has no tree walk: { says so", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test.describe("section caps on the great vessels (§8.5)", () => {
+test.describe("section caps on the great vessels (§8.5) and the thickest nerve (M24 EV)", () => {
   for (const [id, layers] of [
     ["abdominal_aorta", "r:on"],
     ["thoracic_aorta", "r:on"],
     ["superior_vena_cava", "v:on"],
     ["inferior_vena_cava_abdominal_part", "v:on"],
+    ["sciatic_nerve_left", "n:on"],
   ] as const) {
     test(`a transverse cut through the ${id.replace(/_/g, " ")} shows its cap`, async ({ page }) => {
       test.setTimeout(240_000);
       // Shown alone ("Show only this"): beyond the hollow cut there is nothing, so without a cap the pixel is the background.
       const errors = await open(page, `&layers=b:on,${layers}&sel=${id}&ghost=0`);
-      const layer = layers.startsWith("r") ? "arteries" : "veins";
+      const layer = { r: "arteries", v: "veins", n: "nerves" }[layers[0] as "r" | "v" | "n"];
       await expect(page.getByTestId("layers-report").locator(`[data-layer=${layer}]`)).toHaveAttribute("data-nodes", /\d+/, { timeout: 150_000 });
       const at = await cutThrough(page, id, "t", "superior");
       await page.waitForTimeout(400);

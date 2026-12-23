@@ -123,8 +123,8 @@ describe("soft-tissue layers (M6)", () => {
     expect(layerBudget("ligaments", "high", 90_000).targetTris).toBe(90_000);
     expect(layerBudget("ligaments", "high", 90_000).maxBytes).toBe(2.5 * 1024 * 1024);
   });
-  it("lists M6's four layer files, M16's two, M20's one and M21's three, from the registry", () => {
-    expect([...LAYER_FILES].sort()).toEqual(["arteries", "attachments", "cartilage", "heart", "ligaments", "lymph_nodes", "membranes", "muscles", "organs", "veins"]);
+  it("lists M6's four layer files, M16's two, M20's one M21's three and M24's one, from the registry", () => {
+    expect([...LAYER_FILES].sort()).toEqual(["arteries", "attachments", "cartilage", "heart", "ligaments", "lymph_nodes", "membranes", "muscles", "nerves", "organs", "veins"]);
     // A stem can't hold "_" (buildSchema), so the lymphatic layer's file is `lymph` (M20 DS); the rest are their IDs.
     expect(LAYER_FILES.map(fileStem)).toEqual(LAYER_FILES.map((f) => (f === "lymph_nodes" ? "lymph" : f)));
     expect(fileStem("bones")).toBe("skeleton");

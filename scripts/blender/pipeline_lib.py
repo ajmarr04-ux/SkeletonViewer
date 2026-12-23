@@ -226,6 +226,59 @@ def rebuild_curves(names, cfg, memo=None):
     return rows
 
 
+def add_drawn_curves(curves, names):
+    """Make the curves this project drew (M24, QUESTIONS 204) in the open file, in memory.
+
+    `curves` is {id: {radiusMm, taper?, splines}}, centripetal Catmull-Rom control
+    points in glTF millimetres; each becomes a round-bevelled Bezier curve object
+    `drawn:<id>` (the same path exactly), so the curve stage, the centrelines and
+    every later step treat it like a source curve. `names` is what the mapping asks
+    for: a drawn name without a curve fails. Returns audit-like rows (bounds as made).
+    """
+    wanted = {n for n in names if n.startswith("drawn:")}
+    unknown = sorted(wanted - {f"drawn:{i}" for i in curves})
+    if unknown:
+        raise SystemExit(f"mapped to a drawn curve that doesn't exist: {unknown[:5]}")
+    rows = {}
+    for sid, c in curves.items():
+        name = f"drawn:{sid}"
+        if name not in wanted:
+            continue
+        cu = bpy.data.curves.new(name, "CURVE")
+        cu.dimensions = "3D"
+        cu.bevel_mode = "ROUND"
+        cu.bevel_depth = c["radiusMm"] / 1000
+        cu.bevel_resolution = 4
+        cu.use_fill_caps = True
+        for pts in c["splines"]:
+            p = [np.array([x, -z, y], dtype=np.float64) / 1000 for x, y, z in pts]
+            ends = [2 * p[0] - p[1], *p, 2 * p[-1] - p[-2]]
+            sp = cu.splines.new("BEZIER")
+            sp.resolution_u = 12
+            sp.bezier_points.add(len(p) - 1)
+            for i, bp in enumerate(sp.bezier_points):
+                a, b, d = ends[i], ends[i + 1], ends[i + 2]
+                t0, t1 = np.linalg.norm(b - a) ** 0.5, np.linalg.norm(d - b) ** 0.5
+                # The Catmull-Rom tangent at b, as Bezier handles (a third of each span).
+                m = (b - a) / t0 - (d - a) / (t0 + t1) + (d - b) / t1
+                bp.handle_left_type = bp.handle_right_type = "FREE"
+                bp.co, bp.handle_left, bp.handle_right = b, b - m * t0 / 3, b + m * t1 / 3
+                if c.get("taper") and i in (0, len(p) - 1):
+                    bp.radius = c["taper"]
+        obj = bpy.data.objects.new(name, cu)
+        bpy.context.scene.collection.objects.link(obj)
+        bpy.context.view_layer.update()
+        ev = obj.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        me = ev.to_mesh()
+        co = np.empty(len(me.vertices) * 3, dtype=np.float64)
+        me.vertices.foreach_get("co", co)
+        ev.to_mesh_clear()
+        co = co.reshape(-1, 3)
+        rows[name] = {"name": name, "bboxMin": co.min(0).tolist(), "bboxMax": co.max(0).tolist()}
+    log(f"drawn curves: {len(rows)} made")
+    return rows
+
+
 def resample_polyline(pts, step):
     """Points every `step` along a polyline (by arc length) plus its end; the first point first.
 

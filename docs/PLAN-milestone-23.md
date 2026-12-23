@@ -31,7 +31,7 @@ Subagents: none planned. Every session runs in the main session.
 | EO | routine | Sections through the heart and great vessels (each mode, the cut faces and picking on them); the hole report updated for the cardiovascular layers | none | §8.5, M18 DG; `REPORT-sections.md` | `sections:report -- --check` passes; e2e on the heart in section | **Done** (2026-12-21) |
 | EP | design | `STATUS.md` (§1–§3 counts, §9 panels, §12 measurements, §13 differences from `SPEC-circulatory.md`, §14) and `docs/ADDING-A-SYSTEM.md` (the gaps below, each with its fixture or real example) | none | the M20–M22 plans' notes | `tests/docsPaths.test.ts` passes; every gap below closed or noted | **Done** (2026-12-22) |
 | EPA | design | Bring the main chunk back under 519.7 kB (523.2 now): compact the ID index's wire format (generic, with a test), and a check that fails when the limit is passed | none | EP notes; `src/content/indexCodec.ts`, `scripts/lib/index-plugin.ts`; §2.4 | ≤ 519.7 kB by the EP measure; no golden changed; the check in `npm run check` or the build | **Done** (2026-12-22) |
-| EQ | routine | `docs/HANDOVER-M23.md` (outcome, platform changes, performance, adjacency, regions, groundwork for the nervous system from collection 7, open items, recommendation); wrap-up: fresh-clone `npm run check`, the full Playwright run, exit criteria, `/m23/` | none | `docs/HANDOVER-M19.md`'s shape; `assets/audit/curve-spike.json` (nerves) | handover written; checks pass; the PR, merge and `/m23/` when the user asks | **Done** (2026-12-22); the PR, merge and `/m23/` wait for the user |
+| EQ | routine | `docs/HANDOVER-M23.md` (outcome, platform changes, performance, adjacency, regions, groundwork for the nervous system from collection 7, open items, recommendation); wrap-up: fresh-clone `npm run check`, the full Playwright run, exit criteria, `/m23/` | none | `docs/HANDOVER-M19.md`'s shape; `assets/audit/curve-spike.json` (nerves) | handover written; checks pass; the PR, merge and `/m23/` when the user asks | **Done** (2026-12-22); merged (#48) and `/m23/` confirmed live |
 
 ## Exit criteria
 
@@ -43,7 +43,7 @@ Subagents: none planned. Every session runs in the main session.
 - [x] `docs/HANDOVER-M23.md` for the nervous system spec, with the same shape as HANDOVER-M19.
 - [x] Main chunk ≤ 519.7 kB: **517.8 kB** at EPA (523.2 at EP); `npm run check-main-chunk` holds it.
 - [x] `npm run check` passes in a fresh clone; the full Playwright run passes (see the EQ notes).
-- [ ] **Hosted copy is live and linked below**: `/m23/`: https://ajmarr04-ux.github.io/SkeletonViewer/m23/
+- [x] **Hosted copy is live and linked below** (frozen at `bc06f3e`, the #48 merge; confirmed live by the user 2026-12-22): `/m23/`: https://ajmarr04-ux.github.io/SkeletonViewer/m23/
 
 ## Decisions
 

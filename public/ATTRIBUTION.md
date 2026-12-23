@@ -32,11 +32,17 @@ moved or re-posed. Cartilage, the hallux sesamoids and other non-skeletal
 structures were left out. The source has no third molars, so teeth 18, 28,
 38 and 48 have no mesh.
 
+The nerves come from the same file and commit, collection "7: Nervous system
+& Sense organs", rebuilt from its curves. **21 nerves on each side are not from
+Z-Anatomy:** the source lacks them, so they were drawn for this app along their
+textbook course (the phrenic nerve and the mandibular nerve among them). Their
+paths are approximate, and the info panel says so for each one.
+
 ## Licence of the derived model
 
 Under the share-alike terms, the derived models in `models/`
-(`skeleton-*.glb`, `muscles-*.glb`, `ligaments-*.glb`, `cartilage-*.glb`
-and `attachments-*.glb`) are distributed under CC BY-SA 4.0. The soft-tissue
+(`skeleton-*.glb`, `muscles-*.glb`, `ligaments-*.glb`, `cartilage-*.glb`,
+`nerves-*.glb` and `attachments-*.glb`) are distributed under CC BY-SA 4.0. The soft-tissue
 files were processed the same way as the bones (extracted, renamed, cleaned,
 ambient occlusion baked, decimated, compressed), with nothing moved.
 

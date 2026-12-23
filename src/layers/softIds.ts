@@ -17,6 +17,7 @@ export type RawSoftId = {
   parent?: string | null;
   parts?: string[];
   partType?: PartType;
+  drawn?: boolean;
   [other: string]: unknown;
 };
 
@@ -32,6 +33,8 @@ export type SoftId = {
   parent?: string;
   parts?: string[];
   partType?: PartType;
+  /** Drawn by this project, not in the source model (M24, QUESTIONS 204). */
+  drawn?: true;
   /** Muscles and parts: their depth from content/muscle-depth.json, resolved (a part inherits its muscle's). */
   depth?: Depth;
 };
@@ -42,6 +45,7 @@ export function trimSoftIds(raw: readonly RawSoftId[], depths: Readonly<Record<s
     if (e.parent) out.parent = e.parent;
     if (e.parts && e.parts.length > 0) out.parts = [...e.parts];
     if (e.partType) out.partType = e.partType;
+    if (e.drawn) out.drawn = true;
     const depth = depthOf(e, depths);
     if (depth !== undefined) out.depth = depth;
     return out;

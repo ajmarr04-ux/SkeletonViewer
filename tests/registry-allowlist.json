@@ -67,6 +67,21 @@
       "files": [
         "scripts/curve-spike/page.tsx"
       ]
+    },
+    {
+      "literal": "nerve",
+      "meaning": "The M15 curve spike's own class of a curve (as `artery`), not the nerve kind.",
+      "files": [
+        "scripts/blender/rebuild_curves.py",
+        "scripts/curve-spike/views.ts"
+      ]
+    },
+    {
+      "literal": "nerves",
+      "meaning": "The curve spike's lookup into tests/fixtures/future-colours.json by its proposal ID (as `arteries`), not the nerves layer.",
+      "files": [
+        "scripts/curve-spike/page.tsx"
+      ]
     }
   ]
 }

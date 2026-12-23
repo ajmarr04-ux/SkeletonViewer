@@ -53,6 +53,11 @@ const blendSource = z.strictObject({
   mapping: repoPath,
   ids: repoPath,
   audit: repoPath,
+  /**
+   * Curves this project drew because the source lacks the structure (M24, QUESTIONS 204): `{ curves: { <id>: … } }`,
+   * made in the open source before the curve stage as `drawn:<id>`, the name the mapping gives them.
+   */
+  drawn: repoPath.optional(),
   /** Rows of `ids` that belong to this layer (soft layers share one ids file); null = every row. */
   filter: z.strictObject({ layer: z.string() }).nullable(),
 });

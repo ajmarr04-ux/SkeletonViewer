@@ -140,6 +140,11 @@
    "id": "retrocaecal_nodes",
    "region": "abdominal_cavity_lower",
    "reason": "The retrocaecal nodes lie behind the caecum, in the right iliac fossa (as the precaecal nodes are placed); the walls' and the right hip's boxes reach over them."
+  },
+  {
+   "id": "internal_jugular_vein_left",
+   "region": "cranium",
+   "reason": "The internal jugular vein begins at the jugular foramen in the skull base; its lower end touches the pleural cavity's box, which would drop the cranium."
   }
  ],
  "remove": [
@@ -627,6 +632,46 @@
    "id": "retrocaecal_nodes",
    "region": "hip_gluteal_right",
    "reason": "The retrocaecal nodes lie behind the caecum, in the right iliac fossa (as the precaecal nodes are placed); the walls' and the right hip's boxes reach over them."
+  },
+  {
+   "id": "medial_circumflex_femoral_veins_left",
+   "region": "perineum",
+   "reason": "The medial circumflex femoral veins run in the upper thigh, behind the femoral neck; the perineum's box reaches over them."
+  },
+  {
+   "id": "medial_circumflex_femoral_veins_right",
+   "region": "perineum",
+   "reason": "The medial circumflex femoral veins run in the upper thigh, behind the femoral neck; the perineum's box reaches over them."
+  },
+  {
+   "id": "obturator_artery_left",
+   "region": "perineum",
+   "reason": "The obturator artery runs on the lateral pelvic wall to the obturator canal, above the perineum; the perineum's box reaches over its end."
+  },
+  {
+   "id": "obturator_artery_right",
+   "region": "perineum",
+   "reason": "The obturator artery runs on the lateral pelvic wall to the obturator canal, above the perineum; the perineum's box reaches over its end."
+  },
+  {
+   "id": "inferior_gluteal_artery_left",
+   "region": "perineum",
+   "reason": "The inferior gluteal artery leaves the pelvis for the gluteal region, not the perineum; the perineum's box reaches over it."
+  },
+  {
+   "id": "inferior_gluteal_artery_right",
+   "region": "perineum",
+   "reason": "The inferior gluteal artery leaves the pelvis for the gluteal region, not the perineum; the perineum's box reaches over it."
+  },
+  {
+   "id": "inferior_gluteal_veins_left",
+   "region": "perineum",
+   "reason": "The inferior gluteal veins come from the gluteal region, not the perineum; the perineum's box reaches over them."
+  },
+  {
+   "id": "inferior_gluteal_veins_right",
+   "region": "perineum",
+   "reason": "The inferior gluteal veins come from the gluteal region, not the perineum; the perineum's box reaches over them."
   }
  ]
 }

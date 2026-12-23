@@ -326,30 +326,36 @@ describe("cavity precedence on the real data (M20 DR)", () => {
   const mask = cavityMask(regions);
   const keys = regions.map((r) => r.key);
   const systemOf = new Map<string, string>([...(ids as { id: string }[]).map((e) => [e.id, REGISTRY.find((l) => l.models.eager)!.system] as const), ...lazyEntries().map((e) => [e.id, REGISTRY.find((l) => l.id === e.layer)!.system] as const)]);
-  it("the seven cavities, and the walls, back and limbs that yield to them", () => {
-    expect(regions.filter((r) => r.cavity).map((r) => r.key)).toEqual(["mediastinum", "pleural_cavity_left", "pleural_cavity_right", "abdominal_cavity_upper", "abdominal_cavity_lower", "retroperitoneum", "pelvic_cavity"]);
+  it("the nine cavities, and the cranium, walls, back and limbs that yield to them (not the perineum, M24 ES: the pelvic cavity's box reaches over it, and the pudendal vessels and nerve belong to both)", () => {
+    expect(regions.filter((r) => r.cavity).map((r) => r.key)).toEqual(["cranial_cavity", "mediastinum", "pleural_cavity_left", "pleural_cavity_right", "abdominal_cavity_upper", "abdominal_cavity_lower", "retroperitoneum", "pelvic_cavity", "vertebral_canal"]);
     expect(regions.filter((r) => r.yieldsToCavity).length).toBe(27);
+    expect(mask[keys.indexOf("cranium")]).toBe(-1);
     // The neck, head and bony pelvis admit every system and neither win nor yield: the trachea stays in the neck, the bladder in the pelvis.
-    for (const k of ["anterior_neck", "pelvis", "oral_cavity"]) expect(mask[keys.indexOf(k)], k).toBe(0);
+    for (const k of ["anterior_neck", "posterior_neck", "pelvis", "perineum", "oral_cavity"]) expect(mask[keys.indexOf(k)], k).toBe(0);
   });
-  it("every region but the perineum admits the lymphatic and cardiovascular systems", () => {
-    for (const s of ["lymphatic", "cardiovascular"]) expect(regions.filter((r) => !admitsSystem(r, s)).map((r) => r.key), s).toEqual(["perineum"]);
+  it("every region admits the cardiovascular and nervous systems, and all but three the lymphatic (M24 ES)", () => {
+    for (const s of ["cardiovascular", "nervous"]) expect(regions.filter((r) => !admitsSystem(r, s)).map((r) => r.key), s).toEqual([]);
+    expect(regions.filter((r) => !admitsSystem(r, "lymphatic")).map((r) => r.key)).toEqual(["cranial_cavity", "perineum", "vertebral_canal"]);
   });
-  // A system no cavity and no yielding region both admit (the musculoskeletal and organs systems) can't be touched by the rule.
+  // A system no cavity and no yielding region both admit (the musculoskeletal system) can't be touched by the rule. The organs are, since M24 ES, in the skull only.
   const both = (s: string) => regions.some((r) => r.cavity && admitsSystem(r, s)) && regions.some((r) => r.yieldsToCavity && admitsSystem(r, s));
   it("changes no structure of a system it can't touch (every M19 structure): recomputed from the stored shares, with and without precedence, the same regions", () => {
-    expect(["musculoskeletal", "organs"].map(both)).toEqual([false, false]);
+    expect(both("musculoskeletal")).toBe(false);
     expect(both("lymphatic")).toBe(true);
     let applied = 0;
+    const organs: string[] = [];
     for (const [id, m] of Object.entries(real.structures)) {
-      if (!m.shares || both(systemOf.get(id)!)) continue;
+      if (!m.shares || (both(systemOf.get(id)!) && systemOf.get(id) !== "organs")) continue;
       const shares = keys.map((k) => m.shares![k] ?? 0);
       const admitted = admittedMask(regions, systemOf.get(id)!);
       const without = memberIndices(shares, real.threshold, admitted);
-      expect(memberIndices(shares, real.threshold, admitted, mask), id).toEqual(without);
+      const withRule = memberIndices(shares, real.threshold, admitted, mask);
+      if (systemOf.get(id) === "organs" && String(withRule) !== String(without)) organs.push(id);
+      else expect(withRule, id).toEqual(without);
       applied++;
     }
     expect(applied).toBe(1175);
+    expect(organs.sort()).toEqual(["adenohypophysis", "neurohypophysis", "pineal_gland"]);
   });
   it("a system admitted to both is held to it: the ascending colon's vertices, as a new system's, leave the walls and the hip", () => {
     const m = real.structures["ascending_colon"]!;
@@ -397,8 +403,8 @@ describe("the shipped index (main chunk)", () => {
     // The musculoskeletal 1,499,634 / 449,623 plus the organs and membranes (M16 CQ).
     // M20 DS: the lymph nodes (69,902 / 24,920).
     // M21 DY: the heart (59,990 / 19,991). M21 EA: the arteries (510,044 / 180,932) and veins (269,998 / 89,998).
-    expect(sum).toBe(1_499_634 + 249_974 + 60_000 + 69_902 + 59_990 + 510_086 + 270_000);
-    expect(LAYER_IDS.reduce((s, l) => s + regionTriangles(l, "low", null), 0)).toBe(449_623 + 75_230 + 17_996 + 24_920 + 19_991 + 180_974 + 89_998);
+    expect(sum).toBe(1_499_634 + 249_974 + 60_000 + 69_902 + 59_990 + 510_086 + 270_000 + 273_992);
+    expect(LAYER_IDS.reduce((s, l) => s + regionTriangles(l, "low", null), 0)).toBe(449_623 + 75_230 + 17_996 + 24_920 + 19_991 + 180_974 + 89_998 + 108_994);
   });
 });
 
@@ -412,7 +418,7 @@ describe("centreline membership on the real data (M21 EB, SPEC-circulatory §5.2
   it("places every curve-built structure by its samples, and nothing else", () => {
     const by = Object.entries(real.structures).filter(([, m]) => m.by === "centreline").map(([id]) => id);
     expect(by.sort()).toEqual([...lines.keys()].sort());
-    expect(by.length).toBe(642); // 39 organ ducts and tubes, 391 arteries, 212 veins
+    expect(by.length).toBe(930); // 39 organ ducts and tubes, 391 arteries, 212 veins, 288 nerves (M24 ET)
   });
 
   it("its stored shares and home are the samples' (so a tube's radius can't spill it)", () => {

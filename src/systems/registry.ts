@@ -232,6 +232,8 @@ export const LABEL_ORDER: readonly LayerId[] = [...REGISTRY].sort((a, b) => laye
 export const layerLabel = (id: LayerId): string => layerDescriptor(id).label;
 /** The layer's material colour (sRGB). */
 export const layerColour = (id: LayerId): string => layerDescriptor(id).colour.material;
+/** The opacity a layer's ghosts are drawn at: the slider's, held to the layer's own limit (`colour.ghostMax`, M24 EU). */
+export const ghostOpacityFor = (id: LayerId, slider: number): number => Math.min(slider, layerDescriptor(id).colour.ghostMax ?? 1);
 
 /** A layer's or overlay's debug facts by file name (`?debug` bounds and M6's debug view): its build manifest and flat colour. */
 export function debugFacts(name: string): { manifest?: () => Promise<unknown>; colour?: string } | undefined {

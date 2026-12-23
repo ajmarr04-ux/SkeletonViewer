@@ -10,7 +10,7 @@ import { hideTargets } from "../content/softRegistry";
 import { hasCentreline } from "./centrelines";
 import { Vector4 } from "three";
 import { useLayerBatches, usePatchBatch, type LayerBatches, type PatchBatch } from "./layerRegistry";
-import { EAGER_LAYER, LAZY_LAYERS, type LazyLayerId } from "../systems/registry";
+import { EAGER_LAYER, ghostOpacityFor, LAZY_LAYERS, type LazyLayerId } from "../systems/registry";
 import { BONE_COLOUR, tintFor } from "./material";
 import { dimAmount, dimTint } from "./dimming";
 import { liftColour, TINT_COLOURS, TINT_ROLES, type TintRole } from "./tints";
@@ -186,7 +186,7 @@ export function Isolation({ scene, onStats }: { scene: SkeletonScene | null; onS
           applied.add(b);
         }
         counts[layer] = applyLayerView(layer, b.solid, b.ghost, view, previous, b.base, b.accent, b.tint, b.dimmed);
-        b.ghost.mesh.material.opacity = st.ghostOpacity;
+        b.ghost.mesh.material.opacity = ghostOpacityFor(layer, st.ghostOpacity);
       }
       for (const b of applied) if (!Object.values(batches).includes(b)) applied.delete(b);
       applyPatches(view);

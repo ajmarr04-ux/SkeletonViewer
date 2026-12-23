@@ -32,6 +32,8 @@ For each file (a layer's own, then its overlays), in a fresh empty Blender file:
     the high object's AO, and in step 5 every curve-built ID takes its own
     LOD's rebuild undecimated. With `centrelineStep`, each curve-built ID's
     path is sampled (step 7 writes centrelines-<layer>.json).
+    With `source.drawn` (M24), the curves this project drew itself are first
+    made in the open source as `drawn:<id>` and then treated like the rest.
  1. Per ID of `mapping[mapKey]` (the layer's own file: filtered by
     `source.filter` against the ids file): the viewport-evaluated mesh of each
     source object, in world space, winding flipped where the world matrix
@@ -63,7 +65,7 @@ import bpy  # must be imported before bmesh/mathutils
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pipeline_lib import (  # noqa: E402
     bake_ao_cycles, bake_ao_raycast, build_objects, centreline, check_ao, check_bounds, curve_setting,
-    curves_per_lod, describe, export_glb, extract_open, fix_orientation_by_ao, lod_budget, log, make_lod,
+    add_drawn_curves, curves_per_lod, describe, export_glb, extract_open, fix_orientation_by_ao, lod_budget, log, make_lod,
     raw_bounds, rebuild_curves, set_origin_to, set_origin_to_bounds_centre, transfer_ao, world_coords,
 )
 
@@ -170,6 +172,8 @@ def build_file(src, out_dir, manifest_dir, layer_id, cfg_path, cfg, f, plan_file
     t0 = time.time()
     bpy.ops.wm.open_mainfile(filepath=src)
     names = [n for parts in idmap.values() for n in parts]
+    if source.get("drawn"):  # our own curves (M24): their audit row is their bounds as made
+        by_name.update(add_drawn_curves(read_json(source["drawn"])["curves"], set(names)))
     memo = {}
     curve_rows = rebuild_curves(names, curve_setting(curves_cfg, "high"), memo)
     geo = extract_open(idmap)

@@ -6,8 +6,8 @@
 // packs this chunk about 1.3 kB larger, and differs between Node versions.
 import { execFileSync } from "node:child_process";
 
-/** §2.4: M19's 504.7 kB + 15 kB. Compact what the chunk holds rather than raising it. */
-export const MAIN_CHUNK_LIMIT = 519_700;
+/** SPEC-nervous.md D8 (M24 ET; 519.7 kB before, SPEC-circulatory.md §2.4). Compact what the chunk holds rather than raising it. */
+export const MAIN_CHUNK_LIMIT = 533_000;
 
 /** The local scripts the page loads at once: `<script src>` and `<link rel="modulepreload">`, as paths from the page (`base` removed). */
 export function mainScripts(html: string, base = "/"): string[] {
