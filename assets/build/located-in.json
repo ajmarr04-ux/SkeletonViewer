@@ -2124,7 +2124,7 @@
   "vestibulocochlear_nerve_right": {"regions":["cranial_cavity","posterior_neck"],"shares":{"cranium":1,"cranial_cavity":1,"posterior_neck":1},"home":"head","by":"centreline"},
   "ansa_cervicalis_left": {"regions":["face","oral_cavity","anterior_neck"],"shares":{"face":0.204,"oral_cavity":0.224,"anterior_neck":0.898,"posterior_neck":0.143,"thoracic_wall":0.143},"home":"neck","by":"centreline"},
   "ansa_cervicalis_right": {"regions":["face","oral_cavity","anterior_neck"],"shares":{"face":0.204,"oral_cavity":0.224,"anterior_neck":0.898,"posterior_neck":0.143,"thoracic_wall":0.143,"pleural_cavity_right":0.061},"home":"neck","by":"centreline"},
-  "cervical_plexus_left": {"regions":[],"home":null,"inherited":"neighbours","from":[]},
+  "cervical_plexus_left": {"regions":["face","oral_cavity","anterior_neck"],"home":null,"inherited":"neighbours","from":["ansa_cervicalis_left"]},
   "cervical_plexus_right": {"regions":[],"home":null,"inherited":"neighbours","from":[]},
   "great_auricular_nerve_left": {"regions":["cranium","face","anterior_neck","posterior_neck"],"shares":{"cranium":0.31,"face":0.31,"ear":0.138,"anterior_neck":0.276,"posterior_neck":0.759},"home":"neck","by":"centreline"},
   "great_auricular_nerve_right": {"regions":["cranium","face","anterior_neck","posterior_neck"],"shares":{"cranium":0.31,"face":0.31,"ear":0.138,"anterior_neck":0.276,"posterior_neck":0.759},"home":"neck","by":"centreline"},

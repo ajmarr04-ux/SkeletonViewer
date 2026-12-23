@@ -41,7 +41,7 @@ Checked on 2026-12-23. The spec's intent stands; the right-hand column is what M
 | --- | --- | --- | --- | --- | --- | --- |
 | (handover) | routine | Freeze `m24` at the #49 merge (`52211f6`), `current` 25, this plan | none | the user (`/m24/` live) | `m24` frozen, plan written | **Done** (2026-12-23) |
 | EW | design | The five edge types, the front-matter schemas, extractors and cross-file checks, the waiting `emergesFrom` targets, the tier rules and wording, the tree walk (`{` / `}`); kinds stay `contentPending` | none | §5.1, §5.2, §8.3, `src/systems/cardiovascular/` as the model | unit tests on front-matter fixtures; tier tests on synthetic edges; no existing golden changes | **Done** (2026-12-23) |
-| EX | design | The `innervates` seeds, `content/nerves/aliases.json` and the match report; the parent seeds; the writers' brief and item lists; one example file per kind and the 3 ganglia | none | EW, §5.3, `assets/mapping/nerve-parents.json` | before/after report; every seed a suggestion with a confidence; examples validate | Not started |
+| EX | design | The `innervates` seeds, `content/nerves/aliases.json` and the match report; the parent seeds; the writers' brief and item lists; one example file per kind and the 3 ganglia | none | EW, §5.3, `assets/mapping/nerve-parents.json` | before/after report; every seed a suggestion with a confidence; examples validate | **Done** (2026-12-23), the goldens waiting for approval |
 | EY | routine | The pilot batch, checked in full, the brief fixed, tokens recorded | 1 content-writer | EX's brief | the pilot validates; brief amended | Not started |
 | EZ | routine | The wave, then the mirror, synonyms, `contentPending` removed; the nerves' golden entries listed for approval | 3 content-writers | EY's brief | `validate-content` passes, every nerve written; **goldens approved by the user** | Not started |
 | FA | design | Panels, search fields, the tree by trunk, and the six presets | none | §5.5 | panel, tree and preset tests; the e2e lists updated; **goldens approved by the user** | Not started |
@@ -52,7 +52,7 @@ Checked on 2026-12-23. The spec's intent stands; the right-hand column is what M
 
 - [x] The handover (`m24` frozen at `52211f6`); the list of differences between the spec and the build.
 - [x] Edge types and tier rules (nerves).
-- [ ] Innervation seeds and the alias table, with the before/after match report.
+- [x] Innervation seeds and the alias table, with the before/after match report.
 - [ ] Content (pilot, then batches); validation; synonyms (sciatic, funny bone, vagus, facial, trigeminal).
 - [ ] Panels, tree, search, presets ("Nerves of the upper limb (left/right)", "Nerves of the lower limb (left/right)", "Cranial nerves", "Neurovascular: upper limb (left)").
 - [ ] D9: "Nerve supply" on muscle panels. **Checkpoint**: the golden change approved.
@@ -72,6 +72,18 @@ Checked on 2026-12-23. The spec's intent stands; the right-hand column is what M
 ## Session notes
 
 (Each session adds its notes here, newest first.)
+
+### EX (2026-12-23): seeds, aliases, brief, examples
+- **`npm run nerve-seeds`** (`src/systems/nervous/mapping/seed-links.ts`, about 2 s; the text rules in `innervation.ts`, tested) writes `innervation-seeds.json`, `nerve-link-seeds.json` and `REPORT-nerve-seeds.md` in `assets/build/`. It sits with the system's mapping scripts, not in the spec's `scripts/nerves/`.
+- **The match report** (216 muscle files with a text; difference 2 answered): 136 by the source's names (63 %), 166 with M24's additions, **213 with `content/nerves/aliases.json`** (99 %). The spec's 116 was a stricter count. 244 links: 217 high, 14 medium, 13 low. Unmatched: psoas major, the lateral lumbar intertransversarii, coccygeus (QUESTIONS 208).
+- **Parents:** 66 from the source and touched by an end, 11 from the source alone, 79 from a table of standard anatomy in the script (the source files them under groups).
+- **The link follows the muscle's text.** "Muscular branches of …" nerves get no muscles: their parent nerve has them, as the texts say. A muscle part is linked only when it has a text of its own.
+- **Subcostal nerve is now major** (seven muscles; the spec's rule is five): 45 full entries, left and midline.
+- **Hand-written twins** (difference 6): the vagus and recurrent laryngeal nerves, which run differently on the two sides.
+- **Written:** the 3 ganglia; four example nerves (musculocutaneous, abducens, lateral antebrachial cutaneous, ansa cervicalis).
+- **Brief and items:** `docs/batches/EX/`. 149 items: P 31 (pilot, EY), A 34 (+ 2 right-side files), B 40, C 44.
+- **Generic:** the touch test of the vessels' seeds moved to `scripts/lib/centreline-touch.ts`; the vessels' seeds came out byte-identical.
+- **Goldens (waiting for approval):** `tiers` 9 entries, `panels` 7, all nerves or ganglia: the seven written files, plus the cervical plexus and the lateral cord, which their links reach; `regions` 6: the left cervical plexus has no model, so it takes its regions from its neighbours, today only the ansa cervicalis (face, oral cavity, anterior neck). That is provisional: it settles as EY and EZ write its other nerves. Nothing else changes. `tests/graphShip.test.ts` and `graphTiers.test.ts` read `tiers.json`, so they fail with it (4 tests).
 
 ### EW (2026-12-23): edge types, front matter, tiers, tree walk
 - **Edge types** (`src/systems/nervous/edges.ts`): the spec's five for M25, with the spec's labels; all ship with the nervous system only.

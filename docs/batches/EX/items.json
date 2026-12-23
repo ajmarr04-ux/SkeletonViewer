@@ -1,0 +1,3687 @@
+{
+ "$comment": "M25 EX: the nerve writers' items (left and midline; the right side is mirrored in EZ). Brief: docs/batches/EX/BRIEF.md. `seed` is from assets/build/nerve-link-seeds.json (npm run nerve-seeds): suggestions to confirm, never to copy. Batches: P (pilot, EY) neck, trunk, lumbar plexus, spinal and autonomic; A cranial; B the brachial plexus's named nerves; C the brachial plexus itself (roots, trunks, divisions, cords) and the sacral plexus.",
+ "examples": [
+  "abducens_nerve_left",
+  "ansa_cervicalis_left",
+  "ganglia_of_sympathetic_trunk_left",
+  "lateral_antebrachial_cutaneous_nerve_left",
+  "musculocutaneous_nerve_left",
+  "spinal_ganglia_left",
+  "trigeminal_ganglion_left"
+ ],
+ "batches": {
+  "P": 31,
+  "A": 34,
+  "B": 40,
+  "C": 44
+ },
+ "items": [
+  {
+   "n": 1,
+   "batch": "P",
+   "id": "greater_splanchnic_nerve_left",
+   "name": "Greater splanchnic nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "autonomic",
+   "model": "drawn by this project",
+   "file": "content/nerves/greater_splanchnic_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "sympathetic_trunk_left"
+    ],
+    "from": "table",
+    "why": "T5–T9",
+    "innervates": []
+   }
+  },
+  {
+   "n": 2,
+   "batch": "P",
+   "id": "lesser_splanchnic_nerve_left",
+   "name": "Lesser splanchnic nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "autonomic",
+   "model": "drawn by this project",
+   "file": "content/nerves/lesser_splanchnic_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "sympathetic_trunk_left"
+    ],
+    "from": "table",
+    "why": "T10–T11",
+    "innervates": []
+   }
+  },
+  {
+   "n": 3,
+   "batch": "P",
+   "id": "pelvic_splanchnic_nerves_left",
+   "name": "Pelvic splanchnic nerves",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "autonomic",
+   "model": "none",
+   "file": "content/nerves/pelvic_splanchnic_nerves_left.md",
+   "seed": {
+    "emergesFrom": [
+     "anterior_roots_of_spinal_nerves_left"
+    ],
+    "from": "table",
+    "why": "parasympathetic fibres of S2 to S4, which leave the cord in the anterior roots",
+    "innervates": []
+   }
+  },
+  {
+   "n": 4,
+   "batch": "P",
+   "id": "sympathetic_nerves_left",
+   "name": "Sympathetic nerves",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "autonomic",
+   "model": "source",
+   "file": "content/nerves/sympathetic_nerves_left.md",
+   "seed": {
+    "branchOf": [
+     "sympathetic_trunk_left"
+    ],
+    "from": "table",
+    "why": "the short strands between the trunk and each thoracic nerve: the rami communicantes",
+    "innervates": []
+   }
+  },
+  {
+   "n": 5,
+   "batch": "P",
+   "id": "sympathetic_trunk_left",
+   "name": "Sympathetic trunk",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "full",
+   "group": "autonomic",
+   "model": "source",
+   "file": "content/nerves/sympathetic_trunk_left.md",
+   "seed": {
+    "emergesFrom": [
+     "anterior_roots_of_spinal_nerves_left"
+    ],
+    "from": "table",
+    "why": "its preganglionic fibres leave the cord in the anterior roots of T1 to L2",
+    "children": [
+     "greater_splanchnic_nerve_left",
+     "lesser_splanchnic_nerve_left",
+     "sympathetic_nerves_left"
+    ],
+    "innervates": []
+   }
+  },
+  {
+   "n": 6,
+   "batch": "P",
+   "id": "cervical_plexus_left",
+   "name": "Cervical plexus",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "full",
+   "group": "cervical_plexus",
+   "model": "none",
+   "file": "content/nerves/cervical_plexus_left.md",
+   "seed": {
+    "emergesFrom": [
+     "anterior_roots_of_spinal_nerves_left",
+     "posterior_roots_of_spinal_nerves_left"
+    ],
+    "from": "table",
+    "why": "C1–C4; the plexus or rami between have no ID, so it emerges from the spinal roots",
+    "children": [
+     "ansa_cervicalis_left",
+     "great_auricular_nerve_left",
+     "lesser_occipital_nerve_left",
+     "phrenic_nerve_left"
+    ],
+    "innervates": [
+     {
+      "id": "levator_scapulae_left",
+      "confidence": "low"
+     },
+     {
+      "id": "longus_capitis_left",
+      "confidence": "low"
+     },
+     {
+      "id": "longus_colli_left",
+      "confidence": "low"
+     },
+     {
+      "id": "rectus_anterior_capitis_left",
+      "confidence": "low"
+     },
+     {
+      "id": "rectus_lateralis_capitis_left",
+      "confidence": "low"
+     },
+     {
+      "id": "scalenus_anterior_left",
+      "confidence": "low"
+     },
+     {
+      "id": "scalenus_medius_left",
+      "confidence": "low"
+     },
+     {
+      "id": "sternocleidomastoid_left",
+      "confidence": "low"
+     },
+     {
+      "id": "trapezius_left",
+      "confidence": "low"
+     }
+    ]
+   }
+  },
+  {
+   "n": 7,
+   "batch": "P",
+   "id": "great_auricular_nerve_left",
+   "name": "Great auricular nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "cervical_plexus",
+   "model": "drawn by this project",
+   "file": "content/nerves/great_auricular_nerve_left.md",
+   "seed": {
+    "emergesFrom": [
+     "cervical_plexus_left"
+    ],
+    "from": "table",
+    "why": "C2–C3",
+    "innervates": []
+   }
+  },
+  {
+   "n": 8,
+   "batch": "P",
+   "id": "lesser_occipital_nerve_left",
+   "name": "Lesser occipital nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "cervical_plexus",
+   "model": "drawn by this project",
+   "file": "content/nerves/lesser_occipital_nerve_left.md",
+   "seed": {
+    "emergesFrom": [
+     "cervical_plexus_left"
+    ],
+    "from": "table",
+    "why": "C2",
+    "innervates": []
+   }
+  },
+  {
+   "n": 9,
+   "batch": "P",
+   "id": "phrenic_nerve_left",
+   "name": "Phrenic nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "full",
+   "group": "cervical_plexus",
+   "model": "drawn by this project",
+   "file": "content/nerves/phrenic_nerve_left.md",
+   "seed": {
+    "emergesFrom": [
+     "cervical_plexus_left"
+    ],
+    "from": "table",
+    "why": "C3–C5, mainly C4",
+    "innervates": [
+     "diaphragm"
+    ]
+   }
+  },
+  {
+   "n": 10,
+   "batch": "P",
+   "id": "anterior_branch_of_obturator_nerve_left",
+   "name": "Anterior branch of obturator nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "lumbar_plexus",
+   "model": "source",
+   "file": "content/nerves/anterior_branch_of_obturator_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "obturator_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "innervates": [
+     "adductor_longus_left",
+     "gracilis_left"
+    ]
+   }
+  },
+  {
+   "n": 11,
+   "batch": "P",
+   "id": "anterior_cutaneous_branches_of_femoral_nerve_left",
+   "name": "Anterior cutaneous branches of femoral nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "lumbar_plexus",
+   "model": "source",
+   "file": "content/nerves/anterior_cutaneous_branches_of_femoral_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "femoral_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "innervates": []
+   }
+  },
+  {
+   "n": 12,
+   "batch": "P",
+   "id": "femoral_branch_of_genitofemoral_nerve_left",
+   "name": "Femoral branch of genitofemoral nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "lumbar_plexus",
+   "model": "source",
+   "file": "content/nerves/femoral_branch_of_genitofemoral_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "genitofemoral_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "innervates": []
+   }
+  },
+  {
+   "n": 13,
+   "batch": "P",
+   "id": "femoral_nerve_left",
+   "name": "Femoral nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "full",
+   "group": "lumbar_plexus",
+   "model": "source",
+   "file": "content/nerves/femoral_nerve_left.md",
+   "seed": {
+    "emergesFrom": [
+     "anterior_roots_of_spinal_nerves_left",
+     "posterior_roots_of_spinal_nerves_left"
+    ],
+    "from": "table",
+    "why": "L2–L4; the plexus or rami between have no ID, so it emerges from the spinal roots",
+    "children": [
+     "anterior_cutaneous_branches_of_femoral_nerve_left",
+     "saphenous_nerve_left"
+    ],
+    "innervates": [
+     "articularis_genus_left",
+     "iliacus_left",
+     "pectineus_left",
+     "rectus_femoris_left",
+     "sartorius_left",
+     "vastus_intermedius_left",
+     "vastus_lateralis_left",
+     "vastus_medialis_left"
+    ]
+   }
+  },
+  {
+   "n": 14,
+   "batch": "P",
+   "id": "genital_branch_of_genitofemoral_nerve_left",
+   "name": "Genital branch of genitofemoral nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "lumbar_plexus",
+   "model": "source",
+   "file": "content/nerves/genital_branch_of_genitofemoral_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "genitofemoral_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "innervates": []
+   }
+  },
+  {
+   "n": 15,
+   "batch": "P",
+   "id": "genitofemoral_nerve_left",
+   "name": "Genitofemoral nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "lumbar_plexus",
+   "model": "source",
+   "file": "content/nerves/genitofemoral_nerve_left.md",
+   "seed": {
+    "emergesFrom": [
+     "anterior_roots_of_spinal_nerves_left",
+     "posterior_roots_of_spinal_nerves_left"
+    ],
+    "from": "table",
+    "why": "L1–L2; the plexus or rami between have no ID, so it emerges from the spinal roots",
+    "children": [
+     "femoral_branch_of_genitofemoral_nerve_left",
+     "genital_branch_of_genitofemoral_nerve_left"
+    ],
+    "innervates": []
+   }
+  },
+  {
+   "n": 16,
+   "batch": "P",
+   "id": "ilio_inguinal_nerve_left",
+   "name": "Ilio-inguinal nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "lumbar_plexus",
+   "model": "source",
+   "file": "content/nerves/ilio_inguinal_nerve_left.md",
+   "seed": {
+    "emergesFrom": [
+     "anterior_roots_of_spinal_nerves_left",
+     "posterior_roots_of_spinal_nerves_left"
+    ],
+    "from": "table",
+    "why": "L1; the plexus or rami between have no ID, so it emerges from the spinal roots",
+    "innervates": [
+     {
+      "id": "internal_abdominal_oblique_left",
+      "confidence": "medium"
+     },
+     {
+      "id": "transversus_abdominis_left",
+      "confidence": "medium"
+     }
+    ]
+   }
+  },
+  {
+   "n": 17,
+   "batch": "P",
+   "id": "iliohypogastric_nerve_left",
+   "name": "Iliohypogastric nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "lumbar_plexus",
+   "model": "source",
+   "file": "content/nerves/iliohypogastric_nerve_left.md",
+   "seed": {
+    "emergesFrom": [
+     "anterior_roots_of_spinal_nerves_left",
+     "posterior_roots_of_spinal_nerves_left"
+    ],
+    "from": "table",
+    "why": "L1; the plexus or rami between have no ID, so it emerges from the spinal roots",
+    "innervates": [
+     {
+      "id": "internal_abdominal_oblique_left",
+      "confidence": "medium"
+     },
+     {
+      "id": "transversus_abdominis_left",
+      "confidence": "medium"
+     }
+    ]
+   }
+  },
+  {
+   "n": 18,
+   "batch": "P",
+   "id": "infrapatellar_branch_of_saphenous_nerve_left",
+   "name": "Infrapatellar branch of saphenous nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "lumbar_plexus",
+   "model": "source",
+   "file": "content/nerves/infrapatellar_branch_of_saphenous_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "saphenous_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "innervates": []
+   }
+  },
+  {
+   "n": 19,
+   "batch": "P",
+   "id": "lateral_femoral_cutaneous_nerve_left",
+   "name": "Lateral femoral cutaneous nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "lumbar_plexus",
+   "model": "source",
+   "file": "content/nerves/lateral_femoral_cutaneous_nerve_left.md",
+   "seed": {
+    "emergesFrom": [
+     "anterior_roots_of_spinal_nerves_left",
+     "posterior_roots_of_spinal_nerves_left"
+    ],
+    "from": "table",
+    "why": "L2–L3; the plexus or rami between have no ID, so it emerges from the spinal roots",
+    "innervates": []
+   }
+  },
+  {
+   "n": 20,
+   "batch": "P",
+   "id": "medial_crural_cutaneous_branches_of_saphenous_nerve_left",
+   "name": "Medial crural cutaneous branches of saphenous nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "lumbar_plexus",
+   "model": "source",
+   "file": "content/nerves/medial_crural_cutaneous_branches_of_saphenous_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "saphenous_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "innervates": []
+   }
+  },
+  {
+   "n": 21,
+   "batch": "P",
+   "id": "obturator_nerve_left",
+   "name": "Obturator nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "full",
+   "group": "lumbar_plexus",
+   "model": "source",
+   "file": "content/nerves/obturator_nerve_left.md",
+   "seed": {
+    "emergesFrom": [
+     "anterior_roots_of_spinal_nerves_left",
+     "posterior_roots_of_spinal_nerves_left"
+    ],
+    "from": "table",
+    "why": "L2–L4; the plexus or rami between have no ID, so it emerges from the spinal roots",
+    "children": [
+     "anterior_branch_of_obturator_nerve_left",
+     "posterior_branch_of_obturator_nerve_left"
+    ],
+    "innervates": [
+     "adductor_brevis_left",
+     "adductor_magnus_left",
+     "adductor_magnus_main_part_left"
+    ]
+   }
+  },
+  {
+   "n": 22,
+   "batch": "P",
+   "id": "posterior_branch_of_obturator_nerve_left",
+   "name": "Posterior branch of obturator nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "lumbar_plexus",
+   "model": "source",
+   "file": "content/nerves/posterior_branch_of_obturator_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "obturator_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "innervates": [
+     "obturator_externus_left"
+    ]
+   }
+  },
+  {
+   "n": 23,
+   "batch": "P",
+   "id": "saphenous_nerve_left",
+   "name": "Saphenous nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "lumbar_plexus",
+   "model": "source",
+   "file": "content/nerves/saphenous_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "femoral_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "children": [
+     "infrapatellar_branch_of_saphenous_nerve_left",
+     "medial_crural_cutaneous_branches_of_saphenous_nerve_left"
+    ],
+    "innervates": []
+   }
+  },
+  {
+   "n": 24,
+   "batch": "P",
+   "id": "anterior_roots_of_spinal_nerves_left",
+   "name": "Anterior roots of spinal nerves",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "spinal_nerves",
+   "model": "source",
+   "file": "content/nerves/anterior_roots_of_spinal_nerves_left.md",
+   "seed": {
+    "emergesFrom": [
+     "spinal_cord"
+    ],
+    "from": "table",
+    "why": "motor rootlets from the front of the cord",
+    "children": [
+     "anterior_root_of_posterior_femoral_cutaneous_nerve_left",
+     "cervical_plexus_left",
+     "femoral_nerve_left",
+     "genitofemoral_nerve_left",
+     "ilio_inguinal_nerve_left",
+     "iliohypogastric_nerve_left",
+     "inferior_gluteal_nerve_left",
+     "intercostal_nerves_left",
+     "lateral_femoral_cutaneous_nerve_left",
+     "nerve_to_levator_ani_left",
+     "nerve_to_obturator_internus_left",
+     "nerve_to_piriformis_muscle_left",
+     "nerve_to_quadratus_femoris_muscle_left",
+     "obturator_nerve_left",
+     "pelvic_splanchnic_nerves_left",
+     "posterior_rami_of_spinal_nerves_left",
+     "posterior_root_of_posterior_femoral_cutaneous_nerve_left",
+     "pudendal_nerve_left",
+     "roots_of_brachial_plexus_left",
+     "sciatic_nerve_left",
+     "subcostal_nerve_left",
+     "superior_gluteal_nerve_left",
+     "sympathetic_trunk_left"
+    ],
+    "innervates": []
+   }
+  },
+  {
+   "n": 25,
+   "batch": "P",
+   "id": "cauda_equina",
+   "name": "Cauda equina",
+   "kind": "nerve",
+   "side": "midline",
+   "entry": "full",
+   "group": "spinal_nerves",
+   "model": "source",
+   "file": "content/nerves/cauda_equina.md",
+   "seed": {
+    "emergesFrom": [
+     "spinal_cord"
+    ],
+    "from": "table",
+    "why": "the lumbar, sacral and coccygeal roots below the end of the cord",
+    "innervates": []
+   }
+  },
+  {
+   "n": 26,
+   "batch": "P",
+   "id": "greater_occipital_nerve_left",
+   "name": "Greater occipital nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "spinal_nerves",
+   "model": "drawn by this project",
+   "file": "content/nerves/greater_occipital_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "posterior_rami_of_spinal_nerves_left"
+    ],
+    "from": "table",
+    "why": "the medial branch of C2's posterior ramus",
+    "innervates": []
+   }
+  },
+  {
+   "n": 27,
+   "batch": "P",
+   "id": "posterior_rami_of_spinal_nerves_left",
+   "name": "Posterior rami of spinal nerves",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "full",
+   "group": "spinal_nerves",
+   "model": "drawn by this project",
+   "file": "content/nerves/posterior_rami_of_spinal_nerves_left.md",
+   "seed": {
+    "emergesFrom": [
+     "anterior_roots_of_spinal_nerves_left",
+     "posterior_roots_of_spinal_nerves_left"
+    ],
+    "from": "table",
+    "why": "every level; the plexus or rami between have no ID, so it emerges from the spinal roots",
+    "children": [
+     "greater_occipital_nerve_left",
+     "suboccipital_nerve_left"
+    ],
+    "innervates": [
+     "iliocostalis_colli_left",
+     "iliocostalis_lumborum_left",
+     "iliocostalis_thoracis_left",
+     "interspinales_colli_left",
+     "interspinales_lumborum_left",
+     "interspinales_thoracis_left",
+     "levatores_breves_costarum_left",
+     "levatores_longi_costarum_left",
+     "longissimus_capitis_left",
+     "longissimus_colli_left",
+     "longissimus_thoracis_left",
+     "multifidus_colli_left",
+     "multifidus_lumborum_left",
+     "multifidus_thoracis_left",
+     "rotatores_left",
+     "semispinalis_colli_left",
+     "semispinalis_thoracis_left",
+     "spinalis_capitis_left",
+     "spinalis_colli_left",
+     "spinalis_thoracis_left",
+     "splenius_capitis_left",
+     "splenius_colli_left"
+    ]
+   }
+  },
+  {
+   "n": 28,
+   "batch": "P",
+   "id": "posterior_roots_of_spinal_nerves_left",
+   "name": "Posterior roots of spinal nerves",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "spinal_nerves",
+   "model": "source",
+   "file": "content/nerves/posterior_roots_of_spinal_nerves_left.md",
+   "seed": {
+    "emergesFrom": [
+     "spinal_cord"
+    ],
+    "from": "table",
+    "why": "sensory rootlets at the back of the cord",
+    "children": [
+     "anterior_root_of_posterior_femoral_cutaneous_nerve_left",
+     "cervical_plexus_left",
+     "femoral_nerve_left",
+     "genitofemoral_nerve_left",
+     "ilio_inguinal_nerve_left",
+     "iliohypogastric_nerve_left",
+     "inferior_gluteal_nerve_left",
+     "intercostal_nerves_left",
+     "lateral_femoral_cutaneous_nerve_left",
+     "nerve_to_levator_ani_left",
+     "nerve_to_obturator_internus_left",
+     "nerve_to_piriformis_muscle_left",
+     "nerve_to_quadratus_femoris_muscle_left",
+     "obturator_nerve_left",
+     "posterior_rami_of_spinal_nerves_left",
+     "posterior_root_of_posterior_femoral_cutaneous_nerve_left",
+     "pudendal_nerve_left",
+     "roots_of_brachial_plexus_left",
+     "sciatic_nerve_left",
+     "subcostal_nerve_left",
+     "superior_gluteal_nerve_left"
+    ],
+    "innervates": []
+   }
+  },
+  {
+   "n": 29,
+   "batch": "P",
+   "id": "suboccipital_nerve_left",
+   "name": "Suboccipital nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "spinal_nerves",
+   "model": "drawn by this project",
+   "file": "content/nerves/suboccipital_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "posterior_rami_of_spinal_nerves_left"
+    ],
+    "from": "table",
+    "why": "C1's posterior ramus",
+    "innervates": [
+     "obliquus_inferior_capitis_left",
+     "obliquus_superior_capitis_left",
+     "rectus_posterior_major_capitis_left",
+     "rectus_posterior_minor_capitis_left"
+    ]
+   }
+  },
+  {
+   "n": 30,
+   "batch": "P",
+   "id": "intercostal_nerves_left",
+   "name": "Intercostal nerves",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "full",
+   "group": "thoracic",
+   "model": "source",
+   "file": "content/nerves/intercostal_nerves_left.md",
+   "seed": {
+    "emergesFrom": [
+     "anterior_roots_of_spinal_nerves_left",
+     "posterior_roots_of_spinal_nerves_left"
+    ],
+    "from": "table",
+    "why": "T1–T11; the plexus or rami between have no ID, so it emerges from the spinal roots",
+    "innervates": [
+     "external_abdominal_oblique_left",
+     "external_intercostal_left",
+     "innermost_intercostal_left",
+     "internal_abdominal_oblique_left",
+     "internal_intercostal_left",
+     "rectus_abdominis_left",
+     "serratus_posterior_inferior_left",
+     "serratus_posterior_superior_left",
+     "transversus_abdominis_left",
+     "transversus_thoracis_left"
+    ]
+   }
+  },
+  {
+   "n": 31,
+   "batch": "P",
+   "id": "subcostal_nerve_left",
+   "name": "Subcostal nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "full",
+   "group": "thoracic",
+   "model": "drawn by this project",
+   "file": "content/nerves/subcostal_nerve_left.md",
+   "seed": {
+    "emergesFrom": [
+     "anterior_roots_of_spinal_nerves_left",
+     "posterior_roots_of_spinal_nerves_left"
+    ],
+    "from": "table",
+    "why": "T12; the plexus or rami between have no ID, so it emerges from the spinal roots",
+    "innervates": [
+     "external_abdominal_oblique_left",
+     "internal_abdominal_oblique_left",
+     "pyramidalis_left",
+     "quadratus_lumborum_left",
+     "rectus_abdominis_left",
+     "serratus_posterior_inferior_left",
+     "transversus_abdominis_left"
+    ]
+   }
+  },
+  {
+   "n": 32,
+   "batch": "A",
+   "id": "accessory_nerve_left",
+   "name": "Accessory nerve (XI)",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "full",
+   "group": "cranial",
+   "model": "source",
+   "file": "content/nerves/accessory_nerve_left.md",
+   "seed": {
+    "emergesFrom": [
+     "spinal_cord"
+    ],
+    "from": "table",
+    "why": "its spinal roots, from the upper cervical cord",
+    "innervates": [
+     "sternocleidomastoid_left",
+     "trapezius_left"
+    ]
+   }
+  },
+  {
+   "n": 33,
+   "batch": "A",
+   "id": "anterior_division_of_mandibular_nerve_left",
+   "name": "Anterior division of mandibular nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "cranial",
+   "model": "source",
+   "file": "content/nerves/anterior_division_of_mandibular_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "mandibular_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "children": [
+     "buccal_nerve_left"
+    ],
+    "innervates": []
+   }
+  },
+  {
+   "n": 34,
+   "batch": "A",
+   "id": "buccal_nerve_left",
+   "name": "Buccal nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "cranial",
+   "model": "source",
+   "file": "content/nerves/buccal_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "anterior_division_of_mandibular_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "innervates": []
+   }
+  },
+  {
+   "n": 35,
+   "batch": "A",
+   "id": "chorda_tympani_left",
+   "name": "Chorda tympani",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "cranial",
+   "model": "source",
+   "file": "content/nerves/chorda_tympani_left.md",
+   "seed": {
+    "branchOf": [
+     "facial_nerve_left"
+    ],
+    "from": "medium",
+    "why": "the source parent; no end touches it",
+    "innervates": []
+   }
+  },
+  {
+   "n": 36,
+   "batch": "A",
+   "id": "cochlear_nerve_left",
+   "name": "Cochlear nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "cranial",
+   "model": "source",
+   "file": "content/nerves/cochlear_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "vestibulocochlear_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "innervates": []
+   }
+  },
+  {
+   "n": 37,
+   "batch": "A",
+   "id": "facial_nerve_left",
+   "name": "Facial nerve (VII)",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "full",
+   "group": "cranial",
+   "model": "source",
+   "file": "content/nerves/facial_nerve_left.md",
+   "seed": {
+    "emergesFrom": [
+     "pons"
+    ],
+    "from": "table",
+    "why": "at the lower border of the pons (the cerebellopontine angle)",
+    "children": [
+     "chorda_tympani_left"
+    ],
+    "innervates": [
+     "bucinator_left",
+     "corrugator_supercilii_left",
+     "depressor_anguli_oris_left",
+     "depressor_labii_inferioris_left",
+     "depressor_septi_nasi_left",
+     "digastric_left",
+     "digastric_posterior_belly_left",
+     "levator_anguli_oris_left",
+     "levator_labii_superioris_left",
+     "levator_nasolabialis_left",
+     "mentalis_left",
+     "nasalis_left",
+     "occipitofrontalis_frontal_belly_left",
+     "occipitofrontalis_left",
+     "occipitofrontalis_occipital_belly_left",
+     "orbicularis_oculi_left",
+     "orbicularis_oris_left",
+     "platysma_left",
+     "procerus_left",
+     "risorius_left",
+     "stylohyoid_left",
+     "temporoparietalis_left",
+     "zygomaticus_major_left",
+     "zygomaticus_minor_left"
+    ]
+   }
+  },
+  {
+   "n": 38,
+   "batch": "A",
+   "id": "glossopharyngeal_nerve_left",
+   "name": "Glossopharyngeal nerve (IX)",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "full",
+   "group": "cranial",
+   "model": "source",
+   "file": "content/nerves/glossopharyngeal_nerve_left.md",
+   "seed": {
+    "emergesFrom": [
+     "medulla_oblongata"
+    ],
+    "from": "table",
+    "why": "from the side of the medulla",
+    "children": [
+     "pharyngeal_plexus_left"
+    ],
+    "innervates": [
+     "stylopharyngeus_left"
+    ]
+   }
+  },
+  {
+   "n": 39,
+   "batch": "A",
+   "id": "hypoglossal_nerve_left",
+   "name": "Hypoglossal nerve (XII)",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "full",
+   "group": "cranial",
+   "model": "source",
+   "file": "content/nerves/hypoglossal_nerve_left.md",
+   "seed": {
+    "emergesFrom": [
+     "medulla_oblongata"
+    ],
+    "from": "table",
+    "why": "from the front of the medulla",
+    "innervates": [
+     "genioglossus_left",
+     {
+      "id": "geniohyoid_left",
+      "confidence": "medium"
+     },
+     "hyoglossus_left",
+     {
+      "id": "thyrohyoid_left",
+      "confidence": "medium"
+     }
+    ]
+   }
+  },
+  {
+   "n": 40,
+   "batch": "A",
+   "id": "inferior_alveolar_nerve_left",
+   "name": "Inferior alveolar nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "cranial",
+   "model": "source",
+   "file": "content/nerves/inferior_alveolar_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "posterior_division_of_mandibular_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "children": [
+     "mental_nerve_left",
+     "nerve_to_mylohyoid_muscle_left"
+    ],
+    "innervates": []
+   }
+  },
+  {
+   "n": 41,
+   "batch": "A",
+   "id": "infraorbital_nerve_left",
+   "name": "Infraorbital nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "cranial",
+   "model": "none",
+   "file": "content/nerves/infraorbital_nerve_left.md",
+   "seed": {
+    "from": "table",
+    "why": "the maxillary nerve's continuation (its continuesAs is the link)",
+    "continuationOf": [
+     "maxillary_nerve_left"
+    ],
+    "innervates": []
+   }
+  },
+  {
+   "n": 42,
+   "batch": "A",
+   "id": "lacrimal_nerve_left",
+   "name": "Lacrimal nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "cranial",
+   "model": "none",
+   "file": "content/nerves/lacrimal_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "ophthalmic_nerve_left"
+    ],
+    "from": "table",
+    "why": "a branch of the ophthalmic nerve",
+    "innervates": []
+   }
+  },
+  {
+   "n": 43,
+   "batch": "A",
+   "id": "lingual_nerve_left",
+   "name": "Lingual nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "cranial",
+   "model": "source",
+   "file": "content/nerves/lingual_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "posterior_division_of_mandibular_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "innervates": []
+   }
+  },
+  {
+   "n": 44,
+   "batch": "A",
+   "id": "mandibular_nerve_left",
+   "name": "Mandibular nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "full",
+   "group": "cranial",
+   "model": "drawn by this project",
+   "file": "content/nerves/mandibular_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "trigeminal_nerve_left"
+    ],
+    "emergesFrom": [
+     "trigeminal_ganglion_left"
+    ],
+    "from": "table",
+    "why": "third division, from the ganglion, joined by the motor root",
+    "children": [
+     "anterior_division_of_mandibular_nerve_left",
+     "posterior_division_of_mandibular_nerve_left"
+    ],
+    "innervates": [
+     {
+      "id": "lateral_pterygoid_left",
+      "confidence": "medium"
+     },
+     {
+      "id": "masseter_left",
+      "confidence": "medium"
+     },
+     {
+      "id": "medial_pterygoid_left",
+      "confidence": "medium"
+     },
+     {
+      "id": "temporalis_left",
+      "confidence": "medium"
+     }
+    ]
+   }
+  },
+  {
+   "n": 45,
+   "batch": "A",
+   "id": "maxillary_nerve_left",
+   "name": "Maxillary nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "full",
+   "group": "cranial",
+   "model": "source",
+   "file": "content/nerves/maxillary_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "trigeminal_nerve_left"
+    ],
+    "emergesFrom": [
+     "trigeminal_ganglion_left"
+    ],
+    "continuesAs": "infraorbital_nerve_left",
+    "from": "table",
+    "why": "second division, from the ganglion; becomes the infraorbital nerve at the inferior orbital fissure",
+    "children": [
+     "meningeal_branch_of_maxillary_nerve_left"
+    ],
+    "innervates": []
+   }
+  },
+  {
+   "n": 46,
+   "batch": "A",
+   "id": "meningeal_branch_of_maxillary_nerve_left",
+   "name": "Meningeal branch of maxillary nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "cranial",
+   "model": "source",
+   "file": "content/nerves/meningeal_branch_of_maxillary_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "maxillary_nerve_left"
+    ],
+    "from": "medium",
+    "why": "the source parent; no end touches it",
+    "innervates": []
+   }
+  },
+  {
+   "n": 47,
+   "batch": "A",
+   "id": "mental_nerve_left",
+   "name": "Mental nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "cranial",
+   "model": "source",
+   "file": "content/nerves/mental_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "inferior_alveolar_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "innervates": []
+   }
+  },
+  {
+   "n": 48,
+   "batch": "A",
+   "id": "motor_root_of_trigeminal_nerve_left",
+   "name": "Motor root of trigeminal nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "cranial",
+   "model": "source",
+   "file": "content/nerves/motor_root_of_trigeminal_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "trigeminal_nerve_left"
+    ],
+    "from": "medium",
+    "why": "the source parent; no end touches it",
+    "innervates": []
+   }
+  },
+  {
+   "n": 49,
+   "batch": "A",
+   "id": "nasociliary_nerve_left",
+   "name": "Nasociliary nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "cranial",
+   "model": "none",
+   "file": "content/nerves/nasociliary_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "ophthalmic_nerve_left"
+    ],
+    "from": "table",
+    "why": "a branch of the ophthalmic nerve",
+    "innervates": []
+   }
+  },
+  {
+   "n": 50,
+   "batch": "A",
+   "id": "nerve_to_mylohyoid_muscle_left",
+   "name": "Nerve to mylohyoid muscle",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "cranial",
+   "model": "source",
+   "file": "content/nerves/nerve_to_mylohyoid_muscle_left.md",
+   "seed": {
+    "branchOf": [
+     "inferior_alveolar_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "innervates": [
+     "digastric_anterior_belly_left",
+     "digastric_left",
+     "mylohyoid_left"
+    ]
+   }
+  },
+  {
+   "n": 51,
+   "batch": "A",
+   "id": "oculomotor_nerve_left",
+   "name": "Oculomotor nerve (III)",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "full",
+   "group": "cranial",
+   "model": "source",
+   "file": "content/nerves/oculomotor_nerve_left.md",
+   "seed": {
+    "emergesFrom": [
+     "midbrain"
+    ],
+    "from": "table",
+    "why": "from the front of the midbrain",
+    "innervates": [
+     "inferior_oblique_left",
+     "inferior_rectus_left",
+     "levator_palpebrae_superioris_left",
+     "medial_rectus_left",
+     "superior_rectus_left"
+    ]
+   }
+  },
+  {
+   "n": 52,
+   "batch": "A",
+   "id": "olfactory_nerve_left",
+   "name": "Olfactory nerve (I)",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "full",
+   "group": "cranial",
+   "model": "source",
+   "file": "content/nerves/olfactory_nerve_left.md",
+   "seed": {
+    "from": "table",
+    "why": "from the olfactory mucosa of the nose to the olfactory bulb: neither has an ID or a waiting key, so no origin",
+    "innervates": []
+   }
+  },
+  {
+   "n": 53,
+   "batch": "A",
+   "id": "ophthalmic_nerve_left",
+   "name": "Ophthalmic nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "full",
+   "group": "cranial",
+   "model": "source",
+   "file": "content/nerves/ophthalmic_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "trigeminal_nerve_left"
+    ],
+    "emergesFrom": [
+     "trigeminal_ganglion_left"
+    ],
+    "from": "table",
+    "why": "first division, from the ganglion",
+    "children": [
+     "lacrimal_nerve_left",
+     "nasociliary_nerve_left",
+     "supraorbital_nerve_left"
+    ],
+    "innervates": []
+   }
+  },
+  {
+   "n": 54,
+   "batch": "A",
+   "id": "optic_nerve_left",
+   "name": "Optic nerve (II)",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "full",
+   "group": "cranial",
+   "model": "source",
+   "file": "content/nerves/optic_nerve_left.md",
+   "seed": {
+    "emergesFrom": [
+     "retina"
+    ],
+    "from": "table",
+    "why": "from the retina",
+    "innervates": []
+   }
+  },
+  {
+   "n": 55,
+   "batch": "A",
+   "id": "pharyngeal_plexus_left",
+   "name": "Pharyngeal plexus",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "cranial",
+   "model": "none",
+   "file": "content/nerves/pharyngeal_plexus_left.md",
+   "seed": {
+    "branchOf": [
+     "vagus_nerve_left",
+     "glossopharyngeal_nerve_left"
+    ],
+    "from": "table",
+    "why": "formed by the pharyngeal branches of the vagus (motor) and glossopharyngeal (sensory) nerves",
+    "innervates": [
+     "inferior_pharyngeal_constrictor_left",
+     "middle_pharyngeal_constrictor_left",
+     "palatopharyngeus_left",
+     "superior_pharyngeal_constrictor_left"
+    ]
+   }
+  },
+  {
+   "n": 56,
+   "batch": "A",
+   "id": "posterior_division_of_mandibular_nerve_left",
+   "name": "Posterior division of mandibular nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "cranial",
+   "model": "source",
+   "file": "content/nerves/posterior_division_of_mandibular_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "mandibular_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "children": [
+     "inferior_alveolar_nerve_left",
+     "lingual_nerve_left"
+    ],
+    "innervates": []
+   }
+  },
+  {
+   "n": 57,
+   "batch": "A",
+   "id": "recurrent_laryngeal_nerve_left",
+   "name": "Recurrent laryngeal nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "full",
+   "group": "cranial",
+   "model": "drawn by this project",
+   "file": "content/nerves/recurrent_laryngeal_nerve_left.md",
+   "alsoWrite": "content/nerves/recurrent_laryngeal_nerve_right.md",
+   "seed": {
+    "branchOf": [
+     "vagus_nerve_left"
+    ],
+    "from": "table",
+    "why": "a branch of the vagus",
+    "innervates": [
+     {
+      "id": "inferior_pharyngeal_constrictor_left",
+      "confidence": "medium"
+     },
+     "lateral_crico_arytenoid_left",
+     "oblique_arytenoid_left",
+     "posterior_crico_arytenoid_left",
+     "thyro_arytenoid_left",
+     "transverse_arytenoid"
+    ]
+   }
+  },
+  {
+   "n": 58,
+   "batch": "A",
+   "id": "sensory_root_of_trigeminal_nerve_left",
+   "name": "Sensory root of trigeminal nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "cranial",
+   "model": "source",
+   "file": "content/nerves/sensory_root_of_trigeminal_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "trigeminal_nerve_left"
+    ],
+    "from": "medium",
+    "why": "the source parent; no end touches it",
+    "innervates": []
+   }
+  },
+  {
+   "n": 59,
+   "batch": "A",
+   "id": "superior_laryngeal_nerve_left",
+   "name": "Superior laryngeal nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "cranial",
+   "model": "drawn by this project",
+   "file": "content/nerves/superior_laryngeal_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "vagus_nerve_left"
+    ],
+    "from": "table",
+    "why": "a branch of the vagus",
+    "innervates": [
+     {
+      "id": "cricothyroid_left",
+      "confidence": "medium"
+     },
+     {
+      "id": "inferior_pharyngeal_constrictor_left",
+      "confidence": "medium"
+     }
+    ]
+   }
+  },
+  {
+   "n": 60,
+   "batch": "A",
+   "id": "supraorbital_nerve_left",
+   "name": "Supraorbital nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "cranial",
+   "model": "none",
+   "file": "content/nerves/supraorbital_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "ophthalmic_nerve_left"
+    ],
+    "from": "table",
+    "why": "through the frontal nerve, which has no ID",
+    "innervates": []
+   }
+  },
+  {
+   "n": 61,
+   "batch": "A",
+   "id": "trigeminal_nerve_left",
+   "name": "Trigeminal nerve (V)",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "full",
+   "group": "cranial",
+   "model": "source",
+   "file": "content/nerves/trigeminal_nerve_left.md",
+   "seed": {
+    "emergesFrom": [
+     "pons"
+    ],
+    "from": "table",
+    "why": "from the side of the pons",
+    "children": [
+     "mandibular_nerve_left",
+     "maxillary_nerve_left",
+     "motor_root_of_trigeminal_nerve_left",
+     "ophthalmic_nerve_left",
+     "sensory_root_of_trigeminal_nerve_left"
+    ],
+    "innervates": []
+   }
+  },
+  {
+   "n": 62,
+   "batch": "A",
+   "id": "trochlear_nerve_left",
+   "name": "Trochlear nerve (IV)",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "full",
+   "group": "cranial",
+   "model": "source",
+   "file": "content/nerves/trochlear_nerve_left.md",
+   "seed": {
+    "emergesFrom": [
+     "midbrain"
+    ],
+    "from": "table",
+    "why": "from the back of the midbrain",
+    "innervates": [
+     "superior_oblique_left"
+    ]
+   }
+  },
+  {
+   "n": 63,
+   "batch": "A",
+   "id": "vagus_nerve_left",
+   "name": "Vagus nerve (X)",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "full",
+   "group": "cranial",
+   "model": "source",
+   "file": "content/nerves/vagus_nerve_left.md",
+   "alsoWrite": "content/nerves/vagus_nerve_right.md",
+   "seed": {
+    "emergesFrom": [
+     "medulla_oblongata"
+    ],
+    "from": "table",
+    "why": "from the side of the medulla",
+    "children": [
+     "pharyngeal_plexus_left",
+     "recurrent_laryngeal_nerve_left",
+     "superior_laryngeal_nerve_left"
+    ],
+    "innervates": []
+   }
+  },
+  {
+   "n": 64,
+   "batch": "A",
+   "id": "vestibular_nerve_left",
+   "name": "Vestibular nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "cranial",
+   "model": "source",
+   "file": "content/nerves/vestibular_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "vestibulocochlear_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "innervates": []
+   }
+  },
+  {
+   "n": 65,
+   "batch": "A",
+   "id": "vestibulocochlear_nerve_left",
+   "name": "Vestibulocochlear nerve (VIII)",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "full",
+   "group": "cranial",
+   "model": "source",
+   "file": "content/nerves/vestibulocochlear_nerve_left.md",
+   "seed": {
+    "emergesFrom": [
+     "pons"
+    ],
+    "from": "table",
+    "why": "at the lower border of the pons, beside the facial nerve",
+    "children": [
+     "cochlear_nerve_left",
+     "vestibular_nerve_left"
+    ],
+    "innervates": []
+   }
+  },
+  {
+   "n": 66,
+   "batch": "B",
+   "id": "anterior_branch_of_medial_antebrachial_cutaneous_nerve_left",
+   "name": "Anterior branch of medial antebrachial cutaneous nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/anterior_branch_of_medial_antebrachial_cutaneous_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "medial_antebrachial_cutaneous_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "innervates": []
+   }
+  },
+  {
+   "n": 67,
+   "batch": "B",
+   "id": "anterior_interosseous_nerve_of_forearm_left",
+   "name": "Anterior interosseous nerve of forearm",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/anterior_interosseous_nerve_of_forearm_left.md",
+   "seed": {
+    "branchOf": [
+     "median_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "innervates": [
+     "flexor_digitorum_profundus_left",
+     "flexor_pollicis_longus_left",
+     "pronator_quadratus_left"
+    ]
+   }
+  },
+  {
+   "n": 68,
+   "batch": "B",
+   "id": "axillary_nerve_left",
+   "name": "Axillary nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "full",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/axillary_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "posterior_cord_of_brachial_plexus_left"
+    ],
+    "from": "medium",
+    "why": "the source parent; no end touches it",
+    "children": [
+     "muscular_branches_of_axillary_nerve_left",
+     "superior_lateral_brachial_cutaneous_nerve_left"
+    ],
+    "innervates": [
+     "deltoid_left",
+     "teres_minor_left"
+    ]
+   }
+  },
+  {
+   "n": 69,
+   "batch": "B",
+   "id": "common_palmar_digital_branches_of_median_nerve_left",
+   "name": "Common palmar digital branches of median nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/common_palmar_digital_branches_of_median_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "median_nerve_left"
+    ],
+    "from": "medium",
+    "why": "the source parent; no end touches it",
+    "children": [
+     "proper_palmar_digital_branches_of_median_nerve_left"
+    ],
+    "innervates": []
+   }
+  },
+  {
+   "n": 70,
+   "batch": "B",
+   "id": "common_palmar_digital_branches_of_ulnar_nerve_left",
+   "name": "Common palmar digital branches of ulnar nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/common_palmar_digital_branches_of_ulnar_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "superficial_branch_of_ulnar_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "children": [
+     "proper_palmar_digital_branches_of_ulnar_nerve_left"
+    ],
+    "innervates": []
+   }
+  },
+  {
+   "n": 71,
+   "batch": "B",
+   "id": "communicating_branch_of_median_nerve_with_ulnar_nerve_left",
+   "name": "Communicating branch of median nerve with ulnar nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/communicating_branch_of_median_nerve_with_ulnar_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "median_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "innervates": []
+   }
+  },
+  {
+   "n": 72,
+   "batch": "B",
+   "id": "deep_branch_of_radial_nerve_left",
+   "name": "Deep branch of radial nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/deep_branch_of_radial_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "radial_nerve_left"
+    ],
+    "continuesAs": "posterior_interosseous_nerve_of_forearm_left",
+    "from": "table",
+    "why": "becomes the posterior interosseous nerve as it leaves the supinator",
+    "innervates": [
+     "extensor_carpi_radialis_brevis_left",
+     "supinator_left"
+    ]
+   }
+  },
+  {
+   "n": 73,
+   "batch": "B",
+   "id": "deep_branch_of_ulnar_nerve_left",
+   "name": "Deep branch of ulnar nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "full",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/deep_branch_of_ulnar_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "ulnar_nerve_left"
+    ],
+    "from": "medium",
+    "why": "the source parent; no end touches it",
+    "innervates": [
+     "abductor_digiti_minimi_hand_left",
+     "adductor_pollicis_left",
+     "dorsal_interossei_hand_left",
+     "flexor_digiti_minimi_hand_left",
+     "flexor_pollicis_brevis_deep_head_left",
+     "flexor_pollicis_brevis_left",
+     "lumbrical_hand_left",
+     "opponens_digiti_minimi_hand_left",
+     "palmar_interossei_left"
+    ]
+   }
+  },
+  {
+   "n": 74,
+   "batch": "B",
+   "id": "dorsal_branch_of_ulnar_nerve_left",
+   "name": "Dorsal branch of ulnar nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/dorsal_branch_of_ulnar_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "ulnar_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "children": [
+     "dorsal_digital_branches_of_ulnar_nerve_left"
+    ],
+    "innervates": []
+   }
+  },
+  {
+   "n": 75,
+   "batch": "B",
+   "id": "dorsal_digital_branches_of_radial_nerve_left",
+   "name": "Dorsal digital branches of radial nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/dorsal_digital_branches_of_radial_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "superficial_branch_of_radial_nerve_left"
+    ],
+    "from": "medium",
+    "why": "the source parent; no end touches it",
+    "innervates": []
+   }
+  },
+  {
+   "n": 76,
+   "batch": "B",
+   "id": "dorsal_digital_branches_of_ulnar_nerve_left",
+   "name": "Dorsal digital branches of ulnar nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/dorsal_digital_branches_of_ulnar_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "dorsal_branch_of_ulnar_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "innervates": []
+   }
+  },
+  {
+   "n": 77,
+   "batch": "B",
+   "id": "dorsal_scapular_nerve_left",
+   "name": "Dorsal scapular nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/dorsal_scapular_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "roots_of_brachial_plexus_left"
+    ],
+    "from": "table",
+    "why": "C5",
+    "innervates": [
+     "levator_scapulae_left",
+     "rhomboid_major_left",
+     "rhomboid_minor_left"
+    ]
+   }
+  },
+  {
+   "n": 78,
+   "batch": "B",
+   "id": "inferior_lateral_brachial_cutaneous_nerve_left",
+   "name": "Inferior lateral brachial cutaneous nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/inferior_lateral_brachial_cutaneous_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "radial_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "innervates": []
+   }
+  },
+  {
+   "n": 79,
+   "batch": "B",
+   "id": "inferior_subscapular_nerve_left",
+   "name": "Inferior subscapular nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/inferior_subscapular_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "posterior_cord_of_brachial_plexus_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "innervates": [
+     "subscapularis_left",
+     "teres_major_left"
+    ]
+   }
+  },
+  {
+   "n": 80,
+   "batch": "B",
+   "id": "lateral_pectoral_nerve_left",
+   "name": "Lateral pectoral nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/lateral_pectoral_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "lateral_cord_of_brachial_plexus_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "innervates": [
+     "pectoralis_major_clavicular_head_left",
+     "pectoralis_major_left",
+     "pectoralis_major_sternocostal_head_left"
+    ]
+   }
+  },
+  {
+   "n": 81,
+   "batch": "B",
+   "id": "long_thoracic_nerve_left",
+   "name": "Long thoracic nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "full",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/long_thoracic_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "roots_of_brachial_plexus_left"
+    ],
+    "from": "table",
+    "why": "C5–C7",
+    "innervates": [
+     "serratus_anterior_left"
+    ]
+   }
+  },
+  {
+   "n": 82,
+   "batch": "B",
+   "id": "medial_antebrachial_cutaneous_nerve_left",
+   "name": "Medial antebrachial cutaneous nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/medial_antebrachial_cutaneous_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "medial_cord_of_brachial_plexus_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "children": [
+     "anterior_branch_of_medial_antebrachial_cutaneous_nerve_left",
+     "posterior_branch_of_medial_antebrachial_cutaneous_nerve_left"
+    ],
+    "innervates": []
+   }
+  },
+  {
+   "n": 83,
+   "batch": "B",
+   "id": "medial_brachial_cutaneous_nerve_left",
+   "name": "Medial brachial cutaneous nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/medial_brachial_cutaneous_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "medial_cord_of_brachial_plexus_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "innervates": []
+   }
+  },
+  {
+   "n": 84,
+   "batch": "B",
+   "id": "medial_pectoral_nerve_left",
+   "name": "Medial pectoral nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/medial_pectoral_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "medial_cord_of_brachial_plexus_left"
+    ],
+    "from": "medium",
+    "why": "the source parent; no end touches it",
+    "innervates": [
+     "pectoralis_major_left",
+     "pectoralis_major_sternocostal_head_left",
+     "pectoralis_minor_left"
+    ]
+   }
+  },
+  {
+   "n": 85,
+   "batch": "B",
+   "id": "median_nerve_left",
+   "name": "Median nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "full",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/median_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "lateral_cord_of_brachial_plexus_left",
+     "medial_cord_of_brachial_plexus_left"
+    ],
+    "from": "table",
+    "why": "a root from each cord",
+    "children": [
+     "anterior_interosseous_nerve_of_forearm_left",
+     "common_palmar_digital_branches_of_median_nerve_left",
+     "communicating_branch_of_median_nerve_with_ulnar_nerve_left",
+     "muscular_branches_of_median_nerve_left",
+     "palmar_branch_of_median_nerve_left"
+    ],
+    "innervates": [
+     "abductor_pollicis_brevis_left",
+     "flexor_carpi_radialis_left",
+     "flexor_digitorum_superficialis_left",
+     "flexor_pollicis_brevis_left",
+     "flexor_pollicis_brevis_superficial_head_left",
+     "lumbrical_hand_left",
+     "opponens_pollicis_left",
+     "palmaris_longus_left",
+     "pronator_teres_left"
+    ]
+   }
+  },
+  {
+   "n": 86,
+   "batch": "B",
+   "id": "muscular_branches_of_axillary_nerve_left",
+   "name": "Muscular branches of axillary nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/muscular_branches_of_axillary_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "axillary_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "innervates": []
+   }
+  },
+  {
+   "n": 87,
+   "batch": "B",
+   "id": "muscular_branches_of_median_nerve_left",
+   "name": "Muscular branches of median nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/muscular_branches_of_median_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "median_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "innervates": []
+   }
+  },
+  {
+   "n": 88,
+   "batch": "B",
+   "id": "muscular_branches_of_radial_nerve_left",
+   "name": "Muscular branches of radial nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/muscular_branches_of_radial_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "radial_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "innervates": []
+   }
+  },
+  {
+   "n": 89,
+   "batch": "B",
+   "id": "muscular_branches_of_ulnar_nerve_left",
+   "name": "Muscular branches of ulnar nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/muscular_branches_of_ulnar_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "ulnar_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "innervates": []
+   }
+  },
+  {
+   "n": 90,
+   "batch": "B",
+   "id": "palmar_branch_of_median_nerve_left",
+   "name": "Palmar branch of median nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/palmar_branch_of_median_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "median_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "innervates": []
+   }
+  },
+  {
+   "n": 91,
+   "batch": "B",
+   "id": "palmar_branch_of_ulnar_nerve_left",
+   "name": "Palmar branch of ulnar nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/palmar_branch_of_ulnar_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "ulnar_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "innervates": []
+   }
+  },
+  {
+   "n": 92,
+   "batch": "B",
+   "id": "posterior_antebrachial_cutaneous_nerve_left",
+   "name": "Posterior antebrachial cutaneous nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/posterior_antebrachial_cutaneous_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "radial_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "innervates": []
+   }
+  },
+  {
+   "n": 93,
+   "batch": "B",
+   "id": "posterior_branch_of_medial_antebrachial_cutaneous_nerve_left",
+   "name": "Posterior branch of medial antebrachial cutaneous nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/posterior_branch_of_medial_antebrachial_cutaneous_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "medial_antebrachial_cutaneous_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "innervates": []
+   }
+  },
+  {
+   "n": 94,
+   "batch": "B",
+   "id": "posterior_interosseous_nerve_of_forearm_left",
+   "name": "Posterior interosseous nerve of forearm",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "full",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/posterior_interosseous_nerve_of_forearm_left.md",
+   "seed": {
+    "from": "table",
+    "why": "the deep branch of the radial nerve's continuation (its continuesAs is the link)",
+    "continuationOf": [
+     "deep_branch_of_radial_nerve_left"
+    ],
+    "innervates": [
+     "abductor_pollicis_longus_left",
+     "extensor_carpi_ulnaris_left",
+     "extensor_digiti_minimi_left",
+     "extensor_digitorum_left",
+     "extensor_indicis_left",
+     "extensor_pollicis_brevis_left",
+     "extensor_pollicis_longus_left"
+    ]
+   }
+  },
+  {
+   "n": 95,
+   "batch": "B",
+   "id": "proper_palmar_digital_branches_of_median_nerve_left",
+   "name": "Proper palmar digital branches of median nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/proper_palmar_digital_branches_of_median_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "common_palmar_digital_branches_of_median_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "innervates": []
+   }
+  },
+  {
+   "n": 96,
+   "batch": "B",
+   "id": "proper_palmar_digital_branches_of_ulnar_nerve_left",
+   "name": "Proper palmar digital branches of ulnar nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/proper_palmar_digital_branches_of_ulnar_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "common_palmar_digital_branches_of_ulnar_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "innervates": []
+   }
+  },
+  {
+   "n": 97,
+   "batch": "B",
+   "id": "radial_nerve_left",
+   "name": "Radial nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "full",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/radial_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "posterior_cord_of_brachial_plexus_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "children": [
+     "deep_branch_of_radial_nerve_left",
+     "inferior_lateral_brachial_cutaneous_nerve_left",
+     "muscular_branches_of_radial_nerve_left",
+     "posterior_antebrachial_cutaneous_nerve_left",
+     "superficial_branch_of_radial_nerve_left"
+    ],
+    "innervates": [
+     "anconeus_left",
+     {
+      "id": "brachialis_left",
+      "confidence": "medium"
+     },
+     "brachioradialis_left",
+     "extensor_carpi_radialis_longus_left",
+     "triceps_brachii_left"
+    ]
+   }
+  },
+  {
+   "n": 98,
+   "batch": "B",
+   "id": "subclavian_nerve_left",
+   "name": "Subclavian nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/subclavian_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "superior_trunk_of_brachial_plexus_left"
+    ],
+    "from": "table",
+    "why": "from the upper trunk",
+    "innervates": [
+     "subclavius_left"
+    ]
+   }
+  },
+  {
+   "n": 99,
+   "batch": "B",
+   "id": "superficial_branch_of_radial_nerve_left",
+   "name": "Superficial branch of radial nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/superficial_branch_of_radial_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "radial_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "children": [
+     "dorsal_digital_branches_of_radial_nerve_left"
+    ],
+    "innervates": []
+   }
+  },
+  {
+   "n": 100,
+   "batch": "B",
+   "id": "superficial_branch_of_ulnar_nerve_left",
+   "name": "Superficial branch of ulnar nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/superficial_branch_of_ulnar_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "ulnar_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "children": [
+     "common_palmar_digital_branches_of_ulnar_nerve_left"
+    ],
+    "innervates": []
+   }
+  },
+  {
+   "n": 101,
+   "batch": "B",
+   "id": "superior_lateral_brachial_cutaneous_nerve_left",
+   "name": "Superior lateral brachial cutaneous nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/superior_lateral_brachial_cutaneous_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "axillary_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "innervates": []
+   }
+  },
+  {
+   "n": 102,
+   "batch": "B",
+   "id": "superior_subscapular_nerve_left",
+   "name": "Superior subscapular nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/superior_subscapular_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "posterior_cord_of_brachial_plexus_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "innervates": [
+     "subscapularis_left"
+    ]
+   }
+  },
+  {
+   "n": 103,
+   "batch": "B",
+   "id": "suprascapular_nerve_left",
+   "name": "Suprascapular nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "full",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/suprascapular_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "superior_trunk_of_brachial_plexus_left"
+    ],
+    "from": "table",
+    "why": "from the upper trunk",
+    "innervates": [
+     "infraspinatus_left",
+     "supraspinatus_left"
+    ]
+   }
+  },
+  {
+   "n": 104,
+   "batch": "B",
+   "id": "thoracodorsal_nerve_left",
+   "name": "Thoracodorsal nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/thoracodorsal_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "posterior_cord_of_brachial_plexus_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "innervates": [
+     "latissimus_dorsi_left"
+    ]
+   }
+  },
+  {
+   "n": 105,
+   "batch": "B",
+   "id": "ulnar_nerve_left",
+   "name": "Ulnar nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "full",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/ulnar_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "medial_cord_of_brachial_plexus_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "children": [
+     "deep_branch_of_ulnar_nerve_left",
+     "dorsal_branch_of_ulnar_nerve_left",
+     "muscular_branches_of_ulnar_nerve_left",
+     "palmar_branch_of_ulnar_nerve_left",
+     "superficial_branch_of_ulnar_nerve_left"
+    ],
+    "innervates": [
+     "flexor_carpi_ulnaris_left",
+     "flexor_digitorum_profundus_left"
+    ]
+   }
+  },
+  {
+   "n": 106,
+   "batch": "C",
+   "id": "anterior_division_of_inferior_trunk_of_brachial_plexus_left",
+   "name": "Anterior division of inferior trunk of brachial plexus",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/anterior_division_of_inferior_trunk_of_brachial_plexus_left.md",
+   "seed": {
+    "branchOf": [
+     "inferior_trunk_of_brachial_plexus_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "children": [
+     "medial_cord_of_brachial_plexus_left"
+    ],
+    "innervates": []
+   }
+  },
+  {
+   "n": 107,
+   "batch": "C",
+   "id": "anterior_division_of_middle_trunk_of_brachial_plexus_left",
+   "name": "Anterior division of middle trunk of brachial plexus",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/anterior_division_of_middle_trunk_of_brachial_plexus_left.md",
+   "seed": {
+    "branchOf": [
+     "middle_trunk_of_brachial_plexus_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "children": [
+     "lateral_cord_of_brachial_plexus_left"
+    ],
+    "innervates": []
+   }
+  },
+  {
+   "n": 108,
+   "batch": "C",
+   "id": "anterior_division_of_superior_trunk_of_brachial_plexus_left",
+   "name": "Anterior division of superior trunk of brachial plexus",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/anterior_division_of_superior_trunk_of_brachial_plexus_left.md",
+   "seed": {
+    "branchOf": [
+     "superior_trunk_of_brachial_plexus_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "children": [
+     "lateral_cord_of_brachial_plexus_left"
+    ],
+    "innervates": []
+   }
+  },
+  {
+   "n": 109,
+   "batch": "C",
+   "id": "inferior_trunk_of_brachial_plexus_left",
+   "name": "Inferior trunk of brachial plexus",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/inferior_trunk_of_brachial_plexus_left.md",
+   "seed": {
+    "branchOf": [
+     "roots_of_brachial_plexus_left"
+    ],
+    "from": "table",
+    "why": "C8 and T1 unite",
+    "children": [
+     "anterior_division_of_inferior_trunk_of_brachial_plexus_left",
+     "posterior_division_of_inferior_trunk_of_brachial_plexus_left"
+    ],
+    "innervates": []
+   }
+  },
+  {
+   "n": 110,
+   "batch": "C",
+   "id": "lateral_cord_of_brachial_plexus_left",
+   "name": "Lateral cord of brachial plexus",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "brachial_plexus",
+   "model": "drawn by this project",
+   "file": "content/nerves/lateral_cord_of_brachial_plexus_left.md",
+   "seed": {
+    "branchOf": [
+     "anterior_division_of_superior_trunk_of_brachial_plexus_left",
+     "anterior_division_of_middle_trunk_of_brachial_plexus_left"
+    ],
+    "from": "table",
+    "why": "two anterior divisions unite",
+    "children": [
+     "lateral_pectoral_nerve_left",
+     "median_nerve_left",
+     "musculocutaneous_nerve_left"
+    ],
+    "innervates": []
+   }
+  },
+  {
+   "n": 111,
+   "batch": "C",
+   "id": "medial_cord_of_brachial_plexus_left",
+   "name": "Medial cord of brachial plexus",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "brachial_plexus",
+   "model": "drawn by this project",
+   "file": "content/nerves/medial_cord_of_brachial_plexus_left.md",
+   "seed": {
+    "branchOf": [
+     "anterior_division_of_inferior_trunk_of_brachial_plexus_left"
+    ],
+    "from": "table",
+    "why": "the lower trunk's anterior division",
+    "children": [
+     "medial_antebrachial_cutaneous_nerve_left",
+     "medial_brachial_cutaneous_nerve_left",
+     "medial_pectoral_nerve_left",
+     "median_nerve_left",
+     "ulnar_nerve_left"
+    ],
+    "innervates": []
+   }
+  },
+  {
+   "n": 112,
+   "batch": "C",
+   "id": "middle_trunk_of_brachial_plexus_left",
+   "name": "Middle trunk of brachial plexus",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/middle_trunk_of_brachial_plexus_left.md",
+   "seed": {
+    "branchOf": [
+     "roots_of_brachial_plexus_left"
+    ],
+    "from": "table",
+    "why": "C7",
+    "children": [
+     "anterior_division_of_middle_trunk_of_brachial_plexus_left",
+     "posterior_division_of_middle_trunk_of_brachial_plexus_left"
+    ],
+    "innervates": []
+   }
+  },
+  {
+   "n": 113,
+   "batch": "C",
+   "id": "posterior_cord_of_brachial_plexus_left",
+   "name": "Posterior cord of brachial plexus",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/posterior_cord_of_brachial_plexus_left.md",
+   "seed": {
+    "branchOf": [
+     "posterior_division_of_superior_trunk_of_brachial_plexus_left",
+     "posterior_division_of_middle_trunk_of_brachial_plexus_left",
+     "posterior_division_of_inferior_trunk_of_brachial_plexus_left"
+    ],
+    "from": "table",
+    "why": "the three posterior divisions unite",
+    "children": [
+     "axillary_nerve_left",
+     "inferior_subscapular_nerve_left",
+     "radial_nerve_left",
+     "superior_subscapular_nerve_left",
+     "thoracodorsal_nerve_left"
+    ],
+    "innervates": []
+   }
+  },
+  {
+   "n": 114,
+   "batch": "C",
+   "id": "posterior_division_of_inferior_trunk_of_brachial_plexus_left",
+   "name": "Posterior division of inferior trunk of brachial plexus",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/posterior_division_of_inferior_trunk_of_brachial_plexus_left.md",
+   "seed": {
+    "branchOf": [
+     "inferior_trunk_of_brachial_plexus_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "children": [
+     "posterior_cord_of_brachial_plexus_left"
+    ],
+    "innervates": []
+   }
+  },
+  {
+   "n": 115,
+   "batch": "C",
+   "id": "posterior_division_of_middle_trunk_of_brachial_plexus_left",
+   "name": "Posterior division of middle trunk of brachial plexus",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/posterior_division_of_middle_trunk_of_brachial_plexus_left.md",
+   "seed": {
+    "branchOf": [
+     "middle_trunk_of_brachial_plexus_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "children": [
+     "posterior_cord_of_brachial_plexus_left"
+    ],
+    "innervates": []
+   }
+  },
+  {
+   "n": 116,
+   "batch": "C",
+   "id": "posterior_division_of_superior_trunk_of_brachial_plexus_left",
+   "name": "Posterior division of superior trunk of brachial plexus",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/posterior_division_of_superior_trunk_of_brachial_plexus_left.md",
+   "seed": {
+    "branchOf": [
+     "superior_trunk_of_brachial_plexus_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "children": [
+     "posterior_cord_of_brachial_plexus_left"
+    ],
+    "innervates": []
+   }
+  },
+  {
+   "n": 117,
+   "batch": "C",
+   "id": "roots_of_brachial_plexus_left",
+   "name": "Roots of brachial plexus",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "full",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/roots_of_brachial_plexus_left.md",
+   "seed": {
+    "emergesFrom": [
+     "anterior_roots_of_spinal_nerves_left",
+     "posterior_roots_of_spinal_nerves_left"
+    ],
+    "from": "table",
+    "why": "C5–T1; the plexus or rami between have no ID, so it emerges from the spinal roots",
+    "children": [
+     "dorsal_scapular_nerve_left",
+     "inferior_trunk_of_brachial_plexus_left",
+     "long_thoracic_nerve_left",
+     "middle_trunk_of_brachial_plexus_left",
+     "superior_trunk_of_brachial_plexus_left"
+    ],
+    "innervates": [
+     {
+      "id": "longus_colli_left",
+      "confidence": "low"
+     },
+     {
+      "id": "scalenus_anterior_left",
+      "confidence": "low"
+     },
+     {
+      "id": "scalenus_medius_left",
+      "confidence": "low"
+     },
+     {
+      "id": "scalenus_posterior_left",
+      "confidence": "low"
+     }
+    ]
+   }
+  },
+  {
+   "n": 118,
+   "batch": "C",
+   "id": "superior_trunk_of_brachial_plexus_left",
+   "name": "Superior trunk of brachial plexus",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "brachial_plexus",
+   "model": "source",
+   "file": "content/nerves/superior_trunk_of_brachial_plexus_left.md",
+   "seed": {
+    "branchOf": [
+     "roots_of_brachial_plexus_left"
+    ],
+    "from": "table",
+    "why": "C5 and C6 unite",
+    "children": [
+     "anterior_division_of_superior_trunk_of_brachial_plexus_left",
+     "posterior_division_of_superior_trunk_of_brachial_plexus_left",
+     "subclavian_nerve_left",
+     "suprascapular_nerve_left"
+    ],
+    "innervates": []
+   }
+  },
+  {
+   "n": 119,
+   "batch": "C",
+   "id": "anterior_root_of_posterior_femoral_cutaneous_nerve_left",
+   "name": "Anterior root of posterior femoral cutaneous nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "sacral_plexus",
+   "model": "source",
+   "file": "content/nerves/anterior_root_of_posterior_femoral_cutaneous_nerve_left.md",
+   "seed": {
+    "emergesFrom": [
+     "anterior_roots_of_spinal_nerves_left",
+     "posterior_roots_of_spinal_nerves_left"
+    ],
+    "from": "table",
+    "why": "part of S1–S3; the plexus or rami between have no ID, so it emerges from the spinal roots",
+    "children": [
+     "posterior_femoral_cutaneous_nerve_left"
+    ],
+    "innervates": []
+   }
+  },
+  {
+   "n": 120,
+   "batch": "C",
+   "id": "common_fibular_nerve_left",
+   "name": "Common fibular nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "full",
+   "group": "sacral_plexus",
+   "model": "source",
+   "file": "content/nerves/common_fibular_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "sciatic_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "children": [
+     "deep_fibular_nerve_left",
+     "superficial_fibular_nerve_left",
+     "sural_communicating_branch_of_common_fibular_nerve_left"
+    ],
+    "innervates": []
+   }
+  },
+  {
+   "n": 121,
+   "batch": "C",
+   "id": "common_plantar_digital_branches_of_lateral_plantar_nerve_left",
+   "name": "Common plantar digital branches of lateral plantar nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "sacral_plexus",
+   "model": "source",
+   "file": "content/nerves/common_plantar_digital_branches_of_lateral_plantar_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "lateral_plantar_nerve_left"
+    ],
+    "from": "medium",
+    "why": "the source parent; no end touches it",
+    "children": [
+     "proper_plantar_digital_branches_of_lateral_plantar_nerve_left"
+    ],
+    "innervates": []
+   }
+  },
+  {
+   "n": 122,
+   "batch": "C",
+   "id": "common_plantar_digital_branches_of_medial_plantar_nerve_left",
+   "name": "Common plantar digital branches of medial plantar nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "sacral_plexus",
+   "model": "source",
+   "file": "content/nerves/common_plantar_digital_branches_of_medial_plantar_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "medial_plantar_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "children": [
+     "proper_plantar_digital_branches_of_medial_plantar_nerve_left"
+    ],
+    "innervates": []
+   }
+  },
+  {
+   "n": 123,
+   "batch": "C",
+   "id": "deep_fibular_nerve_left",
+   "name": "Deep fibular nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "full",
+   "group": "sacral_plexus",
+   "model": "source",
+   "file": "content/nerves/deep_fibular_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "common_fibular_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "children": [
+     "dorsal_digital_branches_of_deep_fibular_nerve_left",
+     "muscular_branches_of_deep_fibular_nerve_left"
+    ],
+    "innervates": [
+     "extensor_digitorum_brevis_left",
+     "extensor_digitorum_longus_left",
+     "extensor_hallucis_brevis_left",
+     "extensor_hallucis_longus_left",
+     "fibularis_tertius_left",
+     "tibialis_anterior_left"
+    ]
+   }
+  },
+  {
+   "n": 124,
+   "batch": "C",
+   "id": "dorsal_digital_branches_of_deep_fibular_nerve_left",
+   "name": "Dorsal digital branches of deep fibular nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "sacral_plexus",
+   "model": "source",
+   "file": "content/nerves/dorsal_digital_branches_of_deep_fibular_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "deep_fibular_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "innervates": []
+   }
+  },
+  {
+   "n": 125,
+   "batch": "C",
+   "id": "dorsal_digital_branches_of_superficial_fibular_nerve_left",
+   "name": "Dorsal digital branches of superficial fibular nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "sacral_plexus",
+   "model": "source",
+   "file": "content/nerves/dorsal_digital_branches_of_superficial_fibular_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "superficial_fibular_nerve_left"
+    ],
+    "from": "medium",
+    "why": "the source parent; no end touches it",
+    "innervates": []
+   }
+  },
+  {
+   "n": 126,
+   "batch": "C",
+   "id": "inferior_gluteal_nerve_left",
+   "name": "Inferior gluteal nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "full",
+   "group": "sacral_plexus",
+   "model": "drawn by this project",
+   "file": "content/nerves/inferior_gluteal_nerve_left.md",
+   "seed": {
+    "emergesFrom": [
+     "anterior_roots_of_spinal_nerves_left",
+     "posterior_roots_of_spinal_nerves_left"
+    ],
+    "from": "table",
+    "why": "L5–S2; the plexus or rami between have no ID, so it emerges from the spinal roots",
+    "innervates": [
+     "gluteus_maximus_left"
+    ]
+   }
+  },
+  {
+   "n": 127,
+   "batch": "C",
+   "id": "inferior_rectal_nerve_left",
+   "name": "Inferior rectal nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "sacral_plexus",
+   "model": "drawn by this project",
+   "file": "content/nerves/inferior_rectal_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "pudendal_nerve_left"
+    ],
+    "from": "table",
+    "why": "a branch of the pudendal nerve",
+    "innervates": [
+     "external_anal_sphincter_left",
+     "iliococcygeus_left",
+     "pubo_analis_left",
+     "pubococcygeus_left"
+    ]
+   }
+  },
+  {
+   "n": 128,
+   "batch": "C",
+   "id": "intermediate_dorsal_cutaneous_nerve_of_foot_left",
+   "name": "Intermediate dorsal cutaneous nerve of foot",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "sacral_plexus",
+   "model": "source",
+   "file": "content/nerves/intermediate_dorsal_cutaneous_nerve_of_foot_left.md",
+   "seed": {
+    "branchOf": [
+     "superficial_fibular_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "innervates": []
+   }
+  },
+  {
+   "n": 129,
+   "batch": "C",
+   "id": "lateral_plantar_nerve_left",
+   "name": "Lateral plantar nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "full",
+   "group": "sacral_plexus",
+   "model": "source",
+   "file": "content/nerves/lateral_plantar_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "tibial_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "children": [
+     "common_plantar_digital_branches_of_lateral_plantar_nerve_left"
+    ],
+    "innervates": [
+     "abductor_digiti_minimi_foot_left",
+     "adductor_hallucis_left",
+     "dorsal_interossei_foot_left",
+     "flexor_digiti_minimi_foot_left",
+     "lumbrical_foot_left",
+     "opponens_digiti_minimi_foot_left",
+     "plantar_interossei_left",
+     "quadratus_plantae_left"
+    ]
+   }
+  },
+  {
+   "n": 130,
+   "batch": "C",
+   "id": "medial_dorsal_cutaneous_nerve_of_foot_left",
+   "name": "Medial dorsal cutaneous nerve of foot",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "sacral_plexus",
+   "model": "source",
+   "file": "content/nerves/medial_dorsal_cutaneous_nerve_of_foot_left.md",
+   "seed": {
+    "branchOf": [
+     "superficial_fibular_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "innervates": []
+   }
+  },
+  {
+   "n": 131,
+   "batch": "C",
+   "id": "medial_plantar_nerve_left",
+   "name": "Medial plantar nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "full",
+   "group": "sacral_plexus",
+   "model": "source",
+   "file": "content/nerves/medial_plantar_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "tibial_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "children": [
+     "common_plantar_digital_branches_of_medial_plantar_nerve_left"
+    ],
+    "innervates": [
+     "abductor_hallucis_left",
+     "flexor_digitorum_brevis_left",
+     "flexor_hallucis_brevis_left",
+     "lumbrical_foot_left"
+    ]
+   }
+  },
+  {
+   "n": 132,
+   "batch": "C",
+   "id": "medial_sural_cutaneous_nerve_left",
+   "name": "Medial sural cutaneous nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "sacral_plexus",
+   "model": "source",
+   "file": "content/nerves/medial_sural_cutaneous_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "tibial_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "children": [
+     "sural_nerve_left"
+    ],
+    "innervates": []
+   }
+  },
+  {
+   "n": 133,
+   "batch": "C",
+   "id": "muscular_branches_of_deep_fibular_nerve_left",
+   "name": "Muscular branches of deep fibular nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "sacral_plexus",
+   "model": "source",
+   "file": "content/nerves/muscular_branches_of_deep_fibular_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "deep_fibular_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "innervates": []
+   }
+  },
+  {
+   "n": 134,
+   "batch": "C",
+   "id": "nerve_to_levator_ani_left",
+   "name": "Nerve to levator ani",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "sacral_plexus",
+   "model": "drawn by this project",
+   "file": "content/nerves/nerve_to_levator_ani_left.md",
+   "seed": {
+    "emergesFrom": [
+     "anterior_roots_of_spinal_nerves_left",
+     "posterior_roots_of_spinal_nerves_left"
+    ],
+    "from": "table",
+    "why": "S4; the plexus or rami between have no ID, so it emerges from the spinal roots",
+    "innervates": [
+     "iliococcygeus_left",
+     "pubo_analis_left",
+     "pubococcygeus_left"
+    ]
+   }
+  },
+  {
+   "n": 135,
+   "batch": "C",
+   "id": "nerve_to_obturator_internus_left",
+   "name": "Nerve to obturator internus",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "sacral_plexus",
+   "model": "drawn by this project",
+   "file": "content/nerves/nerve_to_obturator_internus_left.md",
+   "seed": {
+    "emergesFrom": [
+     "anterior_roots_of_spinal_nerves_left",
+     "posterior_roots_of_spinal_nerves_left"
+    ],
+    "from": "table",
+    "why": "L5–S2; the plexus or rami between have no ID, so it emerges from the spinal roots",
+    "innervates": [
+     "obturator_internus_left",
+     "superior_gemellus_left"
+    ]
+   }
+  },
+  {
+   "n": 136,
+   "batch": "C",
+   "id": "nerve_to_piriformis_muscle_left",
+   "name": "Nerve to piriformis muscle",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "sacral_plexus",
+   "model": "source",
+   "file": "content/nerves/nerve_to_piriformis_muscle_left.md",
+   "seed": {
+    "emergesFrom": [
+     "anterior_roots_of_spinal_nerves_left",
+     "posterior_roots_of_spinal_nerves_left"
+    ],
+    "from": "table",
+    "why": "S1–S2; the plexus or rami between have no ID, so it emerges from the spinal roots",
+    "innervates": [
+     "piriformis_left"
+    ]
+   }
+  },
+  {
+   "n": 137,
+   "batch": "C",
+   "id": "nerve_to_quadratus_femoris_muscle_left",
+   "name": "Nerve to quadratus femoris muscle",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "sacral_plexus",
+   "model": "source",
+   "file": "content/nerves/nerve_to_quadratus_femoris_muscle_left.md",
+   "seed": {
+    "emergesFrom": [
+     "anterior_roots_of_spinal_nerves_left",
+     "posterior_roots_of_spinal_nerves_left"
+    ],
+    "from": "table",
+    "why": "L4–S1; the plexus or rami between have no ID, so it emerges from the spinal roots",
+    "innervates": [
+     "inferior_gemellus_left",
+     "quadratus_femoris_left"
+    ]
+   }
+  },
+  {
+   "n": 138,
+   "batch": "C",
+   "id": "perineal_nerve_left",
+   "name": "Perineal nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "sacral_plexus",
+   "model": "drawn by this project",
+   "file": "content/nerves/perineal_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "pudendal_nerve_left"
+    ],
+    "from": "table",
+    "why": "a branch of the pudendal nerve",
+    "innervates": []
+   }
+  },
+  {
+   "n": 139,
+   "batch": "C",
+   "id": "posterior_femoral_cutaneous_nerve_left",
+   "name": "Posterior femoral cutaneous nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "sacral_plexus",
+   "model": "source",
+   "file": "content/nerves/posterior_femoral_cutaneous_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "anterior_root_of_posterior_femoral_cutaneous_nerve_left",
+     "posterior_root_of_posterior_femoral_cutaneous_nerve_left"
+    ],
+    "from": "table",
+    "why": "S1–S3; the source draws two roots that unite",
+    "innervates": []
+   }
+  },
+  {
+   "n": 140,
+   "batch": "C",
+   "id": "posterior_root_of_posterior_femoral_cutaneous_nerve_left",
+   "name": "Posterior root of posterior femoral cutaneous nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "sacral_plexus",
+   "model": "source",
+   "file": "content/nerves/posterior_root_of_posterior_femoral_cutaneous_nerve_left.md",
+   "seed": {
+    "emergesFrom": [
+     "anterior_roots_of_spinal_nerves_left",
+     "posterior_roots_of_spinal_nerves_left"
+    ],
+    "from": "table",
+    "why": "part of S1–S3; the plexus or rami between have no ID, so it emerges from the spinal roots",
+    "children": [
+     "posterior_femoral_cutaneous_nerve_left"
+    ],
+    "innervates": []
+   }
+  },
+  {
+   "n": 141,
+   "batch": "C",
+   "id": "proper_plantar_digital_branches_of_lateral_plantar_nerve_left",
+   "name": "Proper plantar digital branches of lateral plantar nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "sacral_plexus",
+   "model": "source",
+   "file": "content/nerves/proper_plantar_digital_branches_of_lateral_plantar_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "common_plantar_digital_branches_of_lateral_plantar_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "innervates": []
+   }
+  },
+  {
+   "n": 142,
+   "batch": "C",
+   "id": "proper_plantar_digital_branches_of_medial_plantar_nerve_left",
+   "name": "Proper plantar digital branches of medial plantar nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "sacral_plexus",
+   "model": "source",
+   "file": "content/nerves/proper_plantar_digital_branches_of_medial_plantar_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "common_plantar_digital_branches_of_medial_plantar_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "innervates": []
+   }
+  },
+  {
+   "n": 143,
+   "batch": "C",
+   "id": "pudendal_nerve_left",
+   "name": "Pudendal nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "full",
+   "group": "sacral_plexus",
+   "model": "source",
+   "file": "content/nerves/pudendal_nerve_left.md",
+   "seed": {
+    "emergesFrom": [
+     "anterior_roots_of_spinal_nerves_left",
+     "posterior_roots_of_spinal_nerves_left"
+    ],
+    "from": "table",
+    "why": "S2–S4; the plexus or rami between have no ID, so it emerges from the spinal roots",
+    "children": [
+     "inferior_rectal_nerve_left",
+     "perineal_nerve_left"
+    ],
+    "innervates": []
+   }
+  },
+  {
+   "n": 144,
+   "batch": "C",
+   "id": "sciatic_nerve_left",
+   "name": "Sciatic nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "full",
+   "group": "sacral_plexus",
+   "model": "source",
+   "file": "content/nerves/sciatic_nerve_left.md",
+   "seed": {
+    "emergesFrom": [
+     "anterior_roots_of_spinal_nerves_left",
+     "posterior_roots_of_spinal_nerves_left"
+    ],
+    "from": "table",
+    "why": "L4–S3; the plexus or rami between have no ID, so it emerges from the spinal roots",
+    "children": [
+     "common_fibular_nerve_left",
+     "tibial_nerve_left"
+    ],
+    "innervates": [
+     "adductor_magnus_left",
+     "adductor_magnus_main_part_left",
+     "biceps_femoris_left",
+     "biceps_femoris_long_head_left",
+     "biceps_femoris_short_head_left",
+     "semimembranosus_left",
+     "semitendinosus_left"
+    ]
+   }
+  },
+  {
+   "n": 145,
+   "batch": "C",
+   "id": "superficial_fibular_nerve_left",
+   "name": "Superficial fibular nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "full",
+   "group": "sacral_plexus",
+   "model": "source",
+   "file": "content/nerves/superficial_fibular_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "common_fibular_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "children": [
+     "dorsal_digital_branches_of_superficial_fibular_nerve_left",
+     "intermediate_dorsal_cutaneous_nerve_of_foot_left",
+     "medial_dorsal_cutaneous_nerve_of_foot_left"
+    ],
+    "innervates": [
+     "fibularis_brevis_left",
+     "fibularis_longus_left"
+    ]
+   }
+  },
+  {
+   "n": 146,
+   "batch": "C",
+   "id": "superior_gluteal_nerve_left",
+   "name": "Superior gluteal nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "full",
+   "group": "sacral_plexus",
+   "model": "source",
+   "file": "content/nerves/superior_gluteal_nerve_left.md",
+   "seed": {
+    "emergesFrom": [
+     "anterior_roots_of_spinal_nerves_left",
+     "posterior_roots_of_spinal_nerves_left"
+    ],
+    "from": "table",
+    "why": "L4–S1; the plexus or rami between have no ID, so it emerges from the spinal roots",
+    "innervates": [
+     "gluteus_medius_left",
+     "gluteus_minimus_left",
+     "tensor_fasciae_latae_left"
+    ]
+   }
+  },
+  {
+   "n": 147,
+   "batch": "C",
+   "id": "sural_communicating_branch_of_common_fibular_nerve_left",
+   "name": "Sural communicating branch of common fibular nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "sacral_plexus",
+   "model": "source",
+   "file": "content/nerves/sural_communicating_branch_of_common_fibular_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "common_fibular_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "children": [
+     "sural_nerve_left"
+    ],
+    "innervates": []
+   }
+  },
+  {
+   "n": 148,
+   "batch": "C",
+   "id": "sural_nerve_left",
+   "name": "Sural nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "brief",
+   "group": "sacral_plexus",
+   "model": "source",
+   "file": "content/nerves/sural_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "medial_sural_cutaneous_nerve_left",
+     "sural_communicating_branch_of_common_fibular_nerve_left"
+    ],
+    "from": "table",
+    "why": "the two unite in the calf",
+    "innervates": []
+   }
+  },
+  {
+   "n": 149,
+   "batch": "C",
+   "id": "tibial_nerve_left",
+   "name": "Tibial nerve",
+   "kind": "nerve",
+   "side": "left",
+   "entry": "full",
+   "group": "sacral_plexus",
+   "model": "source",
+   "file": "content/nerves/tibial_nerve_left.md",
+   "seed": {
+    "branchOf": [
+     "sciatic_nerve_left"
+    ],
+    "from": "high",
+    "why": "the source parent, and an end touches it",
+    "children": [
+     "lateral_plantar_nerve_left",
+     "medial_plantar_nerve_left",
+     "medial_sural_cutaneous_nerve_left"
+    ],
+    "innervates": [
+     "flexor_digitorum_longus_left",
+     "flexor_hallucis_longus_left",
+     "gastrocnemius_left",
+     "plantaris_left",
+     "popliteus_left",
+     "soleus_left",
+     "tibialis_posterior_left"
+    ]
+   }
+  }
+ ]
+}

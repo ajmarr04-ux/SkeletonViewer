@@ -1,20 +1,21 @@
-# Handoff: written 2026-12-23 after M25 session EW (the nerves' links and rules)
+# Handoff: written 2026-12-23 after M25 session EX (the nerves' seeds, brief and examples)
 
 ## Waiting on the user
-- Nothing blocks EX. The plan's differences 3 and 4 and its five decisions are defaults the user may change.
+- **The goldens of EX:** `tiers` 9, `panels` 7 and `regions` 6 entries, all from the nerves' new files (plan, EX notes). Until approved and written, `npm run check` fails on those three snapshots and the 4 graph tests that read `tiers.json`.
+- Then nothing blocks EY. The plan's differences 3 and 4 and its five decisions are defaults the user may change.
 - A reviewer who knows the anatomy should check the 21 drawn nerves (QUESTIONS 204).
 - With defaults, QUESTIONS 207, 203, 200, 199, 198, 197, 194, 193, 192, 191, 189, 187, 186.
 
 **No standing golden approval.** Every golden change is shown to the user first.
 
 ## Next session
-**EX** (design): the `innervates` seeds from the muscles' nerve-supply texts, `content/nerves/aliases.json`, the before/after match report, the parent seeds, the writers' brief and item lists, one example file per kind and the 3 ganglia (`docs/PLAN-milestone-25.md`, `SPEC-nervous.md` §5.3–5.4). Model: `src/systems/cardiovascular/mapping/seed-links.ts` and `docs/batches/EE/`. Read the plan's EW notes first: they say which parent goes in `branchOf` and which in `emergesFrom`.
+**EY** (routine, 1 `content-writer`): the pilot, batch P (31 nerves) of `docs/batches/EX/items.json` with `docs/batches/EX/BRIEF.md`. Check every file, fix the brief, record the tokens. Its files change the nerves' goldens again: list them for the user.
 
 ## State
-- `m24` is frozen at `52211f6`, `"current": 25`. The nervous system has one layer, `nerves` (code `n`): geometry, placeholder panels, edge types, schemas and tier rules; no content files.
-- 311 IDs; 156 left and midline files to write (44 major).
+- `m24` is frozen at `52211f6`, `"current": 25`. The nervous system has one layer, `nerves` (code `n`): geometry, placeholder panels, edge types, schemas and tier rules; 7 content files (3 ganglia, 4 example nerves).
+- 311 IDs; 156 left and midline files to write (45 major).
 - Everything at high is 2,993,578 triangles, 6 k under the 3.0 M desktop budget. Main chunk 520.2 kB of 533.
-- QUESTIONS: 1–207, the next is 208.
+- QUESTIONS: 1–208, the next is 209.
 
 ## Things the next session must know
 - A layer's ghosts may stop below the slider (`colour.ghostMax`; the nerves at 0.25). A new light layer needs the same check: `ghostSweep` in `tests/colourVision.test.ts` fails with the range.
