@@ -242,7 +242,10 @@ export function validateSoftContent(input: SoftContentInput, opts: SoftContentOp
 
   // --- Each layer's checks across its entries (the muscles: origins and insertions, the muscle hierarchy) ---
   const layerCtx: LayerCheck = { rows: input.softIds, parsed, allowMissing, opposite: input.opposite, input };
-  for (const layer of LAZY_LAYERS) errors.push(...(layerContent(layer).validate?.(layerCtx) ?? []));
+  for (const layer of LAZY_LAYERS) {
+    errors.push(...(layerContent(layer).validate?.(layerCtx) ?? []));
+    warnings.push(...(layerContent(layer).warn?.(layerCtx) ?? []));
+  }
 
   return { errors, warnings, files: present, expected, parsed };
 }

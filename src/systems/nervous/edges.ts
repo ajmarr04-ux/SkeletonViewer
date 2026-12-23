@@ -1,5 +1,28 @@
-// The nervous system's edge types (SPEC-nervous.md §5.1): none until M25, which
-// adds the nerves' branching, origins and supply.
+// The nervous system's edge types (SPEC-nervous.md §5.1; M25 EW). Data only
+// (main chunk). Labels are unique across every system (tier steps and panel
+// sections follow names), so the nerves' branching says "nerve" where the
+// vessels and the organs' ducts already have the short words.
+//
+// All five are written in the nerves' and ganglia's front matter (schema.ts):
+//
+// - `nerve_branch_of`: `branchOf`, one nerve or several (the median nerve is
+//   formed from two cords).
+// - `nerve_continues_as`: `continuesAs`, away from the brain and cord.
+// - `emerges_from`: `emergesFrom`, a plexus, the spinal roots or a ganglion; a
+//   brain or cord part once M26 maps them (content/nerves/awaiting.json).
+// - `innervates`: a structure, or a body region for an area of skin.
+// - `ganglion_of`: `ganglionOf`, the nerves a ganglion sits on.
+//
+// Every type ships only in the nervous system's chunks (`shipsWithOwnSystem`),
+// except to a layer whose panels read it: M25 FB shows `innervates` on the
+// muscles as "Nerve supply". No other kind's tiers follow them. M26 adds
+// `part_of_division` and `neuraxis_adjacent_to`.
 import type { EdgeTypeDescriptor } from "../../graph/types";
 
-export const NERVOUS_EDGES = [] as const satisfies readonly EdgeTypeDescriptor[];
+export const NERVOUS_EDGES = [
+  { id: "nerve_branch_of", label: "branch of nerve", inverse: "gives off nerve branch", symmetric: false, shipsWithOwnSystem: true },
+  { id: "nerve_continues_as", label: "continues as nerve", inverse: "nerve continuation of", symmetric: false, shipsWithOwnSystem: true },
+  { id: "emerges_from", label: "emerges from", inverse: "gives rise to nerve", symmetric: false, shipsWithOwnSystem: true },
+  { id: "innervates", label: "innervates", inverse: "innervated by", symmetric: false, shipsWithOwnSystem: true, toRegion: true },
+  { id: "ganglion_of", label: "ganglion of", inverse: "has ganglion", symmetric: false, shipsWithOwnSystem: true },
+] as const satisfies readonly EdgeTypeDescriptor[];

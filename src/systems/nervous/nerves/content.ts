@@ -1,7 +1,9 @@
-// The nerves layer's authoring half (M24 ET): a placeholder schema and no
-// content files until M25.
+// The nerves layer's authoring half: per kind the front matter schema, summary
+// lengths (full for the major nerves, brief for the rest), edges and checks,
+// and the layer's loop check (`../schema.ts`, SPEC-nervous.md §5.1 and §5.4,
+// M25 EW). The content is written in EX (the ganglia) to EZ.
 import { defineLayerContent } from "../../contentTypes";
-import { PLACEHOLDER_WORDS, placeholderSchema } from "../schema";
+import { awaitingNote, checkGanglion, checkNerve, ganglionEdges, ganglionSchema, nerveEdges, nerveLoops, nerveSchema, WORDS } from "../schema";
 
 export const nervesContent = defineLayerContent({
   folder: "nerves",
@@ -10,7 +12,9 @@ export const nervesContent = defineLayerContent({
   idsFile: "content/nerve-ids.json",
   contentPending: "M25",
   kinds: {
-    nerve: { schema: placeholderSchema(["nerve"]), bodyWords: PLACEHOLDER_WORDS },
-    ganglion: { schema: placeholderSchema(["ganglion"]), bodyWords: PLACEHOLDER_WORDS },
+    nerve: { schema: nerveSchema, bodyWords: WORDS.nerve, edges: nerveEdges, validate: checkNerve },
+    ganglion: { schema: ganglionSchema, bodyWords: WORDS.ganglion, edges: ganglionEdges, validate: checkGanglion },
   },
+  validate: nerveLoops,
+  warn: awaitingNote,
 });

@@ -2,9 +2,11 @@
 // collection 7, rebuilt from their curves at a setting per LOD, and the 42
 // nerves this project drew because the source lacks them (QUESTIONS 204);
 // chunked by body region. Registered with its build in M24 ET (placeholder
-// kinds); the tiers, panels, tree by trunk and presets are M25's.
+// kinds); the tier rules and the tree walk since M25 EW; the panels, the tree by
+// trunk and the presets are M25 FA's.
 import { defineLayer } from "../../types";
 import { placeholderKind } from "../placeholder";
+import { GANGLION_TIERS, NERVE_TIERS } from "../tiers";
 
 const LABEL = "Nerves";
 
@@ -53,8 +55,10 @@ export const nerves = defineLayer({
   },
   // Labels: after the vessels (labelPriority 16–17).
   kinds: [
-    // Thin structures: labels on the centreline; the walk along the branches (`treeWalk`) needs M25's edges.
-    { ...placeholderKind("nerve", "Nerve", { one: "nerve", many: "nerves" }, 18, LABEL), labelAnchor: "centreline" },
-    placeholderKind("ganglion", "Ganglion", { one: "ganglion", many: "ganglia" }, 19, LABEL),
+    // Thin structures: labels on the centreline; `{` / `}` up and down the branching (the line it continues first, then
+    // the nerve it branches from, then the plexus or ganglion it emerges from).
+    { ...placeholderKind("nerve", "Nerve", { one: "nerve", many: "nerves" }, 18, LABEL), labelAnchor: "centreline", tiers: NERVE_TIERS, treeWalk: { up: ["nerve continuation of", "nerve_branch_of", "emerges_from"] } },
+    // Up to the nerve it sits on, down to the nerves that arise in it.
+    { ...placeholderKind("ganglion", "Ganglion", { one: "ganglion", many: "ganglia" }, 19, LABEL), tiers: GANGLION_TIERS, treeWalk: { up: ["ganglion_of", "emerges_from"] } },
   ],
 });

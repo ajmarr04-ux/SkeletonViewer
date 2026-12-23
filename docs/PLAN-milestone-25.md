@@ -40,7 +40,7 @@ Checked on 2026-12-23. The spec's intent stands; the right-hand column is what M
 | Session | Kind | Serial task (one sentence) | Fan-out | Inputs | Done when | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | (handover) | routine | Freeze `m24` at the #49 merge (`52211f6`), `current` 25, this plan | none | the user (`/m24/` live) | `m24` frozen, plan written | **Done** (2026-12-23) |
-| EW | design | The five edge types, the front-matter schemas, extractors and cross-file checks, the waiting `emergesFrom` targets, the tier rules and wording, the tree walk (`{` / `}`); kinds stay `contentPending` | none | §5.1, §5.2, §8.3, `src/systems/cardiovascular/` as the model | unit tests on front-matter fixtures; tier tests on synthetic edges; no existing golden changes | Not started |
+| EW | design | The five edge types, the front-matter schemas, extractors and cross-file checks, the waiting `emergesFrom` targets, the tier rules and wording, the tree walk (`{` / `}`); kinds stay `contentPending` | none | §5.1, §5.2, §8.3, `src/systems/cardiovascular/` as the model | unit tests on front-matter fixtures; tier tests on synthetic edges; no existing golden changes | **Done** (2026-12-23) |
 | EX | design | The `innervates` seeds, `content/nerves/aliases.json` and the match report; the parent seeds; the writers' brief and item lists; one example file per kind and the 3 ganglia | none | EW, §5.3, `assets/mapping/nerve-parents.json` | before/after report; every seed a suggestion with a confidence; examples validate | Not started |
 | EY | routine | The pilot batch, checked in full, the brief fixed, tokens recorded | 1 content-writer | EX's brief | the pilot validates; brief amended | Not started |
 | EZ | routine | The wave, then the mirror, synonyms, `contentPending` removed; the nerves' golden entries listed for approval | 3 content-writers | EY's brief | `validate-content` passes, every nerve written; **goldens approved by the user** | Not started |
@@ -51,7 +51,7 @@ Checked on 2026-12-23. The spec's intent stands; the right-hand column is what M
 ## Exit criteria (spec §11 M25)
 
 - [x] The handover (`m24` frozen at `52211f6`); the list of differences between the spec and the build.
-- [ ] Edge types and tier rules (nerves).
+- [x] Edge types and tier rules (nerves).
 - [ ] Innervation seeds and the alias table, with the before/after match report.
 - [ ] Content (pilot, then batches); validation; synonyms (sciatic, funny bone, vagus, facial, trigeminal).
 - [ ] Panels, tree, search, presets ("Nerves of the upper limb (left/right)", "Nerves of the lower limb (left/right)", "Cranial nerves", "Neurovascular: upper limb (left)").
@@ -72,6 +72,18 @@ Checked on 2026-12-23. The spec's intent stands; the right-hand column is what M
 ## Session notes
 
 (Each session adds its notes here, newest first.)
+
+### EW (2026-12-23): edge types, front matter, tiers, tree walk
+- **Edge types** (`src/systems/nervous/edges.ts`): the spec's five for M25, with the spec's labels; all ship with the nervous system only.
+- **Front matter** (`schema.ts`): a nerve has `entry`, `branchOf?`, `continuesAs?`, `emergesFrom?`, `innervates`, `fibreTypes?`, `functions?`; a ganglion has `ganglionOf`. `entry` is `full` exactly for a `major` row.
+- **`branchOf` and `emergesFrom` are lists,** unlike the vessels' single parent: the median and sural nerves are each formed from two. The main one comes first; FA's tree by trunk should follow that one.
+- **The two fields never stand for each other** (a check): `emergesFrom` takes the cervical or pharyngeal plexus, the spinal roots, the cauda equina, a ganglion or a waiting key; every other parent is `branchOf`. **For EX's brief:** there is no ID for the brachial plexus as a whole (its roots, trunks, divisions and cords are IDs) nor for the lumbar or sacral plexus, so a nerve such as the femoral emerges from the anterior roots.
+- **Origins that wait for M26:** `content/nerves/awaiting.json` holds five keys without a side (midbrain, pons, medulla oblongata, spinal cord, retina). A file may name one; it makes no link and `validate-content` counts them. When M26 creates an ID with such a key, the check fails until the key is removed.
+- **What a nerve may innervate:** the spec's muscles, muscle parts, organs, glands, heart parts and body regions, and also teeth, ducts, membranes and lymphoid organs (the inferior alveolar nerve and the teeth; the phrenic nerve and the pleura). Not bones, ligaments, vessels or lymph nodes.
+- **Tiers** (`tiers.ts`): as §5.2. A plexus or the roots also show the nerves that emerge from them. No muscle, organ or tooth tier follows a nerve link.
+- **Tree walk:** up by continuation, then parent, then origin; a ganglion sits between its nerve and the nerves that arise in it.
+- **Generic:** `loopErrors` moved from the vessels to `src/content/loops.ts` and reads lists; `LayerContent.warn` prints a layer's warnings.
+- **Goldens:** none changed. Until the content arrives, the nerves' "Show" buttons work but find nothing.
 
 ### Handover (2026-12-23)
 - `/m24/` confirmed live by the user. `m24` frozen at `52211f6`, `current` 25.

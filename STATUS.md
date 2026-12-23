@@ -178,7 +178,8 @@ A fine region's `admits` (M16 CP, `SPEC-organs.md` §5.2) is authored in `conten
 | `depthFile` | The depth table (`content/muscle-depth.json`) | `DEPTH_FILE`, `index-plugin.ts` |
 | `rules` | Derived-edge rules, `(edges, ctx) → edges`, run after every extracted edge | `compileContentGraph` |
 | `derivedLists` | The content chunk's derived lists (synergists, antagonists) | `softCompile.ts` |
-| `validate` | Checks across the layer's entries, as error lines | `src/content/softValidate.ts` |
+| `validate` | Checks across the layer's entries, as error lines (`loopErrors` in `src/content/loops.ts`: written links never loop) | `src/content/softValidate.ts` |
+| `warn` | The same, printed as warnings: work that waits for a later milestone (M25 EW: the nerves' origins in the brain) | `src/content/softValidate.ts` |
 | `listedKeys` | Side-free keys the layer's rules name; each must exist | `softValidate.ts` |
 | `handWrittenTwins` | M17 CY: side-free keys of left/right twins whose anatomy differs (the lungs, the main bronchi…); both sides are written by hand, `content:mirror` and the mirror check skip them, and each key must be a left/right pair in the ID tables. A right-side ID with no left twin (the right middle lobe) is also written by hand | `scripts/content/mirror.ts`, `softValidate.ts` |
 | `patches` | The overlay's patches, shipped in the content chunk for the tints | `softCompile.ts`, `readLayerPatches` |
@@ -242,8 +243,13 @@ Every relationship is a typed edge, compiled at build time from the authoring fi
 | `supplies` | supplies (supplied by) | no | authored | 289 | artery → muscle 182; artery → organ 33; artery → organ_part 28; artery → bone 13; artery → muscle_part 10; artery → gland 8; artery → heart_part 6; artery → ligament 4; artery → tooth 4; artery → lymphoid_organ 1 | `content/arteries/` front matter 289 |
 | `drains_blood_from` | drains (drained by) | no | authored | 106 | vein → muscle 54; vein → organ_part 25; vein → organ 13; vein → gland 4; vein → heart_part 4; vein → lymphoid_organ 2; vein → membrane 2; vein → muscle_part 2 | `content/veins/` front matter 106 |
 | `heart_adjacent_to` | lies against (heart) | yes | derived | 140 | heart_part ↔ heart_part 42; artery ↔ heart_part 32; heart_part ↔ vein 28; heart_part ↔ organ_part 12; heart_part ↔ lymphoid_organ 6; heart_part ↔ membrane 6; heart_part ↔ lymph_node 5; duct ↔ heart_part 4; heart_part ↔ muscle 4; heart_part ↔ organ 1 | rule `heartAdjacentTo` (cardiovascular) 140 |
+| `nerve_branch_of` | branch of nerve (gives off nerve branch) | no | authored | 0 | none | none |
+| `nerve_continues_as` | continues as nerve (nerve continuation of) | no | authored | 0 | none | none |
+| `emerges_from` | emerges from (gives rise to nerve) | no | authored | 0 | none | none |
+| `innervates` | innervates (innervated by) | no | authored | 0 | none | none |
+| `ganglion_of` | ganglion of (has ganglion) | no | authored | 0 | none | none |
 | `located_in` | located in (contains) | no | authored | 4,780 | muscle → region 1,096; artery → region 712; nerve → region 649; ligament → region 478; vein → region 440; bone → region 339; lymph_node → region 308; muscle_part → region 303; tooth → region 72; organ → region 64; disc → region 60; duct → region 55; organ_part → region 49; cartilage → region 44; heart_part → region 34; meniscus → region 22; gland → region 17; ganglion → region 16; lymphoid_organ → region 10; membrane → region 9; heart → region 3 | `assets/build/located-in.json` 4,780 |
-| **32 types** | | | | **25,450** | | |
+| **37 types** | | | | **25,450** | | |
 <!-- /generated:edge-types -->
 
 Notes:

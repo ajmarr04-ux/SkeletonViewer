@@ -123,6 +123,8 @@ export type LayerContent = {
   derivedLists?: (edges: readonly Edge[], ids: readonly string[]) => unknown;
   /** Checks across the layer's entries (and its vocabulary files), as error lines; run after every file is parsed. */
   validate?: (ctx: LayerCheck) => readonly string[];
+  /** As `validate`, but what it returns is printed as warnings: work that waits for a later milestone (M25 EW). */
+  warn?: (ctx: LayerCheck) => readonly string[];
   /**
    * Side-free keys of left/right twins whose anatomy differs, so both files are written by hand (M17 CY: the right
    * lung has three lobes, the right main bronchus is shorter and steeper). `content:mirror` skips them and the

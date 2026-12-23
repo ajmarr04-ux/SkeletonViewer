@@ -1,17 +1,17 @@
-# Handoff: written 2026-12-23 after the M25 handover
+# Handoff: written 2026-12-23 after M25 session EW (the nerves' links and rules)
 
 ## Waiting on the user
-- Nothing blocks EW. The plan's differences 3 and 4 and its five decisions are defaults the user may change.
+- Nothing blocks EX. The plan's differences 3 and 4 and its five decisions are defaults the user may change.
 - A reviewer who knows the anatomy should check the 21 drawn nerves (QUESTIONS 204).
 - With defaults, QUESTIONS 207, 203, 200, 199, 198, 197, 194, 193, 192, 191, 189, 187, 186.
 
 **No standing golden approval.** Every golden change is shown to the user first.
 
 ## Next session
-**EW** (design): the nerves' edge types, front-matter schemas, extractors and checks, tier rules and tree walk (`docs/PLAN-milestone-25.md`). Model: `src/systems/cardiovascular/{edges,schema,tiers,content}.ts` and their tests.
+**EX** (design): the `innervates` seeds from the muscles' nerve-supply texts, `content/nerves/aliases.json`, the before/after match report, the parent seeds, the writers' brief and item lists, one example file per kind and the 3 ganglia (`docs/PLAN-milestone-25.md`, `SPEC-nervous.md` §5.3–5.4). Model: `src/systems/cardiovascular/mapping/seed-links.ts` and `docs/batches/EE/`. Read the plan's EW notes first: they say which parent goes in `branchOf` and which in `emergesFrom`.
 
 ## State
-- `m24` is frozen at `52211f6`, `"current": 25`. The nervous system has one layer, `nerves` (code `n`): geometry, placeholder panels, no edge types.
+- `m24` is frozen at `52211f6`, `"current": 25`. The nervous system has one layer, `nerves` (code `n`): geometry, placeholder panels, edge types, schemas and tier rules; no content files.
 - 311 IDs; 156 left and midline files to write (44 major).
 - Everything at high is 2,993,578 triangles, 6 k under the 3.0 M desktop budget. Main chunk 520.2 kB of 533.
 - QUESTIONS: 1–207, the next is 208.
