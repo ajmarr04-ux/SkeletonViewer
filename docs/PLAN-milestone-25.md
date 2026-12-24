@@ -45,7 +45,7 @@ Checked on 2026-12-23. The spec's intent stands; the right-hand column is what M
 | EY | routine | The pilot batch, checked in full, the brief fixed, tokens recorded | 1 content-writer | EX's brief | the pilot validates; brief amended | **Done** (2026-12-24), goldens approved |
 | EZ | routine | The wave, then the mirror, synonyms, `contentPending` removed; the nerves' golden entries listed for approval | 3 content-writers | EY's brief | `validate-content` passes, every nerve written; **goldens approved by the user** | **Done** (2026-12-24), goldens approved |
 | FA | design | Panels, search fields, the tree by trunk, and the six presets | none | §5.5 | panel, tree and preset tests; the e2e lists updated; **goldens approved by the user** | **Done** (2026-12-24), goldens approved |
-| FB | design | "Nerve supply" on the muscles' panels, and a rule that the text and the links don't contradict each other | none | D9, `src/systems/cardiovascular/supply.ts` | **gate: the user approves the listed panel changes** | Not started |
+| FB | design | "Nerve supply" on the muscles' panels, and a rule that the text and the links don't contradict each other | none | D9, `src/systems/cardiovascular/supply.ts` | **gate: the user approves the listed panel changes** | **Done** (2026-12-24), the goldens waiting for approval |
 | FC | routine | Wrap-up: nerves e2e (tiers, panels, presets), draw calls with a plexus at tier 2, main chunk, `STATUS.md`, fresh-clone check, full Playwright, `/m25/` | none | everything above | exit criteria ticked | Not started |
 
 ## Exit criteria (spec §11 M25)
@@ -73,12 +73,19 @@ Checked on 2026-12-23. The spec's intent stands; the right-hand column is what M
 
 (Each session adds its notes here, newest first.)
 
+### FB (2026-12-24): Nerve supply on the muscles, and the vessels missing from the limb views
+- **"Nerve supply"** (`src/systems/nervous/supply.ts`) on 402 muscles and 22 parts, right after Innervation, whose text stays. Every changed entry: `docs/batches/FB/panels-change.md`. Six muscles have none (psoas major, coccygeus, the lateral lumbar intertransversarii): their nerves have no ID (QUESTIONS 208). A part shows only the nerves that name it, as with its vessels. The edges ship with the muscles' chunk, so it fills with the nerves Off.
+- **The rule** (`supplyRule.ts`, in `validate-content`): a nerve the text names must list the muscle, and a nerve that lists it must be named; also the wrong side and an unmapped wording. The committed content passed as it was, except wordings of low confidence, which are left to the writer (scalenus anterior, QUESTIONS 210).
+- **24 armpit and thigh vessels** put back in the limb views (the user's answer to QUESTIONS 214), and the four artery presets of the limbs now go by region alone, because the tree's limb group lacks the axillary artery. The tree is unchanged.
+- **Organs and teeth:** asked, not built (QUESTIONS 215).
+- **Goldens (waiting for approval):** `panels` 424 entries, each differing only by the new section; `regions` 39 (the 24 vessels and 15 regions' lists); `tiers`, `tree`, `urls` and `search` unchanged. With them written in a scratch copy, all 1,336 tests pass.
+
 ### FA (2026-12-24): panels, search, the tree by trunk, the presets
 - **Panels** (`src/systems/nervous/panel.ts`, replacing `placeholder.ts`): spec §5.5's list plus Gives rise to, Ganglia and Functions. Innervates is grouped by layer; the areas of skin come last under "Skin and lining" (`regionsTitle`, generic: `groupBy: "layer"` used to drop region links). The spec's "Region" is **"Shown in body regions"**: the regions are fitted boxes, so the title claims no more than that.
 - **Search** reads name, common name, synonyms and Latin, so EZ's synonyms work.
 - **Tree** (`byField` with `trunks`, generic): plexus or division, then trunk. The cranial nerves are in order, I to XII. The brachial plexus's roots, trunks, divisions and cords are one row a side, with the median, ulnar, radial and other nerves beside it (as one trunk it would be a list of about 60). The two roots of the posterior femoral cutaneous nerve get the same.
 - **Six presets.** The limb ones focus the region without a group, since a leg's nerves come from two plexuses. `applyLayerPreset` now never leaves an empty view: a region without a group clears an isolation left in that region, and a group with nothing in the focused region leaves the region.
-- **Regions corrected:** the limb views lacked the sciatic, gluteal and axillary nerves and the cords, which cavity precedence had given to the pelvis and chest. 71 nerves have overrides (QUESTIONS 214). **The axillary artery and vein and the femoral vein have the same gap; not changed, the user's call.**
+- **Regions corrected:** the limb views lacked the sciatic, gluteal and axillary nerves and the cords, which cavity precedence had given to the pelvis and chest. 71 nerves have overrides (QUESTIONS 214). The armpit and thigh vessels had the same gap: fixed in FB.
 - **Goldens (approved by the user, written in FB):** `panels` 311 entries (every nerve and ganglion), `tree` 621 (each one's row and ancestors, and the groups), `regions` 87 (71 nerves and 16 regions' nerve lists); `tiers`, `urls` and `search` unchanged. With them written in a scratch copy, every test passes.
 - **Checks:** all parts of `npm run check` but the three snapshots; main chunk 521.3 kB of 533; 85 e2e tests in the files this touches.
 

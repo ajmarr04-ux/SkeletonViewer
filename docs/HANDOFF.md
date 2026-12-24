@@ -1,22 +1,22 @@
-# Handoff: written 2026-12-24 after M25 session FA (nerve panels, tree, search, presets)
+# Handoff: written 2026-12-24 after M25 session FB (Nerve supply on the muscles' panels)
 
 ## Waiting on the user
-- **The goldens of FA:** `panels` 311, `tree` 621 and `regions` 87 entries, nerves only (plan, FA notes). Until approved and written, `npm run check` fails on those three snapshots.
-- **QUESTIONS 214:** the axillary artery and vein and the femoral vein are missing from the limb views and presets. Recommended: overrides like the nerves'. They change goldens.
-- FB's gate: the muscle panels' "Nerve supply" (D9), and whether the organs' panels show it too.
+- **The goldens of FB (D9's gate):** `panels` 424 entries (each only gains "Nerve supply": `docs/batches/FB/panels-change.md`) and `regions` 39 (24 armpit and thigh vessels, 15 regions' lists). Until approved and written, `npm run check` fails on those two snapshots.
+- **QUESTIONS 215:** "Nerve supply" on the organs' and teeth's panels too (58 more)? Recommended.
+- QUESTIONS 214: other vessels partly in a limb's box (gluteal, suprascapular and others) are left as they were.
 - A reviewer who knows the anatomy should check the 21 drawn nerves (QUESTIONS 204).
 - With defaults, QUESTIONS 213, 212, 211, 210, 209, 208, 207, 203, 200, 199, 198, 197, 194, 193, 192, 191, 189, 187, 186.
 
 **No standing golden approval.** Every golden change is shown to the user first.
 
 ## Next session
-**FB** (design, no subagents): "Nerve supply" on the muscle and muscle part panels, the inverse of `innervates`, left out while empty, plus the rule that a muscle's `innervation` text and its links don't contradict (plan, FB row). `src/systems/cardiovascular/supply.ts` (M23 EM) is the model, and `docs/batches/EM/panels-change.md` how its change was listed. Write approved goldens first.
+**FC** (routine, no subagents): wrap-up of M25 (plan, FC row and exit criteria): nerves e2e for the tiers, a plexus at tier 2 under 20 draw calls, main chunk, `STATUS.md`, `npm run check` in a fresh clone, the full Playwright run (about 27 min, in the background), then the PR when the user asks. Write approved goldens first. To look at: the limb presets don't zoom to the limb (the vessels' ones don't either).
 
 ## State
 - `m24` is frozen at `52211f6`, `"current": 25`. The nervous system has one layer, `nerves` (code `n`): geometry, content (all `reviewed: false`), relationships, tier rules, panels, search, tree and presets.
 - 311 IDs; edit the left and midline files, then `npm run content:mirror`; the vagus and recurrent laryngeal nerves are written by hand on both sides.
 - Everything at high is 2,993,578 triangles, 6 k under the 3.0 M desktop budget. Main chunk 521.3 kB of 533.
-- QUESTIONS: 1–214, the next is 215.
+- QUESTIONS: 1–215, the next is 216.
 
 ## Things the next session must know
 - A layer's ghosts may stop below the slider (`colour.ghostMax`; the nerves at 0.25). A new light layer needs the same check: `ghostSweep` in `tests/colourVision.test.ts` fails with the range.
