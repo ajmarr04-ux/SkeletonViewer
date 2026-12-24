@@ -130,6 +130,11 @@ test("Nerve supply on a muscle's panel, the nerves Off; its link opens the nerve
   await panel.getByTestId("section-nerve-supply").getByText("Radial nerve", { exact: true }).click();
   await expect(panel).toHaveAttribute("data-id", "radial_nerve_left");
   await expect(panel.getByTestId("innervates-muscles")).toContainText("Triceps brachii", { timeout: 120_000 });
+  // The user's answer to QUESTIONS 215: an organ, and a tooth (the eager layer).
+  for (const [id, nerve] of [["stomach", "Vagus nerve (X) (left)"], ["tooth_36", "Inferior alveolar nerve"]] as const) {
+    await page.goto(`./?lod=low&debug&layers=b:on,o:on&sel=${id}`);
+    await expect(panel.getByTestId("section-nerve-supply")).toContainText(nerve, { timeout: 120_000 });
+  }
 });
 
 test("nerves Off (the default): no nerve model, content or centreline is fetched", async ({ page }) => {

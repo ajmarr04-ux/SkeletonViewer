@@ -3,8 +3,9 @@
 // muscle's nerve-supply text and the nerves' links don't contradict each other.
 import { writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { compileAllSoftFromDisk, compileGraphFromDisk, readJson, readSoftFiles, shippedEdges } from "../scripts/lib/content-files";
+import { compileAllSoftFromDisk, compileGraphFromDisk, readEagerContentEdges, readJson, readSoftFiles, shippedEdges } from "../scripts/lib/content-files";
 import { splitFrontMatter } from "../src/content/frontmatter";
+import { decodeEdges } from "../src/graph/codec";
 import { createGraph } from "../src/graph/graph";
 import { panelModel, type SectionModel } from "../src/panel/model";
 import type { IdRow, LayerCheck } from "../src/systems/contentTypes";
@@ -19,6 +20,7 @@ const panel = (id: string, graph = g) => panelModel(id, { content: (l) => (conte
 type Links = Extract<SectionModel, { render: "links" }>;
 const supply = (id: string, graph = g) => (panel(id, graph).sections.find((s) => s.testId === "nerve-supply") as Links | undefined)?.links;
 const MUSCLES = (readJson("content/soft-ids.json") as IdRow[]).filter((r) => r.kind === "muscle" || r.kind === "muscle_part");
+const OTHERS = [...(readJson("content/ids.json") as IdRow[]).filter((r) => r.kind === "tooth"), ...(readJson("content/organ-ids.json") as IdRow[]).filter((r) => r.kind !== "membrane")];
 const named = (id: string) => EDGES.filter((e) => e.type === "innervates" && e.to === id).map((e) => e.from).sort();
 
 describe("Nerve supply (D9)", () => {
@@ -40,16 +42,36 @@ describe("Nerve supply (D9)", () => {
     expect(supply("diaphragm")!.map((l) => l.label)).toEqual(["Phrenic nerve (left)", "Phrenic nerve (right)"]);
   });
 
+  it("organs, their parts, ducts, glands and teeth (QUESTIONS 215): before Blood supply; the kinds left without it", () => {
+    const shown = OTHERS.filter((r) => named(r.id).length > 0);
+    expect(shown).toHaveLength(58);
+    for (const r of OTHERS) {
+      const want = named(r.id);
+      expect((supply(r.id) ?? []).map((l) => l.id).sort(), r.id).toEqual(want);
+      const at = panel(r.id).sections.map((s) => s.testId);
+      if (want.length && at.includes("blood-supply")) expect(at.indexOf("nerve-supply"), r.id).toBe(at.indexOf("blood-supply") - 1);
+    }
+    for (const id of ["heart", "pleura", "palatine_tonsil_left"]) {
+      expect(named(id).length, id).toBeGreaterThan(0);
+      expect(supply(id), id).toBeUndefined();
+    }
+  });
+
   it("fills with the muscles' chunk alone (the nerves Off)", () => {
     const shipped = shippedEdges(EDGES);
     const alone = createGraph(EDGE_TYPES);
     alone.add(EAGER_LAYER, shipped[EAGER_LAYER]!);
     alone.add("muscles", shipped.muscles!);
     for (const { id } of MUSCLES) expect((supply(id, alone) ?? []).map((l) => l.id), id).toEqual((supply(id) ?? []).map((l) => l.id));
+    // The organs' chunk, and the teeth's edges in the eager layer's content chunk.
+    const organs = createGraph(EDGE_TYPES);
+    organs.add("organs", shipped.organs!);
+    organs.add("eager", decodeEdges(readEagerContentEdges()));
+    for (const { id } of OTHERS) expect((supply(id, organs) ?? []).map((l) => l.id), id).toEqual((supply(id) ?? []).map((l) => l.id));
   });
 
   it("no muscle tier follows the type", () => {
-    for (const k of ["muscle", "muscle_part"]) expect(JSON.stringify(kindDescriptor(k as KindId).tiers)).not.toMatch(/innervate/);
+    for (const k of ["muscle", "muscle_part", "organ", "organ_part", "duct", "gland", "tooth"]) expect(JSON.stringify(kindDescriptor(k as KindId).tiers)).not.toMatch(/innervate/);
   });
 
   if (process.env.SUPPLY_LIST)
@@ -72,6 +94,12 @@ describe("Nerve supply (D9)", () => {
           "| Muscle | Innervation (written) | Nerve supply (new) |",
           "| --- | --- | --- |",
           ...has.filter((r) => !r.id.endsWith("_right")).map(row),
+          "",
+          "## Organs, organ parts, ducts, glands and teeth (QUESTIONS 215)",
+          "",
+          "| Structure | Kind | Nerve supply (new) |",
+          "| --- | --- | --- |",
+          ...OTHERS.filter((r) => supply(r.id)).map((r) => `| \`${r.id}\` | ${r.kind.replace("_", " ")} | ${supply(r.id)!.map((l) => l.label).join("; ")} |`),
           "",
         ].join("\n"),
       );

@@ -1,8 +1,8 @@
 # Handoff: written 2026-12-24 after M25 session FB (Nerve supply on the muscles' panels)
 
 ## Waiting on the user
-- **The goldens of FB (D9's gate):** `panels` 424 entries (each only gains "Nerve supply": `docs/batches/FB/panels-change.md`) and `regions` 39 (24 armpit and thigh vessels, 15 regions' lists). Until approved and written, `npm run check` fails on those two snapshots.
-- **QUESTIONS 215:** "Nerve supply" on the organs' and teeth's panels too (58 more)? Recommended.
+- **58 `panels` goldens:** "Nerve supply" on the organs, organ parts, ducts, glands and teeth (`docs/batches/FB/panels-change.md`, last table). Until approved and written, `npm run check` fails on that snapshot. FB's other goldens are written.
+- **FC waits for the user's word** (asked not to begin it).
 - QUESTIONS 214: other vessels partly in a limb's box (gluteal, suprascapular and others) are left as they were.
 - A reviewer who knows the anatomy should check the 21 drawn nerves (QUESTIONS 204).
 - With defaults, QUESTIONS 213, 212, 211, 210, 209, 208, 207, 203, 200, 199, 198, 197, 194, 193, 192, 191, 189, 187, 186.

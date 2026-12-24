@@ -221,3 +221,66 @@ No section (6): `lateral_intertransversarii_lumborum_left`, `lateral_intertransv
 | `transversus_thoracis_left` | Intercostal nerves (T2–T6) | Intercostal nerves |
 | `levatores_breves_costarum_left` | Posterior rami of the spinal nerves (C8–T11) | Posterior rami of spinal nerves |
 | `levatores_longi_costarum_left` | Posterior rami of the spinal nerves (lower thoracic) | Posterior rami of spinal nerves |
+
+## Organs, organ parts, ducts, glands and teeth (QUESTIONS 215)
+
+| Structure | Kind | Nerve supply (new) |
+| --- | --- | --- |
+| `tooth_11` | tooth | Infraorbital nerve |
+| `tooth_12` | tooth | Infraorbital nerve |
+| `tooth_13` | tooth | Infraorbital nerve |
+| `tooth_14` | tooth | Infraorbital nerve |
+| `tooth_15` | tooth | Infraorbital nerve |
+| `tooth_16` | tooth | Maxillary nerve |
+| `tooth_17` | tooth | Maxillary nerve |
+| `tooth_21` | tooth | Infraorbital nerve |
+| `tooth_22` | tooth | Infraorbital nerve |
+| `tooth_23` | tooth | Infraorbital nerve |
+| `tooth_24` | tooth | Infraorbital nerve |
+| `tooth_25` | tooth | Infraorbital nerve |
+| `tooth_26` | tooth | Maxillary nerve |
+| `tooth_27` | tooth | Maxillary nerve |
+| `tooth_31` | tooth | Inferior alveolar nerve |
+| `tooth_32` | tooth | Inferior alveolar nerve |
+| `tooth_33` | tooth | Inferior alveolar nerve |
+| `tooth_34` | tooth | Inferior alveolar nerve |
+| `tooth_35` | tooth | Inferior alveolar nerve |
+| `tooth_36` | tooth | Inferior alveolar nerve |
+| `tooth_37` | tooth | Inferior alveolar nerve |
+| `tooth_41` | tooth | Inferior alveolar nerve |
+| `tooth_42` | tooth | Inferior alveolar nerve |
+| `tooth_43` | tooth | Inferior alveolar nerve |
+| `tooth_44` | tooth | Inferior alveolar nerve |
+| `tooth_45` | tooth | Inferior alveolar nerve |
+| `tooth_46` | tooth | Inferior alveolar nerve |
+| `tooth_47` | tooth | Inferior alveolar nerve |
+| `epiglottis` | organ | Superior laryngeal nerve (left); Superior laryngeal nerve (right) |
+| `lung_left` | organ | Sympathetic trunk; Vagus nerve (X) |
+| `lung_right` | organ | Sympathetic trunk; Vagus nerve (X) |
+| `nasal_cavity_mucosa` | organ | Facial nerve (VII) (left); Facial nerve (VII) (right); Maxillary nerve (left); Maxillary nerve (right); Nasociliary nerve (left); Nasociliary nerve (right); Olfactory nerve (I) (left); Olfactory nerve (I) (right) |
+| `pharynx` | organ | Pharyngeal plexus (left); Pharyngeal plexus (right) |
+| `oropharynx` | organ part | Glossopharyngeal nerve (IX) (left); Glossopharyngeal nerve (IX) (right) |
+| `trachea` | duct | Recurrent laryngeal nerve (left); Recurrent laryngeal nerve (right) |
+| `ascending_colon` | organ part | Lesser splanchnic nerve (left); Lesser splanchnic nerve (right); Vagus nerve (X) (right) |
+| `descending_colon` | organ part | Pelvic splanchnic nerves (left); Pelvic splanchnic nerves (right) |
+| `sigmoid_colon` | organ part | Pelvic splanchnic nerves (left); Pelvic splanchnic nerves (right) |
+| `gallbladder` | organ | Vagus nerve (X) (left) |
+| `gingiva` | organ | Buccal nerve (left); Buccal nerve (right); Infraorbital nerve (left); Infraorbital nerve (right); Lingual nerve (left); Lingual nerve (right); Maxillary nerve (left); Maxillary nerve (right); Mental nerve (left); Mental nerve (right) |
+| `ileum` | organ | Lesser splanchnic nerve (left); Lesser splanchnic nerve (right); Vagus nerve (X) (right) |
+| `jejunum` | organ | Lesser splanchnic nerve (left); Lesser splanchnic nerve (right); Vagus nerve (X) (right) |
+| `liver` | organ | Greater splanchnic nerve (left); Greater splanchnic nerve (right); Vagus nerve (X) (left) |
+| `oesophagus` | organ | Recurrent laryngeal nerve (left); Recurrent laryngeal nerve (right); Vagus nerve (X) (left); Vagus nerve (X) (right) |
+| `pancreas` | organ | Greater splanchnic nerve (left); Greater splanchnic nerve (right); Vagus nerve (X) (right) |
+| `parotid_gland_left` | organ | Glossopharyngeal nerve (IX) |
+| `parotid_gland_right` | organ | Glossopharyngeal nerve (IX) |
+| `rectum` | organ | Pelvic splanchnic nerves (left); Pelvic splanchnic nerves (right) |
+| `soft_palate` | organ | Maxillary nerve (left); Maxillary nerve (right); Pharyngeal plexus (left); Pharyngeal plexus (right) |
+| `stomach` | organ | Greater splanchnic nerve (left); Greater splanchnic nerve (right); Vagus nerve (X) (left); Vagus nerve (X) (right) |
+| `sublingual_gland_left` | organ | Chorda tympani |
+| `sublingual_gland_right` | organ | Chorda tympani |
+| `submandibular_gland_left` | organ | Chorda tympani |
+| `submandibular_gland_right` | organ | Chorda tympani |
+| `tongue` | organ | Chorda tympani (left); Chorda tympani (right); Glossopharyngeal nerve (IX) (left); Glossopharyngeal nerve (IX) (right); Hypoglossal nerve (XII) (left); Hypoglossal nerve (XII) (right); Lingual nerve (left); Lingual nerve (right) |
+| `urinary_bladder` | organ | Pelvic splanchnic nerves (left); Pelvic splanchnic nerves (right) |
+| `suprarenal_gland_left` | gland | Greater splanchnic nerve |
+| `suprarenal_gland_right` | gland | Greater splanchnic nerve |

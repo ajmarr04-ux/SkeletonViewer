@@ -45,11 +45,11 @@ const t = (id: string, tier: "t1" | "t2") => engine.evaluate(id, tier) ?? [];
 const ALL_ON = Object.fromEntries(LAYER_IDS.map((l) => [l, "on"])) as LayerModes;
 
 describe("nervous edge types (spec §5.1)", () => {
-  it("five types, shipped with the nervous system only (innervates also with the muscles, whose panels read it, M25 FB), no name shared with another system", () => {
+  it("five types, shipped with the nervous system only (innervates also with the lazy layers whose panels read it, M25 FB), no name shared with another system", () => {
     const index = edgeTypeIndex(EDGE_TYPES); // throws on a repeated name
     for (const id of ["nerve_branch_of", "nerve_continues_as", "emerges_from", "innervates", "ganglion_of"]) {
       expect(index.edgeType(id)?.shipsWithOwnSystem, id).toBe(true);
-      expect([...edgeTypeShipLayers(id)!], id).toEqual(id === "innervates" ? ["nerves", "muscles"] : ["nerves"]);
+      expect([...edgeTypeShipLayers(id)!], id).toEqual(id === "innervates" ? ["nerves", "muscles", "organs"] : ["nerves"]);
     }
     expect(index.edgeType("innervates")?.toRegion).toBe(true);
   });
