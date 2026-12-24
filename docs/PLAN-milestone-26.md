@@ -1,0 +1,95 @@
+# Milestone 26 Plan: Brain, spinal cord, eye and ear: mapping, geometry, visibility (SPEC-nervous M26)
+
+Source of truth: `SPEC-nervous.md` (M24–M27), §11 M26, with §0 (D2, D4, D7), §2, §3, §6, §7, §9, §10 and §13. The groundwork is `docs/HANDOVER-M23.md` §6, `docs/HANDOVER-M19.md` §6 and the M24 audit (`assets/audit/nervous.json`, which already holds every object of this layer). The steps follow `docs/ADDING-A-SYSTEM.md`; note every gap (M27 fixes the doc).
+
+`SPEC-nervous.md` wins over the earlier specs where they conflict; on facts about the build, `docs/HANDOVER-M23.md` wins over it. `CLAUDE.md`'s ground rules and `docs/WORKFLOW_NEW.md` still apply. QUESTIONS continue at **216**.
+
+Subagents: none planned. The names and lobe tables are judgement tables in the main session (§2 rule 6).
+
+## Goal
+
+The second nervous layer, `neuraxis` ("Brain, spinal cord and senses"), built, placed, coloured and reachable, with **no content yet**:
+
+- **Mapping (§6.1):** 329 source objects → IDs, with the names table, the lobe table and the brainstem joins. **Report back.**
+- **Geometry (§6.2):** nesting measured, holes closed where they aren't real openings, about 330 k triangles at high, the head's phone budget held.
+- **Visibility (§6.3, §7.1, §7.2):** the depth peel for any layer, "Peel to see", a sweep over every buried part. **Checkpoint** (D4).
+- **Colour (§9):** natural colours per structure. **Checkpoint** (D2).
+- **Neighbours (§7.3)** inside the layer, with a report.
+- **The nerves' waiting origins** (27 left and midline files) turned into real links.
+- **Bench gate (§10)** and the desktop budget (D7).
+
+**Nothing else changes:**
+- Existing goldens stay identical, the muscles' depth URLs and file included. The exceptions, each listed for approval: the nerves' new links, the nerves with no model that take their region from a neighbour, and the new IDs' own entries. **No standing approval covers this system.**
+- No regression with the layer Off. Draw calls under 20. Phone budget 450 k. Main chunk ≤ 533 kB (521.3 today, to last through M27).
+
+## Where the spec and the build differ
+
+Checked on 2026-12-24 against the repo, the audit and the source file. The spec's intent stands; the right-hand column is what this plan does.
+
+| # | Spec says | The build or the source | What this plan does |
+| --- | --- | --- | --- |
+| 1 | §3: join the brainstem halves, as the sternum's three objects | Each half is **walled at the midline**: 20 % of the midbrain half's surface, 16 % of the pons's and 26 % of the medulla's lies within 0.5 mm of it. A plain join would leave a double wall inside, which every section across the midline would show | FD tries the join with the two inner walls removed and the edges welded, and shows it cut as well as whole. If it isn't clean, the spec's fallback: halves as parts of a no-mesh parent |
+| 2 | §7.1: the stops hide the meninges, then the cortex and shells, then the white matter; "what is left: nuclei" | **The midbrain, pons and medulla are in no stop,** so the 28 nuclei inside them would never show | Proposed: they go at stop 3, with the hemispheres' white matter |
+| 3 | §7.1: stop 2 hides "the cord's outer tracts" | The cord's surface is one mesh, `White matter of spinal cord`; 26 of the 29 other parts are buried in it, the outer tracts included | Proposed: that mesh at stop 2, the tracts at stop 3, the grey matter left |
+| 4 | §7.1: "parts inherit unless listed" | A nucleus is a part of the pons, which stop 3 hides, so inheriting would hide it too | Every buried part is listed; a test fails if a part measured inside a structure isn't deeper than it |
+| 5 | §7.1: four settings (All, 1, 2, 3) for this layer | The build has one depth layer (`DEPTH_LAYER`, one `muscleDepth` in the store, one `DEPTH_FILE`), typed for the muscles' three settings, across 19 files in `src/`. A third stop in a muscles link is an old value read as 2 (`legacy`) | FF: stops, file, store and URL per layer; the muscles' form and legacy value unchanged, tested on the fixture too |
+| 6 | §6.1: cortex patches belong to a lobe | The "128 patches" include the **hippocampus** (filed under the limbic lobe), which is deep; and 18 patches sit under "Interlobar sulci", with no lobe | The hippocampus is a deep structure at the depth of the nuclei. The 18 get a lobe each from the table |
+| 7 | §3: the cauda equina and roots are `spinal_cord_part`; the cochlear nerve may be in either layer | All are already in the `nerves` layer (M24), with content and links | They stay there |
+| 8 | §3: eye parts are cornea to lacrimal apparatus | The source also has three **spaces** per eye (anterior chamber, anterior segment, posterior segment) that fill the same volume as the tissue; a ciliary body that is an empty curve; and a "suspensory ligament of the eyeball" | FD's table decides each: spaces proposed as excluded, except the anterior chamber; the ciliary body a no-mesh ID. In QUESTIONS |
+| 9 | §12: zonular fibres are 68 k triangles | Only the right eye's; the left has 704 | Both decimated to the same target, or the left mirrored if they look different (that is geometry we'd make: **asked first**) |
+| 10 | §10: room for about 190 k in the head at low | The head is at **292 k** today: 260 k then, and 32 k of nerves since (target 30 k). 158 k are left | The spec's 140 k ceiling still fits, with 18 k spare |
+| 11 | §10, D7: decide the budget at the bench | The desktop has 6 k triangles left, so from the first build "everything at high" (about 3.32 M) is over 3.0 M and the governor drops layers to low. Nothing breaks, but the PC looks different until the gate | The gate comes before the merge, so `main` never ships that state undecided |
+| 12 | §10: if draw calls pass 20, merge the outline batches | Already done (M22 EL). The worst case is 16 to 18 (the thoracic aorta at tier 2), and this layer adds one, or two with its ghosts | Measured as soon as the layer is registered (FG), not at the end. If it is over, options go to the user |
+| 13 | §7.3 limits neighbours to this layer, bones and ganglia; §7.4 gives the eye its muscles through them | Pairs that aren't measured can't appear (difference 9 in M24's plan) | FI also measures the eye against the muscles |
+| 14 | §5.1 validates the waiting `emerges_from` entries in M26; §11 lists it in M27 | `validate-content` fails as soon as an ID has a waiting key | M26, in FI |
+| 15 | §7.2: "Inside: Pons" | Nothing records what is inside what | FE's nesting measurement is committed as data, and the button reads it |
+| 16 | §4.3: `cranial_cavity` fitted "to the brain parts once mapped" | Fitted round the skull in M24 (approved) | Checked against the brain in FG; changed only if a brain part falls outside, and then listed |
+
+## The user's decisions
+
+The spec's recommendations are the defaults until the user answers. The stops in M26: the mapping report (FD), the visibility rule D4 and the colours D2 (FH), the bench and budget D7 (FJ), and every golden change.
+
+## Progress
+
+| Session | Kind | Serial task (one sentence) | Fan-out | Inputs | Done when | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| (handover) | routine | Freeze `m25` at the #50 merge (`0fb0223`), `current` 26, this plan | none | the user (`/m25/` live) | `m25` frozen, plan written | **Done** (2026-12-24) |
+| FD | design | The mapping script: IDs, kinds, parents, sides, `content/neuraxis/names.json`, the lobe table, exclusions, and the trial join of the brainstem halves | none | §3, §6.1, `assets/audit/nervous.json` | every one of the 329 objects mapped or excluded with a reason; tests like `tests/nerve-ids.test.ts`; **gate: report back with counts, both tables and the join pictures** | Not started |
+| FE | design | Measure the geometry: what lies inside what, which holes are real openings, the section pictures of the cord and cerebellum | none | FD | nesting data committed; a hole list with a decision per hole | Not started |
+| FF | design | The depth peel for any layer: stops, file, store, URL, Layers panel, announcements; tested on the fixture | none | §7.1, the muscles' depth | no golden change; two layers with their own depth in the fixture build | Not started |
+| FG | routine | Register the `neuraxis` layer (kinds `contentPending`, provisional colours), build it chunked, place it in the regions, check the AO, the head's phone budget and the draw calls | none | FD, FE, §6.2, `admits` | `check-models` passes; head at low ≤ 140 k for this layer; draw calls < 20; new IDs' goldens shown to the user | Not started |
+| FH | design | The depth file, "Peel to see", the sweep over every buried part, the natural colours, and the checkpoint's pictures | none | FE–FG, §6.3, §7.2, D2, D4 | the sweep passes; **gate: the user approves the visibility rule and the colours** | Not started |
+| FI | design | `part_of_division`, the measured neighbours with their report, and the 27 nerves' waiting origins as real links | none | FG, §5.1, §7.3 | `awaiting.json` empty; pair count reported; **golden list approved** | Not started |
+| FJ | routine | The bench links and the worst-case measurements | none | everything above, §10 | **gate: the user's PC and phone figures; D7 decided** | Not started |
+| FK | routine | Wrap-up: e2e for the layer, main chunk, `STATUS.md`, fresh-clone check, full Playwright, `/m26/` | none | everything above | exit criteria ticked | Not started |
+
+FF doesn't depend on the mapping, so it can go ahead while FD's report waits for an answer.
+
+## Exit criteria (spec §11 M26)
+
+- [x] The handover (`m25` frozen at `0fb0223`); the list of differences between the spec and the build.
+- [ ] Mapping, the names table, the lobe table, the brainstem joins. **Report back.**
+- [ ] Nesting measured; holes closed where they aren't openings; build; the AO check.
+- [ ] Generic multi-layer depth peel; the "Peel to see" button; the buried-part e2e sweep.
+- [ ] **Visibility checkpoint** (§6.3) and **colour checkpoint** (D2).
+- [ ] Neuraxis adjacency, and its report; the waiting `emerges_from` entries validated.
+- [ ] **Bench gate** (§10) and the D7 decision; the worst-case draw calls under 20.
+- [ ] No regression with the layer Off; registry isolation allowlist empty; main chunk ≤ 533 kB.
+- [ ] `npm run check` passes in a fresh clone; the full Playwright run passes.
+- [ ] **Hosted copy is live and linked below**: `/m26/`: https://ajmarr04-ux.github.io/SkeletonViewer/m26/
+
+## Decisions made in this plan (say if any should change)
+
+1. **One layer,** not a separate "Sense organs" one: the draw-call worst case is 16 to 18, and the spec allows a split only at 17 or less.
+2. **The kind stays `brain_division`** in the data, as in the spec, also for the eye and the ear; its wording on screen follows the structure.
+3. **The kinds stay `contentPending`** until M27, with placeholder panels. The tier rules (§7.4) are M27's.
+4. **No brain content before the visibility checkpoint** (§6.3).
+
+## Session notes
+
+(Each session adds its notes here, newest first.)
+
+### Handover (2026-12-24)
+- `/m25/` confirmed live by the user. `m25` frozen at `0fb0223`, `current` 26.
+- The layer's 329 source objects: 326 meshes and 3 curves (one a short stretch of the central canal, two empty: the ciliary bodies), 1,196,040 triangles. Every `.l` has its `.r`, with equal triangle counts except the zonular fibres.
+- Difference 1 comes from a read-only Blender check (share of each half's surface within 0.5 mm of the midline); the head's triangles from `assets/build/located-in.json`. The other figures are the audit's and the handovers'.

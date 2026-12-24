@@ -46,7 +46,7 @@ Checked on 2026-12-23. The spec's intent stands; the right-hand column is what M
 | EZ | routine | The wave, then the mirror, synonyms, `contentPending` removed; the nerves' golden entries listed for approval | 3 content-writers | EY's brief | `validate-content` passes, every nerve written; **goldens approved by the user** | **Done** (2026-12-24), goldens approved |
 | FA | design | Panels, search fields, the tree by trunk, and the six presets | none | §5.5 | panel, tree and preset tests; the e2e lists updated; **goldens approved by the user** | **Done** (2026-12-24), goldens approved |
 | FB | design | "Nerve supply" on the muscles' panels, and a rule that the text and the links don't contradict each other | none | D9, `src/systems/cardiovascular/supply.ts` | **gate: the user approves the listed panel changes** | **Done** (2026-12-24), goldens approved |
-| FC | routine | Wrap-up: nerves e2e (tiers, panels, presets), draw calls with a plexus at tier 2, main chunk, `STATUS.md`, fresh-clone check, full Playwright, `/m25/` | none | everything above | exit criteria ticked | **Done** (2026-12-24), except the merge and the hosted copy |
+| FC | routine | Wrap-up: nerves e2e (tiers, panels, presets), draw calls with a plexus at tier 2, main chunk, `STATUS.md`, fresh-clone check, full Playwright, `/m25/` | none | everything above | exit criteria ticked | **Done** (2026-12-24); merged as #50 (`0fb0223`), `/m25/` live |
 
 ## Exit criteria (spec §11 M25)
 
@@ -59,7 +59,7 @@ Checked on 2026-12-23. The spec's intent stands; the right-hand column is what M
 - [x] The brachial and sacral plexus tier 2 views stay under 20 draw calls.
 - [x] No regression with the nerves Off; registry isolation allowlist empty; main chunk ≤ 533 kB.
 - [x] `npm run check` passes in a fresh clone; the full Playwright run passes.
-- [ ] **Hosted copy is live and linked below**: `/m25/`: https://ajmarr04-ux.github.io/SkeletonViewer/m25/
+- [x] **Hosted copy is live and linked below** (frozen at `0fb0223`, the #50 merge; confirmed live by the user 2026-12-24): `/m25/`: https://ajmarr04-ux.github.io/SkeletonViewer/m25/
 
 ## Decisions made in this plan (say if any should change)
 

@@ -1,7 +1,7 @@
-# Handoff: written 2026-12-24 after M25 session FC (wrap-up)
+# Handoff: written 2026-12-24 after the M26 handover
 
 ## Waiting on the user
-- **The pull request for M25,** when the user asks for it. After the merge, the user confirms that `/m25/` is live.
+- Nothing blocks the next session. The plan's proposals (differences 2, 3, 8 and 9 in `docs/PLAN-milestone-26.md`) are asked at their gates.
 - QUESTIONS 214: other vessels partly in a limb's box (gluteal, suprascapular and others) are left as they were.
 - A reviewer who knows the anatomy should check the 21 drawn nerves (QUESTIONS 204).
 - With defaults, QUESTIONS 213, 212, 211, 210, 209, 208, 207, 203, 200, 199, 198, 197, 194, 193, 192, 191, 189, 187, 186.
@@ -9,16 +9,12 @@
 **No standing golden approval.** Every golden change is shown to the user first. None is waiting.
 
 ## Next session
-**M26 handover** (after the merge and the user's word): freeze `m25` in `deploy/pages.json` at the merge commit, `current` 26, the README row, tick the hosted copy in M25's plan, write `docs/PLAN-milestone-26.md` (the brain, spinal cord, eye and ear; `SPEC-nervous.md` §11 M26). To carry into that plan:
-- Everything at high is 6 k triangles under the 3.0 M desktop budget, so the new layer needs a budget decision and probably a device bench.
-- 11.7 kB of main chunk left, for M26 and M27.
-- The keys in `content/nerves/awaiting.json` must go when M26 creates their IDs; the 27 nerves that name them then get real links.
-- The thoracic aorta at tier 2 with every layer On is at 16 to 18 draw calls of 20; another layer adds at least one.
+**FD** (design, no subagents): the neuraxis mapping (`SPEC-nervous.md` §3, §6.1; the plan's differences 1, 6, 7, 8, 9). The input is `assets/audit/nervous.json`, the 329 objects with `place: "neuraxis"`; the model is `src/systems/nervous/mapping/generate_nerve_ids.py` and `tests/nerve-ids.test.ts`. Write the names table (`content/neuraxis/names.json`), the lobe table and the exclusions, and try the brainstem join in Blender (remove the inner midline walls, weld), with pictures whole and cut. It **ends at a gate**: report the counts, both tables and the pictures, then wait. FF (the depth peel for any layer) doesn't depend on it.
 
 ## State
-- `m24` is frozen at `52211f6`, `"current": 25`. The nervous system has one layer, `nerves` (code `n`): geometry, content (all `reviewed: false`), relationships, tier rules, panels, search, tree and presets.
+- `m25` is frozen at `0fb0223`, `"current": 26`. The nervous system has one layer, `nerves` (code `n`): geometry, content (all `reviewed: false`), relationships, tier rules, panels, search, tree and presets.
 - 311 IDs; edit the left and midline files, then `npm run content:mirror`; the vagus and recurrent laryngeal nerves are written by hand on both sides.
-- Everything at high is 2,993,578 triangles, 6 k under the 3.0 M desktop budget. Main chunk 521.3 kB of 533.
+- Everything at high is 2,993,578 triangles, 6 k under the 3.0 M desktop budget; the head at low is 292 k of the phone's 450 k. Main chunk 521.3 kB of 533.
 - QUESTIONS: 1–215, the next is 216.
 
 ## Things the next session must know
