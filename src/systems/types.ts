@@ -182,6 +182,8 @@ export type PanelSection = SectionBase &
         needsContent?: true;
         /** Listed under one heading per layer, in registry order (an organ's neighbours: "Bones", "Muscles"…; M17 CX). */
         groupBy?: "layer";
+        /** With `groupBy`: the heading over links to body regions, last (a nerve's areas of skin); without it a region has no heading and is left out. */
+        regionsTitle?: string;
       }
     | {
         render: "grouped-links";
@@ -342,7 +344,24 @@ export type ByFieldTreeSpec = {
   /** The ID table field (one value or a list of values); with a list of fields, the first the row has a value for (M22 EJ: a heart part's `valve`, else its `partType`). */
   field: string | readonly string[];
   /** Every value the field may have, in tree order, with its node's label and name ("Respiratory", "Respiratory system"). */
-  values: readonly { value: string; label: string; name: string }[];
+  values: readonly {
+    value: string;
+    label: string;
+    name: string;
+    /** Side-free IDs listed first, in this order; the rest follow in table order (M25 FA: the cranial nerves by number). */
+    first?: readonly string[];
+    /**
+     * With `trunks`: side-free IDs that form one node (one per side) instead of trunks, listed in this order. What leaves
+     * them is a trunk of its own (M25 FA: the brachial plexus and the nerves that leave it).
+     */
+    network?: { ids: readonly string[]; label: string; name: string };
+  }[];
+  /**
+   * Within a value, by trunk (M25 FA: the nerves; as `byRegion` within a region): a structure goes under the highest one up
+   * its tree with the same value, one step up being the first of these front-matter links (a list's first entry). A trunk
+   * with a tree is a node (`<layer>.<value>.<trunk>`) holding the trunk and its tree, depth first; a trunk alone is a leaf.
+   */
+  trunks?: { up: readonly { field: string; inverse?: true }[]; name(label: string): string };
   /** Where a structure without a value goes; without it, such a structure is an error. */
   other?: { key: string; label: string; name: string };
   /** This root holds the group synonyms' own sets keyed `<layer>.sets.<name>` (M17 DA: the small intestine). */

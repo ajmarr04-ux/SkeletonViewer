@@ -123,7 +123,7 @@ describe("fixture registry", () => {
     expect(DEFAULT_MODES[W]).toBe("off");
     for (const p of PRESETS.filter((x) => !["gears", "springs-section"].includes(x.id as string))) expect(presetModes(p.id)[W]).toBe("off");
     expect(presetOf({ ...presetModes(PRESETS[0]!.id), [W]: "on" })).toBeNull();
-    expect(PRESETS.map((p) => p.id)).toEqual(["skeleton", "full", "organs", "respiratory", "digestive", "urinary", "endocrine", "thorax-section", "heart", "heart-great-vessels", "arteries-upper-limb-left", "arteries-upper-limb-right", "arteries-lower-limb-left", "arteries-lower-limb-right", "gears", "springs-section"]);
+    expect(PRESETS.map((p) => p.id)).toEqual(["skeleton", "full", "organs", "respiratory", "digestive", "urinary", "endocrine", "thorax-section", "heart", "heart-great-vessels", "arteries-upper-limb-left", "arteries-upper-limb-right", "arteries-lower-limb-left", "arteries-lower-limb-right", "nerves-upper-limb-left", "nerves-upper-limb-right", "nerves-lower-limb-left", "nerves-lower-limb-right", "cranial-nerves", "neurovascular-upper-limb-left", "gears", "springs-section"]);
   });
 
   it("a preset with a group (M17 CU): pressed only while its group is isolated; announced as one message", () => {

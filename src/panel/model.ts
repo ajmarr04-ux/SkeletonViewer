@@ -210,13 +210,17 @@ function linksAlong(g: Graph, ctx: PanelContext, names: string | readonly string
   return out;
 }
 
-/** Links under one heading per layer (the layer's label), in registry order; each group keeps the links' order. */
-function groupByLayer(links: readonly PanelLink[]): { layer: string; title: string; links: PanelLink[] }[] {
+/** Links under one heading per layer (the layer's label), in registry order, then body regions under `regionsTitle`; each group keeps the links' order. */
+function groupByLayer(links: readonly PanelLink[], regionsTitle?: string): { layer: string; title: string; links: PanelLink[] }[] {
   const of = (l: PanelLink) => indexEntry(l.id)?.layer ?? layerOfId(l.id) ?? "";
-  return LAYER_IDS.flatMap((layer) => {
-    const mine = links.filter((l) => of(l) === layer);
-    return mine.length > 0 ? [{ layer, title: layerLabel(layer), links: mine }] : [];
-  });
+  const regions = regionsTitle === undefined ? [] : links.filter((l) => l.region);
+  return [
+    ...LAYER_IDS.flatMap((layer) => {
+      const mine = links.filter((l) => of(l) === layer);
+      return mine.length > 0 ? [{ layer: layer as string, title: layerLabel(layer), links: mine }] : [];
+    }),
+    ...(regions.length > 0 ? [{ layer: "regions", title: regionsTitle!, links: regions }] : []),
+  ];
 }
 
 /** A field holds something: not null, empty text or an empty list. */
@@ -254,7 +258,7 @@ function sectionModel(s: PanelSection, ctx: PanelContext, g: Graph): SectionMode
         s.order,
       );
       if (s.omitEmpty && links.length === 0) return null;
-      const byLayer = s.groupBy === "layer" ? groupByLayer(links) : undefined;
+      const byLayer = s.groupBy === "layer" ? groupByLayer(links, s.regionsTitle) : undefined;
       return {
         ...common,
         render: "links",

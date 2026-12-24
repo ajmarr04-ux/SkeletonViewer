@@ -79,6 +79,13 @@ describe("M11: presets and system groups from the registry (plan decision 5)", (
       ["arteries-upper-limb-right", "Arteries of the upper limb (right)", "the arteries of the right upper limb isolated"],
       ["arteries-lower-limb-left", "Arteries of the lower limb (left)", "the arteries of the left lower limb isolated"],
       ["arteries-lower-limb-right", "Arteries of the lower limb (right)", "the arteries of the right lower limb isolated"],
+      // The nervous system's (M25 FA, SPEC-nervous.md §5.5).
+      ["nerves-upper-limb-left", "Nerves of the upper limb (left)", "the nerves in the left upper limb"],
+      ["nerves-upper-limb-right", "Nerves of the upper limb (right)", "the nerves in the right upper limb"],
+      ["nerves-lower-limb-left", "Nerves of the lower limb (left)", "the nerves in the left lower limb"],
+      ["nerves-lower-limb-right", "Nerves of the lower limb (right)", "the nerves in the right lower limb"],
+      ["cranial-nerves", "Cranial nerves", "the cranial nerves isolated"],
+      ["neurovascular-upper-limb-left", "Neurovascular: upper limb (left)", "the arteries, veins and nerves in the left upper limb, muscles ghosted"],
     ]);
     expect(presetModes("thorax-section")).toEqual({ bones: "ghost", cartilage: "off", ligaments: "off", muscles: "ghost", organs: "on", membranes: "off", lymph_nodes: "off", heart: "off", arteries: "off", veins: "off", nerves: "off" });
     expect(presetDescriptor("thorax-section").region).toBe("thorax");

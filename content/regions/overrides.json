@@ -1,5 +1,5 @@
 {
- "$comment": "Hand overrides of body-region membership (M13 plan decision 4; SPEC-platform \u00a76.2). Each entry: {id, region, reason}; the reason is one line. `npm run regions` applies them; validate-content checks that each names a real structure and fine region and changes something. BL's policy: bones, where a region's box reaches a bone that anatomy places elsewhere, and since M20 DS (QUESTIONS 161, the user's choice) lymph structures, the same way, and since M25 EY a nerve with no model whose neighbours place it wrongly (QUESTIONS 209); other soft tissue keeps what its vertices say.",
+ "$comment": "Hand overrides of body-region membership (M13 plan decision 4; SPEC-platform \u00a76.2). Each entry: {id, region, reason}; the reason is one line. `npm run regions` applies them; validate-content checks that each names a real structure and fine region and changes something. BL's policy: bones, where a region's box reaches a bone that anatomy places elsewhere, and since M20 DS (QUESTIONS 161, the user's choice) lymph structures, the same way, and since M25 EY a nerve with no model whose neighbours place it wrongly (QUESTIONS 209), and since M25 FA a nerve that a cavity's box takes from the limb it runs in (QUESTIONS 214); other soft tissue keeps what its vertices say.",
  "add": [
   {
    "id": "brachiocephalic_nodes",
@@ -180,6 +180,366 @@
    "id": "pharyngeal_plexus_right",
    "region": "anterior_neck",
    "reason": "The pharyngeal plexus lies on the middle constrictor of the pharynx and has no model: it takes that muscle's regions."
+  },
+  {
+   "id": "axillary_nerve_left",
+   "region": "shoulder_left",
+   "reason": "runs through the axilla and round the shoulder, outside the chest: the pleural cavity's box reaches over the axilla, so cavity precedence had dropped the shoulder."
+  },
+  {
+   "id": "axillary_nerve_right",
+   "region": "shoulder_right",
+   "reason": "runs through the axilla and round the shoulder, outside the chest: the pleural cavity's box reaches over the axilla, so cavity precedence had dropped the shoulder."
+  },
+  {
+   "id": "inferior_subscapular_nerve_left",
+   "region": "shoulder_left",
+   "reason": "runs through the axilla and round the shoulder, outside the chest: the pleural cavity's box reaches over the axilla, so cavity precedence had dropped the shoulder."
+  },
+  {
+   "id": "inferior_subscapular_nerve_right",
+   "region": "shoulder_right",
+   "reason": "runs through the axilla and round the shoulder, outside the chest: the pleural cavity's box reaches over the axilla, so cavity precedence had dropped the shoulder."
+  },
+  {
+   "id": "superior_subscapular_nerve_left",
+   "region": "shoulder_left",
+   "reason": "runs through the axilla and round the shoulder, outside the chest: the pleural cavity's box reaches over the axilla, so cavity precedence had dropped the shoulder."
+  },
+  {
+   "id": "superior_subscapular_nerve_right",
+   "region": "shoulder_right",
+   "reason": "runs through the axilla and round the shoulder, outside the chest: the pleural cavity's box reaches over the axilla, so cavity precedence had dropped the shoulder."
+  },
+  {
+   "id": "suprascapular_nerve_left",
+   "region": "shoulder_left",
+   "reason": "runs through the axilla and round the shoulder, outside the chest: the pleural cavity's box reaches over the axilla, so cavity precedence had dropped the shoulder."
+  },
+  {
+   "id": "suprascapular_nerve_right",
+   "region": "shoulder_right",
+   "reason": "runs through the axilla and round the shoulder, outside the chest: the pleural cavity's box reaches over the axilla, so cavity precedence had dropped the shoulder."
+  },
+  {
+   "id": "thoracodorsal_nerve_left",
+   "region": "shoulder_left",
+   "reason": "runs through the axilla and round the shoulder, outside the chest: the pleural cavity's box reaches over the axilla, so cavity precedence had dropped the shoulder."
+  },
+  {
+   "id": "thoracodorsal_nerve_right",
+   "region": "shoulder_right",
+   "reason": "runs through the axilla and round the shoulder, outside the chest: the pleural cavity's box reaches over the axilla, so cavity precedence had dropped the shoulder."
+  },
+  {
+   "id": "lateral_pectoral_nerve_left",
+   "region": "shoulder_left",
+   "reason": "runs through the axilla and round the shoulder, outside the chest: the pleural cavity's box reaches over the axilla, so cavity precedence had dropped the shoulder."
+  },
+  {
+   "id": "lateral_pectoral_nerve_right",
+   "region": "shoulder_right",
+   "reason": "runs through the axilla and round the shoulder, outside the chest: the pleural cavity's box reaches over the axilla, so cavity precedence had dropped the shoulder."
+  },
+  {
+   "id": "medial_pectoral_nerve_left",
+   "region": "shoulder_left",
+   "reason": "runs through the axilla and round the shoulder, outside the chest: the pleural cavity's box reaches over the axilla, so cavity precedence had dropped the shoulder."
+  },
+  {
+   "id": "medial_pectoral_nerve_right",
+   "region": "shoulder_right",
+   "reason": "runs through the axilla and round the shoulder, outside the chest: the pleural cavity's box reaches over the axilla, so cavity precedence had dropped the shoulder."
+  },
+  {
+   "id": "medial_brachial_cutaneous_nerve_left",
+   "region": "shoulder_left",
+   "reason": "runs through the axilla and round the shoulder, outside the chest: the pleural cavity's box reaches over the axilla, so cavity precedence had dropped the shoulder."
+  },
+  {
+   "id": "medial_brachial_cutaneous_nerve_right",
+   "region": "shoulder_right",
+   "reason": "runs through the axilla and round the shoulder, outside the chest: the pleural cavity's box reaches over the axilla, so cavity precedence had dropped the shoulder."
+  },
+  {
+   "id": "long_thoracic_nerve_left",
+   "region": "shoulder_left",
+   "reason": "runs through the axilla and round the shoulder, outside the chest: the pleural cavity's box reaches over the axilla, so cavity precedence had dropped the shoulder."
+  },
+  {
+   "id": "long_thoracic_nerve_right",
+   "region": "shoulder_right",
+   "reason": "runs through the axilla and round the shoulder, outside the chest: the pleural cavity's box reaches over the axilla, so cavity precedence had dropped the shoulder."
+  },
+  {
+   "id": "dorsal_scapular_nerve_left",
+   "region": "shoulder_left",
+   "reason": "runs through the axilla and round the shoulder, outside the chest: the pleural cavity's box reaches over the axilla, so cavity precedence had dropped the shoulder."
+  },
+  {
+   "id": "dorsal_scapular_nerve_right",
+   "region": "shoulder_right",
+   "reason": "runs through the axilla and round the shoulder, outside the chest: the pleural cavity's box reaches over the axilla, so cavity precedence had dropped the shoulder."
+  },
+  {
+   "id": "lateral_cord_of_brachial_plexus_left",
+   "region": "shoulder_left",
+   "reason": "runs through the axilla and round the shoulder, outside the chest: the pleural cavity's box reaches over the axilla, so cavity precedence had dropped the shoulder."
+  },
+  {
+   "id": "lateral_cord_of_brachial_plexus_right",
+   "region": "shoulder_right",
+   "reason": "runs through the axilla and round the shoulder, outside the chest: the pleural cavity's box reaches over the axilla, so cavity precedence had dropped the shoulder."
+  },
+  {
+   "id": "medial_cord_of_brachial_plexus_left",
+   "region": "shoulder_left",
+   "reason": "runs through the axilla and round the shoulder, outside the chest: the pleural cavity's box reaches over the axilla, so cavity precedence had dropped the shoulder."
+  },
+  {
+   "id": "medial_cord_of_brachial_plexus_right",
+   "region": "shoulder_right",
+   "reason": "runs through the axilla and round the shoulder, outside the chest: the pleural cavity's box reaches over the axilla, so cavity precedence had dropped the shoulder."
+  },
+  {
+   "id": "posterior_cord_of_brachial_plexus_left",
+   "region": "shoulder_left",
+   "reason": "runs through the axilla and round the shoulder, outside the chest: the pleural cavity's box reaches over the axilla, so cavity precedence had dropped the shoulder."
+  },
+  {
+   "id": "posterior_cord_of_brachial_plexus_right",
+   "region": "shoulder_right",
+   "reason": "runs through the axilla and round the shoulder, outside the chest: the pleural cavity's box reaches over the axilla, so cavity precedence had dropped the shoulder."
+  },
+  {
+   "id": "anterior_division_of_superior_trunk_of_brachial_plexus_left",
+   "region": "shoulder_left",
+   "reason": "runs through the axilla and round the shoulder, outside the chest: the pleural cavity's box reaches over the axilla, so cavity precedence had dropped the shoulder."
+  },
+  {
+   "id": "anterior_division_of_superior_trunk_of_brachial_plexus_right",
+   "region": "shoulder_right",
+   "reason": "runs through the axilla and round the shoulder, outside the chest: the pleural cavity's box reaches over the axilla, so cavity precedence had dropped the shoulder."
+  },
+  {
+   "id": "posterior_division_of_superior_trunk_of_brachial_plexus_left",
+   "region": "shoulder_left",
+   "reason": "runs through the axilla and round the shoulder, outside the chest: the pleural cavity's box reaches over the axilla, so cavity precedence had dropped the shoulder."
+  },
+  {
+   "id": "posterior_division_of_superior_trunk_of_brachial_plexus_right",
+   "region": "shoulder_right",
+   "reason": "runs through the axilla and round the shoulder, outside the chest: the pleural cavity's box reaches over the axilla, so cavity precedence had dropped the shoulder."
+  },
+  {
+   "id": "anterior_division_of_middle_trunk_of_brachial_plexus_left",
+   "region": "shoulder_left",
+   "reason": "runs through the axilla and round the shoulder, outside the chest: the pleural cavity's box reaches over the axilla, so cavity precedence had dropped the shoulder."
+  },
+  {
+   "id": "anterior_division_of_middle_trunk_of_brachial_plexus_right",
+   "region": "shoulder_right",
+   "reason": "runs through the axilla and round the shoulder, outside the chest: the pleural cavity's box reaches over the axilla, so cavity precedence had dropped the shoulder."
+  },
+  {
+   "id": "posterior_division_of_middle_trunk_of_brachial_plexus_left",
+   "region": "shoulder_left",
+   "reason": "runs through the axilla and round the shoulder, outside the chest: the pleural cavity's box reaches over the axilla, so cavity precedence had dropped the shoulder."
+  },
+  {
+   "id": "posterior_division_of_middle_trunk_of_brachial_plexus_right",
+   "region": "shoulder_right",
+   "reason": "runs through the axilla and round the shoulder, outside the chest: the pleural cavity's box reaches over the axilla, so cavity precedence had dropped the shoulder."
+  },
+  {
+   "id": "anterior_division_of_inferior_trunk_of_brachial_plexus_left",
+   "region": "shoulder_left",
+   "reason": "runs through the axilla and round the shoulder, outside the chest: the pleural cavity's box reaches over the axilla, so cavity precedence had dropped the shoulder."
+  },
+  {
+   "id": "anterior_division_of_inferior_trunk_of_brachial_plexus_right",
+   "region": "shoulder_right",
+   "reason": "runs through the axilla and round the shoulder, outside the chest: the pleural cavity's box reaches over the axilla, so cavity precedence had dropped the shoulder."
+  },
+  {
+   "id": "posterior_division_of_inferior_trunk_of_brachial_plexus_left",
+   "region": "shoulder_left",
+   "reason": "runs through the axilla and round the shoulder, outside the chest: the pleural cavity's box reaches over the axilla, so cavity precedence had dropped the shoulder."
+  },
+  {
+   "id": "posterior_division_of_inferior_trunk_of_brachial_plexus_right",
+   "region": "shoulder_right",
+   "reason": "runs through the axilla and round the shoulder, outside the chest: the pleural cavity's box reaches over the axilla, so cavity precedence had dropped the shoulder."
+  },
+  {
+   "id": "medial_brachial_cutaneous_nerve_left",
+   "region": "arm_left",
+   "reason": "supplies the skin of the medial arm and runs down it: cavity precedence had dropped the arm."
+  },
+  {
+   "id": "medial_brachial_cutaneous_nerve_right",
+   "region": "arm_right",
+   "reason": "supplies the skin of the medial arm and runs down it: cavity precedence had dropped the arm."
+  },
+  {
+   "id": "sciatic_nerve_left",
+   "region": "hip_gluteal_left",
+   "reason": "leaves the pelvis by the greater sciatic foramen and runs on in the buttock and the back of the thigh: the pelvic cavity's box had made cavity precedence drop the limb."
+  },
+  {
+   "id": "sciatic_nerve_left",
+   "region": "thigh_left",
+   "reason": "leaves the pelvis by the greater sciatic foramen and runs on in the buttock and the back of the thigh: the pelvic cavity's box had made cavity precedence drop the limb."
+  },
+  {
+   "id": "sciatic_nerve_right",
+   "region": "hip_gluteal_right",
+   "reason": "leaves the pelvis by the greater sciatic foramen and runs on in the buttock and the back of the thigh: the pelvic cavity's box had made cavity precedence drop the limb."
+  },
+  {
+   "id": "sciatic_nerve_right",
+   "region": "thigh_right",
+   "reason": "leaves the pelvis by the greater sciatic foramen and runs on in the buttock and the back of the thigh: the pelvic cavity's box had made cavity precedence drop the limb."
+  },
+  {
+   "id": "posterior_femoral_cutaneous_nerve_left",
+   "region": "hip_gluteal_left",
+   "reason": "leaves the pelvis by the greater sciatic foramen and runs on in the buttock and the back of the thigh: the pelvic cavity's box had made cavity precedence drop the limb."
+  },
+  {
+   "id": "posterior_femoral_cutaneous_nerve_left",
+   "region": "thigh_left",
+   "reason": "leaves the pelvis by the greater sciatic foramen and runs on in the buttock and the back of the thigh: the pelvic cavity's box had made cavity precedence drop the limb."
+  },
+  {
+   "id": "posterior_femoral_cutaneous_nerve_right",
+   "region": "hip_gluteal_right",
+   "reason": "leaves the pelvis by the greater sciatic foramen and runs on in the buttock and the back of the thigh: the pelvic cavity's box had made cavity precedence drop the limb."
+  },
+  {
+   "id": "posterior_femoral_cutaneous_nerve_right",
+   "region": "thigh_right",
+   "reason": "leaves the pelvis by the greater sciatic foramen and runs on in the buttock and the back of the thigh: the pelvic cavity's box had made cavity precedence drop the limb."
+  },
+  {
+   "id": "superior_gluteal_nerve_left",
+   "region": "hip_gluteal_left",
+   "reason": "leaves the pelvis by the greater sciatic foramen and runs on in the buttock: the pelvic cavity's box had made cavity precedence drop the limb."
+  },
+  {
+   "id": "superior_gluteal_nerve_right",
+   "region": "hip_gluteal_right",
+   "reason": "leaves the pelvis by the greater sciatic foramen and runs on in the buttock: the pelvic cavity's box had made cavity precedence drop the limb."
+  },
+  {
+   "id": "inferior_gluteal_nerve_left",
+   "region": "hip_gluteal_left",
+   "reason": "leaves the pelvis by the greater sciatic foramen and runs on in the buttock: the pelvic cavity's box had made cavity precedence drop the limb."
+  },
+  {
+   "id": "inferior_gluteal_nerve_right",
+   "region": "hip_gluteal_right",
+   "reason": "leaves the pelvis by the greater sciatic foramen and runs on in the buttock: the pelvic cavity's box had made cavity precedence drop the limb."
+  },
+  {
+   "id": "nerve_to_quadratus_femoris_muscle_left",
+   "region": "hip_gluteal_left",
+   "reason": "leaves the pelvis by the greater sciatic foramen and runs on in the buttock: the pelvic cavity's box had made cavity precedence drop the limb."
+  },
+  {
+   "id": "nerve_to_quadratus_femoris_muscle_right",
+   "region": "hip_gluteal_right",
+   "reason": "leaves the pelvis by the greater sciatic foramen and runs on in the buttock: the pelvic cavity's box had made cavity precedence drop the limb."
+  },
+  {
+   "id": "nerve_to_obturator_internus_left",
+   "region": "hip_gluteal_left",
+   "reason": "leaves the pelvis by the greater sciatic foramen and runs on in the buttock: the pelvic cavity's box had made cavity precedence drop the limb."
+  },
+  {
+   "id": "nerve_to_obturator_internus_right",
+   "region": "hip_gluteal_right",
+   "reason": "leaves the pelvis by the greater sciatic foramen and runs on in the buttock: the pelvic cavity's box had made cavity precedence drop the limb."
+  },
+  {
+   "id": "obturator_nerve_left",
+   "region": "hip_gluteal_left",
+   "reason": "leaves the pelvis through the obturator canal, beside the hip joint: the pelvic cavity's box had made cavity precedence drop the limb."
+  },
+  {
+   "id": "obturator_nerve_right",
+   "region": "hip_gluteal_right",
+   "reason": "leaves the pelvis through the obturator canal, beside the hip joint: the pelvic cavity's box had made cavity precedence drop the limb."
+  },
+  {
+   "id": "anterior_branch_of_obturator_nerve_left",
+   "region": "thigh_left",
+   "reason": "runs down the medial thigh, outside the pelvis: the pelvic cavity's box had made cavity precedence drop the thigh."
+  },
+  {
+   "id": "anterior_branch_of_obturator_nerve_right",
+   "region": "thigh_right",
+   "reason": "runs down the medial thigh, outside the pelvis: the pelvic cavity's box had made cavity precedence drop the thigh."
+  },
+  {
+   "id": "posterior_branch_of_obturator_nerve_left",
+   "region": "thigh_left",
+   "reason": "runs down the medial thigh, outside the pelvis: the pelvic cavity's box had made cavity precedence drop the thigh."
+  },
+  {
+   "id": "posterior_branch_of_obturator_nerve_right",
+   "region": "thigh_right",
+   "reason": "runs down the medial thigh, outside the pelvis: the pelvic cavity's box had made cavity precedence drop the thigh."
+  },
+  {
+   "id": "lateral_femoral_cutaneous_nerve_left",
+   "region": "hip_gluteal_left",
+   "reason": "passes under the inguinal ligament by the anterior superior iliac spine and runs down the lateral thigh: the abdominal cavity's box had made cavity precedence drop the limb."
+  },
+  {
+   "id": "lateral_femoral_cutaneous_nerve_left",
+   "region": "thigh_left",
+   "reason": "passes under the inguinal ligament by the anterior superior iliac spine and runs down the lateral thigh: the abdominal cavity's box had made cavity precedence drop the limb."
+  },
+  {
+   "id": "lateral_femoral_cutaneous_nerve_right",
+   "region": "hip_gluteal_right",
+   "reason": "passes under the inguinal ligament by the anterior superior iliac spine and runs down the lateral thigh: the abdominal cavity's box had made cavity precedence drop the limb."
+  },
+  {
+   "id": "lateral_femoral_cutaneous_nerve_right",
+   "region": "thigh_right",
+   "reason": "passes under the inguinal ligament by the anterior superior iliac spine and runs down the lateral thigh: the abdominal cavity's box had made cavity precedence drop the limb."
+  },
+  {
+   "id": "femoral_branch_of_genitofemoral_nerve_left",
+   "region": "hip_gluteal_left",
+   "reason": "passes under the inguinal ligament into the femoral triangle: the cavities' boxes had made cavity precedence drop the limb."
+  },
+  {
+   "id": "femoral_branch_of_genitofemoral_nerve_left",
+   "region": "thigh_left",
+   "reason": "passes under the inguinal ligament into the femoral triangle: the cavities' boxes had made cavity precedence drop the limb."
+  },
+  {
+   "id": "femoral_branch_of_genitofemoral_nerve_right",
+   "region": "hip_gluteal_right",
+   "reason": "passes under the inguinal ligament into the femoral triangle: the cavities' boxes had made cavity precedence drop the limb."
+  },
+  {
+   "id": "femoral_branch_of_genitofemoral_nerve_right",
+   "region": "thigh_right",
+   "reason": "passes under the inguinal ligament into the femoral triangle: the cavities' boxes had made cavity precedence drop the limb."
+  },
+  {
+   "id": "medial_crural_cutaneous_branches_of_saphenous_nerve_left",
+   "region": "thigh_left",
+   "reason": "the model draws them beside the saphenous nerve in the upper thigh, outside the pelvis: the pelvic cavity's box had made cavity precedence drop the thigh."
+  },
+  {
+   "id": "medial_crural_cutaneous_branches_of_saphenous_nerve_right",
+   "region": "thigh_right",
+   "reason": "the model draws them beside the saphenous nerve in the upper thigh, outside the pelvis: the pelvic cavity's box had made cavity precedence drop the thigh."
   }
  ],
  "remove": [
@@ -802,6 +1162,271 @@
    "id": "pharyngeal_plexus_right",
    "region": "posterior_neck",
    "reason": "The pharyngeal plexus lies on the side of the pharynx; with no model it inherits this region from its parent nerves."
+  },
+  {
+   "id": "axillary_nerve_left",
+   "region": "pleural_cavity_left",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "axillary_nerve_right",
+   "region": "pleural_cavity_right",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "inferior_subscapular_nerve_left",
+   "region": "pleural_cavity_left",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "inferior_subscapular_nerve_right",
+   "region": "pleural_cavity_right",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "superior_subscapular_nerve_left",
+   "region": "pleural_cavity_left",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "superior_subscapular_nerve_right",
+   "region": "pleural_cavity_right",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "suprascapular_nerve_left",
+   "region": "pleural_cavity_left",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "suprascapular_nerve_right",
+   "region": "pleural_cavity_right",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "thoracodorsal_nerve_left",
+   "region": "pleural_cavity_left",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "thoracodorsal_nerve_right",
+   "region": "pleural_cavity_right",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "lateral_pectoral_nerve_left",
+   "region": "pleural_cavity_left",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "lateral_pectoral_nerve_right",
+   "region": "pleural_cavity_right",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "medial_pectoral_nerve_left",
+   "region": "pleural_cavity_left",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "medial_pectoral_nerve_right",
+   "region": "pleural_cavity_right",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "medial_brachial_cutaneous_nerve_left",
+   "region": "pleural_cavity_left",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "medial_brachial_cutaneous_nerve_right",
+   "region": "pleural_cavity_right",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "long_thoracic_nerve_left",
+   "region": "pleural_cavity_left",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "long_thoracic_nerve_right",
+   "region": "pleural_cavity_right",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "dorsal_scapular_nerve_left",
+   "region": "pleural_cavity_left",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "dorsal_scapular_nerve_right",
+   "region": "pleural_cavity_right",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "lateral_cord_of_brachial_plexus_left",
+   "region": "pleural_cavity_left",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "lateral_cord_of_brachial_plexus_right",
+   "region": "pleural_cavity_right",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "medial_cord_of_brachial_plexus_left",
+   "region": "pleural_cavity_left",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "medial_cord_of_brachial_plexus_right",
+   "region": "pleural_cavity_right",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "posterior_cord_of_brachial_plexus_left",
+   "region": "pleural_cavity_left",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "posterior_cord_of_brachial_plexus_right",
+   "region": "pleural_cavity_right",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "anterior_division_of_superior_trunk_of_brachial_plexus_left",
+   "region": "pleural_cavity_left",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "anterior_division_of_superior_trunk_of_brachial_plexus_right",
+   "region": "pleural_cavity_right",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "posterior_division_of_superior_trunk_of_brachial_plexus_left",
+   "region": "pleural_cavity_left",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "posterior_division_of_superior_trunk_of_brachial_plexus_right",
+   "region": "pleural_cavity_right",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "anterior_division_of_middle_trunk_of_brachial_plexus_left",
+   "region": "pleural_cavity_left",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "anterior_division_of_middle_trunk_of_brachial_plexus_right",
+   "region": "pleural_cavity_right",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "posterior_division_of_middle_trunk_of_brachial_plexus_left",
+   "region": "pleural_cavity_left",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "posterior_division_of_middle_trunk_of_brachial_plexus_right",
+   "region": "pleural_cavity_right",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "anterior_division_of_inferior_trunk_of_brachial_plexus_left",
+   "region": "pleural_cavity_left",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "anterior_division_of_inferior_trunk_of_brachial_plexus_right",
+   "region": "pleural_cavity_right",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "posterior_division_of_inferior_trunk_of_brachial_plexus_left",
+   "region": "pleural_cavity_left",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "posterior_division_of_inferior_trunk_of_brachial_plexus_right",
+   "region": "pleural_cavity_right",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "superior_trunk_of_brachial_plexus_left",
+   "region": "pleural_cavity_left",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "superior_trunk_of_brachial_plexus_right",
+   "region": "pleural_cavity_right",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "middle_trunk_of_brachial_plexus_left",
+   "region": "pleural_cavity_left",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "middle_trunk_of_brachial_plexus_right",
+   "region": "pleural_cavity_right",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "inferior_trunk_of_brachial_plexus_left",
+   "region": "pleural_cavity_left",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "inferior_trunk_of_brachial_plexus_right",
+   "region": "pleural_cavity_right",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "subclavian_nerve_left",
+   "region": "pleural_cavity_left",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "subclavian_nerve_right",
+   "region": "pleural_cavity_right",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "anterior_branch_of_obturator_nerve_left",
+   "region": "pelvic_cavity",
+   "reason": "lies in the thigh, outside the pelvis: only the pelvic cavity's box reaches over it."
+  },
+  {
+   "id": "anterior_branch_of_obturator_nerve_right",
+   "region": "pelvic_cavity",
+   "reason": "lies in the thigh, outside the pelvis: only the pelvic cavity's box reaches over it."
+  },
+  {
+   "id": "posterior_branch_of_obturator_nerve_left",
+   "region": "pelvic_cavity",
+   "reason": "lies in the thigh, outside the pelvis: only the pelvic cavity's box reaches over it."
+  },
+  {
+   "id": "posterior_branch_of_obturator_nerve_right",
+   "region": "pelvic_cavity",
+   "reason": "lies in the thigh, outside the pelvis: only the pelvic cavity's box reaches over it."
+  },
+  {
+   "id": "medial_crural_cutaneous_branches_of_saphenous_nerve_left",
+   "region": "pelvic_cavity",
+   "reason": "lies in the thigh, outside the pelvis: only the pelvic cavity's box reaches over it."
+  },
+  {
+   "id": "medial_crural_cutaneous_branches_of_saphenous_nerve_right",
+   "region": "pelvic_cavity",
+   "reason": "lies in the thigh, outside the pelvis: only the pelvic cavity's box reaches over it."
+  },
+  {
+   "id": "roots_of_brachial_plexus_left",
+   "region": "pleural_cavity_left",
+   "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
   }
  ]
 }

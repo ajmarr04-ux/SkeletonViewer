@@ -64,6 +64,61 @@ test("nerves: a drawn nerve and a nerve with no model each say so; a source nerv
   }
 });
 
+// M25 FA (SPEC-nervous.md §5.5): the presets, one after another in one page, since each must hold whatever the last left behind.
+test("nerve presets: a limb, then the cranial nerves, then the neurovascular limb after an arteries preset", async ({ page }) => {
+  test.setTimeout(300_000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("./?lod=low&debug");
+  await expect(page.getByTestId("debug")).toHaveAttribute("data-complete", "true", { timeout: 60_000 });
+  await page.waitForFunction(() => window.__viewer !== undefined);
+  await page.getByRole("button", { name: "Layers", exact: true }).click();
+  const press = async (id: string) => {
+    const preset = page.getByTestId(`layers-preset-${id}`);
+    await preset.click();
+    await expect(preset).toHaveAttribute("aria-pressed", "true", { timeout: 60_000 });
+  };
+  const drawn = (ids: string[]) => page.evaluate((all) => all.filter((id) => window.__viewer!.solidNow(id)).sort(), ids);
+  const inLimb = (limb: string) => {
+    const mine = new Set(MEMBERSHIP.coarse.find((c) => c.key === limb)!.regions);
+    return NERVES.filter((id) => MEMBERSHIP.structures[id]!.regions.some((r) => mine.has(r))).sort();
+  };
+
+  await press("nerves-lower-limb-left");
+  await expect.poll(() => drawn(NERVES), { timeout: 120_000 }).toEqual(inLimb("lower_limb_left"));
+  expect(inLimb("lower_limb_left")).toEqual(expect.arrayContaining(["sciatic_nerve_left", "femoral_nerve_left", "tibial_nerve_left"]));
+
+  // Nothing of the cranial group is in the leg: the region is left, so the view isn't empty.
+  await press("cranial-nerves");
+  await expect(page).toHaveURL(/grp=nerves\.cranial/);
+  await expect(page).not.toHaveURL(/reg=/);
+  await expect.poll(() => drawn(NERVES), { timeout: 120_000 }).toEqual(expect.arrayContaining(["optic_nerve_left", "vagus_nerve_right"]));
+  expect(await drawn(NERVES)).not.toContain("sciatic_nerve_left");
+
+  // The arteries preset isolates a group in the same region; the neurovascular one clears it.
+  await press("arteries-upper-limb-left");
+  await expect(page).toHaveURL(/grp=arteries\.upper_limb_left/);
+  await press("neurovascular-upper-limb-left");
+  await expect(page).not.toHaveURL(/grp=/);
+  await expect(page).toHaveURL(/reg=upper_limb_left/);
+  await expect.poll(() => drawn(NERVES), { timeout: 120_000 }).toEqual(inLimb("upper_limb_left"));
+  await expect.poll(() => drawn(["brachial_artery_left", "basilic_vein_left"]), { timeout: 120_000 }).toEqual(["basilic_vein_left", "brachial_artery_left"]);
+  expect(errors).toEqual([]);
+});
+
+test("a nerve's panel: links to its trunk and branches, muscles by layer, an area of skin focuses the region", async ({ page }) => {
+  test.setTimeout(180_000);
+  const panel = page.getByTestId("info-panel");
+  await page.goto("./?lod=low&debug&layers=b:on,n:on&sel=radial_nerve_left");
+  await expect(panel.getByTestId("innervates-muscles")).toContainText("Triceps brachii", { timeout: 120_000 });
+  await panel.getByTestId("branches").getByText("Deep branch of radial nerve").click();
+  await expect(panel).toHaveAttribute("data-id", "deep_branch_of_radial_nerve_left");
+  await expect(panel.getByTestId("branch-of")).toContainText("Radial nerve");
+  await page.evaluate(() => window.__viewer!.select("great_auricular_nerve_left"));
+  await panel.getByTestId("innervates-regions").getByText("Ear", { exact: true }).click();
+  await expect(page).toHaveURL(/reg=ear/);
+});
+
 test("nerves Off (the default): no nerve model, content or centreline is fetched", async ({ page }) => {
   const nervous: string[] = [];
   page.on("request", (r) => {

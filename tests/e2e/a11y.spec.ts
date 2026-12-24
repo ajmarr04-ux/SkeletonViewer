@@ -467,6 +467,23 @@ test.describe("axe: M23 session EN, the lymphatic and cardiovascular states", ()
     expect(errors).toEqual([]);
   });
 
+  test("the nervous presets pressed; the nerves' tree open; a nerve's panel", async ({ page }) => {
+    test.setTimeout(240_000);
+    const errors = await open(page);
+    await page.getByRole("button", { name: "Layers", exact: true }).click();
+    for (const id of ["nerves-lower-limb-left", "cranial-nerves", "neurovascular-upper-limb-left"]) {
+      const preset = page.getByTestId(`layers-preset-${id}`);
+      await preset.click();
+      await expect(preset).toHaveAttribute("aria-pressed", "true", { timeout: 60_000 });
+      await axe(page, `Layers panel, the ${id} preset pressed`);
+    }
+    await page.keyboard.press("Escape");
+    await page.evaluate(() => window.__viewer!.select("great_auricular_nerve_left"));
+    await expect(page.getByTestId("info-panel").getByTestId("innervates-regions")).toBeVisible({ timeout: 120_000 });
+    await axe(page, "a nerve's panel with its areas of skin");
+    expect(errors).toEqual([]);
+  });
+
   test("the structure menu on an artery; the hidden list with a vessel in it", async ({ page }) => {
     test.setTimeout(240_000);
     const errors = await open(page, "&layers=b:on,r:on,v:on&sel=femoral_artery_left");

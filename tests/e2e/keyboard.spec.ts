@@ -201,9 +201,9 @@ test.describe("keyboard only", () => {
     await expect(page.getByTestId("layers-panel")).toBeVisible();
     const rowOfFocus = () => page.evaluate(() => (document.activeElement?.closest(".layer-row") as HTMLElement | null)?.dataset.layer ?? null);
     // M11 (plan decision 5): two more stops on the way, the system's disclosure button and its group control, each with a ring.
-    // (A safety cap on the Tab presses, past every preset button: M18 DG added "Thorax in section", M22 EJ the six cardiovascular presets.)
+    // (A safety cap on the Tab presses, past every preset button: M18 DG added "Thorax in section", M22 EJ the six cardiovascular presets, M25 FA the six nervous ones.)
     const passed: string[] = [];
-    for (let i = 0; i < 24 && (await rowOfFocus()) !== "muscles"; i++) {
+    for (let i = 0; i < 30 && (await rowOfFocus()) !== "muscles"; i++) {
       await page.keyboard.press("Tab");
       const id = await page.evaluate(() => (document.activeElement as HTMLElement | null)?.dataset.testid ?? "");
       if (id.startsWith("system-musculoskeletal-")) {
