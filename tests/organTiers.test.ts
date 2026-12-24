@@ -126,8 +126,8 @@ describe("organ panels (spec §7.2)", () => {
 
   it("shows every section while unwritten: the parts and the measured neighbours are real, written relationships wait for the file", () => {
     const lung = panel("lung_left");
-    // "Covered by" is a reverse relationship, shown once the pleura's file says it covers the lung (M17 DA).
-    expect(lung.sections.map((s) => s.testId)).toEqual(["summary", "parts", "organ-system", "continuous-with", "drains-into", "covered-by", "lies-against", "functions", "clinical"]);
+    // "Covered by" is a reverse relationship, shown once the pleura's file says it covers the lung (M17 DA); so is "Nerve supply" (M25 FB).
+    expect(lung.sections.map((s) => s.testId)).toEqual(["summary", "parts", "organ-system", "continuous-with", "drains-into", "covered-by", "lies-against", "nerve-supply", "functions", "clinical"]);
     expect(section("lung_left", "covered-by")!.links!.map((l) => l.id)).toEqual(["pleura"]);
     expect(section("lung_left", "parts")!.links!.map((l) => l.id)).toEqual(["inferior_lobe_lung_left", "superior_lobe_lung_left"]);
     expect(section("lung_left", "continuous-with")!.links).toBeNull();
