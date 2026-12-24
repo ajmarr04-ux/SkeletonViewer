@@ -46,7 +46,7 @@ Checked on 2026-12-23. The spec's intent stands; the right-hand column is what M
 | EZ | routine | The wave, then the mirror, synonyms, `contentPending` removed; the nerves' golden entries listed for approval | 3 content-writers | EY's brief | `validate-content` passes, every nerve written; **goldens approved by the user** | **Done** (2026-12-24), goldens approved |
 | FA | design | Panels, search fields, the tree by trunk, and the six presets | none | §5.5 | panel, tree and preset tests; the e2e lists updated; **goldens approved by the user** | **Done** (2026-12-24), goldens approved |
 | FB | design | "Nerve supply" on the muscles' panels, and a rule that the text and the links don't contradict each other | none | D9, `src/systems/cardiovascular/supply.ts` | **gate: the user approves the listed panel changes** | **Done** (2026-12-24), goldens approved |
-| FC | routine | Wrap-up: nerves e2e (tiers, panels, presets), draw calls with a plexus at tier 2, main chunk, `STATUS.md`, fresh-clone check, full Playwright, `/m25/` | none | everything above | exit criteria ticked | Not started |
+| FC | routine | Wrap-up: nerves e2e (tiers, panels, presets), draw calls with a plexus at tier 2, main chunk, `STATUS.md`, fresh-clone check, full Playwright, `/m25/` | none | everything above | exit criteria ticked | **Done** (2026-12-24), except the merge and the hosted copy |
 
 ## Exit criteria (spec §11 M25)
 
@@ -56,9 +56,9 @@ Checked on 2026-12-23. The spec's intent stands; the right-hand column is what M
 - [x] Content (pilot, then batches); validation; synonyms (sciatic, funny bone, vagus, facial, trigeminal).
 - [x] Panels, tree, search, presets ("Nerves of the upper limb (left/right)", "Nerves of the lower limb (left/right)", "Cranial nerves", "Neurovascular: upper limb (left)").
 - [x] D9: "Nerve supply" on muscle panels. **Checkpoint**: the golden change approved.
-- [ ] The brachial and sacral plexus tier 2 views stay under 20 draw calls.
-- [ ] No regression with the nerves Off; registry isolation allowlist empty; main chunk ≤ 533 kB.
-- [ ] `npm run check` passes in a fresh clone; the full Playwright run passes.
+- [x] The brachial and sacral plexus tier 2 views stay under 20 draw calls.
+- [x] No regression with the nerves Off; registry isolation allowlist empty; main chunk ≤ 533 kB.
+- [x] `npm run check` passes in a fresh clone; the full Playwright run passes.
 - [ ] **Hosted copy is live and linked below**: `/m25/`: https://ajmarr04-ux.github.io/SkeletonViewer/m25/
 
 ## Decisions made in this plan (say if any should change)
@@ -73,11 +73,20 @@ Checked on 2026-12-23. The spec's intent stands; the right-hand column is what M
 
 (Each session adds its notes here, newest first.)
 
+### FC (2026-12-24): wrap-up
+- **Goldens (approved by the user, written first):** FB's last 58 `panels` entries (organs, organ parts, ducts, glands, teeth). A script checked that exactly the 58 listed entries changed, and only by the new section. FC itself changes none.
+- **Region presets didn't zoom** when pressed before their layer had loaded: they turn the bones Off, so nothing was drawn to frame and the camera kept the whole body. `chooseRegion` now frames the region's own bounds by default, as the region picker did, and `regionBox` falls back to them. The same holds for the vessels' limb presets and a panel's region links.
+- **New e2e:** a nerve's two tiers and a ganglion's, against the approved tier sets (`nerves.spec.ts`); the presets' framing; the widest nerve territories in `worstcase.spec.ts`.
+- **Draw calls,** every layer On at low with a section: roots of the brachial plexus at tier 2 14, sciatic nerve 14, all the anterior roots 16. The sacral plexus has no ID, so its largest branch and the anterior roots stand for it. The thoracic aorta gave 18 in one run and 16 in another, the nearest to the limit of 20.
+- **Full Playwright run:** 289 of 289 pass in 16.4 min with `--workers 3` (two workers use only half of the container's four cores; the runs before took about 27 min).
+- **Fresh clone** (`829ef48`): every step of `npm run check` passes: 1,337 tests, 1 skipped by design; main chunk 521.3 kB of 533.
+- **Load against M24, the nerves Off:** (`perf-load`, M25 / M24) desktop skeleton 2.14 / 2.04 s, full detail 5.25 / 5.08 s, muscles on 3.87 / 3.83 s; phone 2.19 / 2.16, 5.63 / 5.24, 4.42 / 4.17 s; a second pair in reverse order: desktop 2.11 / 2.09, 5.18 / 5.20, 3.82 / 3.78 s; phone 2.17 / 2.17, 5.38 / 5.26, 4.05 / 4.09 s. Within run-to-run spread. The muscles' 3 s desktop budget is missed by both builds here, under the software renderer.
+
 ### FB (2026-12-24): Nerve supply on the muscles, and the vessels missing from the limb views
 - **"Nerve supply"** (`src/systems/nervous/supply.ts`) on 402 muscles and 22 parts, right after Innervation, whose text stays. Every changed entry: `docs/batches/FB/panels-change.md`. Six muscles have none (psoas major, coccygeus, the lateral lumbar intertransversarii): their nerves have no ID (QUESTIONS 208). A part shows only the nerves that name it, as with its vessels. The edges ship with the muscles' chunk, so it fills with the nerves Off.
 - **The rule** (`supplyRule.ts`, in `validate-content`): a nerve the text names must list the muscle, and a nerve that lists it must be named; also the wrong side and an unmapped wording. The committed content passed as it was, except wordings of low confidence, which are left to the writer (scalenus anterior, QUESTIONS 210).
 - **24 armpit and thigh vessels** put back in the limb views (the user's answer to QUESTIONS 214), and the four artery presets of the limbs now go by region alone, because the tree's limb group lacks the axillary artery. The tree is unchanged.
-- **Organs and teeth** (added after the gate, the user's answer to QUESTIONS 215): the same section on 58 more panels (28 teeth; 30 organs, organ parts, ducts and glands), listed at the end of the same file. **Goldens waiting for approval:** those 58 `panels` entries, each differing only by the new section.
+- **Organs and teeth** (added after the gate, the user's answer to QUESTIONS 215): the same section on 58 more panels (28 teeth; 30 organs, organ parts, ducts and glands), listed at the end of the same file. **Goldens waiting for approval:** those 58 `panels` entries, each differing only by the new section. (Approved by the user and written at the start of FC.)
 - **Goldens (approved by the user and written):** `panels` 424 entries, each differing only by the new section; `regions` 39 (the 24 vessels and 15 regions' lists); `tiers`, `tree`, `urls` and `search` unchanged. With them written in a scratch copy, all 1,336 tests pass.
 
 ### FA (2026-12-24): panels, search, the tree by trunk, the presets
