@@ -1,5 +1,5 @@
 {
- "$comment": "Hand overrides of body-region membership (M13 plan decision 4; SPEC-platform \u00a76.2). Each entry: {id, region, reason}; the reason is one line. `npm run regions` applies them; validate-content checks that each names a real structure and fine region and changes something. BL's policy: bones, where a region's box reaches a bone that anatomy places elsewhere, and since M20 DS (QUESTIONS 161, the user's choice) lymph structures, the same way; other soft tissue keeps what its vertices say.",
+ "$comment": "Hand overrides of body-region membership (M13 plan decision 4; SPEC-platform \u00a76.2). Each entry: {id, region, reason}; the reason is one line. `npm run regions` applies them; validate-content checks that each names a real structure and fine region and changes something. BL's policy: bones, where a region's box reaches a bone that anatomy places elsewhere, and since M20 DS (QUESTIONS 161, the user's choice) lymph structures, the same way, and since M25 EY a nerve with no model whose neighbours place it wrongly (QUESTIONS 209); other soft tissue keeps what its vertices say.",
  "add": [
   {
    "id": "brachiocephalic_nodes",
@@ -145,6 +145,16 @@
    "id": "internal_jugular_vein_left",
    "region": "cranium",
    "reason": "The internal jugular vein begins at the jugular foramen in the skull base; its lower end touches the pleural cavity's box, which would drop the cranium."
+  },
+  {
+   "id": "pelvic_splanchnic_nerves_left",
+   "region": "pelvic_cavity",
+   "reason": "The pelvic splanchnic nerves lie in the pelvis, from S2 to S4 to the pelvic plexus; they have no model to place them by."
+  },
+  {
+   "id": "pelvic_splanchnic_nerves_right",
+   "region": "pelvic_cavity",
+   "reason": "The pelvic splanchnic nerves lie in the pelvis, from S2 to S4 to the pelvic plexus; they have no model to place them by."
   }
  ],
  "remove": [
@@ -672,6 +682,21 @@
    "id": "inferior_gluteal_veins_right",
    "region": "perineum",
    "reason": "The inferior gluteal veins come from the gluteal region, not the perineum; the perineum's box reaches over them."
+  },
+  {
+   "id": "pelvic_splanchnic_nerves_left",
+   "region": "anterior_neck",
+   "reason": "The pelvic splanchnic nerves lie in the pelvis, from S2 to S4 to the pelvic plexus; with no model they inherit this region from the spinal roots of every level."
+  },
+  {
+   "id": "pelvic_splanchnic_nerves_left",
+   "region": "posterior_neck",
+   "reason": "The pelvic splanchnic nerves lie in the pelvis, from S2 to S4 to the pelvic plexus; with no model they inherit this region from the spinal roots of every level."
+  },
+  {
+   "id": "pelvic_splanchnic_nerves_left",
+   "region": "vertebral_canal",
+   "reason": "The pelvic splanchnic nerves lie in the pelvis, from S2 to S4 to the pelvic plexus; with no model they inherit this region from the spinal roots of every level."
   }
  ]
 }
