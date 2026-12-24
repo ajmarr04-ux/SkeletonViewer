@@ -20,10 +20,10 @@ Cavity precedence (M20 DR): a structure over the threshold in a cavity (`cranial
 | Cranial cavity (`cranial_cavity`) | Head | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 76 | 19 | 41 | 270,772 |
 | Anterior neck (`anterior_neck`) | Neck | 13 | 11 | 11 | 85 | 19 | 0 | 26 | 0 | 33 | 27 | 51 | 301,438 |
 | Posterior neck (`posterior_neck`) | Neck | 7 | 7 | 7 | 64 | 5 | 0 | 6 | 0 | 21 | 21 | 52 | 247,118 |
-| Thoracic wall (`thoracic_wall`) | Thorax | 38 | 41 | 43 | 138 | 0 | 0 | 21 | 0 | 10 | 8 | 16 | 698,363 |
+| Thoracic wall (`thoracic_wall`) | Thorax | 38 | 41 | 43 | 138 | 0 | 0 | 21 | 0 | 12 | 10 | 16 | 703,651 |
 | Mediastinum (`mediastinum`) | Thorax | 0 | 0 | 0 | 0 | 6 | 0 | 13 | 21 | 14 | 10 | 2 | 128,686 |
-| Pleural cavity (left) (`pleural_cavity_left`) | Thorax | 0 | 0 | 0 | 0 | 16 | 1 | 1 | 14 | 36 | 24 | 3 | 172,315 |
-| Pleural cavity (right) (`pleural_cavity_right`) | Thorax | 0 | 0 | 0 | 0 | 18 | 1 | 1 | 2 | 29 | 22 | 6 | 123,722 |
+| Pleural cavity (left) (`pleural_cavity_left`) | Thorax | 0 | 0 | 0 | 0 | 16 | 1 | 1 | 14 | 29 | 20 | 3 | 167,519 |
+| Pleural cavity (right) (`pleural_cavity_right`) | Thorax | 0 | 0 | 0 | 0 | 18 | 1 | 1 | 2 | 22 | 18 | 6 | 118,926 |
 | Abdominal wall (`abdominal_wall`) | Abdomen | 2 | 20 | 13 | 44 | 0 | 0 | 4 | 0 | 2 | 4 | 6 | 303,057 |
 | Posterior abdominal wall (`posterior_abdominal_wall`) | Abdomen | 14 | 8 | 12 | 41 | 0 | 0 | 0 | 0 | 4 | 2 | 4 | 202,080 |
 | Upper abdominal cavity (`abdominal_cavity_upper`) | Abdomen | 0 | 0 | 0 | 0 | 21 | 3 | 24 | 0 | 18 | 17 | 1 | 169,731 |
@@ -31,13 +31,13 @@ Cavity precedence (M20 DR): a structure over the threshold in a cavity (`cranial
 | Retroperitoneum (`retroperitoneum`) | Abdomen | 0 | 0 | 0 | 0 | 9 | 0 | 2 | 0 | 14 | 7 | 4 | 30,330 |
 | Pelvis (`pelvis`) | Pelvis and perineum | 4 | 6 | 32 | 61 | 16 | 2 | 46 | 0 | 44 | 31 | 47 | 315,874 |
 | Perineum (`perineum`) | Pelvis and perineum | 3 | 2 | 12 | 28 | 0 | 0 | 0 | 0 | 7 | 4 | 20 | 61,088 |
-| Pelvic cavity (`pelvic_cavity`) | Pelvis and perineum | 0 | 0 | 0 | 0 | 10 | 0 | 27 | 0 | 25 | 18 | 35 | 94,336 |
+| Pelvic cavity (`pelvic_cavity`) | Pelvis and perineum | 0 | 0 | 0 | 0 | 10 | 0 | 27 | 0 | 25 | 16 | 35 | 92,520 |
 | Thoracic back (`back_thoracic`) | Back | 38 | 10 | 12 | 68 | 0 | 0 | 2 | 0 | 1 | 0 | 9 | 426,325 |
 | Lumbar back (`back_lumbar`) | Back | 8 | 2 | 7 | 26 | 0 | 0 | 0 | 0 | 4 | 2 | 2 | 101,616 |
 | Sacral back (`back_sacral`) | Back | 4 | 1 | 10 | 18 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 52,234 |
 | Vertebral canal (`vertebral_canal`) | Back | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 9 | 14,012 |
-| Shoulder (left) (`shoulder_left`) | Upper limb (left) | 3 | 2 | 12 | 42 | 0 | 0 | 9 | 0 | 3 | 5 | 27 | 149,699 |
-| Shoulder (right) (`shoulder_right`) | Upper limb (right) | 3 | 2 | 12 | 42 | 0 | 0 | 9 | 0 | 3 | 4 | 27 | 149,317 |
+| Shoulder (left) (`shoulder_left`) | Upper limb (left) | 3 | 2 | 12 | 42 | 0 | 0 | 9 | 0 | 10 | 9 | 27 | 154,495 |
+| Shoulder (right) (`shoulder_right`) | Upper limb (right) | 3 | 2 | 12 | 42 | 0 | 0 | 9 | 0 | 10 | 8 | 27 | 154,113 |
 | Arm (left) (`arm_left`) | Upper limb (left) | 1 | 0 | 0 | 21 | 0 | 0 | 6 | 0 | 6 | 5 | 12 | 54,628 |
 | Arm (right) (`arm_right`) | Upper limb (right) | 1 | 0 | 0 | 21 | 0 | 0 | 6 | 0 | 6 | 4 | 12 | 53,976 |
 | Elbow (left) (`elbow_left`) | Upper limb (left) | 3 | 0 | 5 | 26 | 0 | 0 | 2 | 0 | 10 | 7 | 15 | 54,303 |
@@ -46,10 +46,10 @@ Cavity precedence (M20 DR): a structure over the threshold in a cavity (`cranial
 | Forearm (right) (`forearm_right`) | Upper limb (right) | 2 | 0 | 10 | 30 | 0 | 0 | 1 | 0 | 8 | 6 | 15 | 54,179 |
 | Wrist and hand (left) (`wrist_hand_left`) | Upper limb (left) | 29 | 1 | 40 | 33 | 0 | 0 | 0 | 0 | 11 | 6 | 14 | 86,481 |
 | Wrist and hand (right) (`wrist_hand_right`) | Upper limb (right) | 29 | 1 | 40 | 33 | 0 | 0 | 0 | 0 | 11 | 6 | 14 | 86,481 |
-| Hip and gluteal region (left) (`hip_gluteal_left`) | Lower limb (left) | 2 | 1 | 13 | 19 | 0 | 0 | 4 | 0 | 4 | 3 | 11 | 73,201 |
-| Hip and gluteal region (right) (`hip_gluteal_right`) | Lower limb (right) | 2 | 1 | 13 | 19 | 0 | 0 | 4 | 0 | 4 | 3 | 11 | 73,201 |
-| Thigh (left) (`thigh_left`) | Lower limb (left) | 1 | 0 | 3 | 25 | 0 | 0 | 3 | 0 | 9 | 5 | 12 | 83,043 |
-| Thigh (right) (`thigh_right`) | Lower limb (right) | 1 | 0 | 3 | 25 | 0 | 0 | 3 | 0 | 9 | 5 | 12 | 83,043 |
+| Hip and gluteal region (left) (`hip_gluteal_left`) | Lower limb (left) | 2 | 1 | 13 | 19 | 0 | 0 | 4 | 0 | 4 | 4 | 11 | 74,109 |
+| Hip and gluteal region (right) (`hip_gluteal_right`) | Lower limb (right) | 2 | 1 | 13 | 19 | 0 | 0 | 4 | 0 | 4 | 4 | 11 | 74,109 |
+| Thigh (left) (`thigh_left`) | Lower limb (left) | 1 | 0 | 3 | 25 | 0 | 0 | 3 | 0 | 9 | 6 | 12 | 83,951 |
+| Thigh (right) (`thigh_right`) | Lower limb (right) | 1 | 0 | 3 | 25 | 0 | 0 | 3 | 0 | 9 | 6 | 12 | 83,951 |
 | Knee (left) (`knee_left`) | Lower limb (left) | 4 | 2 | 17 | 24 | 0 | 0 | 3 | 0 | 8 | 5 | 7 | 91,697 |
 | Knee (right) (`knee_right`) | Lower limb (right) | 4 | 2 | 17 | 24 | 0 | 0 | 3 | 0 | 8 | 5 | 7 | 91,975 |
 | Leg (left) (`leg_left`) | Lower limb (left) | 2 | 0 | 3 | 17 | 0 | 0 | 3 | 0 | 3 | 5 | 7 | 52,896 |
@@ -63,14 +63,14 @@ Coarse regions (each structure once):
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Head | 61 | 2 | 11 | 138 | 25 | 0 | 28 | 0 | 142 | 53 | 77 | 776,439 | 291,862 |
 | Neck | 20 | 14 | 17 | 117 | 19 | 0 | 30 | 0 | 42 | 42 | 76 | 438,802 | 166,163 |
-| Thorax | 38 | 41 | 43 | 138 | 37 | 1 | 35 | 21 | 80 | 58 | 27 | 1,022,130 | 279,584 |
+| Thorax | 38 | 41 | 43 | 138 | 37 | 1 | 35 | 21 | 68 | 52 | 27 | 1,017,826 | 278,056 |
 | Abdomen | 14 | 20 | 22 | 66 | 36 | 4 | 43 | 0 | 47 | 31 | 20 | 684,574 | 173,387 |
 | Pelvis and perineum | 4 | 6 | 32 | 63 | 16 | 2 | 46 | 0 | 44 | 31 | 49 | 320,042 | 97,789 |
 | Back | 46 | 13 | 26 | 90 | 0 | 0 | 2 | 0 | 7 | 2 | 20 | 515,929 | 120,592 |
-| Upper limb (left) | 32 | 3 | 58 | 88 | 0 | 0 | 11 | 0 | 24 | 15 | 51 | 263,513 | 80,287 |
-| Upper limb (right) | 32 | 3 | 58 | 88 | 0 | 0 | 11 | 0 | 24 | 14 | 51 | 263,131 | 80,157 |
-| Lower limb (left) | 31 | 3 | 74 | 71 | 0 | 0 | 9 | 0 | 32 | 20 | 34 | 252,257 | 84,039 |
-| Lower limb (right) | 31 | 3 | 74 | 71 | 0 | 0 | 9 | 0 | 32 | 20 | 34 | 252,535 | 84,019 |
+| Upper limb (left) | 32 | 3 | 58 | 88 | 0 | 0 | 11 | 0 | 31 | 19 | 51 | 268,309 | 82,043 |
+| Upper limb (right) | 32 | 3 | 58 | 88 | 0 | 0 | 11 | 0 | 31 | 18 | 51 | 267,927 | 81,913 |
+| Lower limb (left) | 31 | 3 | 74 | 71 | 0 | 0 | 9 | 0 | 32 | 21 | 34 | 253,165 | 84,383 |
+| Lower limb (right) | 31 | 3 | 74 | 71 | 0 | 0 | 9 | 0 | 32 | 21 | 34 | 253,443 | 84,363 |
 
 Home coarse region (decision 9, the chunk a structure would go in): head 450, neck 161, thorax 438, abdomen 121, pelvis_perineum 129, back 59, upper_limb_left 216, upper_limb_right 216, lower_limb_left 235, lower_limb_right 235.
 
@@ -238,7 +238,7 @@ Home coarse region (decision 9, the chunk a structure would go in): head 450, ne
 | `sciatic_nerve_left` | pelvis 55 %, pelvic_cavity 30 %, hip_gluteal_left 43 %, thigh_left 49 % |
 | `sciatic_nerve_right` | pelvis 55 %, pelvic_cavity 29 %, hip_gluteal_right 43 %, thigh_right 49 % |
 
-## Overrides (108 added, 177 removed)
+## Overrides (138 added, 201 removed)
 
 | | Structure | Region | Share | Reason |
 | --- | --- | --- | ---: | --- |
@@ -350,6 +350,36 @@ Home coarse region (decision 9, the chunk a structure would go in): head 450, ne
 | add | `femoral_branch_of_genitofemoral_nerve_right` | thigh_right | 15 % | passes under the inguinal ligament into the femoral triangle: the cavities' boxes had made cavity precedence drop the limb. |
 | add | `medial_crural_cutaneous_branches_of_saphenous_nerve_left` | thigh_left | 54 % | the model draws them beside the saphenous nerve in the upper thigh, outside the pelvis: the pelvic cavity's box had made cavity precedence drop the thigh. |
 | add | `medial_crural_cutaneous_branches_of_saphenous_nerve_right` | thigh_right | 54 % | the model draws them beside the saphenous nerve in the upper thigh, outside the pelvis: the pelvic cavity's box had made cavity precedence drop the thigh. |
+| add | `axillary_artery_left` | shoulder_left | 100 % | lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214). |
+| add | `axillary_vein_left` | shoulder_left | 100 % | lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214). |
+| add | `subscapular_artery_left` | shoulder_left | 100 % | lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214). |
+| add | `subscapular_vein_left` | shoulder_left | 100 % | lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214). |
+| add | `circumflex_scapular_artery_left` | shoulder_left | 100 % | lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214). |
+| add | `thoracodorsal_artery_left` | shoulder_left | 100 % | lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214). |
+| add | `thoracodorsal_vein_left` | shoulder_left | 100 % | lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214). |
+| add | `thoraco_acromial_artery_left` | shoulder_left | 100 % | lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214). |
+| add | `pectoral_branches_of_thoraco_acromial_artery_left` | shoulder_left | 100 % | lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214). |
+| add | `lateral_thoracic_artery_left` | shoulder_left | 60 % | lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214). |
+| add | `lateral_thoracic_artery_left` | thoracic_wall | 100 % | runs down the side of the chest wall, outside the ribs: the pleural cavity's box had made cavity precedence drop the wall. |
+| add | `lateral_thoracic_vein_left` | shoulder_left | 19 % | lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214). |
+| add | `lateral_thoracic_vein_left` | thoracic_wall | 97 % | runs down the side of the chest wall, outside the ribs: the pleural cavity's box had made cavity precedence drop the wall. |
+| add | `femoral_vein_left` | hip_gluteal_left | 29 % | runs up the front of the thigh to the inguinal ligament, beside the femoral artery and outside the pelvis: the pelvic cavity's box had made cavity precedence drop the limb (QUESTIONS 214). |
+| add | `femoral_vein_left` | thigh_left | 77 % | runs up the front of the thigh to the inguinal ligament, beside the femoral artery and outside the pelvis: the pelvic cavity's box had made cavity precedence drop the limb (QUESTIONS 214). |
+| add | `axillary_artery_right` | shoulder_right | 100 % | lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214). |
+| add | `axillary_vein_right` | shoulder_right | 100 % | lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214). |
+| add | `subscapular_artery_right` | shoulder_right | 100 % | lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214). |
+| add | `subscapular_vein_right` | shoulder_right | 100 % | lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214). |
+| add | `circumflex_scapular_artery_right` | shoulder_right | 100 % | lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214). |
+| add | `thoracodorsal_artery_right` | shoulder_right | 100 % | lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214). |
+| add | `thoracodorsal_vein_right` | shoulder_right | 100 % | lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214). |
+| add | `thoraco_acromial_artery_right` | shoulder_right | 100 % | lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214). |
+| add | `pectoral_branches_of_thoraco_acromial_artery_right` | shoulder_right | 100 % | lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214). |
+| add | `lateral_thoracic_artery_right` | shoulder_right | 60 % | lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214). |
+| add | `lateral_thoracic_artery_right` | thoracic_wall | 100 % | runs down the side of the chest wall, outside the ribs: the pleural cavity's box had made cavity precedence drop the wall. |
+| add | `lateral_thoracic_vein_right` | shoulder_right | 19 % | lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214). |
+| add | `lateral_thoracic_vein_right` | thoracic_wall | 97 % | runs down the side of the chest wall, outside the ribs: the pleural cavity's box had made cavity precedence drop the wall. |
+| add | `femoral_vein_right` | hip_gluteal_right | 29 % | runs up the front of the thigh to the inguinal ligament, beside the femoral artery and outside the pelvis: the pelvic cavity's box had made cavity precedence drop the limb (QUESTIONS 214). |
+| add | `femoral_vein_right` | thigh_right | 77 % | runs up the front of the thigh to the inguinal ligament, beside the femoral artery and outside the pelvis: the pelvic cavity's box had made cavity precedence drop the limb (QUESTIONS 214). |
 | remove | `malleus_left` | posterior_neck | 64 % | The ossicles lie in the middle ear; the posterior neck's box reaches up to the skull base. |
 | remove | `incus_left` | posterior_neck | 53 % | The ossicles lie in the middle ear; the posterior neck's box reaches up to the skull base. |
 | remove | `stapes_left` | posterior_neck | 100 % | The ossicles lie in the middle ear; the posterior neck's box reaches up to the skull base. |
@@ -527,6 +557,30 @@ Home coarse region (decision 9, the chunk a structure would go in): head 450, ne
 | remove | `medial_crural_cutaneous_branches_of_saphenous_nerve_left` | pelvic_cavity | 21 % | lies in the thigh, outside the pelvis: only the pelvic cavity's box reaches over it. |
 | remove | `medial_crural_cutaneous_branches_of_saphenous_nerve_right` | pelvic_cavity | 17 % | lies in the thigh, outside the pelvis: only the pelvic cavity's box reaches over it. |
 | remove | `roots_of_brachial_plexus_left` | pleural_cavity_left | 16 % | lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it. |
+| remove | `axillary_artery_left` | pleural_cavity_left | 100 % | lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214). |
+| remove | `axillary_vein_left` | pleural_cavity_left | 58 % | lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214). |
+| remove | `subscapular_artery_left` | pleural_cavity_left | 100 % | lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214). |
+| remove | `subscapular_vein_left` | pleural_cavity_left | 100 % | lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214). |
+| remove | `circumflex_scapular_artery_left` | pleural_cavity_left | 39 % | lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214). |
+| remove | `thoracodorsal_artery_left` | pleural_cavity_left | 100 % | lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214). |
+| remove | `thoracodorsal_vein_left` | pleural_cavity_left | 100 % | lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214). |
+| remove | `thoraco_acromial_artery_left` | pleural_cavity_left | 100 % | lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214). |
+| remove | `pectoral_branches_of_thoraco_acromial_artery_left` | pleural_cavity_left | 100 % | lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214). |
+| remove | `lateral_thoracic_artery_left` | pleural_cavity_left | 62 % | lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214). |
+| remove | `lateral_thoracic_vein_left` | pleural_cavity_left | 20 % | lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214). |
+| remove | `femoral_vein_left` | pelvic_cavity | 17 % | runs up the front of the thigh to the inguinal ligament, beside the femoral artery and outside the pelvis: the pelvic cavity's box had made cavity precedence drop the limb (QUESTIONS 214). |
+| remove | `axillary_artery_right` | pleural_cavity_right | 100 % | lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214). |
+| remove | `axillary_vein_right` | pleural_cavity_right | 63 % | lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214). |
+| remove | `subscapular_artery_right` | pleural_cavity_right | 100 % | lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214). |
+| remove | `subscapular_vein_right` | pleural_cavity_right | 100 % | lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214). |
+| remove | `circumflex_scapular_artery_right` | pleural_cavity_right | 62 % | lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214). |
+| remove | `thoracodorsal_artery_right` | pleural_cavity_right | 100 % | lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214). |
+| remove | `thoracodorsal_vein_right` | pleural_cavity_right | 100 % | lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214). |
+| remove | `thoraco_acromial_artery_right` | pleural_cavity_right | 100 % | lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214). |
+| remove | `pectoral_branches_of_thoraco_acromial_artery_right` | pleural_cavity_right | 100 % | lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214). |
+| remove | `lateral_thoracic_artery_right` | pleural_cavity_right | 60 % | lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214). |
+| remove | `lateral_thoracic_vein_right` | pleural_cavity_right | 19 % | lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214). |
+| remove | `femoral_vein_right` | pelvic_cavity | 16 % | runs up the front of the thigh to the inguinal ligament, beside the femoral artery and outside the pelvis: the pelvic cavity's box had made cavity precedence drop the limb (QUESTIONS 214). |
 
 ## Not admitted (0)
 

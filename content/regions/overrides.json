@@ -1,5 +1,5 @@
 {
- "$comment": "Hand overrides of body-region membership (M13 plan decision 4; SPEC-platform \u00a76.2). Each entry: {id, region, reason}; the reason is one line. `npm run regions` applies them; validate-content checks that each names a real structure and fine region and changes something. BL's policy: bones, where a region's box reaches a bone that anatomy places elsewhere, and since M20 DS (QUESTIONS 161, the user's choice) lymph structures, the same way, and since M25 EY a nerve with no model whose neighbours place it wrongly (QUESTIONS 209), and since M25 FA a nerve that a cavity's box takes from the limb it runs in (QUESTIONS 214); other soft tissue keeps what its vertices say.",
+ "$comment": "Hand overrides of body-region membership (M13 plan decision 4; SPEC-platform \u00a76.2). Each entry: {id, region, reason}; the reason is one line. `npm run regions` applies them; validate-content checks that each names a real structure and fine region and changes something. BL's policy: bones, where a region's box reaches a bone that anatomy places elsewhere, and since M20 DS (QUESTIONS 161, the user's choice) lymph structures, the same way, and since M25 EY a nerve with no model whose neighbours place it wrongly (QUESTIONS 209), and since M25 FA a nerve, and since FB an armpit or thigh vessel, that a cavity's box takes from the limb it runs in (QUESTIONS 214); other soft tissue keeps what its vertices say.",
  "add": [
   {
    "id": "brachiocephalic_nodes",
@@ -540,6 +540,156 @@
    "id": "medial_crural_cutaneous_branches_of_saphenous_nerve_right",
    "region": "thigh_right",
    "reason": "the model draws them beside the saphenous nerve in the upper thigh, outside the pelvis: the pelvic cavity's box had made cavity precedence drop the thigh."
+  },
+  {
+   "id": "axillary_artery_left",
+   "region": "shoulder_left",
+   "reason": "lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214)."
+  },
+  {
+   "id": "axillary_vein_left",
+   "region": "shoulder_left",
+   "reason": "lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214)."
+  },
+  {
+   "id": "subscapular_artery_left",
+   "region": "shoulder_left",
+   "reason": "lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214)."
+  },
+  {
+   "id": "subscapular_vein_left",
+   "region": "shoulder_left",
+   "reason": "lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214)."
+  },
+  {
+   "id": "circumflex_scapular_artery_left",
+   "region": "shoulder_left",
+   "reason": "lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214)."
+  },
+  {
+   "id": "thoracodorsal_artery_left",
+   "region": "shoulder_left",
+   "reason": "lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214)."
+  },
+  {
+   "id": "thoracodorsal_vein_left",
+   "region": "shoulder_left",
+   "reason": "lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214)."
+  },
+  {
+   "id": "thoraco_acromial_artery_left",
+   "region": "shoulder_left",
+   "reason": "lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214)."
+  },
+  {
+   "id": "pectoral_branches_of_thoraco_acromial_artery_left",
+   "region": "shoulder_left",
+   "reason": "lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214)."
+  },
+  {
+   "id": "lateral_thoracic_artery_left",
+   "region": "shoulder_left",
+   "reason": "lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214)."
+  },
+  {
+   "id": "lateral_thoracic_artery_left",
+   "region": "thoracic_wall",
+   "reason": "runs down the side of the chest wall, outside the ribs: the pleural cavity's box had made cavity precedence drop the wall."
+  },
+  {
+   "id": "lateral_thoracic_vein_left",
+   "region": "shoulder_left",
+   "reason": "lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214)."
+  },
+  {
+   "id": "lateral_thoracic_vein_left",
+   "region": "thoracic_wall",
+   "reason": "runs down the side of the chest wall, outside the ribs: the pleural cavity's box had made cavity precedence drop the wall."
+  },
+  {
+   "id": "femoral_vein_left",
+   "region": "hip_gluteal_left",
+   "reason": "runs up the front of the thigh to the inguinal ligament, beside the femoral artery and outside the pelvis: the pelvic cavity's box had made cavity precedence drop the limb (QUESTIONS 214)."
+  },
+  {
+   "id": "femoral_vein_left",
+   "region": "thigh_left",
+   "reason": "runs up the front of the thigh to the inguinal ligament, beside the femoral artery and outside the pelvis: the pelvic cavity's box had made cavity precedence drop the limb (QUESTIONS 214)."
+  },
+  {
+   "id": "axillary_artery_right",
+   "region": "shoulder_right",
+   "reason": "lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214)."
+  },
+  {
+   "id": "axillary_vein_right",
+   "region": "shoulder_right",
+   "reason": "lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214)."
+  },
+  {
+   "id": "subscapular_artery_right",
+   "region": "shoulder_right",
+   "reason": "lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214)."
+  },
+  {
+   "id": "subscapular_vein_right",
+   "region": "shoulder_right",
+   "reason": "lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214)."
+  },
+  {
+   "id": "circumflex_scapular_artery_right",
+   "region": "shoulder_right",
+   "reason": "lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214)."
+  },
+  {
+   "id": "thoracodorsal_artery_right",
+   "region": "shoulder_right",
+   "reason": "lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214)."
+  },
+  {
+   "id": "thoracodorsal_vein_right",
+   "region": "shoulder_right",
+   "reason": "lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214)."
+  },
+  {
+   "id": "thoraco_acromial_artery_right",
+   "region": "shoulder_right",
+   "reason": "lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214)."
+  },
+  {
+   "id": "pectoral_branches_of_thoraco_acromial_artery_right",
+   "region": "shoulder_right",
+   "reason": "lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214)."
+  },
+  {
+   "id": "lateral_thoracic_artery_right",
+   "region": "shoulder_right",
+   "reason": "lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214)."
+  },
+  {
+   "id": "lateral_thoracic_artery_right",
+   "region": "thoracic_wall",
+   "reason": "runs down the side of the chest wall, outside the ribs: the pleural cavity's box had made cavity precedence drop the wall."
+  },
+  {
+   "id": "lateral_thoracic_vein_right",
+   "region": "shoulder_right",
+   "reason": "lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214)."
+  },
+  {
+   "id": "lateral_thoracic_vein_right",
+   "region": "thoracic_wall",
+   "reason": "runs down the side of the chest wall, outside the ribs: the pleural cavity's box had made cavity precedence drop the wall."
+  },
+  {
+   "id": "femoral_vein_right",
+   "region": "hip_gluteal_right",
+   "reason": "runs up the front of the thigh to the inguinal ligament, beside the femoral artery and outside the pelvis: the pelvic cavity's box had made cavity precedence drop the limb (QUESTIONS 214)."
+  },
+  {
+   "id": "femoral_vein_right",
+   "region": "thigh_right",
+   "reason": "runs up the front of the thigh to the inguinal ligament, beside the femoral artery and outside the pelvis: the pelvic cavity's box had made cavity precedence drop the limb (QUESTIONS 214)."
   }
  ],
  "remove": [
@@ -1427,6 +1577,126 @@
    "id": "roots_of_brachial_plexus_left",
    "region": "pleural_cavity_left",
    "reason": "lies outside the chest (above or behind the clavicle, in the axilla or on the scapula): only the pleural cavity's box reaches over it."
+  },
+  {
+   "id": "axillary_artery_left",
+   "region": "pleural_cavity_left",
+   "reason": "lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214)."
+  },
+  {
+   "id": "axillary_vein_left",
+   "region": "pleural_cavity_left",
+   "reason": "lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214)."
+  },
+  {
+   "id": "subscapular_artery_left",
+   "region": "pleural_cavity_left",
+   "reason": "lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214)."
+  },
+  {
+   "id": "subscapular_vein_left",
+   "region": "pleural_cavity_left",
+   "reason": "lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214)."
+  },
+  {
+   "id": "circumflex_scapular_artery_left",
+   "region": "pleural_cavity_left",
+   "reason": "lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214)."
+  },
+  {
+   "id": "thoracodorsal_artery_left",
+   "region": "pleural_cavity_left",
+   "reason": "lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214)."
+  },
+  {
+   "id": "thoracodorsal_vein_left",
+   "region": "pleural_cavity_left",
+   "reason": "lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214)."
+  },
+  {
+   "id": "thoraco_acromial_artery_left",
+   "region": "pleural_cavity_left",
+   "reason": "lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214)."
+  },
+  {
+   "id": "pectoral_branches_of_thoraco_acromial_artery_left",
+   "region": "pleural_cavity_left",
+   "reason": "lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214)."
+  },
+  {
+   "id": "lateral_thoracic_artery_left",
+   "region": "pleural_cavity_left",
+   "reason": "lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214)."
+  },
+  {
+   "id": "lateral_thoracic_vein_left",
+   "region": "pleural_cavity_left",
+   "reason": "lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214)."
+  },
+  {
+   "id": "femoral_vein_left",
+   "region": "pelvic_cavity",
+   "reason": "runs up the front of the thigh to the inguinal ligament, beside the femoral artery and outside the pelvis: the pelvic cavity's box had made cavity precedence drop the limb (QUESTIONS 214)."
+  },
+  {
+   "id": "axillary_artery_right",
+   "region": "pleural_cavity_right",
+   "reason": "lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214)."
+  },
+  {
+   "id": "axillary_vein_right",
+   "region": "pleural_cavity_right",
+   "reason": "lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214)."
+  },
+  {
+   "id": "subscapular_artery_right",
+   "region": "pleural_cavity_right",
+   "reason": "lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214)."
+  },
+  {
+   "id": "subscapular_vein_right",
+   "region": "pleural_cavity_right",
+   "reason": "lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214)."
+  },
+  {
+   "id": "circumflex_scapular_artery_right",
+   "region": "pleural_cavity_right",
+   "reason": "lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214)."
+  },
+  {
+   "id": "thoracodorsal_artery_right",
+   "region": "pleural_cavity_right",
+   "reason": "lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214)."
+  },
+  {
+   "id": "thoracodorsal_vein_right",
+   "region": "pleural_cavity_right",
+   "reason": "lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214)."
+  },
+  {
+   "id": "thoraco_acromial_artery_right",
+   "region": "pleural_cavity_right",
+   "reason": "lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214)."
+  },
+  {
+   "id": "pectoral_branches_of_thoraco_acromial_artery_right",
+   "region": "pleural_cavity_right",
+   "reason": "lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214)."
+  },
+  {
+   "id": "lateral_thoracic_artery_right",
+   "region": "pleural_cavity_right",
+   "reason": "lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214)."
+  },
+  {
+   "id": "lateral_thoracic_vein_right",
+   "region": "pleural_cavity_right",
+   "reason": "lies in the armpit or on the scapula, outside the chest: the pleural cavity's box reaches over it, so cavity precedence had dropped the shoulder (QUESTIONS 214)."
+  },
+  {
+   "id": "femoral_vein_right",
+   "region": "pelvic_cavity",
+   "reason": "runs up the front of the thigh to the inguinal ligament, beside the femoral artery and outside the pelvis: the pelvic cavity's box had made cavity precedence drop the limb (QUESTIONS 214)."
   }
  ]
 }

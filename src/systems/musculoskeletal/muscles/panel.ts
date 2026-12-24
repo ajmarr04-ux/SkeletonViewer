@@ -1,10 +1,12 @@
 // The muscle and part panels (musculoskeletal spec §7; M9 plan decision 9,
 // M12 plan decision 11): Summary, Parts, Origin, Insertion, Actions,
-// Synergists, Antagonists, Innervation, Clinical note. A part's inherited
+// Synergists, Antagonists, Innervation, Nerve supply (its nerves as links,
+// M25 FB), Blood supply, Venous drainage, Clinical note. A part's inherited
 // origin, insertion, actions and innervation come from its muscle's file and
 // say so. The breadcrumb is `Muscles › region › muscle › part`.
 
 import { BLOOD_SUPPLY, VENOUS_DRAINAGE } from "../../cardiovascular/supply";
+import { NERVE_SUPPLY } from "../../nervous/supply";
 import type { PanelChrome, PanelContext, PanelSection, PartTypeSpec } from "../../types";
 
 /** The regions of content/muscle-hierarchy.json (checked in tests/nestedSelection.test.ts). */
@@ -84,6 +86,7 @@ const sections = (withParts: boolean): readonly PanelSection[] => [
   { title: "Synergists", testId: "synergists", render: "links", edges: "synergist_of", order: "id", empty: "None found." },
   { title: "Antagonists", testId: "antagonists", render: "links", edges: "antagonist_of", exclude: "synergist_of", order: "id", empty: "None found." },
   { title: "Innervation", testId: "innervation", render: "text", field: "innervation", format: "line", inherit: "parent", empty: "Not listed." },
+  NERVE_SUPPLY,
   BLOOD_SUPPLY,
   VENOUS_DRAINAGE,
   { title: "Clinical note", testId: "clinical", render: "text", field: "clinicalNote", format: "prose", empty: "None." },

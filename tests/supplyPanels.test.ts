@@ -30,7 +30,7 @@ describe("Blood supply and Venous drainage (spec §7.3)", () => {
     const id = "abductor_digiti_minimi_foot_left";
     expect(ids(id, "blood-supply")).toEqual(named("supplies", id));
     expect(ids(id, "venous-drainage")).toEqual(named("drains_blood_from", id));
-    expect(testIds(id).slice(-4)).toEqual(["innervation", "blood-supply", "venous-drainage", "clinical"]);
+    expect(testIds(id).slice(-4)).toEqual(["nerve-supply", "blood-supply", "venous-drainage", "clinical"]);
   });
 
   it("an organ, an organ part and a gland: after Lies against and before Functions", () => {

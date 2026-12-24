@@ -65,7 +65,7 @@ test("nerves: a drawn nerve and a nerve with no model each say so; a source nerv
 });
 
 // M25 FA (SPEC-nervous.md §5.5): the presets, one after another in one page, since each must hold whatever the last left behind.
-test("nerve presets: a limb, then the cranial nerves, then the neurovascular limb after an arteries preset", async ({ page }) => {
+test("nerve presets: a limb, then the cranial nerves, then the neurovascular limb over an isolated group", async ({ page }) => {
   test.setTimeout(300_000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -95,14 +95,16 @@ test("nerve presets: a limb, then the cranial nerves, then the neurovascular lim
   await expect.poll(() => drawn(NERVES), { timeout: 120_000 }).toEqual(expect.arrayContaining(["optic_nerve_left", "vagus_nerve_right"]));
   expect(await drawn(NERVES)).not.toContain("sciatic_nerve_left");
 
-  // The arteries preset isolates a group in the same region; the neurovascular one clears it.
-  await press("arteries-upper-limb-left");
+  // A group isolated in the same region is cleared by the neurovascular preset.
+  await page.goto("./?lod=low&debug&layers=b:on,r:on&grp=arteries.upper_limb_left&reg=upper_limb_left");
+  await page.waitForFunction(() => window.__viewer !== undefined);
   await expect(page).toHaveURL(/grp=arteries\.upper_limb_left/);
+  await page.getByRole("button", { name: "Layers", exact: true }).click();
   await press("neurovascular-upper-limb-left");
   await expect(page).not.toHaveURL(/grp=/);
   await expect(page).toHaveURL(/reg=upper_limb_left/);
   await expect.poll(() => drawn(NERVES), { timeout: 120_000 }).toEqual(inLimb("upper_limb_left"));
-  await expect.poll(() => drawn(["brachial_artery_left", "basilic_vein_left"]), { timeout: 120_000 }).toEqual(["basilic_vein_left", "brachial_artery_left"]);
+  await expect.poll(() => drawn(["axillary_artery_left", "axillary_vein_left", "basilic_vein_left", "brachial_artery_left"]), { timeout: 120_000 }).toEqual(["axillary_artery_left", "axillary_vein_left", "basilic_vein_left", "brachial_artery_left"]);
   expect(errors).toEqual([]);
 });
 
@@ -117,6 +119,17 @@ test("a nerve's panel: links to its trunk and branches, muscles by layer, an are
   await page.evaluate(() => window.__viewer!.select("great_auricular_nerve_left"));
   await panel.getByTestId("innervates-regions").getByText("Ear", { exact: true }).click();
   await expect(page).toHaveURL(/reg=ear/);
+});
+
+// M25 FB (D9): the muscles' chunk carries the links, so the section fills with the nerves Off, and works both ways.
+test("Nerve supply on a muscle's panel, the nerves Off; its link opens the nerve", async ({ page }) => {
+  test.setTimeout(180_000);
+  const panel = page.getByTestId("info-panel");
+  await page.goto("./?lod=low&debug&layers=b:on,m:on&sel=triceps_brachii_left");
+  await expect(panel.getByTestId("section-innervation")).toContainText("Radial nerve", { timeout: 120_000 });
+  await panel.getByTestId("section-nerve-supply").getByText("Radial nerve", { exact: true }).click();
+  await expect(panel).toHaveAttribute("data-id", "radial_nerve_left");
+  await expect(panel.getByTestId("innervates-muscles")).toContainText("Triceps brachii", { timeout: 120_000 });
 });
 
 test("nerves Off (the default): no nerve model, content or centreline is fetched", async ({ page }) => {

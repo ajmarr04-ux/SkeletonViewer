@@ -4,6 +4,7 @@
 // M25 EW). The content was written in EX (the ganglia) to EZ.
 import { defineLayerContent } from "../../contentTypes";
 import { awaitingNote, checkGanglion, checkNerve, ganglionEdges, ganglionSchema, nerveEdges, nerveLoops, nerveSchema, WORDS } from "../schema";
+import { supplyAgrees } from "../supplyRule";
 
 export const nervesContent = defineLayerContent({
   folder: "nerves",
@@ -17,6 +18,7 @@ export const nervesContent = defineLayerContent({
     nerve: { schema: nerveSchema, bodyWords: WORDS.nerve, edges: nerveEdges, validate: checkNerve },
     ganglion: { schema: ganglionSchema, bodyWords: WORDS.ganglion, edges: ganglionEdges, validate: checkGanglion },
   },
-  validate: nerveLoops,
+  // Loops in the links; the muscles' nerve-supply texts against the links (D9, M25 FB).
+  validate: (ctx) => [...nerveLoops(ctx), ...supplyAgrees(ctx)],
   warn: awaitingNote,
 });

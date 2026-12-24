@@ -248,8 +248,8 @@ Every relationship is a typed edge, compiled at build time from the authoring fi
 | `emerges_from` | emerges from (gives rise to nerve) | no | authored | 102 | nerve → nerve 96; nerve → ganglion 6 | `content/nerves/` front matter 102 |
 | `innervates` | innervates (innervated by) | no | authored | 752 | nerve → muscle 460; nerve → region 146; nerve → organ 69; nerve → tooth 28; nerve → muscle_part 26; nerve → organ_part 9; nerve → heart 4; nerve → membrane 4; nerve → duct 2; nerve → gland 2; nerve → lymphoid_organ 2 | `content/nerves/` front matter 752 |
 | `ganglion_of` | ganglion of (has ganglion) | no | authored | 8 | ganglion → nerve 8 | `content/nerves/` front matter 8 |
-| `located_in` | located in (contains) | no | authored | 4,827 | muscle → region 1,096; artery → region 712; nerve → region 696; ligament → region 478; vein → region 440; bone → region 339; lymph_node → region 308; muscle_part → region 303; tooth → region 72; organ → region 64; disc → region 60; duct → region 55; organ_part → region 49; cartilage → region 44; heart_part → region 34; meniscus → region 22; gland → region 17; ganglion → region 16; lymphoid_organ → region 10; membrane → region 9; heart → region 3 | `assets/build/located-in.json` 4,827 |
-| **37 types** | | | | **26,595** | | |
+| `located_in` | located in (contains) | no | authored | 4,833 | muscle → region 1,096; artery → region 714; nerve → region 696; ligament → region 478; vein → region 444; bone → region 339; lymph_node → region 308; muscle_part → region 303; tooth → region 72; organ → region 64; disc → region 60; duct → region 55; organ_part → region 49; cartilage → region 44; heart_part → region 34; meniscus → region 22; gland → region 17; ganglion → region 16; lymphoid_organ → region 10; membrane → region 9; heart → region 3 | `assets/build/located-in.json` 4,833 |
+| **37 types** | | | | **26,601** | | |
 <!-- /generated:edge-types -->
 
 Notes:
