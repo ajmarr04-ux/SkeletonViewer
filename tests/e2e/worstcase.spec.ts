@@ -41,7 +41,16 @@ async function steadyDrawCalls(page: Page): Promise<number> {
   return last;
 }
 
-test("worst case: every layer On with a section, a muscle at tier 2 with antagonists, the aorta at tier 2, the heart, a nerve: under 20 draw calls", async ({ page }) => {
+/** Print each view's draw calls, and hold each under the limit. */
+function report(title: string, results: Record<string, number>) {
+  console.log(title, JSON.stringify(results));
+  for (const [name, n] of Object.entries(results)) {
+    expect(n, name).toBeGreaterThan(0);
+    expect(n, name).toBeLessThan(20);
+  }
+}
+
+test("worst case: every layer On with a section, a muscle at tier 2 with antagonists, the aorta at tier 2, the heart: under 20 draw calls", async ({ page }) => {
   test.setTimeout(600_000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -69,15 +78,33 @@ test("worst case: every layer On with a section, a muscle at tier 2 with antagon
   await expect.poll(async () => ((await heart.getAttribute("data-outlines-selected")) ?? "").split(",").filter(Boolean).length).toBe(NODES.heart);
   results["+ heart selected"] = await steadyDrawCalls(page);
 
-  // M24 EV: a nerve selected, with its hull (no tiers until M25).
-  const nerve = await view(page, "&sel=sciatic_nerve_left");
-  await expect(nerve).toHaveAttribute("data-focus", "sciatic_nerve_left");
-  results["+ a nerve selected"] = await steadyDrawCalls(page);
+  report("worst-case draw calls (low, every layer On, cut=t:0.5):", results);
+  expect(errors).toEqual([]);
+});
 
-  console.log("worst-case draw calls (low, every layer On, cut=t:0.5):", JSON.stringify(results));
-  for (const [name, n] of Object.entries(results)) {
-    expect(n, name).toBeGreaterThan(0);
-    expect(n, name).toBeLessThan(20);
+// M24 EV a nerve selected; M25 FC (SPEC-nervous.md §5.2) the widest nerve
+// territories. The brachial plexus is one ID (its roots) on each side. The lumbar
+// and sacral plexuses have no ID of their own: the sciatic nerve is the sacral
+// one's largest branch, and the anterior roots reach every plexus at once.
+test("worst case: the brachial plexus, the sciatic nerve and all the anterior roots at tier 2, every layer On with a section: under 20 draw calls", async ({ page }) => {
+  test.setTimeout(600_000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  const results: Record<string, number> = {};
+  const territories = [
+    ["sciatic_nerve_left", 0, []],
+    ["roots_of_brachial_plexus_left", 2, ["ulnar_nerve_left", "biceps_brachii_long_head_left"]],
+    ["sciatic_nerve_left", 2, ["deep_fibular_nerve_left", "soleus_left"]],
+    ["anterior_roots_of_spinal_nerves_left", 2, ["ulnar_nerve_left", "tibial_nerve_left", "soleus_left"]],
+  ] as const;
+  for (const [id, tier, reached] of territories) {
+    const debug = await view(page, `&sel=${id}&tier=${tier}`);
+    await expect(debug).toHaveAttribute("data-focus", id);
+    await expect.poll(() => page.evaluate(() => window.__viewer!.state().tier)).toBe(tier);
+    // The territory is drawn: branches and muscles far down its tree.
+    for (const far of reached) await expect.poll(() => page.evaluate((x) => window.__viewer!.solidNow(x), far), { message: `${id}: ${far}`, timeout: 60_000 }).toBe(true);
+    results[`${id} tier ${tier}`] = await steadyDrawCalls(page);
   }
+  report("nerve territories, draw calls (low, every layer On, cut=t:0.5):", results);
   expect(errors).toEqual([]);
 });

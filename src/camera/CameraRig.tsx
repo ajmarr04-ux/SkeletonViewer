@@ -26,7 +26,7 @@ import { clickObject, cycleSectionMode, drawnIds, expandRegion, flipSectionSide,
 import { isolationView, isPickableIn, shownIn, viewOf } from "../scene/isolation";
 import { resolveClick } from "../state/isolation";
 import { LONG_PRESS_MS, LONG_PRESS_PX } from "../state/structureMenu";
-import { memberSet, membersOf } from "../regions/index";
+import { memberSet, membersOf, regionBounds } from "../regions/index";
 import { useLayerBatches } from "../scene/layerRegistry";
 import { softEntries } from "../content/softRegistry";
 import { type Layer } from "../state/url";
@@ -60,7 +60,8 @@ function regionBox(boxOf: (id: string) => Box | undefined, extra: Box | null = n
     if (b) boxes.push(b);
   }
   if (extra) boxes.push(extra);
-  return boxes.length ? unionBoxes(boxes) : undefined;
+  // Nothing drawn there yet (a preset's layers still loading, the bones Off): the region's own bounds (M25 FC).
+  return boxes.length ? unionBoxes(boxes) : regionBounds(st.reg);
 }
 
 /** The box around everything solid in the current isolation (tiers 1 and 2: the focus and its related bones). */

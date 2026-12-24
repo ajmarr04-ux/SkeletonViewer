@@ -114,9 +114,11 @@ export const leaveRegion = (): void => dispatchIsolation({ type: "leaveRegion" }
 /**
  * A choice in the region picker (M13 plan decision 8): focus on the region and
  * frame the camera on it (`box`: its volume's bounds, joined with its drawn
- * members), or, for `null` ("Whole body"), leave the region.
+ * members), or, for `null` ("Whole body"), leave the region. Also a preset's
+ * region and a panel's region link; the bounds matter there, because the
+ * layers just turned on may not have loaded, with nothing drawn to frame (M25 FC).
  */
-export function chooseRegion(key: string | null, box: Box | null = null): void {
+export function chooseRegion(key: string | null, box: Box | null = regionBounds(key) ?? null): void {
   if (key === null) {
     if (useViewer.getState().reg !== null) leaveRegion();
     return;
