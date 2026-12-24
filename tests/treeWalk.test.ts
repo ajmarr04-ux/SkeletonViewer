@@ -27,7 +27,7 @@ describe("the tree walk (SPEC-circulatory §8.4)", () => {
   it("every kind's walk names registered, directed step names, and down flips up in order", () => {
     const index = edgeTypeIndex(EDGE_TYPES);
     const kinds = LAYER_IDS.flatMap((l) => layerDescriptor(l).kinds).filter((k) => k.treeWalk);
-    expect(kinds.map((k) => k.id).sort()).toEqual(["artery", "duct", "vein"]);
+    expect(kinds.map((k) => k.id).sort()).toEqual(["artery", "duct", "ganglion", "nerve", "vein"]);
     for (const k of kinds) {
       const up = treeWalkSteps(k.id as KindId, "up")!;
       const down = treeWalkSteps(k.id as KindId, "down")!;

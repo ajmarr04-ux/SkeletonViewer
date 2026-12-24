@@ -58,7 +58,7 @@ The plan may change. When it does, edit the table and note why in the plan's ses
 | Content drafting, 100+ files | `content-writer` subagents (§6) |
 | Mapping hundreds of source names to IDs, per system | `mapper` subagents (§6), working from a table the main session's script produced |
 | Audits, counts, statistics, bounds checks | **One script, run by the main session.** Make the script robust first, and commit it. Never fan out a measuring job. |
-| Playwright / long test runs | **The main session runs them in the background**, writing output to a log file, then greps the log for failures. Run one at a time (they share port 4173). |
+| Playwright / long test runs | **The main session runs them in the background**, writing output to a log file, then greps the log for failures. Run one at a time (they share port 4173), with `--workers 3`: 16 min instead of 27 for the full run in the four-core container (M25 FC). |
 | Repo-wide search | Grep and glob in the main session. The built-in `Explore` subagent only when the search is genuinely open-ended. |
 | Anything under about 100 items | The main session, serially |
 | Decisions across items, shared files, integration bugs | The main session, always |

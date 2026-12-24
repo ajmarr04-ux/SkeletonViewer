@@ -54,7 +54,7 @@ The spec's recommendations are the defaults until the user answers. In M24 the c
 | ES | design | The two cavities, the perineum, `admits` for the nervous system (`plannedSystems`), and the list of every existing ID that moves | none | §4.3, D5, D6 | volumes fitted by rule, screenshot in `?debug&regions`; **gate: the user approves the regions and the golden list** | **Done**, approved 2026-12-22 |
 | ET | routine | Register the nervous system with the `nerves` layer (placeholder kinds, provisional colour), the 533 kB ceiling, build it chunked, tune both LODs | none | ER, ES, §4.2, D8 | `check-models` passes; low ≤ 40 % of high; everything at high ≤ 3.0 M; the new IDs' goldens shown to the user | **Done (2026-12-22)** |
 | EU | design | The brightness rule per layer pair (generic), the nerve colour search, the screenshots with simulated colour blindness | none | ET, §4.4, §9, D1 | the test holds the rule; **gate: the user picks the colour and the ghost option** | **Done (2026-12-22):** the user chose `#e8d27a` with a 25 % ghost limit |
-| EV | routine | Wrap-up: nerves e2e (region chunks, picking, sections), draw calls, main chunk, `STATUS.md`, fresh-clone check, full Playwright, `/m24/` | none | everything above | exit criteria ticked | **Done** 2026-12-22 (the hosted copy waits for the merge) |
+| EV | routine | Wrap-up: nerves e2e (region chunks, picking, sections), draw calls, main chunk, `STATUS.md`, fresh-clone check, full Playwright, `/m24/` | none | everything above | exit criteria ticked | **Done** 2026-12-22 ; merged as #49 (`52211f6`), `/m24/` live |
 
 ES comes before ET because the build splits the nerves by region: with the cavities and `admits` settled first, the model files are split once.
 
@@ -68,7 +68,7 @@ ES comes before ET because the build splits the nerves by region: with the cavit
 - [x] The nerve colour by the extended test. **Colour checkpoint** (D1).
 - [x] No regression with the nerves Off; draw calls under 20; registry isolation allowlist empty.
 - [x] `npm run check` passes in a fresh clone; the full Playwright run passes.
-- [ ] **Hosted copy is live and linked below**: `/m24/`: https://ajmarr04-ux.github.io/SkeletonViewer/m24/
+- [x] **Hosted copy is live and linked below** (frozen at `52211f6`, the #49 merge; confirmed live by the user 2026-12-23): `/m24/`: https://ajmarr04-ux.github.io/SkeletonViewer/m24/
 
 ## Decisions made in this plan (say if any should change)
 

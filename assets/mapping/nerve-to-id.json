@@ -1176,6 +1176,12 @@
   "intercostal_nerves_right": [
    "supply the walls of the chest and abdomen"
   ],
+  "subcostal_nerve_left": [
+   "supplies seven muscles of the abdominal and back walls (spec: five or more; counted in M25 EX)"
+  ],
+  "subcostal_nerve_right": [
+   "supplies seven muscles of the abdominal and back walls (spec: five or more; counted in M25 EX)"
+  ],
   "femoral_nerve_left": [
    "main branch of the lumbar plexus"
   ],

@@ -38,20 +38,18 @@ import { join } from "node:path";
 import { Vector3 } from "three";
 import { MeshBVH, type HitPointInfo } from "three-mesh-bvh";
 import { BufferAttribute, BufferGeometry } from "three";
+import { boxOfPoints, freeEnds, mm, touchesOf, type Box, type Touch, type V3 } from "../../../../scripts/lib/centreline-touch";
 import { root } from "../../../../scripts/lib/content-files";
 import type { WorldMesh } from "../../../../scripts/lib/glb-points";
 import { layerNodeMeshes, type CentrelineFile } from "../../../../scripts/lib/layer-models";
 import { LAYER_IDS, type LayerId } from "../../registry";
 
-type V3 = [number, number, number];
 type Row = { id: string; name: string; kind: string; layer?: string; side: string; group?: string[]; major?: boolean; meshAvailable: boolean; partType?: string };
 
 const readJson = <T>(rel: string): T => JSON.parse(readFileSync(join(root, rel), "utf8")) as T;
-const mm = (m: number) => Math.round(m * 1e4) / 10;
 
 const VESSEL_LAYERS = ["arteries", "veins"] as const satisfies readonly LayerId[];
 const TOUCH_PAD = 0.004;
-const OWN_JOIN = 0.003;
 const CHAMBER_REACH = 0.01;
 const CONTACT_PAD = 0.003;
 const CONTACT_SHARE = 0.15;
@@ -92,75 +90,9 @@ for (const layer of VESSEL_LAYERS) {
   for (const [id, s] of Object.entries(file.structures)) splinesOf.set(id, s);
 }
 
-const dist2 = (a: V3, b: V3) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
-/** The distance from p to a polyline. */
-function toPolyline(p: V3, line: V3[]): { d: number } {
-  if (line.length === 1) return { d: Math.sqrt(dist2(p, line[0]!)) };
-  let best = Infinity;
-  for (let i = 0; i + 1 < line.length; i++) {
-    const a = line[i]!;
-    const b = line[i + 1]!;
-    const ab: V3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
-    const l2 = ab[0] ** 2 + ab[1] ** 2 + ab[2] ** 2;
-    const t = l2 === 0 ? 0 : Math.max(0, Math.min(1, ((p[0] - a[0]) * ab[0] + (p[1] - a[1]) * ab[1] + (p[2] - a[2]) * ab[2]) / l2));
-    best = Math.min(best, dist2(p, [a[0] + ab[0] * t, a[1] + ab[1] * t, a[2] + ab[2] * t]));
-  }
-  return { d: Math.sqrt(best) };
-}
-
-/** A vessel's free ends: spline ends that don't meet another spline of the same vessel. */
-function freeEnds(id: string): V3[] {
-  const s = splinesOf.get(id) ?? [];
-  const out: V3[] = [];
-  s.forEach((line, i) => {
-    for (const e of [line[0]!, line[line.length - 1]!]) {
-      const own = s.some((other, j) => j !== i && toPolyline(e, other).d < OWN_JOIN);
-      if (!own) out.push(e);
-    }
-  });
-  return out;
-}
-
-type Box = { min: V3; max: V3 };
-const boxOfPoints = (pts: V3[], pad: number): Box => {
-  const min: V3 = [Infinity, Infinity, Infinity];
-  const max: V3 = [-Infinity, -Infinity, -Infinity];
-  for (const p of pts) for (let k = 0; k < 3; k++) (min[k] = Math.min(min[k]!, p[k]! - pad)), (max[k] = Math.max(max[k]!, p[k]! + pad));
-  return { min, max };
-};
-const inBox = (p: V3, b: Box) => [0, 1, 2].every((k) => p[k]! >= b.min[k]! && p[k]! <= b.max[k]!);
-
 // --- touches between vessels of a layer ---
-type Touch = { id: string; at: "side" | "end"; mm: number };
-const touches = new Map<string, Touch[]>();
-const ends = new Map<string, V3[]>();
-for (const v of vessels) ends.set(v.id, freeEnds(v.id));
-for (const v of vessels) {
-  const mine = ends.get(v.id)!;
-  const found = new Map<string, Touch>();
-  for (const w of vessels) {
-    if (w.id === v.id || w.layer !== v.layer) continue;
-    const lines = splinesOf.get(w.id) ?? [];
-    if (lines.length === 0) continue;
-    const reach = radius(v.id) + radius(w.id) + TOUCH_PAD;
-    const box = boxOfPoints(lines.flat(), reach);
-    for (const e of mine) {
-      if (!inBox(e, box)) continue;
-      let best: { d: number } | null = null;
-      for (const line of lines) {
-        const r = toPolyline(e, line);
-        if (!best || r.d < best.d) best = r;
-      }
-      if (best && best.d <= reach) {
-        const atEnd = ends.get(w.id)!.some((f) => Math.sqrt(dist2(e, f)) <= reach);
-        const t: Touch = { id: w.id, at: atEnd ? "end" : "side", mm: mm(best.d) };
-        const had = found.get(w.id);
-        if (!had || t.mm < had.mm) found.set(w.id, t);
-      }
-    }
-  }
-  touches.set(v.id, [...found.values()].sort((a, b) => a.mm - b.mm));
-}
+const ends = new Map(vessels.map((v) => [v.id, freeEnds(splinesOf.get(v.id) ?? [])]));
+const touches = touchesOf(vessels, splinesOf, ends, radius, TOUCH_PAD);
 const touchedBy = new Map<string, string[]>();
 for (const [id, ts] of touches) for (const t of ts) touchedBy.set(t.id, [...(touchedBy.get(t.id) ?? []), id]);
 

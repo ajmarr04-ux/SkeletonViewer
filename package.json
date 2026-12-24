@@ -19,6 +19,7 @@
     "nerve-ids": "python3 src/systems/nervous/mapping/generate_nerve_ids.py",
     "vessel-ids": "python3 src/systems/cardiovascular/mapping/generate_vessel_ids.py",
     "vessel-seeds": "tsx src/systems/cardiovascular/mapping/seed-links.ts",
+    "nerve-seeds": "tsx src/systems/nervous/mapping/seed-links.ts",
     "check-models": "tsx scripts/check-models.ts",
     "check-main-chunk": "tsx scripts/check-main-chunk.ts",
     "models:parity": "tsx scripts/models/parity.ts",

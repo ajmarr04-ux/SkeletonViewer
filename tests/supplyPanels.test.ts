@@ -30,21 +30,21 @@ describe("Blood supply and Venous drainage (spec §7.3)", () => {
     const id = "abductor_digiti_minimi_foot_left";
     expect(ids(id, "blood-supply")).toEqual(named("supplies", id));
     expect(ids(id, "venous-drainage")).toEqual(named("drains_blood_from", id));
-    expect(testIds(id).slice(-4)).toEqual(["innervation", "blood-supply", "venous-drainage", "clinical"]);
+    expect(testIds(id).slice(-4)).toEqual(["nerve-supply", "blood-supply", "venous-drainage", "clinical"]);
   });
 
   it("an organ, an organ part and a gland: after Lies against and before Functions", () => {
     for (const id of ["ileum", "ascending_colon", "suprarenal_gland_left"]) {
       expect(ids(id, "blood-supply"), id).toEqual(named("supplies", id));
       expect(ids(id, "venous-drainage"), id).toEqual(named("drains_blood_from", id));
-      expect(testIds(id).slice(-5), id).toEqual(["lies-against", "blood-supply", "venous-drainage", "functions", "clinical"]);
+      expect(testIds(id).filter((t) => t !== "nerve-supply").slice(-5), id).toEqual(["lies-against", "blood-supply", "venous-drainage", "functions", "clinical"]);
     }
   });
 
   it("a bone and a tooth: after Attached muscles; an empty section is left out", () => {
     for (const id of ["calcaneus_left", "tooth_16"]) {
       expect(ids(id, "blood-supply"), id).toEqual(named("supplies", id));
-      expect(testIds(id).slice(-3), id).toEqual(["muscles", "blood-supply", "clinical"]);
+      expect(testIds(id).filter((t) => t !== "nerve-supply").slice(-3), id).toEqual(["muscles", "blood-supply", "clinical"]);
     }
     expect(named("supplies", "femur_left")).toEqual([]);
     expect(testIds("femur_left").some((t) => SECTIONS.includes(t))).toBe(false);

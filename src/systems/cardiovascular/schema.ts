@@ -16,10 +16,11 @@
 // name the vessel itself or a structure on the other side; branching and
 // continuation never loop (the layer check).
 import { z } from "zod";
+import { loopErrors } from "../../content/loops";
 import { entryField } from "../../content/schema";
 import { side, snake, text } from "../../content/softFields";
 import type { Edge } from "../../graph/types";
-import type { EntryCheck, LayerCheck } from "../contentTypes";
+import type { EntryCheck } from "../contentTypes";
 import { HEART_PART_TYPE_LIST, HEART_VALVE_LIST } from "./groups";
 
 const PART_TYPES = HEART_PART_TYPE_LIST.map((t) => t.id) as unknown as readonly ["chamber", "papillary_muscle", "leaflet"];
@@ -189,44 +190,6 @@ export function checkVein(d: VeinFm, ctx: EntryCheck): string[] {
   return [...out, ...territory(ctx, d.id, "drains", d.drains)];
 }
 
-/**
- * Branching and continuation never loop (layer check): following `fields` from
- * any entry of `kind` never comes back to it. Each loop is reported once, by
- * its smallest ID.
- */
-export function loopErrors(kind: string, fields: readonly string[]) {
-  return (ctx: LayerCheck): string[] => {
-    const next = new Map<string, string[]>();
-    for (const [id, fm] of ctx.parsed) {
-      const f = fm as Record<string, unknown>;
-      if (f.kind !== kind) continue;
-      next.set(id, fields.flatMap((k) => (typeof f[k] === "string" ? [f[k] as string] : [])));
-    }
-    const out: string[] = [];
-    const done = new Set<string>();
-    for (const start of [...next.keys()].sort()) {
-      // Walk depth-first from `start`; a path back to it is a loop. Whether a structure leads back doesn't depend on the path to it.
-      const path: string[] = [];
-      const seen = new Set<string>();
-      const visit = (id: string): string[] | null => {
-        if (id === start && path.length > 0) return [...path, id];
-        if (seen.has(id) || done.has(id)) return null;
-        seen.add(id);
-        path.push(id);
-        for (const n of next.get(id) ?? []) {
-          const loop = visit(n);
-          if (loop) return loop;
-        }
-        path.pop();
-        return null;
-      };
-      const loop = visit(start);
-      if (loop) out.push(`${kind}: ${fields.join(" / ")} loop: ${loop.join(" → ")}`);
-      done.add(start);
-    }
-    return out;
-  };
-}
-
+/** Branching and continuation never loop (layer checks). */
 export const arteryLoops = loopErrors("artery", ["branchOf", "continuesAs"]);
 export const veinLoops = loopErrors("vein", ["tributaryOf", "continuesAs"]);

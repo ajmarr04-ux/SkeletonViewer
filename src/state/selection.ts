@@ -9,7 +9,7 @@
 // app, so the history stays in step; on an entry the page was loaded with,
 // it replaces the entry instead (history.back() would leave the site).
 
-import { attachedBoneOf, attachedKey, groupLayer, isGroupKey } from "../content/groups";
+import { attachedBoneOf, attachedKey, groupLayer, groupOf, isGroupKey } from "../content/groups";
 import { loadTreeOf } from "../content/softTreeLoader";
 import { loadSoftContent } from "../content/softContentLoader";
 import { ALL_SHOWN_ANNOUNCEMENT, hiddenAnnouncement, hideUndoAnnouncement, NOTHING_TO_REDO, NOTHING_TO_UNDO, showOnlyAnnouncement, shownAgainAnnouncement, structuresCounted } from "../content/announce";
@@ -17,11 +17,11 @@ import { displayName } from "../content/names";
 import { hideTargets, isSoftId, softEntry, softLayerOf } from "../content/softRegistry";
 import { hasMesh, isEagerId, isKnownId, layerOfId } from "../content/index";
 import { structureLoaded, tiers } from "../content/appGraph";
-import { isRegionKey } from "../regions/index";
+import { isInRegion, isRegionKey } from "../regions/index";
 import { useLayerBatches } from "../scene/layerRegistry";
 import { withoutRow } from "./hiddenList";
 import { applyHideStep, hideStep, pushHideStep, redoHide, undoHide } from "./hideUndo";
-import { FULL_SKELETON, isolationStep, resolveClick, type HistoryStep, type Isolation, type IsolationAction, type ParentOf } from "./isolation";
+import { FULL_SKELETON, isIsolated, isolationStep, resolveClick, type HistoryStep, type Isolation, type IsolationAction, type ParentOf } from "./isolation";
 import { COLOUR_MODE_KEY, type ColourMode } from "../scene/regionColours";
 import { LAYERS_KEY, storedFlag, useViewer, type CameraCommand } from "./store";
 import type { Box } from "../camera/math";
@@ -114,9 +114,11 @@ export const leaveRegion = (): void => dispatchIsolation({ type: "leaveRegion" }
 /**
  * A choice in the region picker (M13 plan decision 8): focus on the region and
  * frame the camera on it (`box`: its volume's bounds, joined with its drawn
- * members), or, for `null` ("Whole body"), leave the region.
+ * members), or, for `null` ("Whole body"), leave the region. Also a preset's
+ * region and a panel's region link; the bounds matter there, because the
+ * layers just turned on may not have loaded, with nothing drawn to frame (M25 FC).
  */
-export function chooseRegion(key: string | null, box: Box | null = null): void {
+export function chooseRegion(key: string | null, box: Box | null = regionBounds(key) ?? null): void {
   if (key === null) {
     if (useViewer.getState().reg !== null) leaveRegion();
     return;
@@ -553,6 +555,9 @@ export function setSystemMode(system: SystemId, mode: LayerMode): void {
  * region); then its `section`, locked to the region. Everything
  * changes in one task, so it is announced as one message. A preset with none
  * of these leaves the isolation, the region and the section as they are.
+ * Never an empty view (M25 FA): a region without a group clears an isolation
+ * left in that region, and a group with nothing in the focused region leaves
+ * the region.
  */
 export async function applyLayerPreset(preset: PresetId): Promise<void> {
   const p = presetDescriptor(preset);
@@ -562,9 +567,13 @@ export async function applyLayerPreset(preset: PresetId): Promise<void> {
   setLayerSetting({ layers: presetModes(preset), depth: p.depth === undefined ? cur.depth : (p.depth as MuscleDepth) });
   // The region before the group: focusing a region clears an isolation, while a group isolated inside a region keeps it
   // (M22 EJ: the limb arteries presets have both; Back then leaves the group, then the region).
-  if (p.region !== undefined && useViewer.getState().reg !== p.region) chooseRegion(p.region);
+  const now = useViewer.getState();
+  if (p.region !== undefined && (now.reg !== p.region || (key === undefined && isIsolated(now)))) chooseRegion(p.region);
   if (key !== undefined && isGroupKey(key)) {
     dispatchIsolation({ type: "group", key });
+    // After the group, so it replaces the entry just pushed (Back returns to the region).
+    const { reg } = useViewer.getState();
+    if (p.region === undefined && reg !== null && !groupOf(key)!.members.some((id) => isInRegion(id, reg))) leaveRegion();
     const layer = groupLayer(key);
     if (layer !== null && p.region === undefined) void frameWhenLayerShown(layer, key);
   }

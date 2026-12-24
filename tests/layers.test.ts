@@ -75,15 +75,22 @@ describe("M11: presets and system groups from the registry (plan decision 5)", (
       // The cardiovascular system's (M22 EJ, SPEC-circulatory.md §11 M22).
       ["heart", "Heart", "the heart only"],
       ["heart-great-vessels", "Heart and great vessels", "the heart, arteries and veins in the mediastinum"],
-      ["arteries-upper-limb-left", "Arteries of the upper limb (left)", "the arteries of the left upper limb isolated"],
-      ["arteries-upper-limb-right", "Arteries of the upper limb (right)", "the arteries of the right upper limb isolated"],
-      ["arteries-lower-limb-left", "Arteries of the lower limb (left)", "the arteries of the left lower limb isolated"],
-      ["arteries-lower-limb-right", "Arteries of the lower limb (right)", "the arteries of the right lower limb isolated"],
+      ["arteries-upper-limb-left", "Arteries of the upper limb (left)", "the arteries in the left upper limb"],
+      ["arteries-upper-limb-right", "Arteries of the upper limb (right)", "the arteries in the right upper limb"],
+      ["arteries-lower-limb-left", "Arteries of the lower limb (left)", "the arteries in the left lower limb"],
+      ["arteries-lower-limb-right", "Arteries of the lower limb (right)", "the arteries in the right lower limb"],
+      // The nervous system's (M25 FA, SPEC-nervous.md §5.5).
+      ["nerves-upper-limb-left", "Nerves of the upper limb (left)", "the nerves in the left upper limb"],
+      ["nerves-upper-limb-right", "Nerves of the upper limb (right)", "the nerves in the right upper limb"],
+      ["nerves-lower-limb-left", "Nerves of the lower limb (left)", "the nerves in the left lower limb"],
+      ["nerves-lower-limb-right", "Nerves of the lower limb (right)", "the nerves in the right lower limb"],
+      ["cranial-nerves", "Cranial nerves", "the cranial nerves isolated"],
+      ["neurovascular-upper-limb-left", "Neurovascular: upper limb (left)", "the arteries, veins and nerves in the left upper limb, muscles ghosted"],
     ]);
     expect(presetModes("thorax-section")).toEqual({ bones: "ghost", cartilage: "off", ligaments: "off", muscles: "ghost", organs: "on", membranes: "off", lymph_nodes: "off", heart: "off", arteries: "off", veins: "off", nerves: "off" });
     expect(presetDescriptor("thorax-section").region).toBe("thorax");
     expect(presetDescriptor("thorax-section").section).toEqual({ mode: "c", at: 0.5 });
-    // The heart alone; the heart and great vessels in the mediastinum; a limb's arteries isolated in its region (plan decision 5).
+    // The heart alone; the heart and great vessels in the mediastinum; a limb's arteries, by its region alone since M25 FB (the tree's limb group lacks the axillary artery).
     const off = Object.fromEntries(LAYER_IDS.map((l) => [l, "off"]));
     expect(presetModes("heart")).toEqual({ ...off, heart: "on" });
     expect(presetModes("heart-great-vessels")).toEqual({ ...off, heart: "on", arteries: "on", veins: "on" });
@@ -92,7 +99,7 @@ describe("M11: presets and system groups from the registry (plan decision 5)", (
       for (const side of ["left", "right"]) {
         const p = presetDescriptor(`arteries-${limb}-limb-${side}` as PresetId);
         expect(presetModes(p.id as PresetId)).toEqual({ ...off, arteries: "on" });
-        expect([p.group, p.region]).toEqual([`arteries.${limb}_limb_${side}`, `${limb}_limb_${side}`]);
+        expect([p.group, p.region]).toEqual([undefined, `${limb}_limb_${side}`]);
       }
     // Skeleton = the default; Full = every layer On and the depth back to all.
     expect(presetModes("skeleton")).toEqual(DEFAULT_MODES);

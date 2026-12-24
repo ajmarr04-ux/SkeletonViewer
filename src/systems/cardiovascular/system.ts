@@ -6,8 +6,9 @@
 //
 // A preset's layers not named are Off. "Heart and great vessels" focuses the
 // mediastinum, which holds the heart and the great vessels' trunks; the limb
-// presets isolate the arteries' tree group for the limb (the byRegion tree's
-// `arteries.<coarse region>`) and focus that region.
+// presets focus the limb's region. No group since M25 FB: the byRegion tree lists
+// the axillary artery and its branches under the thorax, their home, so the
+// limb's group left them out.
 import { defineSystem, type PresetDescriptor } from "../types";
 import { CARDIOVASCULAR_EDGES } from "./edges";
 
@@ -15,9 +16,8 @@ const limb = (limb: "upper" | "lower", side: "left" | "right") =>
   ({
     id: `arteries-${limb}-limb-${side}`,
     label: `Arteries of the ${limb} limb (${side})`,
-    summary: `the arteries of the ${side} ${limb} limb isolated`,
+    summary: `the arteries in the ${side} ${limb} limb`,
     modes: { arteries: "on" },
-    group: `arteries.${limb}_limb_${side}`,
     region: `${limb}_limb_${side}`,
   }) as const satisfies PresetDescriptor;
 
