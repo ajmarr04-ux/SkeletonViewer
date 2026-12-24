@@ -45,7 +45,7 @@ Checked on 2026-12-23. The spec's intent stands; the right-hand column is what M
 | EY | routine | The pilot batch, checked in full, the brief fixed, tokens recorded | 1 content-writer | EX's brief | the pilot validates; brief amended | **Done** (2026-12-24), goldens approved |
 | EZ | routine | The wave, then the mirror, synonyms, `contentPending` removed; the nerves' golden entries listed for approval | 3 content-writers | EY's brief | `validate-content` passes, every nerve written; **goldens approved by the user** | **Done** (2026-12-24), goldens approved |
 | FA | design | Panels, search fields, the tree by trunk, and the six presets | none | §5.5 | panel, tree and preset tests; the e2e lists updated; **goldens approved by the user** | **Done** (2026-12-24), goldens approved |
-| FB | design | "Nerve supply" on the muscles' panels, and a rule that the text and the links don't contradict each other | none | D9, `src/systems/cardiovascular/supply.ts` | **gate: the user approves the listed panel changes** | **Done** (2026-12-24), the goldens waiting for approval |
+| FB | design | "Nerve supply" on the muscles' panels, and a rule that the text and the links don't contradict each other | none | D9, `src/systems/cardiovascular/supply.ts` | **gate: the user approves the listed panel changes** | **Done** (2026-12-24), goldens approved |
 | FC | routine | Wrap-up: nerves e2e (tiers, panels, presets), draw calls with a plexus at tier 2, main chunk, `STATUS.md`, fresh-clone check, full Playwright, `/m25/` | none | everything above | exit criteria ticked | Not started |
 
 ## Exit criteria (spec §11 M25)
@@ -55,7 +55,7 @@ Checked on 2026-12-23. The spec's intent stands; the right-hand column is what M
 - [x] Innervation seeds and the alias table, with the before/after match report.
 - [x] Content (pilot, then batches); validation; synonyms (sciatic, funny bone, vagus, facial, trigeminal).
 - [x] Panels, tree, search, presets ("Nerves of the upper limb (left/right)", "Nerves of the lower limb (left/right)", "Cranial nerves", "Neurovascular: upper limb (left)").
-- [ ] D9: "Nerve supply" on muscle panels. **Checkpoint**: the golden change approved.
+- [x] D9: "Nerve supply" on muscle panels. **Checkpoint**: the golden change approved.
 - [ ] The brachial and sacral plexus tier 2 views stay under 20 draw calls.
 - [ ] No regression with the nerves Off; registry isolation allowlist empty; main chunk ≤ 533 kB.
 - [ ] `npm run check` passes in a fresh clone; the full Playwright run passes.
@@ -78,7 +78,7 @@ Checked on 2026-12-23. The spec's intent stands; the right-hand column is what M
 - **The rule** (`supplyRule.ts`, in `validate-content`): a nerve the text names must list the muscle, and a nerve that lists it must be named; also the wrong side and an unmapped wording. The committed content passed as it was, except wordings of low confidence, which are left to the writer (scalenus anterior, QUESTIONS 210).
 - **24 armpit and thigh vessels** put back in the limb views (the user's answer to QUESTIONS 214), and the four artery presets of the limbs now go by region alone, because the tree's limb group lacks the axillary artery. The tree is unchanged.
 - **Organs and teeth:** asked, not built (QUESTIONS 215).
-- **Goldens (waiting for approval):** `panels` 424 entries, each differing only by the new section; `regions` 39 (the 24 vessels and 15 regions' lists); `tiers`, `tree`, `urls` and `search` unchanged. With them written in a scratch copy, all 1,336 tests pass.
+- **Goldens (approved by the user and written):** `panels` 424 entries, each differing only by the new section; `regions` 39 (the 24 vessels and 15 regions' lists); `tiers`, `tree`, `urls` and `search` unchanged. With them written in a scratch copy, all 1,336 tests pass.
 
 ### FA (2026-12-24): panels, search, the tree by trunk, the presets
 - **Panels** (`src/systems/nervous/panel.ts`, replacing `placeholder.ts`): spec §5.5's list plus Gives rise to, Ganglia and Functions. Innervates is grouped by layer; the areas of skin come last under "Skin and lining" (`regionsTitle`, generic: `groupBy: "layer"` used to drop region links). The spec's "Region" is **"Shown in body regions"**: the regions are fitted boxes, so the title claims no more than that.
