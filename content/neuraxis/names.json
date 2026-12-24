@@ -1,0 +1,952 @@
+{
+ "readme": "Display names of the brain, cord, eye and ear meshes (M26 FD, SPEC-nervous.md §6.1), by source name without its .l/.r. name: the English name shown, and the ID (snake case). latin: null where the patch has no Latin term of its own. from: where the name comes from; a cortex patch names its label in the Destrieux atlas, whose parcellation the source's names follow. why: a name that differs from the source's in meaning. Read by src/systems/nervous/mapping/generate_neuraxis_ids.py.",
+ "names": {
+  "Superior frontal gyrus": {
+   "name": "Superior frontal gyrus",
+   "latin": "Gyrus frontalis superior",
+   "from": "Destrieux atlas, G_front_sup"
+  },
+  "Middle frontal gyrus": {
+   "name": "Middle frontal gyrus",
+   "latin": "Gyrus frontalis medius",
+   "from": "Destrieux atlas, G_front_middle"
+  },
+  "Opercular part of inferior frontal gyrus": {
+   "name": "Opercular part of inferior frontal gyrus",
+   "latin": "Pars opercularis gyri frontalis inferioris",
+   "from": "Destrieux atlas, G_front_inf-Opercular"
+  },
+  "Orbital part of  inferior frontal gyrus": {
+   "name": "Orbital part of inferior frontal gyrus",
+   "latin": "Pars orbitalis gyri frontalis inferioris",
+   "from": "Destrieux atlas, G_front_inf-Orbital"
+  },
+  "Triangular part of inferior frontal gyrus": {
+   "name": "Triangular part of inferior frontal gyrus",
+   "latin": "Pars triangularis gyri frontalis inferioris",
+   "from": "Destrieux atlas, G_front_inf-Triangul"
+  },
+  "Precentral gyrus": {
+   "name": "Precentral gyrus",
+   "latin": "Gyrus precentralis",
+   "from": "Destrieux atlas, G_precentral"
+  },
+  "Orbital gyri": {
+   "name": "Orbital gyri",
+   "latin": "Gyri orbitales",
+   "from": "Destrieux atlas, G_orbital"
+  },
+  "Orbital gyri (Frontomarginal gyrus and sulcus*)": {
+   "name": "Frontomarginal gyrus and sulcus",
+   "latin": null,
+   "from": "Destrieux atlas, G_and_S_frontomargin"
+  },
+  "Straight gyrus (Gyrus rectus)": {
+   "name": "Straight gyrus",
+   "latin": "Gyrus rectus",
+   "from": "Destrieux atlas, G_rectus"
+  },
+  "Transverse frontopolar gyrus and sulcus*": {
+   "name": "Transverse frontopolar gyri and sulci",
+   "latin": null,
+   "from": "Destrieux atlas, G_and_S_transv_frontopol"
+  },
+  "Paracentral gyrus and sulcus*": {
+   "name": "Paracentral lobule and sulcus",
+   "latin": null,
+   "from": "Destrieux atlas, G_and_S_paracentral"
+  },
+  "Paracentral sulcus": {
+   "name": "Middle frontal sulcus",
+   "latin": null,
+   "from": "Destrieux atlas, S_front_middle",
+   "why": "The mesh lies in the front of the middle frontal gyrus, on the outer face, not by the paracentral lobule: the atlas's middle frontal sulcus, which has no other mesh (QUESTIONS 219)"
+  },
+  "Superior frontal sulcus": {
+   "name": "Superior frontal sulcus",
+   "latin": "Sulcus frontalis superior",
+   "from": "Destrieux atlas, S_front_sup"
+  },
+  "Inferior frontal sulcus": {
+   "name": "Inferior frontal sulcus",
+   "latin": "Sulcus frontalis inferior",
+   "from": "Destrieux atlas, S_front_inf"
+  },
+  "Precentral sulcus (Superior part)*": {
+   "name": "Superior part of precentral sulcus",
+   "latin": null,
+   "from": "Destrieux atlas, S_precentral-sup-part"
+  },
+  "Precentral sulcus (inferior part)*": {
+   "name": "Inferior part of precentral sulcus",
+   "latin": null,
+   "from": "Destrieux atlas, S_precentral-inf-part"
+  },
+  "Olfactory sulcus": {
+   "name": "Olfactory sulcus",
+   "latin": "Sulcus olfactorius",
+   "from": "Destrieux atlas, S_orbital_med-olfact"
+  },
+  "Orbital sulci (H-shaped orbital sulci*)": {
+   "name": "Orbital sulci",
+   "latin": "Sulci orbitales",
+   "from": "Destrieux atlas, S_orbital-H_Shaped"
+  },
+  "Orbital sulci (Lateral Orbital sulcus*)": {
+   "name": "Lateral orbital sulcus",
+   "latin": null,
+   "from": "Destrieux atlas, S_orbital_lateral"
+  },
+  "Lat_Fis-ant-Horizont": {
+   "name": "Anterior ramus of lateral sulcus",
+   "latin": "Ramus anterior sulci lateralis",
+   "from": "Destrieux atlas, Lat_Fis-ant-Horizont"
+  },
+  "Lat_Fis-ant-Vertical": {
+   "name": "Ascending ramus of lateral sulcus",
+   "latin": "Ramus ascendens sulci lateralis",
+   "from": "Destrieux atlas, Lat_Fis-ant-Vertical"
+  },
+  "Lat_Fis-post": {
+   "name": "Posterior ramus of lateral sulcus",
+   "latin": "Ramus posterior sulci lateralis",
+   "from": "Destrieux atlas, Lat_Fis-post"
+  },
+  "Insula (Subcentral gyrus and ant. and post. sulci*)": {
+   "name": "Subcentral gyrus and sulci",
+   "latin": null,
+   "from": "Destrieux atlas, G_and_S_subcentral"
+  },
+  "Circular sulcus of insula": {
+   "name": "Circular sulcus of insula",
+   "latin": "Sulcus circularis insulae",
+   "from": "Destrieux atlas, S_circular_insula_ant, _inf and _sup in one mesh"
+  },
+  "Central sulcus": {
+   "name": "Central sulcus",
+   "latin": "Sulcus centralis",
+   "from": "Destrieux atlas, S_central"
+  },
+  "Postcentral gyrus": {
+   "name": "Postcentral gyrus",
+   "latin": "Gyrus postcentralis",
+   "from": "Destrieux atlas, G_postcentral"
+  },
+  "Postcentral sulcus": {
+   "name": "Postcentral sulcus",
+   "latin": "Sulcus postcentralis",
+   "from": "Destrieux atlas, S_postcentral"
+  },
+  "Superior parietal lobule": {
+   "name": "Superior parietal lobule",
+   "latin": "Lobulus parietalis superior",
+   "from": "Destrieux atlas, G_parietal_sup"
+  },
+  "Supramarginal gyrus": {
+   "name": "Supramarginal gyrus",
+   "latin": "Gyrus supramarginalis",
+   "from": "Destrieux atlas, G_pariet_inf-Supramar"
+  },
+  "Angular gyrus": {
+   "name": "Angular gyrus",
+   "latin": "Gyrus angularis",
+   "from": "Destrieux atlas, G_pariet_inf-Angular"
+  },
+  "Precuneus": {
+   "name": "Precuneus",
+   "latin": "Precuneus",
+   "from": "Destrieux atlas, G_precuneus"
+  },
+  "Intraparietal sulcus": {
+   "name": "Intraparietal sulcus",
+   "latin": "Sulcus intraparietalis",
+   "from": "Destrieux atlas, S_intrapariet_and_P_trans"
+  },
+  "Sulcus interm_prim-Jensen": {
+   "name": "Intermediate sulcus of Jensen",
+   "latin": null,
+   "from": "Destrieux atlas, S_interm_prim-Jensen"
+  },
+  "Subparietal sulcus": {
+   "name": "Subparietal sulcus",
+   "latin": "Sulcus subparietalis",
+   "from": "Destrieux atlas, S_subparietal"
+  },
+  "Parieto-occipital sulcus": {
+   "name": "Parieto-occipital sulcus",
+   "latin": "Sulcus parietooccipitalis",
+   "from": "Destrieux atlas, S_parieto_occipital"
+  },
+  "Superior temporal gyrus (Lateral part)": {
+   "name": "Lateral part of superior temporal gyrus",
+   "latin": null,
+   "from": "Destrieux atlas, G_temp_sup-Lateral"
+  },
+  "Middle temporal gyrus": {
+   "name": "Middle temporal gyrus",
+   "latin": "Gyrus temporalis medius",
+   "from": "Destrieux atlas, G_temporal_middle"
+  },
+  "Inferior temporal gyrus": {
+   "name": "Inferior temporal gyrus",
+   "latin": "Gyrus temporalis inferior",
+   "from": "Destrieux atlas, G_temporal_inf"
+  },
+  "Transverse temporal gyri": {
+   "name": "Transverse temporal gyri",
+   "latin": "Gyri temporales transversi",
+   "from": "Destrieux atlas, G_temp_sup-G_T_transv"
+  },
+  "Temporal plane": {
+   "name": "Temporal plane",
+   "latin": "Planum temporale",
+   "from": "Destrieux atlas, G_temp_sup-Plan_tempo"
+  },
+  "Temporal pole": {
+   "name": "Temporal pole",
+   "latin": "Polus temporalis",
+   "from": "Destrieux atlas, Pole_temporal"
+  },
+  "Lateral occipitotemporal gyrus": {
+   "name": "Lateral occipitotemporal gyrus",
+   "latin": "Gyrus occipitotemporalis lateralis",
+   "from": "Destrieux atlas, G_oc-temp_lat-fusifor"
+  },
+  "Medial occipitotemporal gyrus (Parahippocampal*)": {
+   "name": "Parahippocampal gyrus",
+   "latin": "Gyrus parahippocampalis",
+   "from": "Destrieux atlas, G_oc-temp_med-Parahip"
+  },
+  "Superior temporal sulcus": {
+   "name": "Superior temporal sulcus",
+   "latin": "Sulcus temporalis superior",
+   "from": "Destrieux atlas, S_temporal_sup"
+  },
+  "Inferior temporal sulcus": {
+   "name": "Inferior temporal sulcus",
+   "latin": "Sulcus temporalis inferior",
+   "from": "Destrieux atlas, S_temporal_inf"
+  },
+  "Occipitotemporal sulcus (Lateral part*)": {
+   "name": "Occipitotemporal sulcus",
+   "latin": "Sulcus occipitotemporalis",
+   "from": "Destrieux atlas, S_oc-temp_lat"
+  },
+  "Collateral sulcus": {
+   "name": "Collateral sulcus",
+   "latin": "Sulcus collateralis",
+   "from": "Destrieux atlas, S_oc-temp_med_and_Lingual"
+  },
+  " Posterior transverse collateral sulcus": {
+   "name": "Posterior transverse collateral sulcus",
+   "latin": null,
+   "from": "Destrieux atlas, S_collat_transv_post"
+  },
+  "Cuneus": {
+   "name": "Cuneus",
+   "latin": "Cuneus",
+   "from": "Destrieux atlas, G_cuneus"
+  },
+  "Lingual gyrus": {
+   "name": "Lingual gyrus",
+   "latin": "Gyrus lingualis",
+   "from": "Destrieux atlas, G_oc-temp_med-Lingual"
+  },
+  "Occipital pole": {
+   "name": "Occipital pole",
+   "latin": "Polus occipitalis",
+   "from": "Destrieux atlas, Pole_occipital"
+  },
+  "Superior occipital gyri": {
+   "name": "Superior occipital gyrus",
+   "latin": null,
+   "from": "Destrieux atlas, G_occipital_sup"
+  },
+  "Lateral occipital gyrus (Middle occipital gyrus*)": {
+   "name": "Middle occipital gyrus",
+   "latin": null,
+   "from": "Destrieux atlas, G_occipital_middle"
+  },
+  "Inferior occipital gyrus and sulcus*": {
+   "name": "Inferior occipital gyrus and sulcus",
+   "latin": null,
+   "from": "Destrieux atlas, G_and_S_occipital_inf"
+  },
+  "Calcarine sulcus": {
+   "name": "Calcarine sulcus",
+   "latin": "Sulcus calcarinus",
+   "from": "Destrieux atlas, S_calcarine"
+  },
+  "Lunate sulcus": {
+   "name": "Middle occipital and lunate sulci",
+   "latin": null,
+   "from": "Destrieux atlas, S_oc_middle_and_Lunatus"
+  },
+  "Transverse occipital sulcus": {
+   "name": "Transverse occipital sulcus",
+   "latin": "Sulcus occipitalis transversus",
+   "from": "Destrieux atlas, S_oc_sup_and_transversal"
+  },
+  "Anterior occipital sulcus*": {
+   "name": "Anterior occipital sulcus",
+   "latin": null,
+   "from": "Destrieux atlas, S_occipital_ant"
+  },
+  "Cingulate gyrus (Posteroventral part*)": {
+   "name": "Posteroventral part of cingulate gyrus",
+   "latin": null,
+   "from": "Destrieux atlas, G_cingul-Post-ventral"
+  },
+  "Cingulate gyrus and sulcus (Middle anterior part)": {
+   "name": "Middle anterior part of cingulate gyrus and sulcus",
+   "latin": null,
+   "from": "Destrieux atlas, G_and_S_cingul-Mid-Ant"
+  },
+  "Cingulate gyrus and sulcus (Middle posterior part)": {
+   "name": "Middle posterior part of cingulate gyrus and sulcus",
+   "latin": null,
+   "from": "Destrieux atlas, G_and_S_cingul-Mid-Post"
+  },
+  "Cingulate gyrus and sulcus (Posterior dorsal part)": {
+   "name": "Posterodorsal part of cingulate gyrus",
+   "latin": null,
+   "from": "Destrieux atlas, G_cingul-Post-dorsal"
+  },
+  "Cingulate sulcus (Marginal part*)": {
+   "name": "Marginal branch of cingulate sulcus",
+   "latin": "Ramus marginalis sulci cinguli",
+   "from": "Destrieux atlas, S_cingul-Marginalis"
+  },
+  "Hippocampus": {
+   "name": "Hippocampus",
+   "latin": "Hippocampus",
+   "from": "Terminologia Anatomica"
+  },
+  "White matter of telencephalon": {
+   "name": "White matter of cerebral hemisphere",
+   "latin": "Substantia alba telencephali",
+   "from": "Terminologia Anatomica"
+  },
+  "Lentiform nucleus": {
+   "name": "Internal capsule",
+   "latin": "Capsula interna",
+   "from": "Terminologia Anatomica",
+   "why": "The mesh is the internal capsule, not the lentiform nucleus: a bent plate between the thalamus and caudate nucleus on its inner side and the globus pallidus and putamen on its outer side, sharing 1 % of its volume with those two, which together are the lentiform nucleus (QUESTIONS 216)"
+  },
+  "Caudate nucleus": {
+   "name": "Caudate nucleus",
+   "latin": "Nucleus caudatus",
+   "from": "Terminologia Anatomica"
+  },
+  "Putamen": {
+   "name": "Putamen",
+   "latin": "Putamen",
+   "from": "Terminologia Anatomica"
+  },
+  "Globus pallidus": {
+   "name": "Globus pallidus",
+   "latin": "Globus pallidus",
+   "from": "Terminologia Anatomica"
+  },
+  "Amygdaloid body": {
+   "name": "Amygdaloid body",
+   "latin": "Corpus amygdaloideum",
+   "from": "Terminologia Anatomica"
+  },
+  "Septal nuclei": {
+   "name": "Septal nuclei",
+   "latin": "Nuclei septales",
+   "from": "Terminologia Anatomica"
+  },
+  "Septum pellucidum": {
+   "name": "Septum pellucidum",
+   "latin": "Septum pellucidum",
+   "from": "Terminologia Anatomica"
+  },
+  "Fornix": {
+   "name": "Fornix",
+   "latin": "Fornix",
+   "from": "Terminologia Anatomica"
+  },
+  "Stria terminalis": {
+   "name": "Stria terminalis",
+   "latin": "Stria terminalis",
+   "from": "Terminologia Anatomica"
+  },
+  "Corpus callosum": {
+   "name": "Corpus callosum",
+   "latin": "Corpus callosum",
+   "from": "Terminologia Anatomica"
+  },
+  "Anterior commissure": {
+   "name": "Anterior commissure",
+   "latin": "Commissura anterior",
+   "from": "Terminologia Anatomica"
+  },
+  "Posterior commissure": {
+   "name": "Posterior commissure",
+   "latin": "Commissura posterior",
+   "from": "Terminologia Anatomica"
+  },
+  "Hippocampal commissure": {
+   "name": "Hippocampal commissure",
+   "latin": "Commissura hippocampi",
+   "from": "Terminologia Anatomica"
+  },
+  "Lateral ventricle": {
+   "name": "Lateral ventricle",
+   "latin": "Ventriculus lateralis",
+   "from": "Terminologia Anatomica"
+  },
+  "Third ventricle": {
+   "name": "Third ventricle",
+   "latin": "Ventriculus tertius",
+   "from": "Terminologia Anatomica"
+  },
+  "Fourth ventricle": {
+   "name": "Fourth ventricle",
+   "latin": "Ventriculus quartus",
+   "from": "Terminologia Anatomica"
+  },
+  "Choroid plexus": {
+   "name": "Choroid plexus of lateral ventricle",
+   "latin": "Plexus choroideus ventriculi lateralis",
+   "from": "Terminologia Anatomica"
+  },
+  "Thalamus": {
+   "name": "Thalamus",
+   "latin": "Thalamus",
+   "from": "Terminologia Anatomica"
+  },
+  "Hypothalamus": {
+   "name": "Hypothalamus",
+   "latin": "Hypothalamus",
+   "from": "Terminologia Anatomica"
+  },
+  "Habenula": {
+   "name": "Habenula",
+   "latin": "Habenula",
+   "from": "Terminologia Anatomica"
+  },
+  "Mamillary body": {
+   "name": "Mammillary body",
+   "latin": "Corpus mammillare",
+   "from": "Terminologia Anatomica"
+  },
+  "Lateral geniculate body": {
+   "name": "Lateral geniculate body",
+   "latin": "Corpus geniculatum laterale",
+   "from": "Terminologia Anatomica"
+  },
+  "Medial geniculate body": {
+   "name": "Medial geniculate body",
+   "latin": "Corpus geniculatum mediale",
+   "from": "Terminologia Anatomica"
+  },
+  "Stria medullaris thalami": {
+   "name": "Stria medullaris of thalamus",
+   "latin": "Stria medullaris thalami",
+   "from": "Terminologia Anatomica"
+  },
+  "Optic chiasm": {
+   "name": "Optic chiasm",
+   "latin": "Chiasma opticum",
+   "from": "Terminologia Anatomica"
+  },
+  "Optic tract": {
+   "name": "Optic tract",
+   "latin": "Tractus opticus",
+   "from": "Terminologia Anatomica"
+  },
+  "Midbrain": {
+   "name": "Midbrain",
+   "latin": "Mesencephalon",
+   "from": "Terminologia Anatomica"
+  },
+  "Pons": {
+   "name": "Pons",
+   "latin": "Pons",
+   "from": "Terminologia Anatomica"
+  },
+  "Medulla oblongata": {
+   "name": "Medulla oblongata",
+   "latin": "Medulla oblongata",
+   "from": "Terminologia Anatomica"
+  },
+  "Base of peduncle": {
+   "name": "Base of cerebral peduncle",
+   "latin": "Basis pedunculi cerebri",
+   "from": "Terminologia Anatomica"
+  },
+  "Superior colliculus": {
+   "name": "Superior colliculus",
+   "latin": "Colliculus superior",
+   "from": "Terminologia Anatomica"
+  },
+  "Inferior colliculus": {
+   "name": "Inferior colliculus",
+   "latin": "Colliculus inferior",
+   "from": "Terminologia Anatomica"
+  },
+  "Red nucleus": {
+   "name": "Red nucleus",
+   "latin": "Nucleus ruber",
+   "from": "Terminologia Anatomica"
+  },
+  "Nucleus of oculomotor nerve": {
+   "name": "Nucleus of oculomotor nerve",
+   "latin": "Nucleus nervi oculomotorii",
+   "from": "Terminologia Anatomica"
+  },
+  "Accessory nucleus of oculomotor nerve": {
+   "name": "Accessory nucleus of oculomotor nerve",
+   "latin": "Nucleus accessorius nervi oculomotorii",
+   "from": "Terminologia Anatomica"
+  },
+  "Nucleus of trochlear nerve": {
+   "name": "Nucleus of trochlear nerve",
+   "latin": "Nucleus nervi trochlearis",
+   "from": "Terminologia Anatomica"
+  },
+  "Aqueduct of midbrain": {
+   "name": "Aqueduct of midbrain",
+   "latin": "Aqueductus mesencephali",
+   "from": "Terminologia Anatomica"
+  },
+  "Nucleus of abducens nerve": {
+   "name": "Nucleus of abducens nerve",
+   "latin": "Nucleus nervi abducentis",
+   "from": "Terminologia Anatomica"
+  },
+  "Motor nucleus of facial nerve": {
+   "name": "Motor nucleus of facial nerve",
+   "latin": "Nucleus nervi facialis",
+   "from": "Terminologia Anatomica"
+  },
+  "Superior salivatory nucleus": {
+   "name": "Superior salivatory nucleus",
+   "latin": "Nucleus salivatorius superior",
+   "from": "Terminologia Anatomica"
+  },
+  "Vestibular nuclei": {
+   "name": "Vestibular nuclei",
+   "latin": "Nuclei vestibulares",
+   "from": "Terminologia Anatomica"
+  },
+  "Olive": {
+   "name": "Olive",
+   "latin": "Oliva",
+   "from": "Terminologia Anatomica"
+  },
+  "Pyramid of medulla oblongata": {
+   "name": "Pyramid of medulla oblongata",
+   "latin": "Pyramis medullae oblongatae",
+   "from": "Terminologia Anatomica"
+  },
+  "Anterior cochlear nucleus": {
+   "name": "Anterior cochlear nucleus",
+   "latin": "Nucleus cochlearis anterior",
+   "from": "Terminologia Anatomica"
+  },
+  "Posterior cochlear nucleus": {
+   "name": "Posterior cochlear nucleus",
+   "latin": "Nucleus cochlearis posterior",
+   "from": "Terminologia Anatomica"
+  },
+  "Inferior salivatory nucleus": {
+   "name": "Inferior salivatory nucleus",
+   "latin": "Nucleus salivatorius inferior",
+   "from": "Terminologia Anatomica"
+  },
+  "Nucleus ambiguus": {
+   "name": "Nucleus ambiguus",
+   "latin": "Nucleus ambiguus",
+   "from": "Terminologia Anatomica"
+  },
+  "Nucleus of hypoglossal nerve": {
+   "name": "Nucleus of hypoglossal nerve",
+   "latin": "Nucleus nervi hypoglossi",
+   "from": "Terminologia Anatomica"
+  },
+  "Nucleus of solitary tract": {
+   "name": "Nucleus of solitary tract",
+   "latin": "Nucleus tractus solitarii",
+   "from": "Terminologia Anatomica"
+  },
+  "Posterior nucleus of vagus nerve": {
+   "name": "Posterior nucleus of vagus nerve",
+   "latin": "Nucleus posterior nervi vagi",
+   "from": "Terminologia Anatomica"
+  },
+  "Lingula of cerebellum": {
+   "name": "Lingula of cerebellum",
+   "latin": "Lingula cerebelli",
+   "from": "Terminologia Anatomica"
+  },
+  "Central lobule": {
+   "name": "Central lobule of cerebellum",
+   "latin": "Lobulus centralis",
+   "from": "Terminologia Anatomica"
+  },
+  "Wing of central lobule": {
+   "name": "Wing of central lobule",
+   "latin": "Ala lobuli centralis",
+   "from": "Terminologia Anatomica"
+  },
+  "Culmen": {
+   "name": "Culmen",
+   "latin": "Culmen",
+   "from": "Terminologia Anatomica"
+  },
+  "Anterior quadrangular lobule": {
+   "name": "Anterior quadrangular lobule",
+   "latin": "Lobulus quadrangularis anterior",
+   "from": "Terminologia Anatomica"
+  },
+  "Declive": {
+   "name": "Declive",
+   "latin": "Declive",
+   "from": "Terminologia Anatomica"
+  },
+  "Posterior quadrangular lobule": {
+   "name": "Posterior quadrangular lobule",
+   "latin": "Lobulus quadrangularis posterior",
+   "from": "Terminologia Anatomica"
+  },
+  "Folium of vermis": {
+   "name": "Folium of vermis",
+   "latin": "Folium vermis",
+   "from": "Terminologia Anatomica"
+  },
+  "Superior semilunar lobule": {
+   "name": "Superior semilunar lobule",
+   "latin": "Lobulus semilunaris superior",
+   "from": "Terminologia Anatomica"
+  },
+  "Tuber of vermis": {
+   "name": "Tuber of vermis",
+   "latin": "Tuber vermis",
+   "from": "Terminologia Anatomica"
+  },
+  "Inferior semilunar lobule": {
+   "name": "Inferior semilunar lobule",
+   "latin": "Lobulus semilunaris inferior",
+   "from": "Terminologia Anatomica"
+  },
+  "Gracile lobule": {
+   "name": "Gracile lobule",
+   "latin": "Lobulus gracilis",
+   "from": "Terminologia Anatomica"
+  },
+  "Pyramis of vermis": {
+   "name": "Pyramid of vermis",
+   "latin": "Pyramis vermis",
+   "from": "Terminologia Anatomica"
+  },
+  "Biventral lobule": {
+   "name": "Biventral lobule",
+   "latin": "Lobulus biventer",
+   "from": "Terminologia Anatomica"
+  },
+  "Uvula of vermis": {
+   "name": "Uvula of vermis",
+   "latin": "Uvula vermis",
+   "from": "Terminologia Anatomica"
+  },
+  "Tonsil of cerebellum": {
+   "name": "Tonsil of cerebellum",
+   "latin": "Tonsilla cerebelli",
+   "from": "Terminologia Anatomica"
+  },
+  "Nodule of vermis": {
+   "name": "Nodule of vermis",
+   "latin": "Nodulus vermis",
+   "from": "Terminologia Anatomica"
+  },
+  "Flocculus": {
+   "name": "Flocculus",
+   "latin": "Flocculus",
+   "from": "Terminologia Anatomica"
+  },
+  "Peduncle of flocculus": {
+   "name": "Peduncle of flocculus",
+   "latin": "Pedunculus flocculi",
+   "from": "Terminologia Anatomica"
+  },
+  "Superior cerebellar peduncle": {
+   "name": "Superior cerebellar peduncle",
+   "latin": "Pedunculus cerebellaris superior",
+   "from": "Terminologia Anatomica"
+  },
+  "White matter of spinal cord": {
+   "name": "White matter of spinal cord",
+   "latin": "Substantia alba medullae spinalis",
+   "from": "Terminologia Anatomica"
+  },
+  "Anterior horn of spinal cord": {
+   "name": "Anterior horn of spinal cord",
+   "latin": "Cornu anterius medullae spinalis",
+   "from": "Terminologia Anatomica"
+  },
+  "Posterior horn of spinal cord": {
+   "name": "Posterior horn of spinal cord",
+   "latin": "Cornu posterius medullae spinalis",
+   "from": "Terminologia Anatomica"
+  },
+  "Lateral intermediate substance": {
+   "name": "Lateral intermediate substance of spinal cord",
+   "latin": "Substantia intermedia lateralis",
+   "from": "Terminologia Anatomica"
+  },
+  "Intermediolateral nucleus": {
+   "name": "Intermediolateral nucleus",
+   "latin": "Nucleus intermediolateralis",
+   "from": "Terminologia Anatomica"
+  },
+  "Intermediomedial nucleus": {
+   "name": "Intermediomedial nucleus",
+   "latin": "Nucleus intermediomedialis",
+   "from": "Terminologia Anatomica"
+  },
+  "Nucleus proprius": {
+   "name": "Nucleus proprius of spinal cord",
+   "latin": "Nucleus proprius medullae spinalis",
+   "from": "Terminologia Anatomica"
+  },
+  "Nucleus of accessory nerve": {
+   "name": "Nucleus of accessory nerve",
+   "latin": "Nucleus nervi accessorii",
+   "from": "Terminologia Anatomica"
+  },
+  "Spinal reticular process": {
+   "name": "Reticular formation of spinal cord",
+   "latin": "Formatio reticularis spinalis",
+   "from": "Terminologia Anatomica",
+   "why": "The usual English name"
+  },
+  "Central canal": {
+   "name": "Central canal of spinal cord",
+   "latin": "Canalis centralis",
+   "from": "Terminologia Anatomica"
+  },
+  "Central canal'": {
+   "name": "Central canal of spinal cord",
+   "latin": "Canalis centralis",
+   "from": "Terminologia Anatomica",
+   "why": "A second piece of the same canal, through the lower medulla; joined with the first"
+  },
+  "Anterior corticospinal tract": {
+   "name": "Anterior corticospinal tract",
+   "latin": "Tractus corticospinalis anterior",
+   "from": "Terminologia Anatomica"
+  },
+  "Lateral corticospinal tract": {
+   "name": "Lateral corticospinal tract",
+   "latin": "Tractus corticospinalis lateralis",
+   "from": "Terminologia Anatomica"
+  },
+  "Anterior fasciculus proprius": {
+   "name": "Anterior fasciculus proprius",
+   "latin": "Fasciculus proprius anterior",
+   "from": "Terminologia Anatomica"
+  },
+  "Lateral fasciculus proprius": {
+   "name": "Lateral fasciculus proprius",
+   "latin": "Fasciculus proprius lateralis",
+   "from": "Terminologia Anatomica"
+  },
+  "Posterior fasciculus proprius": {
+   "name": "Posterior fasciculus proprius",
+   "latin": "Fasciculus proprius posterior",
+   "from": "Terminologia Anatomica"
+  },
+  "Anterior spinocerebellar tract": {
+   "name": "Anterior spinocerebellar tract",
+   "latin": "Tractus spinocerebellaris anterior",
+   "from": "Terminologia Anatomica"
+  },
+  "Posterior spinocerebellar tract": {
+   "name": "Posterior spinocerebellar tract",
+   "latin": "Tractus spinocerebellaris posterior",
+   "from": "Terminologia Anatomica"
+  },
+  "Anterior spinothalamic tract": {
+   "name": "Anterior spinothalamic tract",
+   "latin": "Tractus spinothalamicus anterior",
+   "from": "Terminologia Anatomica"
+  },
+  "Lateral spinothalamic tract": {
+   "name": "Lateral spinothalamic tract",
+   "latin": "Tractus spinothalamicus lateralis",
+   "from": "Terminologia Anatomica"
+  },
+  "Cuneate fasciculus": {
+   "name": "Cuneate fasciculus",
+   "latin": "Fasciculus cuneatus",
+   "from": "Terminologia Anatomica"
+  },
+  "Gracile fasciculus": {
+   "name": "Gracile fasciculus",
+   "latin": "Fasciculus gracilis",
+   "from": "Terminologia Anatomica"
+  },
+  "Lateral vestibulospinal tract": {
+   "name": "Lateral vestibulospinal tract",
+   "latin": "Tractus vestibulospinalis lateralis",
+   "from": "Terminologia Anatomica"
+  },
+  "Medial vestibulospinal tract": {
+   "name": "Medial vestibulospinal tract",
+   "latin": "Tractus vestibulospinalis medialis",
+   "from": "Terminologia Anatomica"
+  },
+  "Lateral reticulospinal tract": {
+   "name": "Lateral reticulospinal tract",
+   "latin": null,
+   "from": "the source"
+  },
+  "Medial reticulospinal tract": {
+   "name": "Medial reticulospinal tract",
+   "latin": null,
+   "from": "the source"
+  },
+  "Rubrospinal tract": {
+   "name": "Rubrospinal tract",
+   "latin": "Tractus rubrospinalis",
+   "from": "Terminologia Anatomica"
+  },
+  "Tectospinal tract": {
+   "name": "Tectospinal tract",
+   "latin": "Tractus tectospinalis",
+   "from": "Terminologia Anatomica"
+  },
+  "Spinotectal tract": {
+   "name": "Spinotectal tract",
+   "latin": "Tractus spinotectalis",
+   "from": "Terminologia Anatomica"
+  },
+  "Posterolateral tract": {
+   "name": "Posterolateral tract",
+   "latin": "Tractus posterolateralis",
+   "from": "Terminologia Anatomica"
+  },
+  "Falx cerebri": {
+   "name": "Falx cerebri",
+   "latin": "Falx cerebri",
+   "from": "Terminologia Anatomica"
+  },
+  "Tentorium cerebelli": {
+   "name": "Tentorium cerebelli",
+   "latin": "Tentorium cerebelli",
+   "from": "Terminologia Anatomica"
+  },
+  "Spinal dura": {
+   "name": "Spinal dura mater",
+   "latin": "Dura mater spinalis",
+   "from": "Terminologia Anatomica"
+  },
+  "Sclera": {
+   "name": "Sclera",
+   "latin": "Sclera",
+   "from": "Terminologia Anatomica"
+  },
+  "Cornea": {
+   "name": "Cornea",
+   "latin": "Cornea",
+   "from": "Terminologia Anatomica"
+  },
+  "Posterior segment of eyeball": {
+   "name": "Choroid",
+   "latin": "Choroidea",
+   "from": "Terminologia Anatomica",
+   "why": "The mesh is a closed shell lying on the retina, inside the sclera: the choroid's place (QUESTIONS 217)"
+  },
+  "Anterior segment of eyeball": {
+   "name": "Ciliary body",
+   "latin": "Corpus ciliare",
+   "from": "Terminologia Anatomica",
+   "why": "The mesh is a ring from the edge of the cornea to the front of that shell: the ciliary body's place (QUESTIONS 217)"
+  },
+  "Iris": {
+   "name": "Iris",
+   "latin": "Iris",
+   "from": "Terminologia Anatomica"
+  },
+  "Lens": {
+   "name": "Lens",
+   "latin": "Lens",
+   "from": "Terminologia Anatomica"
+  },
+  "Zonular fibres": {
+   "name": "Zonular fibres",
+   "latin": "Fibrae zonulares",
+   "from": "Terminologia Anatomica"
+  },
+  "Vitreous body": {
+   "name": "Vitreous body",
+   "latin": "Corpus vitreum",
+   "from": "Terminologia Anatomica"
+  },
+  "Retina": {
+   "name": "Retina",
+   "latin": "Retina",
+   "from": "Terminologia Anatomica"
+  },
+  "Anterior chamber of eyeball": {
+   "name": "Anterior chamber of eyeball",
+   "latin": "Camera anterior bulbi oculi",
+   "from": "Terminologia Anatomica"
+  },
+  "Suspensory ligament of eyeball": {
+   "name": "Suspensory ligament of eyeball",
+   "latin": "Ligamentum suspensorium bulbi",
+   "from": "Terminologia Anatomica"
+  },
+  "Lacrimal gland": {
+   "name": "Lacrimal gland",
+   "latin": "Glandula lacrimalis",
+   "from": "Terminologia Anatomica"
+  },
+  "Lacrimal canaliculus": {
+   "name": "Lacrimal canaliculus",
+   "latin": "Canaliculus lacrimalis",
+   "from": "Terminologia Anatomica"
+  },
+  "Ampulla of lacrimal canaliculus": {
+   "name": "Ampulla of lacrimal canaliculus",
+   "latin": "Ampulla canaliculi lacrimalis",
+   "from": "Terminologia Anatomica"
+  },
+  "Lacrimal sac": {
+   "name": "Lacrimal sac",
+   "latin": "Saccus lacrimalis",
+   "from": "Terminologia Anatomica"
+  },
+  "Nasolacrimal duct": {
+   "name": "Nasolacrimal duct",
+   "latin": "Ductus nasolacrimalis",
+   "from": "Terminologia Anatomica"
+  },
+  "Tympanic membrane": {
+   "name": "Tympanic membrane",
+   "latin": "Membrana tympanica",
+   "from": "Terminologia Anatomica"
+  },
+  "Auditory tube": {
+   "name": "Auditory tube",
+   "latin": "Tuba auditiva",
+   "from": "Terminologia Anatomica"
+  },
+  "Cochlea": {
+   "name": "Cochlea",
+   "latin": "Cochlea",
+   "from": "Terminologia Anatomica"
+  },
+  "Vestibule": {
+   "name": "Vestibule and semicircular canals",
+   "latin": null,
+   "from": "Terminologia Anatomica",
+   "why": "The mesh holds the vestibule and the three semicircular canals in one piece (QUESTIONS 218)"
+  }
+ }
+}

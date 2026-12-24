@@ -35,7 +35,7 @@ Checked on 2026-12-24 against the repo, the audit and the source file. The spec'
 | 5 | §7.1: four settings (All, 1, 2, 3) for this layer | The build has one depth layer (`DEPTH_LAYER`, one `muscleDepth` in the store, one `DEPTH_FILE`), typed for the muscles' three settings, across 19 files in `src/`. A third stop in a muscles link is an old value read as 2 (`legacy`) | FF: stops, file, store and URL per layer; the muscles' form and legacy value unchanged, tested on the fixture too |
 | 6 | §6.1: cortex patches belong to a lobe | The "128 patches" include the **hippocampus** (filed under the limbic lobe), which is deep; and 18 patches sit under "Interlobar sulci", with no lobe | The hippocampus is a deep structure at the depth of the nuclei. The 18 get a lobe each from the table |
 | 7 | §3: the cauda equina and roots are `spinal_cord_part`; the cochlear nerve may be in either layer | All are already in the `nerves` layer (M24), with content and links | They stay there |
-| 8 | §3: eye parts are cornea to lacrimal apparatus | The source also has three **spaces** per eye (anterior chamber, anterior segment, posterior segment) that fill the same volume as the tissue; a ciliary body that is an empty curve; and a "suspensory ligament of the eyeball" | FD's table decides each: spaces proposed as excluded, except the anterior chamber; the ciliary body a no-mesh ID. In QUESTIONS |
+| 8 | §3: eye parts are cornea to lacrimal apparatus | The ciliary body is an empty curve. *Corrected in FD:* the "anterior" and "posterior segments" aren't spaces but the ciliary body and the choroid | Named for what they are, asked at FD's gate (QUESTIONS 217) |
 | 9 | §12: zonular fibres are 68 k triangles | Only the right eye's; the left has 704 | Both decimated to the same target, or the left mirrored if they look different (that is geometry we'd make: **asked first**) |
 | 10 | §10: room for about 190 k in the head at low | The head is at **292 k** today: 260 k then, and 32 k of nerves since (target 30 k). 158 k are left | The spec's 140 k ceiling still fits, with 18 k spare |
 | 11 | §10, D7: decide the budget at the bench | The desktop has 6 k triangles left, so from the first build "everything at high" (about 3.32 M) is over 3.0 M and the governor drops layers to low. Nothing breaks, but the PC looks different until the gate | The gate comes before the merge, so `main` never ships that state undecided |
@@ -54,7 +54,7 @@ The spec's recommendations are the defaults until the user answers. The stops in
 | Session | Kind | Serial task (one sentence) | Fan-out | Inputs | Done when | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | (handover) | routine | Freeze `m25` at the #50 merge (`0fb0223`), `current` 26, this plan | none | the user (`/m25/` live) | `m25` frozen, plan written | **Done** (2026-12-24) |
-| FD | design | The mapping script: IDs, kinds, parents, sides, `content/neuraxis/names.json`, the lobe table, exclusions, and the trial join of the brainstem halves | none | §3, §6.1, `assets/audit/nervous.json` | every one of the 329 objects mapped or excluded with a reason; tests like `tests/nerve-ids.test.ts`; **gate: report back with counts, both tables and the join pictures** | Not started |
+| FD | design | The mapping script: IDs, kinds, parents, sides, `content/neuraxis/names.json`, the lobe table, exclusions, and the trial join of the brainstem halves | none | §3, §6.1, `assets/audit/nervous.json` | every one of the 329 objects mapped or excluded with a reason; tests like `tests/nerve-ids.test.ts`; **gate: report back with counts, both tables and the join pictures** | **Built** (2026-12-24); **waiting at its gate** (`docs/batches/FD/report.md`) |
 | FE | design | Measure the geometry: what lies inside what, which holes are real openings, the section pictures of the cord and cerebellum | none | FD | nesting data committed; a hole list with a decision per hole | Not started |
 | FF | design | The depth peel for any layer: stops, file, store, URL, Layers panel, announcements; tested on the fixture | none | §7.1, the muscles' depth | no golden change; two layers with their own depth in the fixture build | Not started |
 | FG | routine | Register the `neuraxis` layer (kinds `contentPending`, provisional colours), build it chunked, place it in the regions, check the AO, the head's phone budget and the draw calls | none | FD, FE, §6.2, `admits` | `check-models` passes; head at low ≤ 140 k for this layer; draw calls < 20; new IDs' goldens shown to the user | Not started |
@@ -88,6 +88,14 @@ FF doesn't depend on the mapping, so it can go ahead while FD's report waits for
 ## Session notes
 
 (Each session adds its notes here, newest first.)
+
+### FD (2026-12-24)
+- 345 IDs, 319 with a mesh (`npm run neuraxis-ids`); all 329 objects used or left out with a reason. Report: `docs/batches/FD/report.md`; QUESTIONS 216–223.
+- **Five meshes aren't what their names say** (internal capsule, choroid, ciliary body, vestibule with canals, middle frontal sulcus). Found by position and overlap, then by picture. FE should look at every structure it measures the same way.
+- The joins work (difference 1): cutting 0.2 mm off each half at the midline removes the whole wall. `join_halves` in `neuraxis/trial_join.py` is the trial; **FG moves it into the build** as a generic step, with `mirror:` sources and the `joins` table. The bounds check must allow the 0.2 mm.
+- Read `joins` from the mapping, not from the number of sources: the tentorium and central canal are plain joins.
+- For FE: the sclera has no inner wall, so a section fills it solid and the eye's other caps lie over it. The inner ear's meshes face inwards in the source.
+- For FF/FH: the largest division has 31 parts (the cerebellum), the frontal lobe 23, so `maxParts` is 31.
 
 ### Handover (2026-12-24)
 - `/m25/` confirmed live by the user. `m25` frozen at `0fb0223`, `current` 26.

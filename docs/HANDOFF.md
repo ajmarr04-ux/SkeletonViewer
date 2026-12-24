@@ -1,7 +1,8 @@
-# Handoff: written 2026-12-24 after the M26 handover
+# Handoff: written 2026-12-24 after M26 session FD
 
 ## Waiting on the user
-- Nothing blocks the next session. The plan's proposals (differences 2, 3, 8 and 9 in `docs/PLAN-milestone-26.md`) are asked at their gates.
+- **FD's gate:** `docs/batches/FD/report.md` ends with four questions (the renamed meshes, the joins, the left zonular fibres, the lobe table). The mapping holds the proposals; nothing is built from them yet.
+- QUESTIONS 223: whether the best known structures the source lacks get no-mesh IDs in M27.
 - QUESTIONS 214: other vessels partly in a limb's box (gluteal, suprascapular and others) are left as they were.
 - A reviewer who knows the anatomy should check the 21 drawn nerves (QUESTIONS 204).
 - With defaults, QUESTIONS 213, 212, 211, 210, 209, 208, 207, 203, 200, 199, 198, 197, 194, 193, 192, 191, 189, 187, 186.
@@ -9,13 +10,13 @@
 **No standing golden approval.** Every golden change is shown to the user first. None is waiting.
 
 ## Next session
-**FD** (design, no subagents): the neuraxis mapping (`SPEC-nervous.md` §3, §6.1; the plan's differences 1, 6, 7, 8, 9). The input is `assets/audit/nervous.json`, the 329 objects with `place: "neuraxis"`; the model is `src/systems/nervous/mapping/generate_nerve_ids.py` and `tests/nerve-ids.test.ts`. Write the names table (`content/neuraxis/names.json`), the lobe table and the exclusions, and try the brainstem join in Blender (remove the inner midline walls, weld), with pictures whole and cut. It **ends at a gate**: report the counts, both tables and the pictures, then wait. FF (the depth peel for any layer) doesn't depend on it.
+If the user has answered FD's four questions, record the answers in QUESTIONS 216–222 and the plan, change the tables in `generate_neuraxis_ids.py` where they differ, and go on with **FE** (design, no subagents): measure what lies inside what and which holes are real openings, with the section pictures (`SPEC-nervous.md` §6.2). If not, do **FF** (the depth peel for any layer, §7.1), which doesn't depend on the mapping.
 
 ## State
 - `m25` is frozen at `0fb0223`, `"current": 26`. The nervous system has one layer, `nerves` (code `n`): geometry, content (all `reviewed: false`), relationships, tier rules, panels, search, tree and presets.
 - 311 IDs; edit the left and midline files, then `npm run content:mirror`; the vagus and recurrent laryngeal nerves are written by hand on both sides.
 - Everything at high is 2,993,578 triangles, 6 k under the 3.0 M desktop budget; the head at low is 292 k of the phone's 450 k. Main chunk 521.3 kB of 533.
-- QUESTIONS: 1–215, the next is 216.
+- QUESTIONS: 1–223, the next is 224.
 
 ## Things the next session must know
 - A layer's ghosts may stop below the slider (`colour.ghostMax`; the nerves at 0.25). A new light layer needs the same check: `ghostSweep` in `tests/colourVision.test.ts` fails with the range.
