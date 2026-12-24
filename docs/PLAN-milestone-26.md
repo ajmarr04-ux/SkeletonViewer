@@ -94,6 +94,7 @@ The spec's recommendations are the defaults until the user answers. The stops in
 - The announcement is worded by the layer (`hides`) and counted by kind, a whole's parts once.
 - A system other than the bones' is also written to the URL when one of its layers is peeled while Off, as the muscles were.
 - The fixture's widgets have four stops, the number the brain's layer will have, so two layers peel in the fixture build.
+- Checks: Vitest 1,360 passed, every step of `npm run check` passes, the full Playwright run passes (290 tests).
 - For FG: register `neuraxis` without `depth`, or with it and the file together; one without the other fails `validate-content`.
 - For FH: the brain's stops are All, 1, 2, 3, so its file uses depths 1 to 4, and 4 is what is never peeled. `setLayerDepth(layer, stop)` is what "Peel to see" calls; `peeledIn(layer, stop)` says what a stop hides.
 
