@@ -3,11 +3,13 @@
  * `show`: source object (or, joined, the name without its side) → colour. `clip`: a plane [normal, constant]; the side it points to is kept.
  */
 import mapping from "../../../../../assets/mapping/neuraxis-to-id.json" with { type: "json" };
+import idRows from "../../../../../content/neuraxis-ids.json" with { type: "json" };
 
 type V3 = [number, number, number];
 export type Pane = { label: string; show: Record<string, string>; from: V3; clip?: [V3, number] };
-export type Shot = { target: V3; size: number; panes: Pane[] };
+export type Shot = { target: V3; size: number; panes: Pane[]; data?: "geometry" };
 
+const ids = idRows as { id: string; kind: string; group: string[]; side: string; meshAvailable: boolean }[];
 const pair = (n: string, l: string, r = l) => ({ [`${n}.l`]: l, [`${n}.r`]: r });
 const A = "#d9b38c";
 const B = "#c99a8a";
@@ -20,6 +22,21 @@ const FRONT: V3 = [0.25, 0.1, 1];
 const BACK: V3 = [0.25, 0.25, -1];
 const TOP: V3 = [0, 1, 0.001];
 const below = (y: number): [V3, number] => [[0, -1, 0], y];
+
+const asSource = (show: Record<string, string>) => Object.fromEntries(Object.entries(show).map(([id, c]) => [`${id}~source`, c]));
+const rowsOf = (kind: string, group: string) => ids.filter((r) => r.kind === kind && r.group[0] === group && r.meshAvailable).map((r) => r.id);
+// The cord's parts: grey matter in greys, the ascending tracts in blues, the descending in reds, the rest in greens.
+const CORD_COLOUR = (id: string) =>
+  /horn|intermediate_substance/.test(id) ? "#b9a7a0" : /nucleus|reticular/.test(id) ? "#8d6f8f" : /canal/.test(id) ? "#1f2f7a" : /spinothal|spinocereb|spinotectal|cuneate|gracile/.test(id) ? "#5f9fe0" : /proprius|posterolateral/.test(id) ? "#7fbf7a" : /white/.test(id) ? "#f0e6cc" : "#e0705a";
+const CORD = Object.fromEntries(rowsOf("spinal_cord_part", "spinal_cord").map((id) => [id, CORD_COLOUR(id)]));
+const HUES = ["#d2452c", "#d8b83a", "#4aa35a", "#3f7fd0", "#b05cc0", "#e58fb0", "#5fb8b8", "#c98a4a"];
+const CEREBELLUM = Object.fromEntries(ids.filter((r) => r.group[0] === "cerebellum" && r.meshAvailable && r.side !== "right").map((r, i) => [r.id, HUES[i % HUES.length]!]));
+const STEM = { midbrain: A, pons: B, medulla_oblongata: C, fourth_ventricle: "#1f2f7a", aqueduct_of_midbrain: "#1f2f7a" };
+const DURA = { spinal_dura_mater: "#8a8f96" };
+const BOTTOM: V3 = [0, -1, 0.001];
+const above = (y: number): [V3, number] => [[0, 1, 0], -y];
+const leftOf = (x: number): [V3, number] => [[1, 0, 0], -x];
+const FROM_RIGHT: V3 = [-1, 0, 0.001];
 
 export const SHOTS: Record<string, Shot> = {
   "join-whole": {
@@ -128,6 +145,56 @@ export const SHOTS: Record<string, Shot> = {
     size: 0.02,
     panes: [
       { label: "Lower end of the medulla: Central canal' (red), Central canal (blue)", show: { "Central canal'": "#d2452c", "Central canal": "#3f7fd0", "Medulla oblongata.l": C }, from: [-1, 0, 0.001] },
+    ],
+  },
+  "section-cord": {
+    data: "geometry",
+    target: [0, 1.5, -0.0255],
+    size: 0.019,
+    panes: [
+      { label: "Cervical cord cut across, from above: as the source has it", show: asSource(CORD), from: TOP, clip: below(1.5) },
+      { label: "Repaired", show: CORD, from: TOP, clip: below(1.5) },
+      { label: "With the dura: as the source has it", show: asSource({ ...CORD, ...DURA }), from: TOP, clip: below(1.5) },
+      { label: "With the dura: repaired", show: { ...CORD, ...DURA }, from: TOP, clip: below(1.5) },
+    ],
+  },
+  "section-cord-below": {
+    data: "geometry",
+    target: [0, 1.5, -0.0255],
+    size: 0.019,
+    panes: [
+      { label: "The part above the cut, from below: as the source has it", show: asSource(CORD), from: BOTTOM, clip: above(1.5) },
+      { label: "Repaired", show: CORD, from: BOTTOM, clip: above(1.5) },
+    ],
+  },
+  "cord-top": {
+    data: "geometry",
+    target: [0, 1.5445, -0.0285],
+    size: 0.022,
+    panes: [
+      { label: "The cord's upper end, uncut: as the source has it", show: asSource(CORD), from: [0.3, 1, 0.6] },
+      { label: "Repaired", show: CORD, from: [0.3, 1, 0.6] },
+    ],
+  },
+  "section-cerebellum": {
+    data: "geometry",
+    target: [0.01, 1.587, -0.038],
+    size: 0.095,
+    panes: [
+      { label: "Cerebellum cut 1 mm left of the midline: as the source has it", show: asSource({ ...CEREBELLUM, ...STEM }), from: FROM_RIGHT, clip: leftOf(0.001) },
+      { label: "Repaired", show: { ...CEREBELLUM, ...STEM }, from: FROM_RIGHT, clip: leftOf(0.001) },
+      { label: "Cut 20 mm left: as the source has it", show: asSource({ ...CEREBELLUM, ...STEM }), from: FROM_RIGHT, clip: leftOf(0.02) },
+      { label: "Repaired", show: { ...CEREBELLUM, ...STEM }, from: FROM_RIGHT, clip: leftOf(0.02) },
+    ],
+  },
+  "holes-cortex": {
+    data: "geometry",
+    target: [0.036, 1.6, 0.007],
+    size: 0.06,
+    panes: [
+      { label: "Temporal pole and parahippocampal gyrus, from the midline: as the source has it", show: asSource({ temporal_pole_left: HUES[2]!, parahippocampal_gyrus_left: HUES[5]! }), from: [-1, 0.3, -0.4] },
+      { label: "Repaired", show: { temporal_pole_left: HUES[2]!, parahippocampal_gyrus_left: HUES[5]! }, from: [-1, 0.3, -0.4] },
+      { label: "Repaired, with their neighbours", show: { temporal_pole_left: HUES[2]!, parahippocampal_gyrus_left: HUES[5]!, amygdaloid_body_left: HUES[1]!, hippocampus_left: HUES[7]!, white_matter_of_cerebral_hemisphere_left: "#8c8884" }, from: [-1, 0.3, -0.4] },
     ],
   },
 };

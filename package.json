@@ -20,6 +20,7 @@
     "neuraxis-ids": "python3 src/systems/nervous/mapping/generate_neuraxis_ids.py",
     "vessel-ids": "python3 src/systems/cardiovascular/mapping/generate_vessel_ids.py",
     "vessel-seeds": "tsx src/systems/cardiovascular/mapping/seed-links.ts",
+    "neuraxis-nesting": ".cache/venv/bin/python -I src/systems/nervous/mapping/neuraxis/measure_holes.py && tsx src/systems/nervous/mapping/neuraxis/nesting.ts",
     "nerve-seeds": "tsx src/systems/nervous/mapping/seed-links.ts",
     "check-models": "tsx scripts/check-models.ts",
     "check-main-chunk": "tsx scripts/check-main-chunk.ts",

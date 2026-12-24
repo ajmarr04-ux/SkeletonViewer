@@ -1,5 +1,6 @@
 /**
- * The neuraxis mapping's pictures: renders `views.ts` to docs/batches/FD/ (pixel ratio 2), after `trial_join.py --shots`.
+ * The neuraxis mapping's pictures: renders `views.ts` (pixel ratio 2) to docs/batches/FD/, after `trial_join.py --shots`,
+ * and the sections (`data: "geometry"`) to docs/batches/FE/, after `measure_holes.py`.
  *
  *   npx tsx src/systems/nervous/mapping/neuraxis/shots.ts [key…]
  */
@@ -13,8 +14,8 @@ import { SHOTS } from "./views";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, "../../../../..");
-const out = join(repo, "docs/batches/FD");
-mkdirSync(out, { recursive: true });
+const outOf = (key: string) => `docs/batches/${SHOTS[key]!.data ? "FE" : "FD"}`;
+for (const key of Object.keys(SHOTS)) mkdirSync(join(repo, outOf(key)), { recursive: true });
 const server = await createServer({
   root: here,
   configFile: false,
@@ -33,8 +34,8 @@ try {
     page.on("pageerror", (e) => console.error(`[page] ${e.message}`));
     await page.goto(`${server.resolvedUrls!.local[0]}?shot=${key}`);
     await page.waitForFunction((n) => ((window as unknown as { ready?: number }).ready ?? 0) >= n, SHOTS[key]!.panes.length, { timeout: 60_000 });
-    await page.locator("#row").screenshot({ path: join(out, `${key}.png`) });
-    console.log(`wrote docs/batches/FD/${key}.png`);
+    await page.locator("#row").screenshot({ path: join(repo, outOf(key), `${key}.png`) });
+    console.log(`wrote ${outOf(key)}/${key}.png`);
     await page.close();
   };
   for (let i = 0; i < all.length; i += 4) await Promise.all(all.slice(i, i + 4).map(draw));

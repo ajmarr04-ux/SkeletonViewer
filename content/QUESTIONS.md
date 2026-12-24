@@ -431,13 +431,19 @@ The thorax, abdomen, pelvis and lower-limb nodes were written by two `content-wr
 
 ## Brain, spinal cord, eye and ear: mapping (Milestone 26, session FD)
 
-The report with pictures is `docs/batches/FD/report.md`. **216 to 222 wait for the user's answer at the mapping gate**; the mapping holds the proposals.
+The report with pictures is `docs/batches/FD/report.md`. **216 to 222 were approved as proposed by the user on 2026-12-24**; an anatomist should still confirm the renamed meshes (216–219).
 
 216. **"Lentiform nucleus" is the internal capsule.** The mesh is a bent plate between the thalamus and caudate nucleus and the globus pallidus and putamen, and shares 1 % of its volume with those two. Mapped to `internal_capsule_*`; `lentiform_nucleus_*` becomes a no-mesh whole with the putamen and globus pallidus as parts. An anatomist should confirm.
 217. **"Posterior segment" and "Anterior segment of eyeball" are the choroid and the ciliary body.** By their place: a shell between the sclera and the retina, and the ring between it and the edge of the cornea. The source's own ciliary body is an empty curve, and it has no choroid by name. The anterior chamber is a space, kept as its own structure.
 218. **The semicircular canals are in the "Vestibule" mesh,** in one piece. The spec expected no geometry. The mesh isn't cut: it is shown as "Vestibule and semicircular canals", and each canal has a no-mesh ID that says where it is drawn.
 219. **"Paracentral sulcus" is the middle frontal sulcus.** It lies at the front of the middle frontal gyrus, 50 mm or more from the paracentral lobule. The atlas's middle frontal sulcus has no other mesh here.
-220. **The left zonular fibres are broken in the source** (one fibre at a point; the array has lost its guide curve). Proposed: the right ring's mirror image (`mirror:` in the mapping). It is geometry we make.
+220. **The left zonular fibres are broken in the source** (one fibre at a point; the array has lost its guide curve). Proposed: the right ring's mirror image (`mirror:` in the mapping). It is geometry we make: approved, as the second exception to the rule against it (the first is 204).
 221. **Which halves join.** The midbrain, pons, medulla and optic chiasm lose their midline walls (0.2 mm a side); the tentorium's halves become one ID as they are, with the source's gap of about 1 mm; so do the central canal's two pieces, which lie side by side for about 14 mm.
 222. **Lobes on a border.** The central sulcus is put in the frontal lobe, the posterior ramus of the lateral sulcus in the parietal, the parieto-occipital and anterior occipital sulci in the occipital, the subcentral gyrus in the frontal (the source says insula) and the parahippocampal gyrus in the limbic (the source says temporal).
 223. **What the source lacks.** No mesh for the insula's gyri, the front of the cingulate gyrus, the substantia nigra, the subthalamic nucleus, the middle and inferior cerebellar peduncles and others (`missingNoId` in `assets/mapping/neuraxis-to-id.json`). They get no ID. Should the best known of them (substantia nigra, the insula's gyri) be no-mesh IDs in M27, as the missing nerves were?
+
+## Brain, spinal cord, eye and ear: geometry (Milestone 26, session FE)
+
+224. **Source geometry taken away inside other structures (`docs/batches/FE/report.md`).** (a) The part of each of the spinal dura's 35 nerve sleeves that lies inside the dural tube, because it runs through the cord and covers its section. (b) The cord's posterior median septum, a single sheet inside the white matter's surface; its groove stays. (c) Smaller sheets on the midline inside nine brain structures and the falx. Nothing outside moves. **Default: taken away**, in the build of FG.
+225. **Cut faces in the cord and cerebellum.** Between the tracts a section looks into the cord, because a cut face is drawn at the depth of the surface behind it. A proper fix needs a drawing pass per structure, over the draw-call limit. Default: left, and judged again on FH's pictures in the app.
+226. **Two openings of the inner ear.** The cochlea has a second, 0.6 mm opening and the vestibule a second one of 3 mm, near where they join. Taken as real (they may be the windows), not checked by an anatomist. Default: left open.

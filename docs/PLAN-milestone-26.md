@@ -54,8 +54,8 @@ The spec's recommendations are the defaults until the user answers. The stops in
 | Session | Kind | Serial task (one sentence) | Fan-out | Inputs | Done when | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | (handover) | routine | Freeze `m25` at the #50 merge (`0fb0223`), `current` 26, this plan | none | the user (`/m25/` live) | `m25` frozen, plan written | **Done** (2026-12-24) |
-| FD | design | The mapping script: IDs, kinds, parents, sides, `content/neuraxis/names.json`, the lobe table, exclusions, and the trial join of the brainstem halves | none | §3, §6.1, `assets/audit/nervous.json` | every one of the 329 objects mapped or excluded with a reason; tests like `tests/nerve-ids.test.ts`; **gate: report back with counts, both tables and the join pictures** | **Built** (2026-12-24); **waiting at its gate** (`docs/batches/FD/report.md`) |
-| FE | design | Measure the geometry: what lies inside what, which holes are real openings, the section pictures of the cord and cerebellum | none | FD | nesting data committed; a hole list with a decision per hole | Not started |
+| FD | design | The mapping script: IDs, kinds, parents, sides, `content/neuraxis/names.json`, the lobe table, exclusions, and the trial join of the brainstem halves | none | §3, §6.1, `assets/audit/nervous.json` | every one of the 329 objects mapped or excluded with a reason; tests like `tests/nerve-ids.test.ts`; **gate: report back with counts, both tables and the join pictures** | **Done** (2026-12-24); all four proposals approved |
+| FE | design | Measure the geometry: what lies inside what, which holes are real openings, the section pictures of the cord and cerebellum | none | FD | nesting data committed; a hole list with a decision per hole | **Done** (2026-12-24; `docs/batches/FE/report.md`) |
 | FF | design | The depth peel for any layer: stops, file, store, URL, Layers panel, announcements; tested on the fixture | none | §7.1, the muscles' depth | no golden change; two layers with their own depth in the fixture build | Not started |
 | FG | routine | Register the `neuraxis` layer (kinds `contentPending`, provisional colours), build it chunked, place it in the regions, check the AO, the head's phone budget and the draw calls | none | FD, FE, §6.2, `admits` | `check-models` passes; head at low ≤ 140 k for this layer; draw calls < 20; new IDs' goldens shown to the user | Not started |
 | FH | design | The depth file, "Peel to see", the sweep over every buried part, the natural colours, and the checkpoint's pictures | none | FE–FG, §6.3, §7.2, D2, D4 | the sweep passes; **gate: the user approves the visibility rule and the colours** | Not started |
@@ -63,12 +63,11 @@ The spec's recommendations are the defaults until the user answers. The stops in
 | FJ | routine | The bench links and the worst-case measurements | none | everything above, §10 | **gate: the user's PC and phone figures; D7 decided** | Not started |
 | FK | routine | Wrap-up: e2e for the layer, main chunk, `STATUS.md`, fresh-clone check, full Playwright, `/m26/` | none | everything above | exit criteria ticked | Not started |
 
-FF doesn't depend on the mapping, so it can go ahead while FD's report waits for an answer.
 
 ## Exit criteria (spec §11 M26)
 
 - [x] The handover (`m25` frozen at `0fb0223`); the list of differences between the spec and the build.
-- [ ] Mapping, the names table, the lobe table, the brainstem joins. **Report back.**
+- [x] Mapping, the names table, the lobe table, the brainstem joins. **Report back** (approved).
 - [ ] Nesting measured; holes closed where they aren't openings; build; the AO check.
 - [ ] Generic multi-layer depth peel; the "Peel to see" button; the buried-part e2e sweep.
 - [ ] **Visibility checkpoint** (§6.3) and **colour checkpoint** (D2).
@@ -88,6 +87,13 @@ FF doesn't depend on the mapping, so it can go ahead while FD's report waits for
 ## Session notes
 
 (Each session adds its notes here, newest first.)
+
+### FE (2026-12-24)
+- Report `docs/batches/FE/report.md`; tables `assets/build/REPORT-neuraxis-geometry.md`; data `assets/build/neuraxis-nesting.json` (`npm run neuraxis-nesting`, Blender, about a minute). QUESTIONS 224–226.
+- **For FG, four repairs beside the joins**, all working as trials in `neuraxis/measure_holes.py`: `inner_sheets`, `close_recessed` (`RECESS_MM`), `trim_sleeves` (the spinal dura) and the closing of loops Blender's filler refuses (`close`). `cleanup()`'s one `holeMaxEdges` isn't enough: it needs a list of structures left open (`REAL_OPENINGS` in `neuraxis/rules.ts`). Close holes before judging the winding.
+- **For FH:** only 71 of the 189 structures hidden from outside have a container. The thalamus, basal nuclei and ventricles are inside nothing, so "Inside: X" needs a second wording, and the depth test "deeper than its container" doesn't cover them: use `hidden` (≥ 0.98) for the sweep.
+- **For FH's pictures:** a section shows the inside of the cord between its tracts (QUESTIONS 225). Drawing caps at the plane's depth was tried and smears them.
+- The sclera, dura and other hollow shells fill solid in a section; the innermost cut face wins, so what they contain stays visible.
 
 ### FD (2026-12-24)
 - 345 IDs, 319 with a mesh (`npm run neuraxis-ids`); all 329 objects used or left out with a reason. Report: `docs/batches/FD/report.md`; QUESTIONS 216–223.

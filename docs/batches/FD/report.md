@@ -1,6 +1,6 @@
 # M26 FD: the mapping of the brain, spinal cord, eye and ear (report back)
 
-**Waiting for the user's answers** to the questions at the end. The IDs are in `content/neuraxis-ids.json`; nothing is built or shown in the app yet.
+**All four proposals approved by the user on 2026-12-24.** The IDs are in `content/neuraxis-ids.json`; nothing is built or shown in the app yet.
 
 ## Counts
 
@@ -183,7 +183,7 @@ Only rows whose name changes; the other names are the source's own (`content/neu
 | `Anterior segment of eyeball` | Ciliary body | Terminologia Anatomica |
 | `Vestibule` | Vestibule and semicircular canals | Terminologia Anatomica |
 
-## Questions for the user
+## Questions for the user (all approved on 2026-12-24)
 
 1. **The renamed meshes** (internal capsule, choroid, ciliary body, vestibule with the canals, middle frontal sulcus). Proposed: name each for what the mesh shows.
 2. **The joins.** Proposed: join the midbrain, pons, medulla and optic chiasm this way.
