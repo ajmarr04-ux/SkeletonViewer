@@ -1,21 +1,21 @@
-# Handoff: written 2026-12-24 after M25 session EY (the pilot nerve batch)
+# Handoff: written 2026-12-24 after M25 session EZ (every nerve written)
 
 ## Waiting on the user
-- **The goldens of EY:** `tiers` 32, `panels` 31 and `regions` 9 entries, nerves only (plan, EY notes). Until approved and written, `npm run check` fails on those three snapshots and the 4 graph tests that read `tiers.json`.
-- Then nothing blocks EZ. The plan's differences 3 and 4 and its five decisions are defaults the user may change.
+- **The goldens of EZ:** `tiers` 275, `panels` 273 and `regions` 18 entries, nerves only (plan, EZ notes). Until approved and written, `npm run check` fails on those three snapshots and the 4 graph tests that read `tiers.json`.
+- Then nothing blocks FA. The plan's differences 3 and 4 and its five decisions are defaults the user may change.
 - A reviewer who knows the anatomy should check the 21 drawn nerves (QUESTIONS 204).
-- With defaults, QUESTIONS 210, 209, 208, 207, 203, 200, 199, 198, 197, 194, 193, 192, 191, 189, 187, 186.
+- With defaults, QUESTIONS 213, 212, 211, 210, 209, 208, 207, 203, 200, 199, 198, 197, 194, 193, 192, 191, 189, 187, 186.
 
 **No standing golden approval.** Every golden change is shown to the user first.
 
 ## Next session
-**EZ** (3 `content-writer`s in parallel): batches A (34 cranial, + 2 right-side files), B (40) and C (44) of `docs/batches/EX/items.json` with the amended brief. Then read every file, mirror, synonyms, remove `contentPending`, and the region overrides for the right pelvic splanchnic nerves (plan, EY notes). **Write approved goldens before the writers start,** or in a clean worktree: the snapshots read the files on disk.
+**FA** (design, no subagents): the nerves' real panels, search fields, the tree by trunk (following `branchOf`'s first entry) and the six presets (plan, exit criteria; `SPEC-nervous.md` §5.5). The cardiovascular system's `panel.ts`, `search.ts` and `system.ts` are the model. Write approved goldens first. Its own golden changes go to the user; update the e2e section and system lists.
 
 ## State
-- `m24` is frozen at `52211f6`, `"current": 25`. The nervous system has one layer, `nerves` (code `n`): geometry, placeholder panels, edge types, schemas and tier rules; 38 content files (3 ganglia, 4 examples, the pilot's 31).
-- 311 IDs; 156 left and midline files to write (45 major).
+- `m24` is frozen at `52211f6`, `"current": 25`. The nervous system has one layer, `nerves` (code `n`): geometry, placeholder panels, edge types, schemas and tier rules; all 311 content files, `reviewed: false`.
+- 311 IDs; edit the left and midline files, then `npm run content:mirror`; the vagus and recurrent laryngeal nerves are written by hand on both sides.
 - Everything at high is 2,993,578 triangles, 6 k under the 3.0 M desktop budget. Main chunk 520.2 kB of 533.
-- QUESTIONS: 1–210, the next is 211.
+- QUESTIONS: 1–213, the next is 214.
 
 ## Things the next session must know
 - A layer's ghosts may stop below the slider (`colour.ghostMax`; the nerves at 0.25). A new light layer needs the same check: `ghostSweep` in `tests/colourVision.test.ts` fails with the range.
