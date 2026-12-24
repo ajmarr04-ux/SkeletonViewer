@@ -58,8 +58,9 @@ What to write for a new body system (vessels, nerves, lymphoid…), in order. Ea
    - Fixture: `tests/fixtures/systems/demo/widgets/content/` (no sides, so no mirroring).
    - Copy: `content/organs/` (a per-kind schema in `src/systems/organs/schema.ts`); for a fan-out over hundreds of brief and full entries with links, the brief, the item lists and the seeds in `docs/batches/EE/`, and `src/systems/cardiovascular/mapping/seed-links.ts` (it suggests links from names and from centrelines that touch; the writer confirms each).
 
-10. **Synonyms** in `content/synonyms.json` (with `groups` for named sets, if the tree has `sets`), and a depth file if the layer has a depth control (`content/muscle-depth.json` is the only one).
-    - Fixture: none.
+10. **Synonyms** in `content/synonyms.json` (with `groups` for named sets, if the tree has `sets`), and a depth file if the layer has a depth control: `depth` (`stops`, `hides`) in `layer.ts`, `depthFile` in `content.ts`, every structure 1 to the number of stops (a part inherits its parent's).
+    - Fixture: no synonyms; `tests/fixtures/systems/demo/widgets/depth.json` (four stops).
+    - Copy: `content/muscle-depth.json`.
 
 ## Geometry
 

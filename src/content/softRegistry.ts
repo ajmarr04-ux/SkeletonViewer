@@ -3,9 +3,10 @@
 // plan decision 7): every lookup answers from the first frame.
 
 import type { SoftId } from "../layers/softIds";
-import type { LazyLayerId } from "../systems/registry";
+import type { LayerDepths } from "../state/url";
+import { DEPTH_LAYERS, type LayerId, type LazyLayerId } from "../systems/registry";
 import { lazyEntries, lazyEntry, lazyLayerOf } from "./index";
-import { peeled } from "./muscleDepth";
+import { peeled } from "./layerDepth";
 
 export const softEntry = (id: string): SoftId | undefined => lazyEntry(id);
 export const isSoftId = (id: string): boolean => lazyEntry(id) !== undefined;
@@ -34,23 +35,24 @@ export function hideTargets(id: string): string[] {
   return parts && parts.length > 0 ? [...parts] : [id];
 }
 
-/**
- * The muscles (and parts) peeled away at a depth stop (spec §6.2): hidden,
- * not ghosted. Cached per stop.
- */
-const peelCache = new Map<number, ReadonlySet<string>>();
-export function peeledAt(stop: 0 | 1 | 2): ReadonlySet<string> {
-  if (stop === 0) return EMPTY;
-  let s = peelCache.get(stop);
-  if (!s) {
-    s = new Set(lazyEntries().filter((e) => e.mesh && peeled(e.depth, stop)).map((e) => e.id));
-    peelCache.set(stop, s);
-  }
-  return s;
-}
+/** The structures of a layer peeled away at its depth stop (spec §6.2): hidden, not ghosted. Cached per layer and stop. */
+const peelCache = new Map<string, ReadonlySet<string>>();
 const EMPTY: ReadonlySet<string> = new Set();
+export function peeledIn(layer: LayerId, stop: number): ReadonlySet<string> {
+  if (stop === 0) return EMPTY;
+  return cached(`${layer}:${stop}`, () => lazyEntries().filter((e) => e.layer === layer && e.mesh && peeled(e.depth, stop)).map((e) => e.id));
+}
 
-/** How many muscles a stop peels (a muscle's parts count once), for the announcement. */
-export function peeledMuscleCount(stop: 0 | 1 | 2): number {
-  return new Set([...peeledAt(stop)].map((id) => softEntry(id)?.parent ?? id)).size;
+/** Everything the layers' depth stops peel together (M26 FF); the same set for the same stops. */
+export function peeledAt(depths: LayerDepths): ReadonlySet<string> {
+  const on = DEPTH_LAYERS.filter((l) => (depths[l] ?? 0) > 0);
+  if (on.length === 0) return EMPTY;
+  if (on.length === 1) return peeledIn(on[0]!, depths[on[0]!]!);
+  return cached(on.map((l) => `${l}:${depths[l]}`).join(), () => on.flatMap((l) => [...peeledIn(l, depths[l]!)]));
+}
+
+function cached(key: string, make: () => Iterable<string>): ReadonlySet<string> {
+  let s = peelCache.get(key);
+  if (!s) peelCache.set(key, (s = new Set(make())));
+  return s;
 }

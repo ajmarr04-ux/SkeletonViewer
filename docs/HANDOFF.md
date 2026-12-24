@@ -1,4 +1,4 @@
-# Handoff: written 2026-12-24 after M26 session FE
+# Handoff: written 2026-12-24 after M26 session FF
 
 ## Waiting on the user
 - Nothing blocks the next session. QUESTIONS 224 (geometry inside the dura and cord taken away), 225 and 226 have defaults; report `docs/batches/FE/report.md`.
@@ -10,15 +10,16 @@
 **No standing golden approval.** Every golden change is shown to the user first. None is waiting.
 
 ## Next session
-**FF** (design, no subagents): the depth peel for any layer (`SPEC-nervous.md` §7.1; difference 5 in the plan): stops, file, store, URL, Layers panel and announcements, tested on the fixture with two layers that each have their own depth. No golden change. Then **FG** builds the layer: read the FD and FE notes in the plan first (joins, `mirror:`, four repairs, structures left open).
+**FG** (routine, no subagents): register the `neuraxis` layer (kinds `contentPending`, provisional colours), build it chunked, place it in the regions, check the AO, the head's phone budget and the draw calls. Read the FD, FE and FF notes in the plan first (joins, `mirror:`, four repairs, structures left open; `depth` and its file go in together, in FH). New IDs' goldens are shown to the user before they are written.
 
 ## State
 - `m25` is frozen at `0fb0223`, `"current": 26`. The nervous system has one layer, `nerves` (code `n`): geometry, content (all `reviewed: false`), relationships, tier rules, panels, search, tree and presets.
 - 311 IDs; edit the left and midline files, then `npm run content:mirror`; the vagus and recurrent laryngeal nerves are written by hand on both sides.
-- Everything at high is 2,993,578 triangles, 6 k under the 3.0 M desktop budget; the head at low is 292 k of the phone's 450 k. Main chunk 521.3 kB of 533.
+- Everything at high is 2,993,578 triangles, 6 k under the 3.0 M desktop budget; the head at low is 292 k of the phone's 450 k. Main chunk 521.6 kB of 533.
 - QUESTIONS: 1–226, the next is 227.
 
 ## Things the next session must know
+- The depth peel is per layer since FF: `depth` in `layer.ts` plus `depthFile` in `content.ts`; store `depths`, setter `setLayerDepth`.
 - A layer's ghosts may stop below the slider (`colour.ghostMax`; the nerves at 0.25). A new light layer needs the same check: `ghostSweep` in `tests/colourVision.test.ts` fails with the range.
 - The drawn nerves were fitted to the committed models. After a change to those, run `npm run draw-nerves`, then `npm run nerve-ids`.
 - The full Playwright run takes 16 min with `--workers 3`. To check a fresh clone faster, run Vitest beside the other steps of `npm run check`.

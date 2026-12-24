@@ -77,8 +77,8 @@ describe("benchLayersState (M7 step 9)", () => {
 
 describe("benchLayersLabel", () => {
   it("names the layers drawn and the depth", () => {
-    expect(benchLayersLabel({ bones: "on", cartilage: "off", ligaments: "off", muscles: "ghost", organs: "off", membranes: "off", lymph_nodes: "off", heart: "off", arteries: "off", veins: "off", nerves: "off" }, 1)).toBe("bones on · muscles ghost (depth 1)");
-    expect(benchLayersLabel({ bones: "on", cartilage: "on", ligaments: "on", muscles: "on", organs: "off", membranes: "off", lymph_nodes: "off", heart: "off", arteries: "off", veins: "off", nerves: "off" }, 0)).toBe("bones on · cartilage on · ligaments on · muscles on");
-    expect(benchLayersLabel({ bones: "off", cartilage: "off", ligaments: "off", muscles: "off", organs: "off", membranes: "off", lymph_nodes: "off", heart: "off", arteries: "off", veins: "off", nerves: "off" }, 0)).toBe("none");
+    expect(benchLayersLabel({ bones: "on", cartilage: "off", ligaments: "off", muscles: "ghost", organs: "off", membranes: "off", lymph_nodes: "off", heart: "off", arteries: "off", veins: "off", nerves: "off" }, { muscles: 1 })).toBe("bones on · muscles ghost (depth 1)");
+    expect(benchLayersLabel({ bones: "on", cartilage: "on", ligaments: "on", muscles: "on", organs: "off", membranes: "off", lymph_nodes: "off", heart: "off", arteries: "off", veins: "off", nerves: "off" }, {})).toBe("bones on · cartilage on · ligaments on · muscles on");
+    expect(benchLayersLabel({ bones: "off", cartilage: "off", ligaments: "off", muscles: "off", organs: "off", membranes: "off", lymph_nodes: "off", heart: "off", arteries: "off", veins: "off", nerves: "off" }, {})).toBe("none");
   });
 });

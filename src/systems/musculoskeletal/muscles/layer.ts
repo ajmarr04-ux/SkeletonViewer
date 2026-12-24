@@ -75,7 +75,11 @@ export const muscles = defineLayer({
   },
   // Three stops, each one layer deeper (session V; the spec's fourth, "Deep only", was the same as the third).
   // `3` was "Deep only" while the control had four stops (session V's first build): the same as 2.
-  depth: { stops: ["All", "Hide superficial", "Hide superficial + intermediate"], legacy: { 3: 2 } },
+  depth: {
+    stops: ["All", "Hide superficial", "Hide superficial + intermediate"],
+    hides: ["Superficial muscles hidden", "Superficial and intermediate muscles hidden, deep muscles only"],
+    legacy: { 3: 2 },
+  },
   overlays: [
     {
       id: "attachments",

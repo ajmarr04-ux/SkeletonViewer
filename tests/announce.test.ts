@@ -106,8 +106,8 @@ describe("layers (decision 4, row 1–2)", () => {
 
 describe("depth, Hide, antagonists (rows 3, 4, 8)", () => {
   it("depth stops", () => {
-    expect(depthAnnouncement(1, 41)).toBe("Superficial muscles hidden: 41 muscles.");
-    expect(depthAnnouncement(0, 0)).toBe("All muscles shown.");
+    expect(depthAnnouncement("muscles", 1, { muscle: 41 })).toBe("Superficial muscles hidden: 41 muscles.");
+    expect(depthAnnouncement("muscles", 0, null)).toBe("All muscles shown.");
   });
   it("Hide and Show all", () => {
     expect(hiddenAnnouncement("biceps_brachii_left", 3)).toBe("Hidden: Biceps brachii, left. 3 hidden.");
@@ -183,11 +183,11 @@ describe("selections and tiers (rows 5–11)", () => {
 });
 
 describe("one message per action (risk 3)", () => {
-  const base: AnnounceState = { sel: null, tier: 0, grp: null, antagonists: false, layers: DEFAULT_MODES, depth: 0, load: {} };
+  const base: AnnounceState = { sel: null, tier: 0, grp: null, antagonists: false, layers: DEFAULT_MODES, depths: {}, load: {} };
   const deps: AnnounceDeps = {
     isolation: (now, prev) => say(now, prev, MUSCLES_ON),
     antagonists: () => 4,
-    peeled: () => 41,
+    peeled: () => ({ muscle: 41 }),
   };
   const compose = (before: AnnounceState, now: AnnounceState, said: string | null = null, awaiting = new Set<LazyLayerId>()) =>
     composeAnnouncement(before, now, said, deps, awaiting);
@@ -238,12 +238,12 @@ describe("one message per action (risk 3)", () => {
   });
   it("a depth stop; a preset that resets the depth says the preset only", () => {
     const on = { ...base, layers: MUSCLES_ON, load: { muscles: { shown: true, status: "ready" as const, attempt: 0 } } };
-    expect(compose(on, { ...on, depth: 1 })).toBe("Superficial muscles hidden: 41 muscles.");
-    expect(compose({ ...on, depth: 1 }, { ...on, depth: 0 })).toBe("All muscles shown.");
-    const full = { ...on, depth: 0 as const, layers: ALL_ON, load: { ...on.load, ligaments: { shown: true, status: "ready" as const, attempt: 0 }, cartilage: { shown: true, status: "ready" as const, attempt: 0 } } };
-    expect(compose({ ...on, depth: 1 }, full)).toBe("Full musculoskeletal: all layers on.");
+    expect(compose(on, { ...on, depths: { muscles: 1 } })).toBe("Superficial muscles hidden: 41 muscles.");
+    expect(compose({ ...on, depths: { muscles: 1 } }, { ...on, depths: {} })).toBe("All muscles shown.");
+    const full = { ...on, depths: {}, layers: ALL_ON, load: { ...on.load, ligaments: { shown: true, status: "ready" as const, attempt: 0 }, cartilage: { shown: true, status: "ready" as const, attempt: 0 } } };
+    expect(compose({ ...on, depths: { muscles: 1 } }, full)).toBe("Full musculoskeletal: all layers on.");
     // The group control keeps the depth: the group, then nothing about depth.
-    expect(compose({ ...on, depth: 1 }, { ...full, depth: 1, layersVia: "musculoskeletal" })).toBe("Musculoskeletal: all on.");
+    expect(compose({ ...on, depths: { muscles: 1 } }, { ...full, depths: { muscles: 1 }, layersVia: "musculoskeletal" })).toBe("Musculoskeletal: all on.");
   });
   it("Show attached muscles turns the muscles on: the group, then the layer", () => {
     const now = { ...base, grp: "attached:femur_left", layers: MUSCLES_ON };

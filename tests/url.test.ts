@@ -128,16 +128,16 @@ describe("layers (M7 plan decision 1)", () => {
   it("parses the user format, keeping defaults for missing layers", () => {
     expect(parseLayers("b:on,c:off,l:off,m:ghost")).toEqual({
       layers: { bones: "on", cartilage: "off", ligaments: "off", muscles: "ghost", organs: "off", membranes: "off", lymph_nodes: "off", heart: "off", arteries: "off", veins: "off", nerves: "off" },
-      depth: 0,
+      depths: {},
     });
-    expect(parseLayers("m:on")).toEqual({ layers: { bones: "on", cartilage: "off", ligaments: "off", muscles: "on", organs: "off", membranes: "off", lymph_nodes: "off", heart: "off", arteries: "off", veins: "off", nerves: "off" }, depth: 0 });
-    expect(parseLayers("b:ghost,muscles:on:2")?.depth).toBe(2);
+    expect(parseLayers("m:on")).toEqual({ layers: { bones: "on", cartilage: "off", ligaments: "off", muscles: "on", organs: "off", membranes: "off", lymph_nodes: "off", heart: "off", arteries: "off", veins: "off", nerves: "off" }, depths: {} });
+    expect(parseLayers("b:ghost,muscles:on:2")?.depths).toEqual({ muscles: 2 });
     expect(parseLayers("b:ghost,muscles:on:2")?.layers.bones).toBe("ghost");
   });
   it("ignores bad entries and depths, and isn't the debug format", () => {
     expect(parseLayers("x:on,m:maybe,l:on,m:on:9")).toEqual({
       layers: { bones: "on", cartilage: "off", ligaments: "on", muscles: "on", organs: "off", membranes: "off", lymph_nodes: "off", heart: "off", arteries: "off", veins: "off", nerves: "off" },
-      depth: 0,
+      depths: {},
     });
     expect(parseLayers("x:on")).toBeNull();
     expect(parseLayers("all")).toBeNull();
@@ -153,7 +153,7 @@ describe("layers (M7 plan decision 1)", () => {
     const s = parseLayers("m:ghost:2,l:on")!;
     expect(formatLayers(s)).toBe("b:on,c:off,l:on,m:ghost:2");
     // A link from the four-stop control's build: "Deep only" (3) is the third stop now.
-    expect(parseLayers("m:on:3")?.depth).toBe(2);
+    expect(parseLayers("m:on:3")?.depths).toEqual({ muscles: 2 });
     expect(parseLayers(formatLayers(s))).toEqual(s);
     expect(isDefaultLayers(DEFAULT_LAYER_SETTING)).toBe(true);
     expect(isDefaultLayers(s)).toBe(false);

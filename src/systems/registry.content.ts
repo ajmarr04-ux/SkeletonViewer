@@ -25,7 +25,7 @@ import { nervesContent } from "./nervous/nerves/content";
 import { organsContent as organsSystemContent } from "./organs/content";
 import { membranesContent } from "./organs/membranes/content";
 import { organsContent } from "./organs/organs/content";
-import { DEPTH_LAYER, EDGE_TYPES, REGIONS, REGISTRY, type LayerId } from "./registry";
+import { EDGE_TYPES, REGIONS, REGISTRY, type LayerId } from "./registry";
 import type { LayerDescriptor } from "./types";
 
 export const CONTENT_REGISTRY = {
@@ -58,9 +58,6 @@ export const bodyWordsOf = (kind: string): BodyWords | undefined => KINDS.get(ki
 /** A kind's cross-file check of one parsed entry (M12 plan decision 13), or undefined for a kind with none. */
 export const entryCheckOf = (kind: string): ((fm: unknown, ctx: EntryCheck) => readonly string[]) | undefined =>
   KINDS.get(kind)?.validate as ((fm: unknown, ctx: EntryCheck) => readonly string[]) | undefined;
-
-/** The depth layer's table (`content/muscle-depth.json`), relative to the repository root. */
-export const DEPTH_FILE: string = layerContent(DEPTH_LAYER).depthFile!;
 
 // --- The relationship graph from the authoring files (M12 plan decision 1) ---
 

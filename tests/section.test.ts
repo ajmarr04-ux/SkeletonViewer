@@ -164,8 +164,8 @@ describe("announcements (decision 5)", () => {
     expect(sectionValueText(s("s", 0.333))).toBe("33 % from the right");
   });
   it("is folded into the one message per action", () => {
-    const base: AnnounceState = { sel: null, tier: 0, grp: null, reg: null, antagonists: false, layers: DEFAULT_MODES, depth: 0, load: {} };
-    const deps: AnnounceDeps = { isolation: () => "", antagonists: () => 0, peeled: () => 0 };
+    const base: AnnounceState = { sel: null, tier: 0, grp: null, reg: null, antagonists: false, layers: DEFAULT_MODES, depths: {}, load: {} };
+    const deps: AnnounceDeps = { isolation: () => "", antagonists: () => 0, peeled: () => ({}) };
     expect(composeAnnouncement(base, { ...base, section: s("t", 0.42) }, null, deps, new Set())).toBe("Section: transverse, 42 % from the top.");
     expect(composeAnnouncement(base, base, null, deps, new Set())).toBeNull();
     // Part of opening the page: nothing said.

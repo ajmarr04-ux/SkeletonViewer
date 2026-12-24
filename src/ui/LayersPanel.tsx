@@ -8,10 +8,10 @@
 
 import { useId } from "react";
 import { systemModeAnnouncement } from "../content/announce";
-import { applyLayerPreset, setLayerMode, setMuscleDepth, setSystemMode } from "../state/selection";
+import { applyLayerPreset, setLayerDepth, setLayerMode, setSystemMode } from "../state/selection";
 import { useViewer, type LayerLoad } from "../state/store";
-import { type Layer, type LayerMode, type LayerModes, type MuscleDepth } from "../state/url";
-import { DEPTH_LAYER, depthStops, isLazyLayer, layerLabel, layersOfSystem, presetOf, PRESETS, SYSTEMS, systemMode, type LazyLayerId, type SystemId } from "../systems/registry";
+import { type Layer, type LayerMode, type LayerModes } from "../state/url";
+import { depthSpec, isLazyLayer, layerLabel, layersOfSystem, presetOf, PRESETS, SYSTEMS, systemMode, type LazyLayerId, type SystemId } from "../systems/registry";
 
 const MODE_LABELS: Record<LayerMode, string> = { on: "On", ghost: "Ghost", off: "Off" };
 const MODES = Object.keys(MODE_LABELS) as LayerMode[];
@@ -136,7 +136,7 @@ function LayerRow({ layer, mode, disabled }: { layer: Layer; mode: LayerMode; di
         ))}
       </div>
       {isLazyLayer(layer) && mode !== "off" && load && <LoadStatus layer={layer} load={load} />}
-      {layer === DEPTH_LAYER && <DepthControl />}
+      {depthSpec(layer) && <DepthControl layer={layer} />}
     </fieldset>
   );
 }
@@ -168,31 +168,32 @@ function LoadStatus({ layer, load }: { layer: LazyLayerId; load: LayerLoad }) {
 }
 
 /**
- * The muscle depth control (spec §6.2, M7 plan decision 10): three stops; the
- * peeled muscles are hidden, not ghosted, so the next layer down can be
- * clicked. Enabled while the muscles layer is On or Ghost.
+ * A layer's own depth control (spec §6.2, M7 plan decision 10; any layer with
+ * `depth` since M26 FF): the descriptor's stops; what is peeled is hidden, not
+ * ghosted, so the next layer down can be clicked. Enabled while the layer is
+ * On or Ghost.
  */
-function DepthControl() {
+function DepthControl({ layer }: { layer: Layer }) {
   const name = useId();
-  const depth = useViewer((s) => s.muscleDepth);
-  const off = useViewer((s) => s.layers[DEPTH_LAYER] === "off" || s.debugLayersView);
+  const depth = useViewer((s) => s.depths[layer] ?? 0);
+  const off = useViewer((s) => s.layers[layer] === "off" || s.debugLayersView);
   return (
-    <fieldset className="layer-depth" disabled={off} data-testid="muscle-depth">
+    <fieldset className="layer-depth" disabled={off} data-testid={`depth-${layer}`}>
       <legend>Depth</legend>
-      {depthStops().map((label, i) => (
+      {depthSpec(layer)!.stops.map((label, i) => (
         <label key={label}>
           <input
             type="radio"
             name={name}
             value={i}
             checked={i === depth}
-            data-testid={`muscle-depth-${i}`}
-            onChange={() => setMuscleDepth(i as MuscleDepth)}
+            data-testid={`depth-${layer}-${i}`}
+            onChange={() => setLayerDepth(layer, i)}
           />
           {label}
         </label>
       ))}
-      {off && <p className="muted">Turn the muscles on to peel them by depth.</p>}
+      {off && <p className="muted">Turn the {layerLabel(layer).toLowerCase()} on to peel them by depth.</p>}
     </fieldset>
   );
 }

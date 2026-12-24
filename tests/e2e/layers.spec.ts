@@ -342,12 +342,12 @@ test("the depth control peels muscles away (hidden, not ghosted), in the URL and
   await page.goto("./?lod=low&debug&layers=b:on,m:off");
   await bonesShown(page);
   await openPanel(page);
-  await expect(page.getByTestId("muscle-depth-1")).toBeDisabled();
+  await expect(page.getByTestId("depth-muscles-1")).toBeDisabled();
   await page.getByTestId("layer-muscles-on").check();
-  await expect(page.getByTestId("muscle-depth-1")).toBeEnabled();
+  await expect(page.getByTestId("depth-muscles-1")).toBeEnabled();
   await layerReady(page, "muscles");
   await expect.poll(() => muscleCounts(page)).toEqual({ solid: EXPECTED.muscles, ghost: 0 });
-  await page.getByTestId("muscle-depth-1").check();
+  await page.getByTestId("depth-muscles-1").check();
   await expect(page).toHaveURL(/layers=b:on,c:off,l:off,m:on:1/);
   await expect(page.getByTestId("announcer")).toHaveText(/^Superficial muscles hidden: \d+ muscles\.$/);
   const s1 = (await muscleCounts(page))!;
@@ -357,8 +357,8 @@ test("the depth control peels muscles away (hidden, not ghosted), in the URL and
   const deltoid = await centreOf(page, "deltoid_acromial_part_left");
   expect(await page.evaluate(({ x, y }) => window.__viewer!.pick(x, y), deltoid)).not.toMatch(/^deltoid/);
   // Three stops, each one layer deeper (the user's choice in session V).
-  await expect(page.getByTestId("muscle-depth-3")).toHaveCount(0);
-  await page.getByTestId("muscle-depth-2").check();
+  await expect(page.getByTestId("depth-muscles-3")).toHaveCount(0);
+  await page.getByTestId("depth-muscles-2").check();
   await expect(page).toHaveURL(/m:on:2/);
   await expect.poll(async () => (await muscleCounts(page))!.solid).toBeLessThan(s1.solid);
   const s2 = (await muscleCounts(page))!;
@@ -366,7 +366,7 @@ test("the depth control peels muscles away (hidden, not ghosted), in the URL and
   await page.getByTestId("layer-muscles-ghost").check();
   await expect.poll(() => muscleCounts(page)).toEqual({ solid: 0, ghost: s2.solid });
   expect(await page.evaluate(() => localStorage.getItem("skeleton-viewer:layers"))).toBe("b:on,c:off,l:off,m:ghost:2");
-  await page.getByTestId("muscle-depth-0").check();
+  await page.getByTestId("depth-muscles-0").check();
   await expect(page.getByTestId("announcer")).toHaveText("All muscles shown.");
   await expect.poll(() => muscleCounts(page)).toEqual({ solid: 0, ghost: EXPECTED.muscles });
   await expect(page).toHaveURL(/m:ghost(&|$)/);

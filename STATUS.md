@@ -65,7 +65,7 @@ A checklist. `docs/ADDING-A-SYSTEM.md` gives the same steps in order, each with 
 
 **Content**
 - [ ] `content/<folder>/<id>.md` for every ID: left and midline by hand (or by `content-writer` batches for 100+ files), right side by `npm run content:mirror` (twins in `handWrittenTwins` by hand on both sides). `npm run validate-content` must pass.
-- [ ] Synonyms (`content/synonyms.json`, with `groups` for named sets if the tree has `sets`) and depth (if the layer has a `depth` control).
+- [ ] Synonyms (`content/synonyms.json`, with `groups` for named sets if the tree has `sets`) and a depth file (`depthFile`, if the layer has a `depth` control).
 
 **Geometry**
 - Everything at high is 6 k triangles under the 3.0 M desktop budget: the next layer needs the budget decision (D7, M26).
@@ -97,7 +97,7 @@ Types: `src/systems/types.ts` (runtime), `src/systems/contentTypes.ts` (authorin
 | `id` | Stable system ID; tree chunk `virtual:skeleton-tree-<id>` | `TREE_SYSTEMS`, `treeChunk`, `scripts/lib/soft-tree-data.ts` |
 | `label` | Layers panel group header, sidebar system row | `src/ui/LayersPanel.tsx`, `src/ui/Sidebar.tsx` (`sidebarRows`) |
 | `edgeTypes` | The system's `EdgeTypeDescriptor`s (below) | `EDGE_TYPES` → `src/graph/compile.ts`, `graph.ts`, `query.ts`, `scripts/docs/tables.ts` |
-| `presets` | `{ id, label, summary, modes, depth?, group?, region?, section? }`: layer modes in one click (any registered layer: M18 DG lets a preset ghost another system's layers as context); with `group` (M17 CU) the preset then isolates that tree group, with `region` (M18 DG) focuses that body region and with `section` (`{ mode: t/s/c, at, flip? }`) sets that cut locked to the region; pressed only while all of them hold (`PresetView`), and announced as one message | `PRESETS`, `presetModes`, `presetOf` → `LayersPanel.tsx`, `src/content/announce.ts` |
+| `presets` | `{ id, label, summary, modes, depths?, group?, region?, section? }`: layer modes in one click (any registered layer: M18 DG lets a preset ghost another system's layers as context); with `group` (M17 CU) the preset then isolates that tree group, with `region` (M18 DG) focuses that body region and with `section` (`{ mode: t/s/c, at, flip? }`) sets that cut locked to the region; pressed only while all of them hold (`PresetView`), and announced as one message | `PRESETS`, `presetModes`, `presetOf` → `LayersPanel.tsx`, `src/content/announce.ts` |
 
 ### `EdgeTypeDescriptor` (`edges.ts`)
 
@@ -131,7 +131,7 @@ Types: `src/systems/types.ts` (runtime), `src/systems/contentTypes.ts` (authorin
 | `models.debugManifest` | The build manifest, a chunk fetched only by `?debug` | `debugFacts` → the bounds check |
 | `contentChunk` | The layer's content module (`virtual:skeleton-soft-content-<layer>`) | `scripts/lib/content-plugin.ts`, `src/content/softContentLoader.ts` |
 | `defaultSetting` | On / Ghost / Off on a first visit | `DEFAULT_MODES` → `src/state/store.ts` |
-| `depth` | `{ stops, legacy? }`: the peel control (muscles) | `DEPTH_LAYER`, `depthStops` → `LayersPanel.tsx`, `url.ts`, `src/content/softRegistry.ts` |
+| `depth` | `{ stops, hides, legacy? }`: the layer's own peel control (any layer since M26 FF; the muscles today): stop labels from "All", what each later stop is announced as, old URL values | `DEPTH_LAYERS`, `depthSpec` → `LayersPanel.tsx`, `url.ts`, `src/content/announce.ts`, `src/content/softRegistry.ts` |
 | `overlays` | `OverlaySpec[]`: `id`, `debugCode`, `file`, `colour.debug`, `when: "selected-tier"`, `debugManifest` | `OVERLAYS` → `LayerScenes.tsx` (`PatchScene`), `check-models`, the build plan |
 | `tree` | A `TreeSpec`: `hierarchy` (the eager layer), `regionCompartment`, `byJoint`, `byKind`, `byRegion` (M22 EJ: home coarse region from the membership file, then the trunk found up the written links, then its branches: the arteries and veins) or `byField` (M17 CU: an ID table field's values → structure → parts, a structure listed under each of its values), with `root { label, name, order }`; `byField` takes `values` (tree order, labels), `other` (where a structure with no value goes) `trunks` with a value's `first` and `network` (M25 FA, the nerves: within a value by trunk up the written links, some structures first, a plexus's own parts in one row a side) and `sets` (the root holds the group synonyms' sets, `<layer>.sets.<name>`, M17 DA) | `src/tree/build.ts`, `TREE_ROOTS`, `EAGER_TREE`, `src/content/searchDocuments.ts` |
 | `searchStopWords` | Generic words beyond the first kind's noun (none today) | `src/content/search.ts` |
@@ -175,7 +175,7 @@ A fine region's `admits` (M16 CP, `SPEC-organs.md` §5.2) is authored in `conten
 | `searchChunk` | `virtual:skeleton-search-<layer>` | `content-plugin.ts`, `src/content/searchLoader.ts`, `scripts/build-search-index.ts` |
 | `kinds` | `KindContent` per kind ID (below) | `schemaForKind`, `bodyWordsOf`, `entryCheckOf`, `compileContentGraph` |
 | `idsFile` | The lazy layer's ID table (rows of other layers in the same file are left to them) | `scripts/lib/index-plugin.ts`, `searchDocuments.ts` |
-| `depthFile` | The depth table (`content/muscle-depth.json`) | `DEPTH_FILE`, `index-plugin.ts` |
+| `depthFile` | The layer's depth table (`content/muscle-depth.json`): side-free ID → 1 to the number of stops; needed with the descriptor's `depth` | `index-plugin.ts`, `validateDepthFiles` (`src/content/layerDepthRules.ts`) |
 | `rules` | Derived-edge rules, `(edges, ctx) → edges`, run after every extracted edge | `compileContentGraph` |
 | `derivedLists` | The content chunk's derived lists (synergists, antagonists) | `softCompile.ts` |
 | `validate` | Checks across the layer's entries, as error lines (`loopErrors` in `src/content/loops.ts`: written links never loop) | `src/content/softValidate.ts` |
@@ -388,10 +388,10 @@ Compiled forms: the bones' content is the lazy `virtual:skeleton-content` (40 kB
 
 | Concern | Where |
 | --- | --- |
-| State: `sel`, `tier`, `grp`, `reg`, `ghostMode`, `hovered`, `keyCursor`, `joint`, `explode`, `layers`, `muscleDepth`, `layerLoad`, `hidden`, `antagonists`, `collapsedSystems`, `section`, `sectionLock`, `budget` | `src/state/store.ts` |
+| State: `sel`, `tier`, `grp`, `reg`, `ghostMode`, `hovered`, `keyCursor`, `joint`, `explode`, `layers`, `depths`, `layerLoad`, `hidden`, `antagonists`, `collapsedSystems`, `section`, `sectionLock`, `budget` | `src/state/store.ts` |
 | The spec's state machine as a pure reducer (nested selection, regions) | `src/state/isolation.ts` (`isolationStep`, `resolveClick`) |
 | Applying it: store, URL, history (`push` / `pop` / `replace`, with an `skvDepth` marker) | `src/state/selection.ts` |
-| URL | `src/state/url.ts`: `sel`, `tier`, `grp`, `reg`, `ghost`, `color`, `cam=px,py,pz,tx,ty,tz[,ox,oy]`, `lod`, `layers=b:on,c:off,l:off,m:ghost[:depth],o:…,p:…` (another system's codes only when one of its layers isn't at its default, so registering a system changes no old URL), `hid=`, `ant=1`, `cut=<t|s|c|v>:<at>[:f][:dir]`, `cutlock=0` |
+| URL | `src/state/url.ts`: `sel`, `tier`, `grp`, `reg`, `ghost`, `color`, `cam=px,py,pz,tx,ty,tz[,ox,oy]`, `lod`, `layers=b:on,c:off,l:off,m:ghost[:depth],o:…,p:…` (another system's codes only when one of its layers isn't at its default or is peeled, so registering a system changes no old URL), `hid=`, `ant=1`, `cut=<t|s|c|v>:<at>[:f][:dir]`, `cutlock=0` |
 | Tier sets | `tiers()` in `src/content/appGraph.ts` = the tier engine (`src/graph/query.ts`) over each kind's `tiers` |
 | Panel | `panelModel` (`src/panel/model.ts`) over each kind's `panel` and `chrome`, rendered by `InfoPanel.tsx` |
 | Sidebar tree | the `src/tree/` builders from each layer's `tree`; one lazy chunk per system |

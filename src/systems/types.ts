@@ -76,10 +76,17 @@ export type ModelSpec = {
   debugManifest?: () => Promise<unknown>;
 };
 
-/** An optional peel control (muscles today): stops 0 (all) to `stops.length - 1`. */
+/**
+ * An optional peel control of the layer's own (the muscles; any layer since
+ * M26 FF): stops 0 (all) to `stops.length - 1`. A structure's depth, 1 to
+ * `stops.length`, comes from the content half's `depthFile`; stop n hides every
+ * depth up to n, so the deepest is never peeled.
+ */
 export type DepthSpec = {
   /** The stop labels, in order. */
   stops: readonly string[];
+  /** What each stop after the first is announced as, without the count: "Superficial muscles hidden". */
+  hides: readonly string[];
   /** URL depth values from earlier builds, mapped to today's stops (`3` → 2). */
   legacy?: Readonly<Record<number, number>>;
 };
@@ -492,8 +499,8 @@ export type PresetDescriptor = {
   summary: string;
   /** Mode per layer; layers not named are Off. */
   modes: Readonly<Record<string, LayerMode>>;
-  /** The depth layer's stop the preset sets; the depth is kept when absent. */
-  depth?: number;
+  /** The depth stops the preset sets, per layer with a depth control; a layer not named keeps its depth. */
+  depths?: Readonly<Record<string, number>>;
   /**
    * A tree group the preset isolates after setting the modes (M17 CU; the
    * organ systems). Pressed only while that group is isolated; a preset

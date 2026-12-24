@@ -115,7 +115,7 @@ export type LayerContent = {
   contentPending?: string;
   /** A lazy layer's generated ID table (`[{ id, name, kind, layer, side, meshAvailable, … }]`, relative to the repository root); entries of other layers in the same file are left to those layers. */
   idsFile?: string;
-  /** The layer's depth table (`content/…`), for the layer whose descriptor has `depth`. */
+  /** The layer's depth table (`content/…`: side-free ID → depth), for a layer whose descriptor has `depth`. */
   depthFile?: string;
   /** Rules for derived edges, run after every extracted edge (M12 plan decision 4). */
   rules?: readonly GraphRule[];

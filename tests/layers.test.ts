@@ -104,8 +104,8 @@ describe("M11: presets and system groups from the registry (plan decision 5)", (
     // Skeleton = the default; Full = every layer On and the depth back to all.
     expect(presetModes("skeleton")).toEqual(DEFAULT_MODES);
     expect(Object.entries(presetModes("full")).every(([l, m]) => m === (layersOfSystem("musculoskeletal").includes(l as never) ? "on" : "off"))).toBe(true);
-    expect(presetDescriptor("full").depth).toBe(0);
-    expect(presetDescriptor("skeleton").depth).toBeUndefined();
+    expect(presetDescriptor("full").depths).toEqual({ muscles: 0 });
+    expect(presetDescriptor("skeleton").depths).toBeUndefined();
   });
   it("every preset names registered layers and turns one of its own system's on", () => {
     // Since M18 DG a preset may set another system's layers as context ("Thorax in section" ghosts the bones and muscles).

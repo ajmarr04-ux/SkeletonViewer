@@ -56,7 +56,7 @@ The spec's recommendations are the defaults until the user answers. The stops in
 | (handover) | routine | Freeze `m25` at the #50 merge (`0fb0223`), `current` 26, this plan | none | the user (`/m25/` live) | `m25` frozen, plan written | **Done** (2026-12-24) |
 | FD | design | The mapping script: IDs, kinds, parents, sides, `content/neuraxis/names.json`, the lobe table, exclusions, and the trial join of the brainstem halves | none | §3, §6.1, `assets/audit/nervous.json` | every one of the 329 objects mapped or excluded with a reason; tests like `tests/nerve-ids.test.ts`; **gate: report back with counts, both tables and the join pictures** | **Done** (2026-12-24); all four proposals approved |
 | FE | design | Measure the geometry: what lies inside what, which holes are real openings, the section pictures of the cord and cerebellum | none | FD | nesting data committed; a hole list with a decision per hole | **Done** (2026-12-24; `docs/batches/FE/report.md`) |
-| FF | design | The depth peel for any layer: stops, file, store, URL, Layers panel, announcements; tested on the fixture | none | §7.1, the muscles' depth | no golden change; two layers with their own depth in the fixture build | Not started |
+| FF | design | The depth peel for any layer: stops, file, store, URL, Layers panel, announcements; tested on the fixture | none | §7.1, the muscles' depth | no golden change; two layers with their own depth in the fixture build | **Done** (2026-12-24) |
 | FG | routine | Register the `neuraxis` layer (kinds `contentPending`, provisional colours), build it chunked, place it in the regions, check the AO, the head's phone budget and the draw calls | none | FD, FE, §6.2, `admits` | `check-models` passes; head at low ≤ 140 k for this layer; draw calls < 20; new IDs' goldens shown to the user | Not started |
 | FH | design | The depth file, "Peel to see", the sweep over every buried part, the natural colours, and the checkpoint's pictures | none | FE–FG, §6.3, §7.2, D2, D4 | the sweep passes; **gate: the user approves the visibility rule and the colours** | Not started |
 | FI | design | `part_of_division`, the measured neighbours with their report, and the 27 nerves' waiting origins as real links | none | FG, §5.1, §7.3 | `awaiting.json` empty; pair count reported; **golden list approved** | Not started |
@@ -69,7 +69,7 @@ The spec's recommendations are the defaults until the user answers. The stops in
 - [x] The handover (`m25` frozen at `0fb0223`); the list of differences between the spec and the build.
 - [x] Mapping, the names table, the lobe table, the brainstem joins. **Report back** (approved).
 - [ ] Nesting measured; holes closed where they aren't openings; build; the AO check.
-- [ ] Generic multi-layer depth peel; the "Peel to see" button; the buried-part e2e sweep.
+- [ ] Generic multi-layer depth peel; the "Peel to see" button; the buried-part e2e sweep. (the depth peel done in FF)
 - [ ] **Visibility checkpoint** (§6.3) and **colour checkpoint** (D2).
 - [ ] Neuraxis adjacency, and its report; the waiting `emerges_from` entries validated.
 - [ ] **Bench gate** (§10) and the D7 decision; the worst-case draw calls under 20.
@@ -87,6 +87,15 @@ The spec's recommendations are the defaults until the user answers. The stops in
 ## Session notes
 
 (Each session adds its notes here, newest first.)
+
+### FF (2026-12-24)
+- Any layer may have its own depth peel: `depth: { stops, hides, legacy? }` in `layer.ts` and `depthFile` in `content.ts`. One control per layer in the Layers panel (`depth-<layer>-<stop>`), one store field (`depths`, only the peeled layers listed), the muscles' URL form for each (`m:ghost:2,w:on:3`), presets' `depths`.
+- **Unchanged for the muscles:** the file, the URLs, the old value 3 read as 2, the announcements and every golden (the harness reads `depths.muscles` instead of `muscleDepth`).
+- The announcement is worded by the layer (`hides`) and counted by kind, a whole's parts once.
+- A system other than the bones' is also written to the URL when one of its layers is peeled while Off, as the muscles were.
+- The fixture's widgets have four stops, the number the brain's layer will have, so two layers peel in the fixture build.
+- For FG: register `neuraxis` without `depth`, or with it and the file together; one without the other fails `validate-content`.
+- For FH: the brain's stops are All, 1, 2, 3, so its file uses depths 1 to 4, and 4 is what is never peeled. `setLayerDepth(layer, stop)` is what "Peel to see" calls; `peeledIn(layer, stop)` says what a stop hides.
 
 ### FE (2026-12-24)
 - Report `docs/batches/FE/report.md`; tables `assets/build/REPORT-neuraxis-geometry.md`; data `assets/build/neuraxis-nesting.json` (`npm run neuraxis-nesting`, Blender, about a minute). QUESTIONS 224–226.

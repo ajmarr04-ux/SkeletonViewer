@@ -241,8 +241,8 @@ describe("the store slice", () => {
 });
 
 describe("announcement", () => {
-  const base: AnnounceState = { sel: null, tier: 0, grp: null, reg: null, antagonists: false, layers: DEFAULT_MODES, depth: 0, load: {}, prompt: null };
-  const deps = { isolation: () => "iso", antagonists: () => 0, peeled: () => 0 };
+  const base: AnnounceState = { sel: null, tier: 0, grp: null, reg: null, antagonists: false, layers: DEFAULT_MODES, depths: {}, load: {}, prompt: null };
+  const deps = { isolation: () => "iso", antagonists: () => 0, peeled: () => ({}) };
   it("the prompt is said once, last, when it appears", () => {
     expect(composeAnnouncement(base, { ...base, prompt: "k" }, null, deps, new Set())).toBe(BUDGET_PROMPT);
     expect(composeAnnouncement({ ...base, prompt: "k" }, { ...base, prompt: "k" }, null, deps, new Set())).toBeNull();

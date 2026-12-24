@@ -79,6 +79,11 @@ export const widgets = defineLayer({
   // Served by the fixture build only (../../vite.ts), compiled from `content/`.
   contentChunk: "virtual:skeleton-soft-content-widgets",
   defaultSetting: "off",
+  // Its own depth control (M26 FF), with four settings, as the brain's will have (the muscles have three); `./depth.json`.
+  depth: {
+    stops: ["All", "Hide gears", "Hide gears + springs", "Hide gears + springs + levers 1 and 2"],
+    hides: ["Gears hidden", "Gears and springs hidden", "Gears, springs and two levers hidden"],
+  },
   // Kind, then assembly (an assembly of one widget needs no level).
   tree: {
     builder: "byKind",

@@ -5,8 +5,8 @@ import { useViewer } from "../state/store";
 export function BenchPanel({ layersState = "ready" }: { layersState?: "ready" | "waiting" | "error" }) {
   const bench = useViewer((s) => s.bench);
   const layers = useViewer((s) => s.layers);
-  const depth = useViewer((s) => s.muscleDepth);
-  const layersLabel = benchLayersLabel(layers, depth);
+  const depths = useViewer((s) => s.depths);
+  const layersLabel = benchLayersLabel(layers, depths);
   const active = useViewer((s) => s.lodActive);
   const sel = useViewer((s) => s.sel);
   const ghostMode = useViewer((s) => s.ghostMode);

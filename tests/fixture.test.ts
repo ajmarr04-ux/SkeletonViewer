@@ -22,9 +22,9 @@ vi.mock("../src/systems/registry.content", async (original) => {
   return { ...real, layerContent: (l: string) => (l === "widgets" ? widgetsContent : real.layerContent(l as never)) };
 });
 
-import { composeAnnouncement, layersAnnouncement, layerModeAnnouncement, systemModeAnnouncement, countsPhrase, type AnnounceState } from "../src/content/announce";
+import { composeAnnouncement, layersAnnouncement, layerModeAnnouncement, systemModeAnnouncement, countsPhrase, peeledCounts, type AnnounceState } from "../src/content/announce";
 import { DEBUG_LAYER_COLOURS, LAYER_FILES, parseDebugLayers } from "../src/scene/debugLayers";
-import { DEFAULT_LAYER_SETTING, formatLayers, parseLayers, type LayerModes } from "../src/state/url";
+import { DEFAULT_LAYER_SETTING, formatLayers, isDefaultLayers, parseLayers, withDepth, type LayerModes } from "../src/state/url";
 import {
   COUNT_ORDER,
   DEBUG_CODES,
@@ -67,19 +67,22 @@ import { setIndex } from "../src/content/index";
 import { readIndexData } from "../scripts/lib/index-plugin";
 import { registerSoftContent, resetSoftContent } from "../src/content/softContentLoader";
 import { resetAppGraph, tiers } from "../src/content/appGraph";
-import { relatedAt } from "../src/scene/isolation";
+import { relatedAt, shownIn, viewOf } from "../src/scene/isolation";
 import { panelModel, type SectionModel } from "../src/panel/model";
 import { allowsBrief, summaryLengthErrors, wordRanges } from "../src/content/entryLength";
 import { splitFrontMatter } from "../src/content/frontmatter";
 import { wordCount } from "../src/content/schema";
 import { widgetsContent } from "./fixtures/systems/demo/widgets/content";
 import { nodeMembers, isSoftNode } from "../src/tree/types";
-import { EDGE_TYPES, REGIONS, TREE_ROOTS, TREE_SYSTEMS, hasTier, tierWording, treeSystemOf, type LazyLayerId } from "../src/systems/registry";
+import { validateDepthFiles } from "../src/content/layerDepthRules";
+import { peeledAt, peeledIn, softEntry } from "../src/content/softRegistry";
+import { DEPTH_LAYERS, depthSpec, EDGE_TYPES, REGIONS, TREE_ROOTS, TREE_SYSTEMS, hasTier, tierWording, treeSystemOf, type LazyLayerId } from "../src/systems/registry";
 
 // The fixture's IDs aren't in the real registry's literal types.
 const W = "widgets" as LayerId;
 const DEMO = "demo" as SystemId;
 const kind = (k: string) => k as KindId;
+const M = "muscles" as LayerId;
 const real = await vi.importActual<typeof import("../src/systems/registered")>("../src/systems/registered");
 
 describe("fixture registry", () => {
@@ -113,7 +116,7 @@ describe("fixture registry", () => {
     // An M10 URL leaves the new layer at its default.
     const old = parseLayers("b:on,c:off,l:on,m:ghost:2")!;
     expect(old.layers[W]).toBe("off");
-    expect(old.depth).toBe(2);
+    expect(old.depths).toEqual({ muscles: 2 });
     // A system at its defaults is left out (M16 CQ), so M10's URLs are written as they were.
     expect(formatLayers(old)).toBe("b:on,c:off,l:on,m:ghost:2");
     expect(formatLayers(DEFAULT_LAYER_SETTING)).toBe("b:on,c:off,l:off,m:off");
@@ -135,7 +138,7 @@ describe("fixture registry", () => {
     expect(presetOf(modes)).toBeNull();
     // A preset without a group keeps matching whatever is isolated.
     expect(presetOf(presetModes("skeleton"), "widgets.gear")).toBe("skeleton");
-    const before: AnnounceState = { sel: null, tier: 0, grp: null, antagonists: false, layers: DEFAULT_MODES, depth: 0, load: {} };
+    const before: AnnounceState = { sel: null, tier: 0, grp: null, antagonists: false, layers: DEFAULT_MODES, depths: {}, load: {} };
     const deps = { isolation: () => "Gears isolated.", antagonists: () => 0, peeled: () => null };
     const now: AnnounceState = { ...before, grp: "widgets.gear", layers: modes, load: { [W]: { shown: true, status: "ready", attempt: 1 } } };
     expect(composeAnnouncement(before, now, null, deps, new Set())).toBe("Gears: widgets on, gears isolated.");
@@ -163,7 +166,7 @@ describe("fixture registry", () => {
     expect(presetOf(presetModes("skeleton"), view)).toBe("skeleton");
     // One message for the modes, the region and the section together.
     const deps = { isolation: () => "Thorax.", antagonists: () => 0, peeled: () => null };
-    const before: AnnounceState = { sel: null, tier: 0, grp: null, reg: null, antagonists: false, layers: DEFAULT_MODES, depth: 0, load: {}, section: null, sectionLock: true };
+    const before: AnnounceState = { sel: null, tier: 0, grp: null, reg: null, antagonists: false, layers: DEFAULT_MODES, depths: {}, load: {}, section: null, sectionLock: true };
     const now: AnnounceState = { ...before, reg: "thorax", layers: modes, section: cut, load: { [W]: { shown: true, status: "ready", attempt: 1 } } };
     expect(composeAnnouncement(before, now, null, deps, new Set())).toBe("Springs in section: widgets on, bones ghosted, the thorax cut transversely.");
     // The widgets still loading are said after it.
@@ -486,6 +489,60 @@ describe("the graph, tiers, panel and tree (M12 plan decision 14)", () => {
       ["widgets.lever", 3],
     ]);
     resetSoftTree();
+  });
+});
+
+describe("two layers with their own depth (M26 FF): the control is generic", () => {
+  beforeAll(() => setIndex(readIndexData(fixtureRegistry)));
+  afterAll(() => setIndex(readIndexData()));
+
+  it("each layer has its own stops, and its own depth file passes the rules", () => {
+    expect(DEPTH_LAYERS).toEqual([M, W]);
+    expect(depthSpec(M)!.stops).toHaveLength(3);
+    expect(depthSpec(W)!.stops).toHaveLength(4);
+    const read = (rel: string): unknown => JSON.parse(readFileSync(rel, "utf8"));
+    expect(validateDepthFiles(REGISTRY, FIXTURE_CONTENT, read)).toEqual([]);
+    // A depth is at most the layer's own number of stops: 4 is fine here, 5 isn't (nor is 4 for the muscles).
+    const file = (over: object) => (rel: string) => (rel === widgetsContent.depthFile ? { ...(read(rel) as object), ...over } : read(rel));
+    expect(validateDepthFiles(REGISTRY, FIXTURE_CONTENT, file({ widget_gear_1: 5 }))[0]).toMatch(/^depth\.json widget_gear_1:/);
+    expect(validateDepthFiles(REGISTRY, FIXTURE_CONTENT, file({ deltoid: 1 }))).toEqual(["depth.json deltoid: no such structure in the widgets layer"]);
+  });
+
+  it("the index carries each layer's depths; each stop peels its own layer only", () => {
+    expect(["widget_gear_1", "widget_spring_1", "widget_lever_1", "widget_lever_4"].map((id) => softEntry(id)!.depth)).toEqual([1, 2, 3, 4]);
+    expect(softEntry("deltoid_acromial_part_left")!.depth).toBe(1);
+    expect([0, 1, 2, 3].map((s) => peeledIn(W, s).size)).toEqual([0, 4, 8, 10]);
+    const both = peeledAt({ [M]: 1, [W]: 2 });
+    expect(both.size).toBe(peeledIn(M, 1).size + 8);
+    expect(both).toBe(peeledAt({ [W]: 2, [M]: 1 }));
+    const st = { sel: null, tier: 0 as const, ghostMode: "ghost" as const, grp: null, joint: null, layers: { ...DEFAULT_MODES, [M]: "on", [W]: "on" } as LayerModes, hidden: new Set<string>(), depths: { [M]: 2, [W]: 1 } };
+    const view = viewOf(st, () => true);
+    expect(["widget_gear_1", "widget_spring_1"].map((id) => shownIn(view, W, id))).toEqual(["hidden", "solid"]);
+    expect(["supraspinatus_left", "subscapularis_left"].map((id) => shownIn(view, M, id))).toEqual(["hidden", "solid"]);
+  });
+
+  it("the URL holds a depth per layer in the muscles' form; the muscles' old value stays theirs", () => {
+    const s = parseLayers("b:on,m:ghost:2,w:on:3")!;
+    expect(s.depths).toEqual({ [M]: 2, [W]: 3 });
+    expect(formatLayers(s)).toBe("b:on,c:off,l:off,m:ghost:2,w:on:3");
+    expect(parseLayers(formatLayers(s))).toEqual(s);
+    // 3 is the muscles' third stop from an old build (read as 2), the widgets' own fourth; 4 is neither's.
+    expect(parseLayers("m:on:3,w:on:4")!.depths).toEqual({ [M]: 2 });
+    // A peel kept while the layer is Off is written, as the muscles' is.
+    expect(formatLayers({ layers: DEFAULT_MODES, depths: withDepth({}, W, 1) })).toBe("b:on,c:off,l:off,m:off,w:off:1");
+    expect(isDefaultLayers({ layers: DEFAULT_MODES, depths: withDepth(s.depths, W, 0) })).toBe(false);
+    expect(isDefaultLayers({ layers: DEFAULT_MODES, depths: withDepth(withDepth(s.depths, W, 0), M, 0) })).toBe(true);
+  });
+
+  it("announcements: each layer's own words, counted by kind; a preset silences only the depths it sets", () => {
+    const deps = { isolation: () => "", antagonists: () => 0, peeled: peeledCounts };
+    const shown = { shown: true, status: "ready", attempt: 1 } as const;
+    const on: AnnounceState = { sel: null, tier: 0, grp: null, antagonists: false, layers: { ...DEFAULT_MODES, [M]: "on", [W]: "on" }, depths: {}, load: { [M]: shown, [W]: shown } };
+    const say = (a: AnnounceState, b: AnnounceState) => composeAnnouncement(a, b, null, deps, new Set());
+    expect(say(on, { ...on, depths: { [W]: 1 } })).toBe("Gears hidden: 4 gears.");
+    expect(say({ ...on, depths: { [M]: 1 } }, { ...on, depths: { [M]: 1, [W]: 3 } })).toBe("Gears, springs and two levers hidden: 4 gears, 4 springs and 2 levers.");
+    expect(say({ ...on, depths: { [M]: 1, [W]: 3 } }, { ...on, depths: { [M]: 1 } })).toBe("All widgets shown.");
+    expect(say(on, { ...on, depths: { [M]: 1 } })).toMatch(/^Superficial muscles hidden: \d+ muscles\.$/);
   });
 });
 
