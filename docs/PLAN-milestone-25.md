@@ -43,8 +43,8 @@ Checked on 2026-12-23. The spec's intent stands; the right-hand column is what M
 | EW | design | The five edge types, the front-matter schemas, extractors and cross-file checks, the waiting `emergesFrom` targets, the tier rules and wording, the tree walk (`{` / `}`); kinds stay `contentPending` | none | §5.1, §5.2, §8.3, `src/systems/cardiovascular/` as the model | unit tests on front-matter fixtures; tier tests on synthetic edges; no existing golden changes | **Done** (2026-12-23) |
 | EX | design | The `innervates` seeds, `content/nerves/aliases.json` and the match report; the parent seeds; the writers' brief and item lists; one example file per kind and the 3 ganglia | none | EW, §5.3, `assets/mapping/nerve-parents.json` | before/after report; every seed a suggestion with a confidence; examples validate | **Done** (2026-12-23), goldens approved |
 | EY | routine | The pilot batch, checked in full, the brief fixed, tokens recorded | 1 content-writer | EX's brief | the pilot validates; brief amended | **Done** (2026-12-24), goldens approved |
-| EZ | routine | The wave, then the mirror, synonyms, `contentPending` removed; the nerves' golden entries listed for approval | 3 content-writers | EY's brief | `validate-content` passes, every nerve written; **goldens approved by the user** | **Done** (2026-12-24), the goldens waiting for approval |
-| FA | design | Panels, search fields, the tree by trunk, and the six presets | none | §5.5 | panel, tree and preset tests; the e2e lists updated; **goldens approved by the user** | Not started |
+| EZ | routine | The wave, then the mirror, synonyms, `contentPending` removed; the nerves' golden entries listed for approval | 3 content-writers | EY's brief | `validate-content` passes, every nerve written; **goldens approved by the user** | **Done** (2026-12-24), goldens approved |
+| FA | design | Panels, search fields, the tree by trunk, and the six presets | none | §5.5 | panel, tree and preset tests; the e2e lists updated; **goldens approved by the user** | **Done** (2026-12-24), the goldens waiting for approval |
 | FB | design | "Nerve supply" on the muscles' panels, and a rule that the text and the links don't contradict each other | none | D9, `src/systems/cardiovascular/supply.ts` | **gate: the user approves the listed panel changes** | Not started |
 | FC | routine | Wrap-up: nerves e2e (tiers, panels, presets), draw calls with a plexus at tier 2, main chunk, `STATUS.md`, fresh-clone check, full Playwright, `/m25/` | none | everything above | exit criteria ticked | Not started |
 
@@ -54,7 +54,7 @@ Checked on 2026-12-23. The spec's intent stands; the right-hand column is what M
 - [x] Edge types and tier rules (nerves).
 - [x] Innervation seeds and the alias table, with the before/after match report.
 - [x] Content (pilot, then batches); validation; synonyms (sciatic, funny bone, vagus, facial, trigeminal).
-- [ ] Panels, tree, search, presets ("Nerves of the upper limb (left/right)", "Nerves of the lower limb (left/right)", "Cranial nerves", "Neurovascular: upper limb (left)").
+- [x] Panels, tree, search, presets ("Nerves of the upper limb (left/right)", "Nerves of the lower limb (left/right)", "Cranial nerves", "Neurovascular: upper limb (left)").
 - [ ] D9: "Nerve supply" on muscle panels. **Checkpoint**: the golden change approved.
 - [ ] The brachial and sacral plexus tier 2 views stay under 20 draw calls.
 - [ ] No regression with the nerves Off; registry isolation allowlist empty; main chunk ≤ 533 kB.
@@ -73,13 +73,22 @@ Checked on 2026-12-23. The spec's intent stands; the right-hand column is what M
 
 (Each session adds its notes here, newest first.)
 
+### FA (2026-12-24): panels, search, the tree by trunk, the presets
+- **Panels** (`src/systems/nervous/panel.ts`, replacing `placeholder.ts`): spec §5.5's list plus Gives rise to, Ganglia and Functions. Innervates is grouped by layer; the areas of skin come last under "Skin and lining" (`regionsTitle`, generic: `groupBy: "layer"` used to drop region links). The spec's "Region" is **"Shown in body regions"**: the regions are fitted boxes, so the title claims no more than that.
+- **Search** reads name, common name, synonyms and Latin, so EZ's synonyms work.
+- **Tree** (`byField` with `trunks`, generic): plexus or division, then trunk. The cranial nerves are in order, I to XII. The brachial plexus's roots, trunks, divisions and cords are one row a side, with the median, ulnar, radial and other nerves beside it (as one trunk it would be a list of about 60). The two roots of the posterior femoral cutaneous nerve get the same.
+- **Six presets.** The limb ones focus the region without a group, since a leg's nerves come from two plexuses. `applyLayerPreset` now never leaves an empty view: a region without a group clears an isolation left in that region, and a group with nothing in the focused region leaves the region.
+- **Regions corrected:** the limb views lacked the sciatic, gluteal and axillary nerves and the cords, which cavity precedence had given to the pelvis and chest. 71 nerves have overrides (QUESTIONS 214). **The axillary artery and vein and the femoral vein have the same gap; not changed, the user's call.**
+- **Goldens (waiting for approval):** `panels` 311 entries (every nerve and ganglion), `tree` 621 (each one's row and ancestors, and the groups), `regions` 87 (71 nerves and 16 regions' nerve lists); `tiers`, `urls` and `search` unchanged. With them written in a scratch copy, every test passes.
+- **Checks:** all parts of `npm run check` but the three snapshots; main chunk 521.3 kB of 533; 85 e2e tests in the files this touches.
+
 ### EZ (2026-12-24): batches A, B, C
 - **Every nerve is written:** 120 files by the three writers (A 36 with the two right-side ones, B 40, C 44), all read one by one, then the mirror (153 right-side files). `contentPending` is gone, so a nerve without a file now fails `validate-content`. 752 `innervates`, 230 branch, 102 `emerges_from` and 6 continuation links; 27 nerves wait for M26's brain, cord and eye parts.
 - **Fixed by hand:** nine full entries that didn't name their nerve in the first sentence, the vagus's course at the jugular foramen, and three loose phrases (median, infraorbital, anterior division of the mandibular). No seed was rejected.
 - **Cost:** A 83 k tokens, B 80 k, C 82 k; under 2 minutes, in parallel.
 - **Synonyms** (22 nerves): "CN VII" and "seventh cranial nerve" for all twelve, funny bone (ulnar), peroneal for fibular, inferior dental, nerve of Bell, upper and lower trunk, and others. Sciatic, vagus, facial and trigeminal are found by name. The nerves' search still reads the name only (`placeholder.ts`), so the synonyms take effect with FA's search fields.
 - **Regions of the nerves with no model:** overrides for the lacrimal, nasociliary, supraorbital and infraorbital nerves, the pharyngeal plexus and the right pelvic splanchnic nerves (QUESTIONS 209). QUESTIONS 211–213 hold the writers' doubts.
-- **Goldens (waiting for approval):** `tiers` 275, `panels` 273, `regions` 18 entries; every one is a nerve, a ganglion or a body region's nerve list; `urls`, `search` and `tree` unchanged. With them written in a scratch copy, all 1,314 tests pass.
+- **Goldens (approved by the user, written in FA):** `tiers` 275, `panels` 273, `regions` 18 entries; every one is a nerve, a ganglion or a body region's nerve list; `urls`, `search` and `tree` unchanged. With them written in a scratch copy, all 1,314 tests pass.
 
 ### EY (2026-12-24): the pilot, batch P
 - **31 files, all validated and read one by one:** neck, trunk, lumbar plexus, spinal and autonomic nerves. One wording fixed by hand (the saphenous nerve is the longest *skin* nerve). Every parent is the seed's; one supply seed dropped (scalenus anterior from the cervical plexus).

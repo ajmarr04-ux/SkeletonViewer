@@ -254,7 +254,7 @@ test.describe("keyboard only", () => {
     await tabTo(page, "Layers");
     await page.keyboard.press("Enter");
     const rowOfFocus = () => page.evaluate(() => (document.activeElement?.closest(".layer-row") as HTMLElement | null)?.dataset.layer ?? null);
-    for (let i = 0; i < 24 && (await rowOfFocus()) !== "muscles"; i++) await page.keyboard.press("Tab");
+    for (let i = 0; i < 30 && (await rowOfFocus()) !== "muscles"; i++) await page.keyboard.press("Tab");
     await page.keyboard.press("ArrowLeft");
     await page.keyboard.press("ArrowLeft");
     await expect(page).toHaveURL(/layers=b:on,c:off,l:off,m:on/);

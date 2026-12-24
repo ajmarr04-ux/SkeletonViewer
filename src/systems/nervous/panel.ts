@@ -5,9 +5,9 @@
 //   Branches, Gives rise to (a plexus or a root: the nerves that emerge from
 //   it), Ganglia, Innervates (grouped by layer; a body region it names is an
 //   area of skin or lining), Fibre types, Functions (a brief entry drops it
-//   unless it lists some), Regions, Clinical note.
-// - A ganglion: Summary, Ganglion of, Gives rise to, Functions, Regions,
-//   Clinical note.
+//   unless it lists some), Shown in body regions, Clinical note.
+// - A ganglion: Summary, Ganglion of, Gives rise to, Functions, Shown in body
+//   regions, Clinical note.
 //
 // A link the structure's own file writes says "Not written yet" until it is,
 // then is left out while empty; the reverse links are left out while empty. A
@@ -21,8 +21,11 @@ import type { PanelChrome, PanelSection } from "../types";
 const SUMMARY = { title: "Summary", testId: "summary", render: "text", field: "summary", format: "html" } as const satisfies PanelSection;
 const CLINICAL = { title: "Clinical note", testId: "clinical", render: "text", field: "clinicalNote", format: "prose", empty: "None." } as const satisfies PanelSection;
 const FUNCTIONS = { title: "Functions", testId: "functions", render: "list", field: "functions", fullOnly: true } as const satisfies PanelSection;
-/** The body regions it runs through (`located_in`, with the ID index); choosing one focuses it. */
-const REGIONS = { title: "Regions", testId: "regions", render: "links", edges: "located_in", omitEmpty: true } as const satisfies PanelSection;
+/**
+ * The body regions whose view shows it (`located_in`, with the ID index); choosing one focuses it. The title says that and
+ * no more: the regions are fitted boxes, so a nerve can count as in one it only passes beside.
+ */
+const REGIONS = { title: "Shown in body regions", testId: "regions", render: "links", edges: "located_in", omitEmpty: true } as const satisfies PanelSection;
 
 /** A link the structure's own file writes, in the file's order (the main parent first). */
 const written = (title: string, testId: string, edges: string) => ({ title, testId, render: "links", edges, needsContent: true, omitEmpty: true }) as const satisfies PanelSection;

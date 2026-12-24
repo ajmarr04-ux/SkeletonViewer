@@ -111,9 +111,9 @@ test("a nerve's panel: links to its trunk and branches, muscles by layer, an are
   const panel = page.getByTestId("info-panel");
   await page.goto("./?lod=low&debug&layers=b:on,n:on&sel=radial_nerve_left");
   await expect(panel.getByTestId("innervates-muscles")).toContainText("Triceps brachii", { timeout: 120_000 });
-  await panel.getByTestId("branches").getByText("Deep branch of radial nerve").click();
+  await panel.getByTestId("section-branches").getByText("Deep branch of radial nerve").click();
   await expect(panel).toHaveAttribute("data-id", "deep_branch_of_radial_nerve_left");
-  await expect(panel.getByTestId("branch-of")).toContainText("Radial nerve");
+  await expect(panel.getByTestId("section-branch-of")).toContainText("Radial nerve");
   await page.evaluate(() => window.__viewer!.select("great_auricular_nerve_left"));
   await panel.getByTestId("innervates-regions").getByText("Ear", { exact: true }).click();
   await expect(page).toHaveURL(/reg=ear/);
