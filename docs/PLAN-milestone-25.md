@@ -41,8 +41,8 @@ Checked on 2026-12-23. The spec's intent stands; the right-hand column is what M
 | --- | --- | --- | --- | --- | --- | --- |
 | (handover) | routine | Freeze `m24` at the #49 merge (`52211f6`), `current` 25, this plan | none | the user (`/m24/` live) | `m24` frozen, plan written | **Done** (2026-12-23) |
 | EW | design | The five edge types, the front-matter schemas, extractors and cross-file checks, the waiting `emergesFrom` targets, the tier rules and wording, the tree walk (`{` / `}`); kinds stay `contentPending` | none | §5.1, §5.2, §8.3, `src/systems/cardiovascular/` as the model | unit tests on front-matter fixtures; tier tests on synthetic edges; no existing golden changes | **Done** (2026-12-23) |
-| EX | design | The `innervates` seeds, `content/nerves/aliases.json` and the match report; the parent seeds; the writers' brief and item lists; one example file per kind and the 3 ganglia | none | EW, §5.3, `assets/mapping/nerve-parents.json` | before/after report; every seed a suggestion with a confidence; examples validate | **Done** (2026-12-23), the goldens waiting for approval |
-| EY | routine | The pilot batch, checked in full, the brief fixed, tokens recorded | 1 content-writer | EX's brief | the pilot validates; brief amended | Not started |
+| EX | design | The `innervates` seeds, `content/nerves/aliases.json` and the match report; the parent seeds; the writers' brief and item lists; one example file per kind and the 3 ganglia | none | EW, §5.3, `assets/mapping/nerve-parents.json` | before/after report; every seed a suggestion with a confidence; examples validate | **Done** (2026-12-23), goldens approved |
+| EY | routine | The pilot batch, checked in full, the brief fixed, tokens recorded | 1 content-writer | EX's brief | the pilot validates; brief amended | **Done** (2026-12-24), the goldens waiting for approval |
 | EZ | routine | The wave, then the mirror, synonyms, `contentPending` removed; the nerves' golden entries listed for approval | 3 content-writers | EY's brief | `validate-content` passes, every nerve written; **goldens approved by the user** | Not started |
 | FA | design | Panels, search fields, the tree by trunk, and the six presets | none | §5.5 | panel, tree and preset tests; the e2e lists updated; **goldens approved by the user** | Not started |
 | FB | design | "Nerve supply" on the muscles' panels, and a rule that the text and the links don't contradict each other | none | D9, `src/systems/cardiovascular/supply.ts` | **gate: the user approves the listed panel changes** | Not started |
@@ -73,6 +73,14 @@ Checked on 2026-12-23. The spec's intent stands; the right-hand column is what M
 
 (Each session adds its notes here, newest first.)
 
+### EY (2026-12-24): the pilot, batch P
+- **31 files, all validated and read one by one:** neck, trunk, lumbar plexus, spinal and autonomic nerves. One wording fixed by hand (the saphenous nerve is the longest *skin* nerve). Every parent is the seed's; one supply seed dropped (scalenus anterior from the cervical plexus).
+- **Cost:** 81 k tokens, 1 min 43 s for 31 files, about 2.6 k a file. EZ's three batches should take about 90 to 115 k each.
+- **Brief amended:** three skin regions at most for a plexus or trunk-wide nerve; autonomic supply counts through a relay with no ID and is `autonomic`, never `motor`; a superlative names its group.
+- **Nerves with no model** take their regions from their neighbours. The cervical plexus now sits in the neck. The pelvic splanchnic nerves would have inherited the neck from the spinal roots, so `content/regions/overrides.json` places them in the pelvic cavity (QUESTIONS 209; 210 holds the batch's other questions).
+- **For EZ:** after the mirror, `pelvic_splanchnic_nerves_right` inherits the same three wrong regions: add its three `remove` rows. Check the regions of the other no-model nerves too (infraorbital, supraorbital, lacrimal, nasociliary, pharyngeal plexus).
+- **Goldens (waiting for approval):** `tiers` 32, `panels` 31, `regions` 9 entries; every one is a nerve, a ganglion or a body region's nerve list. With them written in a scratch copy, all 1,314 tests pass; the other checks pass as they are.
+
 ### EX (2026-12-23): seeds, aliases, brief, examples
 - **`npm run nerve-seeds`** (`src/systems/nervous/mapping/seed-links.ts`, about 2 s; the text rules in `innervation.ts`, tested) writes `innervation-seeds.json`, `nerve-link-seeds.json` and `REPORT-nerve-seeds.md` in `assets/build/`. It sits with the system's mapping scripts, not in the spec's `scripts/nerves/`.
 - **The match report** (216 muscle files with a text; difference 2 answered): 136 by the source's names (63 %), 166 with M24's additions, **213 with `content/nerves/aliases.json`** (99 %). The spec's 116 was a stricter count. 244 links: 217 high, 14 medium, 13 low. Unmatched: psoas major, the lateral lumbar intertransversarii, coccygeus (QUESTIONS 208).
@@ -83,7 +91,7 @@ Checked on 2026-12-23. The spec's intent stands; the right-hand column is what M
 - **Written:** the 3 ganglia; four example nerves (musculocutaneous, abducens, lateral antebrachial cutaneous, ansa cervicalis).
 - **Brief and items:** `docs/batches/EX/`. 149 items: P 31 (pilot, EY), A 34 (+ 2 right-side files), B 40, C 44.
 - **Generic:** the touch test of the vessels' seeds moved to `scripts/lib/centreline-touch.ts`; the vessels' seeds came out byte-identical.
-- **Goldens (waiting for approval):** `tiers` 9 entries, `panels` 7, all nerves or ganglia: the seven written files, plus the cervical plexus and the lateral cord, which their links reach; `regions` 6: the left cervical plexus has no model, so it takes its regions from its neighbours, today only the ansa cervicalis (face, oral cavity, anterior neck). That is provisional: it settles as EY and EZ write its other nerves. Nothing else changes. `tests/graphShip.test.ts` and `graphTiers.test.ts` read `tiers.json`, so they fail with it (4 tests).
+- **Goldens (approved by the user, written in EY):** `tiers` 9 entries, `panels` 7, all nerves or ganglia: the seven written files, plus the cervical plexus and the lateral cord, which their links reach; `regions` 6: the left cervical plexus has no model, so it takes its regions from its neighbours, today only the ansa cervicalis (face, oral cavity, anterior neck). That is provisional: it settles as EY and EZ write its other nerves. Nothing else changes. `tests/graphShip.test.ts` and `graphTiers.test.ts` read `tiers.json`, so they fail with it (4 tests).
 
 ### EW (2026-12-23): edge types, front matter, tiers, tree walk
 - **Edge types** (`src/systems/nervous/edges.ts`): the spec's five for M25, with the spec's labels; all ship with the nervous system only.
