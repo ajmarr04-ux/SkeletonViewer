@@ -10,9 +10,9 @@ import { fixtureRegistry } from "./fixtures/systems/vite";
 import { WIDGET_IDS } from "./fixtures/systems/demo/widgets/layer";
 
 // Every lazy layer's ID file in registry order (M16 CQ: then content/organ-ids.json; M20 DS: then content/lymph-ids.json;
-// M21 DY: then content/vessel-ids.json's heart rows; EA: its arteries' and veins' rows, each layer's in registry order; M24 ET: then content/nerve-ids.json).
+// M21 DY: then content/vessel-ids.json's heart rows; EA: its arteries' and veins' rows, each layer's in registry order; M24 ET: then content/nerve-ids.json; M26 FG: then content/neuraxis-ids.json).
 const read = (f: string) => JSON.parse(readFileSync(f, "utf8")) as { id: string; layer: string; meshAvailable: boolean }[];
-const SOFT = [...["content/soft-ids.json", "content/organ-ids.json", "content/lymph-ids.json"].flatMap(read), ...["heart", "arteries", "veins"].flatMap((l) => read("content/vessel-ids.json").filter((e) => e.layer === l)), ...read("content/nerve-ids.json")];
+const SOFT = [...["content/soft-ids.json", "content/organ-ids.json", "content/lymph-ids.json"].flatMap(read), ...["heart", "arteries", "veins"].flatMap((l) => read("content/vessel-ids.json").filter((e) => e.layer === l)), ...read("content/nerve-ids.json"), ...read("content/neuraxis-ids.json")];
 
 describe("the ID index", () => {
   it("answers for every layer's structures at once", () => {
@@ -58,7 +58,7 @@ describe("the index's wire format", () => {
     const p = encodeIndex(readIndexData());
     const ids = SOFT.map((e) => e.id);
     const leftFirst = ids.filter((id, i) => id.endsWith("_right") && ids.indexOf(id.replace(/_right$/, "_left")) < i).length;
-    expect(leftFirst).toBe(430 + 31 + 55 + 274 + 155); // the two wrist collateral ligaments list their right side first; 31 organ pairs (M16 CQ); 55 lymphatic pairs (M20 DS); 274 vessel right sides (M21 EA: 267 pairs and 7 twinless lung vessels, which `indexOf` also counts); 155 nerve pairs (M24 ET)
+    expect(leftFirst).toBe(430 + 31 + 55 + 274 + 155 + 144); // the two wrist collateral ligaments list their right side first; 31 organ pairs (M16 CQ); 55 lymphatic pairs (M20 DS); 274 vessel right sides (M21 EA: 267 pairs and 7 twinless lung vessels, which `indexOf` also counts); 155 nerve pairs (M24 ET); 144 brain, eye and ear pairs (M26 FG)
     // 8 organ right sides aren't mirrors of their left (the right lung's lobes and bronchi differ from the left's), so they keep a row (M16 CQ).
     // M21 EA: 10 vessel right sides keep a row too: the 7 twinless lung vessels, and 3 whose mesh flag differs from the left's (the source lacks one side: QUESTIONS 172–173).
     // M22 EI: 9, since QUESTIONS 190 gave the right descending branch of the lateral circumflex femoral artery its mesh.

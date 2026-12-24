@@ -57,7 +57,7 @@ The spec's recommendations are the defaults until the user answers. The stops in
 | FD | design | The mapping script: IDs, kinds, parents, sides, `content/neuraxis/names.json`, the lobe table, exclusions, and the trial join of the brainstem halves | none | §3, §6.1, `assets/audit/nervous.json` | every one of the 329 objects mapped or excluded with a reason; tests like `tests/nerve-ids.test.ts`; **gate: report back with counts, both tables and the join pictures** | **Done** (2026-12-24); all four proposals approved |
 | FE | design | Measure the geometry: what lies inside what, which holes are real openings, the section pictures of the cord and cerebellum | none | FD | nesting data committed; a hole list with a decision per hole | **Done** (2026-12-24; `docs/batches/FE/report.md`) |
 | FF | design | The depth peel for any layer: stops, file, store, URL, Layers panel, announcements; tested on the fixture | none | §7.1, the muscles' depth | no golden change; two layers with their own depth in the fixture build | **Done** (2026-12-24) |
-| FG | routine | Register the `neuraxis` layer (kinds `contentPending`, provisional colours), build it chunked, place it in the regions, check the AO, the head's phone budget and the draw calls | none | FD, FE, §6.2, `admits` | `check-models` passes; head at low ≤ 140 k for this layer; draw calls < 20; new IDs' goldens shown to the user | Not started |
+| FG | routine | Register the `neuraxis` layer (kinds `contentPending`, provisional colours), build it chunked, place it in the regions, check the AO, the head's phone budget and the draw calls | none | FD, FE, §6.2, `admits` | `check-models` passes; head at low ≤ 140 k for this layer; draw calls < 20; new IDs' goldens shown to the user | **Built** (2026-12-24; `docs/batches/FG/report.md`); the goldens (`docs/batches/FG/goldens.md`) wait for the user |
 | FH | design | The depth file, "Peel to see", the sweep over every buried part, the natural colours, and the checkpoint's pictures | none | FE–FG, §6.3, §7.2, D2, D4 | the sweep passes; **gate: the user approves the visibility rule and the colours** | Not started |
 | FI | design | `part_of_division`, the measured neighbours with their report, and the 27 nerves' waiting origins as real links | none | FG, §5.1, §7.3 | `awaiting.json` empty; pair count reported; **golden list approved** | Not started |
 | FJ | routine | The bench links and the worst-case measurements | none | everything above, §10 | **gate: the user's PC and phone figures; D7 decided** | Not started |
@@ -68,7 +68,7 @@ The spec's recommendations are the defaults until the user answers. The stops in
 
 - [x] The handover (`m25` frozen at `0fb0223`); the list of differences between the spec and the build.
 - [x] Mapping, the names table, the lobe table, the brainstem joins. **Report back** (approved).
-- [ ] Nesting measured; holes closed where they aren't openings; build; the AO check.
+- [x] Nesting measured; holes closed where they aren't openings; build; the AO check.
 - [ ] Generic multi-layer depth peel; the "Peel to see" button; the buried-part e2e sweep. (the depth peel done in FF)
 - [ ] **Visibility checkpoint** (§6.3) and **colour checkpoint** (D2).
 - [ ] Neuraxis adjacency, and its report; the waiting `emerges_from` entries validated.
@@ -87,6 +87,16 @@ The spec's recommendations are the defaults until the user answers. The stops in
 ## Session notes
 
 (Each session adds its notes here, newest first.)
+
+### FG (2026-12-24)
+- Report `docs/batches/FG/report.md`, golden list `goldens.md` beside it. The layer is `neuraxis`, code `e` (`x` is an "unknown code" in a golden address, so it stays unknown).
+- **The repairs are a build stage** (`scripts/blender/repair_lib.py`, `repairs` in `build.json`, `joins` and `mirror:` in the mapping); `trial_join.py` and `measure_holes.py` use the same code. New: `specks` (QUESTIONS 228). A structure whose inner sheet or speck stuck out is checked against its bounds without it.
+- 329,802 / 149,909 triangles; the head at low 129,855 of this layer, 421,717 of the phone's 450,000 with every layer On, so 28 k are left. Everything at high is 3.32 M: until D7 the governor draws the muscles at low there.
+- Draw calls 12 to 17 (`tests/e2e/worstcase.spec.ts`). Main chunk 524.3 kB.
+- 157 regions removed and 6 added by `overrides.json` for the new structures only (QUESTIONS 227); no existing structure moved.
+- Checks: every step of `npm run check` passes but the goldens and the ID count that follows them (waiting for approval); 25 Blender tests; the full Playwright run passes (294).
+- **For FH:** the tan passes every colour rule with ghosts held to 25 %. `depth` and its file still go in together. `parentOf.childKind` takes one kind, and this layer's divisions have parts of several: extend it before nesting or "Peel to see" needs it.
+- **For FI:** the five keys of `awaiting.json` are IDs now and only warned about; delete that branch in `emergence()` with the file's last key. The no-model nerves may change region then.
 
 ### FF (2026-12-24)
 - Any layer may have its own depth peel: `depth: { stops, hides, legacy? }` in `layer.ts` and `depthFile` in `content.ts`. One control per layer in the Layers panel (`depth-<layer>-<stop>`), one store field (`depths`, only the peeled layers listed), the muscles' URL form for each (`m:ghost:2,w:on:3`), presets' `depths`.

@@ -1,7 +1,7 @@
 // The nervous system (SPEC-nervous.md §3). Registered minimally in M24 ET with
 // the nerves layer only (as the cardiovascular system in M21 DY); its edge types
 // since M25 EW, its presets since FA (spec §5.5). The brain, spinal cord, eye and
-// ear join as a second layer in M26.
+// ear are a second layer since M26 FG (their presets are M27's).
 //
 // A preset's layers not named are Off. The limb presets focus the limb's body
 // region with every nerve in it; no group, because a limb's nerves come from

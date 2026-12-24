@@ -66,6 +66,11 @@ export const ganglionSchema = z.strictObject({
   functions: functions.optional(),
 });
 
+/** Until M27 writes the brain, spinal cord, eye and ear: enough for the validator and the compiler to read a file. */
+export const placeholderSchema = (kinds: readonly [string, ...string[]]) =>
+  z.strictObject({ id: snake, kind: z.enum(kinds), name: text, latin: text.nullable(), commonName: text.nullable().optional(), side, reviewed: z.boolean() });
+export const PLACEHOLDER_WORDS = { min: 40, max: 80 } as const;
+
 export type NerveFm = z.infer<typeof nerveSchema>;
 export type GanglionFm = z.infer<typeof ganglionSchema>;
 
@@ -123,7 +128,7 @@ function innervated(ctx: EntryCheck, side: string, id: string): string[] {
 }
 
 function emergence(ctx: EntryCheck, id: string): string[] {
-  if (AWAITING.has(id)) return ctx.known(id) ? [`${ctx.where}: emergesFrom ${id} exists now: remove it from content/nerves/awaiting.json`] : [];
+  if (AWAITING.has(id)) return []; // mapped since M26 FG; the links are made, and the file emptied, in FI
   return structure(ctx, "emergesFrom", id, (k) => {
     if (k === "ganglion" || (k === "nerve" && ORIGINS.has(sideFree(id)))) return null;
     return k === "nerve" ? "is a nerve that others branch from: use branchOf" : `is ${article(k ?? "structure")}, not a plexus, the spinal roots or a ganglion`;
@@ -159,5 +164,5 @@ export const nerveLoops = loopErrors("nerve", ["branchOf", "continuesAs", "emerg
 /** Layer warning: how many entries name a brain, cord or eye part that M26 will map. */
 export function awaitingNote(ctx: LayerCheck): string[] {
   const waiting = [...ctx.parsed.values()].filter((fm) => (fm as Partial<NerveFm>).kind === "nerve" && ((fm as NerveFm).emergesFrom ?? []).some((t) => AWAITING.has(t)));
-  return waiting.length === 0 ? [] : [`${waiting.length} nerves emerge from a part of the brain, spinal cord or eye that isn't mapped yet (linked in M26, content/nerves/awaiting.json)`];
+  return waiting.length === 0 ? [] : [`${waiting.length} nerves emerge from a part of the brain, spinal cord or eye that isn't linked yet (M26 FI, content/nerves/awaiting.json)`];
 }

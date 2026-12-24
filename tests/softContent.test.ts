@@ -133,8 +133,9 @@ function input(over: Partial<SoftContentInput> = {}, files: Partial<Record<SoftL
     arteries: {},
     veins: {},
     nerves: {},
+    neuraxis: {},
   };
-  const merged = { muscles: { ...base.muscles, ...files.muscles }, ligaments: { ...base.ligaments, ...files.ligaments }, cartilage: { ...base.cartilage, ...files.cartilage }, organs: {}, membranes: {}, lymph_nodes: {}, heart: {}, arteries: {}, veins: {}, nerves: {} };
+  const merged = { muscles: { ...base.muscles, ...files.muscles }, ligaments: { ...base.ligaments, ...files.ligaments }, cartilage: { ...base.cartilage, ...files.cartilage }, organs: {}, membranes: {}, lymph_nodes: {}, heart: {}, arteries: {}, veins: {}, nerves: {}, neuraxis: {} };
   return {
     softIds: SOFT,
     boneIds: BONES,
@@ -153,6 +154,7 @@ function input(over: Partial<SoftContentInput> = {}, files: Partial<Record<SoftL
       arteries: new Map(),
       veins: new Map(),
       nerves: new Map(),
+      neuraxis: new Map(),
     },
     meshes: {},
     articulations: [{ joint: "hinge_left" }, { joint: "hinge_right" }, { joint: "pair2_left" }, { joint: "pair2_right" }],

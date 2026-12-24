@@ -57,6 +57,9 @@ export const GANGLION_SECTIONS = [
   CLINICAL,
 ] as const satisfies readonly PanelSection[];
 
+/** Until M27 writes the brain, spinal cord, eye and ear: a summary, not written yet. */
+export const PLACEHOLDER_SECTIONS = [SUMMARY] as const satisfies readonly PanelSection[];
+
 const NO_MODEL_NOTE = "No 3D model: this structure is absent from the source model.";
 const DRAWN_NOTE = "Drawn for this app: the source model lacks this structure, so its course is approximate, plotted from the structures around it.";
 

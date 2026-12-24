@@ -40,6 +40,7 @@ const HEART = L("heart", 59_990, 19_991); // M21 DY: the spec's 60k / 20k
 const ARTERIES = L("arteries", 510_086, 180_974);
 const VEINS = L("veins", 270_000, 89_998);
 const NERVES = L("nerves", 273_992, 108_994); // M24 ET: 8 sides / 18° and 6 / 45°, plus the nine nerve meshes
+const NEURAXIS = L("neuraxis", 329_802, 149_909); // M26 FG: the brain, spinal cord, eye and ear (SPEC-nervous §6.2)
 /** The musculoskeletal layers On, every other system's Off (the store slice's tests). */
 const MSK_ON = Object.fromEntries(LAYER_IDS.map((l) => [l, systemOfLayer(l) === EAGER_SYSTEM ? "on" : "off"])) as typeof DEFAULT_MODES;
 const auto = { planLod: "high" as const, source: "auto" as const };
@@ -114,18 +115,28 @@ describe("helpers", () => {
 describe("parity: today's content triggers the governor on a phone only", () => {
   const real = LAYER_IDS.map((id) => ({ id, high: regionTriangles(id, "high", null), low: regionTriangles(id, "low", null) }));
   it("the index's whole-layer totals are the manifests'", () => {
-    expect(real).toEqual([...ALL, ORGANS, MEMBRANES, LYMPH, HEART, ARTERIES, VEINS, NERVES]);
+    expect(real).toEqual([...ALL, ORGANS, MEMBRANES, LYMPH, HEART, ARTERIES, VEINS, NERVES, NEURAXIS]);
   });
-  it("everything on fits the 3.0 M desktop budget (M21 EC, the user's bench); at M19 DJ's 2.0 M the governor would cap", () => {
+  it("everything on but the brain fits the 3.0 M desktop budget (M21 EC, the user's bench); at M19 DJ's 2.0 M the governor would cap", () => {
     expect(DESKTOP_BUDGET).toBe(3_000_000);
-    const before = real.filter((l) => l.id !== ARTERIES.id && l.id !== VEINS.id && l.id !== NERVES.id);
+    const before = real.filter((l) => l.id !== ARTERIES.id && l.id !== VEINS.id && l.id !== NERVES.id && l.id !== NEURAXIS.id);
     expect(before.reduce((a, l) => a + l.high, 0)).toBe(1_939_500);
     expect(govern({ ...auto, layers: before, budget: 2_000_000, caps: [] })).toEqual({ caps: [], drawn: 1_939_500, over: false });
     expect(govern({ ...auto, layers: before, budget: 1_500_000, caps: [] }).caps.length).toBeGreaterThan(0);
     // SPEC-circulatory §10: about 2.68 M with everything on; 2,719,586 before the nerves (M24 ET), which fit under the 3.0 M with 6 k to spare.
-    expect(real.reduce((a, l) => a + l.high, 0)).toBe(2_993_578);
-    expect(govern({ ...auto, layers: real, budget: 2_000_000, caps: [] })).toEqual({ caps: ["bones", "muscles", "arteries"], drawn: 1_744_448, over: false });
-    expect(govern({ ...auto, layers: real, budget: DESKTOP_BUDGET, caps: [] })).toEqual({ caps: [], drawn: 2_993_578, over: false });
+    const m25 = real.filter((l) => l.id !== NEURAXIS.id);
+    expect(m25.reduce((a, l) => a + l.high, 0)).toBe(2_993_578);
+    expect(govern({ ...auto, layers: m25, budget: 2_000_000, caps: [] })).toEqual({ caps: ["bones", "muscles", "arteries"], drawn: 1_744_448, over: false });
+    expect(govern({ ...auto, layers: m25, budget: DESKTOP_BUDGET, caps: [] })).toEqual({ caps: [], drawn: 2_993_578, over: false });
+    // M26 FG: with the brain it is over, so the heaviest layer is drawn at low until D7's bench (FJ) settles the budget.
+    expect(real.reduce((a, l) => a + l.high, 0)).toBe(3_323_380);
+    expect(govern({ ...auto, layers: real, budget: DESKTOP_BUDGET, caps: [] })).toEqual({ caps: ["muscles"], drawn: 2_753_430, over: false });
+  });
+  it("the phone's Head: every layer at low stays under the phone budget, the brain within its 140 k (SPEC-nervous §6.2)", () => {
+    const head = LAYER_IDS.map((id) => ({ id, low: regionTriangles(id, "low", "head") }));
+    expect(head.find((t) => t.id === NEURAXIS.id)!.low).toBeLessThanOrEqual(140_000);
+    expect(head.reduce((a, t) => a + t.low, 0)).toBe(421_717);
+    expect(head.reduce((a, t) => a + t.low, 0)).toBeLessThan(PHONE_BUDGET);
   });
   it("all four musculoskeletal layers fit both budgets", () => {
     const real4 = real.filter((l) => systemOfLayer(l.id as never) === EAGER_SYSTEM);

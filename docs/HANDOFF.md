@@ -1,22 +1,23 @@
-# Handoff: written 2026-12-24 after M26 session FF
+# Handoff: written 2026-12-24 after M26 session FG
 
 ## Waiting on the user
-- Nothing blocks the next session. QUESTIONS 224 (geometry inside the dura and cord taken away), 225 and 226 have defaults; report `docs/batches/FE/report.md`.
+- **The goldens of FG** (`docs/batches/FG/goldens.md`): 345 new structures; no existing entry changes but for the new layer beside it. After the approval: `npm run golden -- --write --force`, and 2356 → 2701 in `tests/graphTiers.test.ts`. Until then `golden.test.ts` and that one count fail.
+- QUESTIONS 227 (region places fixed by hand) and 228 (floating specks) have defaults. QUESTIONS 224 (geometry inside the dura and cord taken away), 225 and 226 have defaults; report `docs/batches/FE/report.md`.
 - QUESTIONS 223: whether the best known structures the source lacks get no-mesh IDs in M27.
 - QUESTIONS 214: other vessels partly in a limb's box (gluteal, suprascapular and others) are left as they were.
 - A reviewer who knows the anatomy should check the 21 drawn nerves (QUESTIONS 204) and the five renamed meshes (216–219).
 - With defaults, QUESTIONS 213, 212, 211, 210, 209, 208, 207, 203, 200, 199, 198, 197, 194, 193, 192, 191, 189, 187, 186.
 
-**No standing golden approval.** Every golden change is shown to the user first. None is waiting.
+**No standing golden approval.** Every golden change is shown to the user first. FG's is waiting (above).
 
 ## Next session
-**FG** (routine, no subagents): register the `neuraxis` layer (kinds `contentPending`, provisional colours), build it chunked, place it in the regions, check the AO, the head's phone budget and the draw calls. Read the FD, FE and FF notes in the plan first (joins, `mirror:`, four repairs, structures left open; `depth` and its file go in together, in FH). New IDs' goldens are shown to the user before they are written.
+**FH** (design, no subagents, ends at a real stop): the depth file, "Peel to see", the sweep over every buried part, the natural colours, and the checkpoint's pictures (D4, D2). Read the FE, FF and FG notes in the plan first (`hidden` ≥ 0.98 for the sweep, `depth` and its file go in together, `parentOf.childKind` takes one kind only). No brain content before the user approves the visibility rule.
 
 ## State
-- `m25` is frozen at `0fb0223`, `"current": 26`. The nervous system has one layer, `nerves` (code `n`): geometry, content (all `reviewed: false`), relationships, tier rules, panels, search, tree and presets.
+- `m25` is frozen at `0fb0223`, `"current": 26`. The nervous system has two layers: `neuraxis` (code `e`: geometry and placeholder panels, M26) and `nerves` (code `n`): geometry, content (all `reviewed: false`), relationships, tier rules, panels, search, tree and presets.
 - 311 IDs; edit the left and midline files, then `npm run content:mirror`; the vagus and recurrent laryngeal nerves are written by hand on both sides.
-- Everything at high is 2,993,578 triangles, 6 k under the 3.0 M desktop budget; the head at low is 292 k of the phone's 450 k. Main chunk 521.6 kB of 533.
-- QUESTIONS: 1–226, the next is 227.
+- Everything at high is 3,323,380 triangles, over the 3.0 M desktop budget (the governor draws the muscles at low there until D7, FJ); the head at low is 422 k of the phone's 450 k. Main chunk 524.3 kB of 533.
+- QUESTIONS: 1–228, the next is 229.
 
 ## Things the next session must know
 - The depth peel is per layer since FF: `depth` in `layer.ts` plus `depthFile` in `content.ts`; store `depths`, setter `setLayerDepth`.

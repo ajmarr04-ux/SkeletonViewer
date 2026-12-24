@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import data from "../assets/build/neuraxis-nesting.json";
 import ids from "../content/neuraxis-ids.json";
-import { decideHole, relationOf, type Hole } from "../src/systems/nervous/mapping/neuraxis/rules";
+import build from "../src/systems/nervous/neuraxis/build.json";
+import { decideHole, REAL_OPENINGS, relationOf, type Hole } from "../src/systems/nervous/mapping/neuraxis/rules";
 
 // M26 session FE: what lies inside what, and the decision for each open edge (SPEC-nervous.md §6.2).
 type Pair = { a: string; in: string; inside: number; depth: number; near: number; relation: string };
@@ -17,6 +18,9 @@ describe("the rules", () => {
     expect(relationOf(0.2, 0.8, 0.3)).toBe("shell");
     expect(relationOf(0.4, 0.6, 3)).toBe("partly");
     expect(relationOf(0.02, 0.3, 0)).toBe("touching");
+  });
+  it("the build leaves the same structures open (M26 FG)", () => {
+    expect([...build.repairs.keepOpen].sort()).toEqual(Object.keys(REAL_OPENINGS).sort());
   });
   it("closes a gap, leaves a real opening and skips a seam", () => {
     expect(decideHole("culmen", { close: "fill" })).toBe("close");

@@ -49,7 +49,7 @@ describe("nervous edge types (spec §5.1)", () => {
     const index = edgeTypeIndex(EDGE_TYPES); // throws on a repeated name
     for (const id of ["nerve_branch_of", "nerve_continues_as", "emerges_from", "innervates", "ganglion_of"]) {
       expect(index.edgeType(id)?.shipsWithOwnSystem, id).toBe(true);
-      expect([...edgeTypeShipLayers(id)!], id).toEqual(id === "innervates" ? ["nerves", "muscles", "organs"] : ["nerves"]);
+      expect([...edgeTypeShipLayers(id)!], id).toEqual(id === "innervates" ? ["nerves", "neuraxis", "muscles", "organs"] : ["nerves", "neuraxis"]);
     }
     expect(index.edgeType("innervates")?.toRegion).toBe(true);
   });
@@ -155,17 +155,16 @@ describe("nervous front matter (spec §5.4)", () => {
     expect(check("median_nerve_left", { emergesFrom: ["medial_cord_of_brachial_plexus_left"] })).toEqual([
       "emergesFrom medial_cord_of_brachial_plexus_left is a nerve that others branch from: use branchOf",
     ]);
-    expect(check("trochlear_nerve_left", { emergesFrom: ["cerebellum"] })).toEqual(["emergesFrom cerebellum doesn't exist"]);
+    expect(check("trochlear_nerve_left", { emergesFrom: ["hindbrain"] })).toEqual(["emergesFrom hindbrain doesn't exist"]);
   });
 
-  it("the origins that wait for M26: none is an ID yet, and the entries that name one are counted", () => {
-    for (const k of AWAITING) for (const id of [k, `${k}_left`]) expect(kinds.has(id), id).toBe(false);
+  it("the origins that wait for FI: each names a structure of the neuraxis layer, and the entries that name one are counted", () => {
+    for (const k of AWAITING) expect(kinds.has(k) || kinds.has(`${k}_left`), k).toBe(true);
     const layer = (fm: Record<string, unknown>): LayerCheck => ({ rows: [], parsed: new Map(Object.entries(fm)), allowMissing: true, opposite: () => null, input: {} });
     expect(awaitingNote(layer(FM))).toEqual([expect.stringMatching(/^2 nerves emerge from/)]);
     expect(awaitingNote(layer({}))).toEqual([]);
-    // Once M26 gives the key an ID, the check asks for the change.
-    const c = ctx("trigeminal_nerve_left");
-    expect(checkNerve(FM.trigeminal_nerve_left as NerveFm, { ...c, known: (x) => x === "pons" || c.known(x) })[0]).toMatch(/exists now/);
+    // The key is an ID now (M26 FG), still counted and not an error until FI writes the links.
+    expect(checkNerve(FM.trigeminal_nerve_left as NerveFm, ctx("trigeminal_nerve_left"))).toEqual([]);
   });
 
   it("the layer check: the links never loop, a list included", () => {

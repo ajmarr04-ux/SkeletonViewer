@@ -6,6 +6,7 @@ empty Blender file, on curves this script makes: triangle counts by sides,
 adaptive length, the cap schedule, closed ends after clean-up, the bounds
 check, an object (profile) bevel, linked duplicates with a mirroring matrix,
 and the failures (a curve with no `curves` block). Nothing reads the source.
+Since M26 FG also the repair stage (repair_lib.py) and `mirror:` sources, on synthetic meshes.
 
 Usage (bpy as a Python module, see scripts/setup-blender.sh):
     npm run test:blender
@@ -23,6 +24,7 @@ from mathutils import Matrix
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pipeline_lib as pl  # noqa: E402
+import repair_lib as rl  # noqa: E402
 
 DEPTH = 0.005  # bevel radius (m)
 CFG = {"sides": 8, "maxAngle": 10, "cap": 10000, "fillCaps": True, "boundsTol": 0.0005}
@@ -472,6 +474,119 @@ def drawn_curves_follow_their_points_and_build_like_the_source():
     except SystemExit:
         return
     raise AssertionError("a mapped curve that doesn't exist must fail")
+
+
+# --- The repair stage (M26 FG) -----------------------------------------------
+
+REPAIRS = {"joinCut": 0.0002, "innerSheets": 0.0003, "specks": 1e-7, "trimSleeves": ["tube"], "recess": {"cup": 0.001}, "keepOpen": ["bowl"]}
+
+
+def box(lo, hi, skip=()):
+    """A closed box of six quads, wound outwards, without the faces `skip` names (x0, x1, y0, y1, z0, z1)."""
+    (x0, y0, z0), (x1, y1, z1) = lo, hi
+    co = np.array([(x, y, z) for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)], dtype=np.float64)
+    faces = {"x0": [0, 1, 3, 2], "x1": [4, 6, 7, 5], "y0": [0, 4, 5, 1], "y1": [2, 3, 7, 6], "z0": [0, 2, 6, 4], "z1": [1, 5, 7, 3]}
+    return co, [f for k, f in faces.items() if k not in skip]
+
+
+def fixed(sid, parts, how=None):
+    (co, faces), log = rl.repair(sid, parts, REPAIRS, how, 1e-6)
+    bm = rl.mesh_of(co, faces)
+    return bm, log, co
+
+
+@test
+def repair_joins_two_walled_halves_into_one_body():
+    fresh()
+    bm, log, co = fixed("mid", [box((-0.02, 0, 0), (0, 0.01, 0.01)), box((0, 0, 0), (0.02, 0.01, 0.01))], "midline")
+    assert not any(e.is_boundary or len(e.link_faces) > 2 for e in bm.edges), "closed, with no wall inside"
+    eq(len(rl.midline_wall(bm, 0.0002)), 0, "no wall left")
+    assert abs(pl.signed_volume(bm) - 4e-6) < 1e-10, pl.signed_volume(bm)
+    assert np.allclose([co.min(0), co.max(0)], [(-0.02, 0, 0), (0.02, 0.01, 0.01)], atol=1e-7), "nothing moved"
+    assert log["join"]["wallAreaCm2"] > 1.9
+
+
+@test
+def repair_closes_a_gap_keeps_a_real_opening_and_settles_the_winding():
+    fresh()
+    co, faces = box((0.01, 0, 0), (0.02, 0.01, 0.01), skip=("z1",))
+    inside_out = [f[::-1] for f in faces]
+    bm, log, _ = fixed("plain", [(co, inside_out)])
+    eq(sum(e.is_boundary for e in bm.edges), 0, "a gap is closed")
+    eq(log["closed"], {"fill": [4]}, "closed loops")
+    assert pl.signed_volume(bm) > 0 and log["winding"]["inwards"], "turned outwards"
+    bm, log, _ = fixed("bowl_left", [(co, inside_out)])
+    eq(sum(e.is_boundary for e in bm.edges), 4, "a real opening stays")
+    eq(log["leftOpen"], [4], "left open")
+    floor = min(bm.faces, key=lambda f: f.calc_center_median().z)
+    assert floor.normal.z < 0, "judged on the closed surface, then opened again"
+
+
+@test
+def repair_recesses_a_lid_and_removes_an_inner_sheet():
+    fresh()
+    bm, log, _ = fixed("cup", [box((0.01, 0, 0), (0.02, 0.01, 0.01), skip=("z1",))])
+    eq(sum(e.is_boundary for e in bm.edges), 0, "closed")
+    lid = [f for f in bm.faces if f.normal.z > 0.99]
+    eq([round(f.calc_center_median().z, 6) for f in lid], [0.009], "1 mm below the rim")
+    co, faces = box((-0.01, 0, 0), (0.01, 0.01, 0.01), skip=("z0", "z1", "y0", "y1"))
+    # A box across the midline whose front and back split at x = 0, with a sheet from the front edge that ends half way.
+    extra = np.array([(0, 0, 0), (0, 0, 0.01), (0, 0.01, 0), (0, 0.01, 0.01), (0, 0.005, 0), (0, 0.005, 0.01)])
+    co = np.concatenate([co, extra])
+    a, b, c, d, e, f = range(8, 14)
+    faces = faces + [[0, a, b, 1], [a, 4, 5, b], [2, 3, d, c], [c, d, 7, 6], [0, 2, c, a], [a, c, 6, 4], [1, b, d, 3], [b, 5, 7, d], [a, e, f, b]]
+    bm, log, _ = fixed("body", [(co, faces)])
+    eq(log["innerSheetFaces"], 1, "the sheet")
+    assert not any(e.is_boundary or len(e.link_faces) > 2 for e in bm.edges), "a plain closed body is left"
+
+
+@test
+def repair_removes_a_floating_speck():
+    fresh()
+    co, faces = box((0.01, 0, 0), (0.02, 0.01, 0.01))
+    co = np.concatenate([co, [(0.03, 0, 0), (0.0301, 0, 0), (0.03, 0.0001, 0)]])
+    bm, log, out = fixed("plain", [(co, faces + [[8, 9, 10]])])
+    eq(log["specks"], 1, "one scrap")
+    eq((len(bm.faces), round(out[:, 0].max(), 6)), (len(faces), 0.02), "only the box is left")
+
+
+@test
+def repair_trims_a_sleeve_back_to_its_tube():
+    fresh()
+    tube, sleeve = box((-0.005, -0.005, 0), (0.005, 0.005, 0.05), skip=("z0", "z1")), box((0, -0.001, 0.02), (0.02, 0.001, 0.022), skip=("x0", "x1"))
+    # The tube is the part with the most vertices: give it a second ring.
+    co, faces = tube
+    co = np.concatenate([co, co + (0, 0, 0.05)])
+    faces = faces + [[i + 8 for i in f] for f in faces]
+    bm, log, out = fixed("tube", [(co, faces), sleeve])
+    eq(log["sleeves"]["sleeves"], 1, "one sleeve")
+    inside = [v for v in bm.verts if abs(v.co.x) < 0.00499 and abs(v.co.y) < 0.00499]
+    eq(len(inside), 0, "nothing left inside the tube")
+    assert abs(out[:, 0].max() - 0.02) < 1e-6, "the outer end didn't move"
+
+
+@test
+def a_mirrored_source_is_the_objects_mirror_image():
+    fresh()
+    bpy.ops.mesh.primitive_cone_add(radius1=0.01, depth=0.03, location=(0.05, 0.01, 0))
+    bpy.context.active_object.name = "horn"
+    bpy.context.view_layer.update()
+    geo = pl.extract_open({"r": ["horn"], "l": ["mirror:horn"]})
+    assert np.allclose(geo["l"][0], geo["r"][0] * (-1, 1, 1))
+    for co, faces in geo.values():
+        assert pl.signed_volume(rl.mesh_of(co, faces)) > 0, "wound outwards"
+    row = {"name": "horn", "bboxMin": [0.04, 0, -0.015], "bboxMax": [0.06, 0.02, 0.015]}
+    eq(pl.mirrored_rows(["mirror:horn", "horn"], {"horn": row})["mirror:horn"]["bboxMin"], [-0.06, 0, -0.015], "mirrored bounds")
+
+
+@test
+def repair_names_must_exist():
+    try:
+        rl.used_names(REPAIRS, ["tube", "cup_left"], {})
+    except SystemExit as e:
+        assert "bowl" in str(e)
+        return
+    raise AssertionError("a name the file doesn't have must fail")
 
 
 def main():

@@ -115,6 +115,30 @@ const curvesSchema = z.strictObject({
   centrelineStep: z.number().positive().optional(),
 });
 
+/** A structure's ID without its side: both sides are meant. */
+const sideFreeId = z.string().regex(/^[a-z][a-z0-9_]*(?<!_left|_right)$/, "an ID without its side");
+
+/**
+ * The repair stage (M26 FG, scripts/blender/repair_lib.py), between extraction and clean-up, for source meshes that need
+ * more than one hole size: the mapping's `joins` table says which IDs are joined and how (`midline`: two mirrored halves,
+ * each closed by a wall at the midline), then every open edge is closed but the real openings, and the winding is judged on
+ * the closed surface. Absent: no repairs. Blender builds only, with one curve setting at most (`buildConfigErrors`).
+ */
+const repairsSchema = z.strictObject({
+  /** How far from the midline each half is cut (m), which takes its wall off; also how far a join may move its bounds. */
+  joinCut: positive,
+  /** Single sheets hanging inside a surface, all within this distance of the midline (m), come off. */
+  innerSheets: positive,
+  /** Single triangles joined to nothing and smaller than this (m²) come off. */
+  specks: positive,
+  /** A tube with sleeves that start inside it: each sleeve is cut back to the tube's wall. */
+  trimSleeves: z.array(sideFreeId),
+  /** Cut ends closed with a lid this far below the rim (m), where the contents end level with their container. */
+  recess: z.record(sideFreeId, positive),
+  /** Structures whose open edges are real openings: they stay open. */
+  keepOpen: z.array(sideFreeId),
+});
+
 const common = {
   /** Every model file the layer builds, its own first, then its overlays'. */
   files: z.array(fileSchema).min(1),
@@ -128,6 +152,7 @@ const common = {
 export const blendBuildSchema = z.strictObject({
   source: blendSource,
   ...common,
+  repairs: repairsSchema.optional(),
   cleanup: z.strictObject({
     /** Merge vertices by distance (m). */
     mergeDist: positive,
@@ -173,6 +198,7 @@ export function buildConfigErrors(c: BuildConfig, where: string): string[] {
       for (const key of ["mapKey", "minTris", "weights", "aoMinSpread"] as const) if (f[key] === undefined) errors.push(`${where}: ${f.stem} needs ${key} (a Blender build)`);
       for (const lod of ["high", "low"] as const) if (f.lods[lod].alpha === undefined) errors.push(`${where}: ${f.stem} ${lod} needs alpha (a Blender build)`);
     }
+    if (b.repairs && b.curves?.high) errors.push(`${where}: repairs can't be combined with curves set per LOD`);
     if ((b.cleanup.orient === "volume+ao") !== (b.ao.flipBelow !== null)) errors.push(`${where}: ao.flipBelow is set exactly when cleanup.orient is "volume+ao"`);
   }
   if ("generator" in c.source && c.curves !== undefined) errors.push(`${where}: curves is for a Blender build (a generator writes its own geometry)`);

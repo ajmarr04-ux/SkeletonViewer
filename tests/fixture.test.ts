@@ -213,7 +213,7 @@ describe("fixture files and the content side", () => {
 
   it("the ID table: the real entries unchanged, then the 12 widgets from the fixture's idsFile", () => {
     const realIds = JSON.parse(readFileSync("content/soft-ids.json", "utf8")) as { id: string }[];
-    expect([...idFiles(fixtureRegistry).keys()]).toEqual(["content/soft-ids.json", "content/organ-ids.json", "content/lymph-ids.json", "content/vessel-ids.json", "content/nerve-ids.json", "tests/fixtures/systems/demo/widgets/ids.json"]);
+    expect([...idFiles(fixtureRegistry).keys()]).toEqual(["content/soft-ids.json", "content/organ-ids.json", "content/lymph-ids.json", "content/vessel-ids.json", "content/nerve-ids.json", "content/neuraxis-ids.json", "tests/fixtures/systems/demo/widgets/ids.json"]);
     // M16 CQ: the organs' rows follow the musculoskeletal ones; M20 DS: then the lymphatic rows.
     realIds.push(...(JSON.parse(readFileSync("content/organ-ids.json", "utf8")) as { id: string }[]));
     realIds.push(...(JSON.parse(readFileSync("content/lymph-ids.json", "utf8")) as { id: string }[]));
@@ -221,6 +221,7 @@ describe("fixture files and the content side", () => {
     const vessels = JSON.parse(readFileSync("content/vessel-ids.json", "utf8")) as { id: string; layer: string }[];
     for (const layer of ["heart", "arteries", "veins"]) realIds.push(...vessels.filter((e) => e.layer === layer));
     realIds.push(...(JSON.parse(readFileSync("content/nerve-ids.json", "utf8")) as { id: string }[])); // M24 ET
+    realIds.push(...(JSON.parse(readFileSync("content/neuraxis-ids.json", "utf8")) as { id: string }[])); // M26 FG
     const all = readLayerIds(fixtureRegistry);
     expect(all.slice(0, realIds.length)).toEqual(realIds);
     expect(all.slice(realIds.length).map((e) => e.id)).toEqual([...WIDGET_IDS]);
@@ -448,7 +449,7 @@ describe("the graph, tiers, panel and tree (M12 plan decision 14)", () => {
     expect(nodeMembers(root)).toEqual([...WIDGET_IDS]);
     // The sidebar's roots: the real ones in their order, then this one (the fixture build appends its built root to the
     // real tree, `fixtureTree` in ./fixtures/systems/vite.ts; tests/e2e/fixture.spec.ts opens it).
-    expect(TREE_ROOTS.map((r) => r.key)).toEqual(["muscles", "ligaments", "cartilage", "organs", "membranes", "lymph_nodes", "heart", "arteries", "veins", "nerves", W]);
+    expect(TREE_ROOTS.map((r) => r.key)).toEqual(["muscles", "ligaments", "cartilage", "organs", "membranes", "lymph_nodes", "heart", "arteries", "veins", "nerves", "neuraxis", W]);
     expect(TREE_ROOTS.at(-1)).toEqual({ key: W, label: "Widgets", name: "All widgets", system: "demo" });
   });
 

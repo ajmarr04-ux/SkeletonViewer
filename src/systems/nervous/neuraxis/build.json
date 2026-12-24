@@ -1,0 +1,96 @@
+{
+  "source": {
+    "blend": "z-anatomy",
+    "collections": [
+      "7: Nervous system & Sense organs"
+    ],
+    "mapping": "assets/mapping/neuraxis-to-id.json",
+    "ids": "content/neuraxis-ids.json",
+    "audit": "assets/audit/nervous.json",
+    "filter": {
+      "layer": "neuraxis"
+    }
+  },
+  "files": [
+    {
+      "stem": "neuraxis",
+      "overlay": null,
+      "mapKey": "map",
+      "lods": {
+        "high": {
+          "targetTris": 330000,
+          "maxMiB": 3.0,
+          "alpha": 0.8
+        },
+        "low": {
+          "targetTris": 150000,
+          "maxMiB": 1.5,
+          "alpha": 0.7
+        }
+      },
+      "minTris": 200,
+      "weights": [
+        {
+          "idPrefix": "zonular_fibres",
+          "weight": 0.12
+        },
+        {
+          "idPrefix": "white_matter_of_cerebral_hemisphere",
+          "weight": 1.3
+        },
+        {
+          "kind": "spinal_cord_part",
+          "weight": 0.6
+        }
+      ],
+      "aoMinSpread": 0.03
+    }
+  ],
+  "chunking": "region",
+  "compress": {
+    "vp": 14
+  },
+  "curves": {
+    "sides": 8,
+    "maxAngle": 10,
+    "cap": 10000,
+    "fillCaps": false,
+    "boundsTol": 0.0015
+  },
+  "cleanup": {
+    "mergeDist": 1e-06,
+    "holeMaxEdges": 0,
+    "bboxTol": 0.0001,
+    "orient": "volume+ao"
+  },
+  "repairs": {
+    "joinCut": 0.0002,
+    "innerSheets": 0.0003,
+    "specks": 1e-7,
+    "trimSleeves": [
+      "spinal_dura_mater"
+    ],
+    "recess": {
+      "white_matter_of_spinal_cord": 0.001,
+      "anterior_horn_of_spinal_cord": 0.0005,
+      "posterior_horn_of_spinal_cord": 0.0005,
+      "lateral_intermediate_substance_of_spinal_cord": 0.0005
+    },
+    "keepOpen": [
+      "fourth_ventricle",
+      "central_canal_of_spinal_cord",
+      "spinal_dura_mater",
+      "sclera",
+      "cochlea",
+      "vestibule_and_semicircular_canals"
+    ]
+  },
+  "ao": {
+    "method": "cycles",
+    "scope": "object",
+    "samples": 32,
+    "distance": 0.02,
+    "flipBelow": 0.3
+  },
+  "material": "bone"
+}

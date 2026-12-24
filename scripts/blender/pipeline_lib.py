@@ -334,6 +334,25 @@ def centreline(obj, step):
 # 1. Extract
 # --------------------------------------------------------------------------
 
+MIRROR = "mirror:"
+
+
+def source_name(name):
+    """The object a mapping entry reads: `mirror:<object>` is that object's mirror image across the midline (M26 FD)."""
+    return name.removeprefix(MIRROR)
+
+
+def mirrored_rows(names, by_name):
+    """Audit rows for the `mirror:` entries among `names`: the object's own, bounds mirrored."""
+    out = {}
+    for n in names:
+        if n.startswith(MIRROR):
+            r = by_name[source_name(n)]
+            (x0, y0, z0), (x1, y1, z1) = r["bboxMin"], r["bboxMax"]
+            out[n] = {**r, "name": n, "bboxMin": [-x1, y0, z0], "bboxMax": [-x0, y1, z1]}
+    return out
+
+
 def extract_open(idmap):
     """{id: [source object names]} -> {id: (verts Nx3 float64 world, faces)}.
 
@@ -345,7 +364,7 @@ def extract_open(idmap):
     for sid, parts in idmap.items():
         all_v, all_f, off = [], [], 0
         for name in parts:
-            obj = bpy.data.objects[name]
+            obj = bpy.data.objects[source_name(name)]
             ev = obj.evaluated_get(dg)
             me = ev.to_mesh()
             n = len(me.vertices)
@@ -355,6 +374,9 @@ def extract_open(idmap):
             m = np.array(obj.matrix_world, dtype=np.float64)
             co = co @ m[:3, :3].T + m[:3, 3]
             flip = obj.matrix_world.determinant() < 0
+            if name.startswith(MIRROR):
+                co[:, 0] *= -1
+                flip = not flip
             lv = np.empty(len(me.loops), dtype=np.int64)
             me.loops.foreach_get("vertex_index", lv)
             faces = []
@@ -412,8 +434,9 @@ def boundary_loops(bm):
     return loops
 
 
-def cleanup(bm, entry, merge_dist, hole_max_edges):
-    """merge_dist (m): merge by distance; holes with more boundary edges than hole_max_edges stay open."""
+def cleanup(bm, entry, merge_dist, hole_max_edges, oriented=False):
+    """merge_dist (m): merge by distance; holes with more boundary edges than hole_max_edges stay open.
+    `oriented`: the repair stage settled the winding with every hole closed, so it isn't judged again here."""
     bm.verts.ensure_lookup_table()
     v0, f0 = len(bm.verts), len(bm.faces)
     # merge by distance
@@ -463,11 +486,11 @@ def cleanup(bm, entry, merge_dist, hole_max_edges):
     # winding is inconsistent across an edge or the volume is negative.
     vol_before = signed_volume(bm)
     bad_edges = inconsistent_edges(bm)
-    recalc = bad_edges > 0 or vol_before < 0
+    recalc = not oriented and (bad_edges > 0 or vol_before < 0)
     if recalc:
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
     vol = signed_volume(bm)
-    if vol < 0:
+    if vol < 0 and not oriented:
         bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
         vol = -vol
     entry["inconsistentWindingEdges"] = bad_edges
@@ -483,8 +506,9 @@ def cleanup(bm, entry, merge_dist, hole_max_edges):
     return entry
 
 
-def build_objects(geo, coll, merge_dist, hole_max_edges):
-    """Make one cleaned object per ID in `coll`. Returns {id: obj}, cleanup log."""
+def build_objects(geo, coll, merge_dist, hole_max_edges, repaired=None):
+    """Make one cleaned object per ID in `coll`. Returns {id: obj}, cleanup log.
+    `repaired`: the repair stage's log per ID (repair_lib.py), kept in the row."""
     objs, clog = {}, {}
     for sid, (co, faces) in geo.items():
         bm = bmesh.new()
@@ -496,7 +520,11 @@ def build_objects(geo, coll, merge_dist, hole_max_edges):
             except ValueError:  # face already exists / repeated vertex
                 bad += 1
         entry = {"sourceTris": sum(len(f) - 2 for f in faces), "rejectedFaces": bad}
-        cleanup(bm, entry, merge_dist, hole_max_edges)
+        log_r = (repaired or {}).get(sid)
+        cleanup(bm, entry, merge_dist, hole_max_edges, oriented=log_r is not None)
+        if log_r:  # the holes it closed count as filled ones
+            entry["holesFilled"] = [n for v in log_r.get("closed", {}).values() for n in v] + entry["holesFilled"]
+            entry["repairs"] = log_r
         for f in bm.faces:
             f.smooth = True
         me = bpy.data.meshes.new(sid)
@@ -544,7 +572,7 @@ def raw_bounds(co, faces):
     return {"all": (co.min(0), co.max(0)), "faces": (co[used].min(0), co[used].max(0))}
 
 
-def check_bounds(objs, raw, idmap, by_name, tol, what="structure", extra_tol=None):
+def check_bounds(objs, raw, idmap, by_name, tol, what="structure", extra_tol=None, final_tol=None):
     """Fail loudly if any structure moved (tol in m, build.json `cleanup.bboxTol`).
 
     (a) The raw extraction (every vertex, loose ones included) must match the
@@ -554,6 +582,7 @@ def check_bounds(objs, raw, idmap, by_name, tol, what="structure", extra_tol=Non
         bevel change).
     (b) The final object (after cleanup and the origin move) must match the
         raw bbox of face-connected vertices: cleanup and origins moved nothing.
+        A structure the repair stage cut (a join at the midline) gets tol + final_tol[id].
     Loose stray vertices can sit outside the bone (one does in the body of
     the sternum), so (a) and (b) can legitimately differ; that is logged.
     """
@@ -569,7 +598,7 @@ def check_bounds(objs, raw, idmap, by_name, tol, what="structure", extra_tol=Non
             problems.append(f"{sid}: extracted bbox differs from audit by {da:.6f} m (tol {ta} m)")
         co = world_coords(obj)
         db = max(np.abs(co.min(0) - flo).max(), np.abs(co.max(0) - fhi).max())
-        if db > tol:
+        if db > tol + (final_tol or {}).get(sid, 0.0):
             problems.append(f"{sid}: final bbox differs from source geometry by {db:.6f} m")
         dl = max(np.abs(alo - flo).max(), np.abs(ahi - fhi).max())
         if dl > tol:

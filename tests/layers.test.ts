@@ -9,8 +9,8 @@ import { fileStem } from "../scripts/lib/model-checks";
 import { readChunkTable } from "../scripts/lib/index-plugin";
 import { chunkStem } from "../src/regions/chunks";
 
-// Every lazy layer's ID file (M16 CQ: the organs' too; M20 DS: the lymphatic layer's; M21 DY: the vessels' file, whose heart rows are a layer; M24 ET: the nerves').
-const raw = ["content/soft-ids.json", "content/organ-ids.json", "content/lymph-ids.json", "content/vessel-ids.json", "content/nerve-ids.json"].flatMap((f) => JSON.parse(readFileSync(f, "utf8")) as RawSoftId[]);
+// Every lazy layer's ID file (M16 CQ: the organs' too; M20 DS: the lymphatic layer's; M21 DY: the vessels' file, whose heart rows are a layer; M24 ET: the nerves'; M26 FG: the brain's, cord's, eye's and ear's).
+const raw = ["content/soft-ids.json", "content/organ-ids.json", "content/lymph-ids.json", "content/vessel-ids.json", "content/nerve-ids.json", "content/neuraxis-ids.json"].flatMap((f) => JSON.parse(readFileSync(f, "utf8")) as RawSoftId[]);
 const table = trimSoftIds(raw);
 
 describe("trimmed soft-tissue IDs (M7 plan decision 15)", () => {
@@ -54,7 +54,7 @@ describe("model sizes for the progress bar", () => {
 describe("layer presets (spec §6.1)", () => {
   it("recognises Skeleton and Full musculoskeletal", () => {
     expect(presetOf(DEFAULT_MODES)).toBe("skeleton");
-    expect(presetOf({ bones: "on", cartilage: "on", ligaments: "on", muscles: "on", organs: "off", membranes: "off", lymph_nodes: "off", heart: "off", arteries: "off", veins: "off", nerves: "off" })).toBe("full");
+    expect(presetOf({ bones: "on", cartilage: "on", ligaments: "on", muscles: "on", organs: "off", membranes: "off", lymph_nodes: "off", heart: "off", arteries: "off", veins: "off", nerves: "off", neuraxis: "off" })).toBe("full");
     expect(presetOf({ ...DEFAULT_MODES, muscles: "ghost" })).toBeNull();
   });
 });
@@ -87,7 +87,7 @@ describe("M11: presets and system groups from the registry (plan decision 5)", (
       ["cranial-nerves", "Cranial nerves", "the cranial nerves isolated"],
       ["neurovascular-upper-limb-left", "Neurovascular: upper limb (left)", "the arteries, veins and nerves in the left upper limb, muscles ghosted"],
     ]);
-    expect(presetModes("thorax-section")).toEqual({ bones: "ghost", cartilage: "off", ligaments: "off", muscles: "ghost", organs: "on", membranes: "off", lymph_nodes: "off", heart: "off", arteries: "off", veins: "off", nerves: "off" });
+    expect(presetModes("thorax-section")).toEqual({ bones: "ghost", cartilage: "off", ligaments: "off", muscles: "ghost", organs: "on", membranes: "off", lymph_nodes: "off", heart: "off", arteries: "off", veins: "off", nerves: "off", neuraxis: "off" });
     expect(presetDescriptor("thorax-section").region).toBe("thorax");
     expect(presetDescriptor("thorax-section").section).toEqual({ mode: "c", at: 0.5 });
     // The heart alone; the heart and great vessels in the mediastinum; a limb's arteries, by its region alone since M25 FB (the tree's limb group lacks the axillary artery).
@@ -128,8 +128,8 @@ describe("M11: presets and system groups from the registry (plan decision 5)", (
   it("the group control's state: one mode, or mixed", () => {
     expect(systemMode("musculoskeletal", DEFAULT_MODES)).toBe("mixed");
     expect(systemMode("musculoskeletal", presetModes("full"))).toBe("on");
-    expect(systemMode("musculoskeletal", { bones: "ghost", cartilage: "ghost", ligaments: "ghost", muscles: "ghost", organs: "off", membranes: "off", lymph_nodes: "off", heart: "off", arteries: "off", veins: "off", nerves: "off" })).toBe("ghost");
-    expect(systemMode("musculoskeletal", { bones: "off", cartilage: "off", ligaments: "off", muscles: "off", organs: "off", membranes: "off", lymph_nodes: "off", heart: "off", arteries: "off", veins: "off", nerves: "off" })).toBe("off");
+    expect(systemMode("musculoskeletal", { bones: "ghost", cartilage: "ghost", ligaments: "ghost", muscles: "ghost", organs: "off", membranes: "off", lymph_nodes: "off", heart: "off", arteries: "off", veins: "off", nerves: "off", neuraxis: "off" })).toBe("ghost");
+    expect(systemMode("musculoskeletal", { bones: "off", cartilage: "off", ligaments: "off", muscles: "off", organs: "off", membranes: "off", lymph_nodes: "off", heart: "off", arteries: "off", veins: "off", nerves: "off", neuraxis: "off" })).toBe("off");
   });
   it("the expanded state in localStorage: collapsed systems only, anything unreadable is all expanded", () => {
     expect(parseCollapsed(null).size).toBe(0);

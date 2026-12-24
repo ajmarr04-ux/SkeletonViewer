@@ -22,6 +22,7 @@ import { heartContent } from "./cardiovascular/heart/content";
 import { veinsContent } from "./cardiovascular/veins/content";
 import { nervousContent } from "./nervous/content";
 import { nervesContent } from "./nervous/nerves/content";
+import { neuraxisContent } from "./nervous/neuraxis/content";
 import { organsContent as organsSystemContent } from "./organs/content";
 import { membranesContent } from "./organs/membranes/content";
 import { organsContent } from "./organs/organs/content";
@@ -40,6 +41,7 @@ export const CONTENT_REGISTRY = {
   arteries: arteriesContent,
   veins: veinsContent,
   nerves: nervesContent,
+  neuraxis: neuraxisContent,
 } as const satisfies Record<LayerId, LayerContent>;
 
 export const layerContent = (layer: LayerId): LayerContent => CONTENT_REGISTRY[layer];

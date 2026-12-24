@@ -86,6 +86,21 @@ test("worst case: every layer On with a section, a muscle at tier 2 with antagon
 // territories. The brachial plexus is one ID (its roots) on each side. The lumbar
 // and sacral plexuses have no ID of their own: the sciatic nerve is the sacral
 // one's largest branch, and the anterior roots reach every plexus at once.
+// M26 FG: the brain, spinal cord, eye and ear On as well (EVERY_ON has every registered layer), one of them selected and cut.
+test("worst case: the white matter of the brain and the dura of the cord selected, every layer On with a section: under 20 draw calls", async ({ page }) => {
+  test.setTimeout(300_000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  const results: Record<string, number> = {};
+  for (const id of ["white_matter_of_cerebral_hemisphere_left", "spinal_dura_mater"]) {
+    const debug = await view(page, `&sel=${id}`);
+    await expect(debug).toHaveAttribute("data-focus", id);
+    results[id] = await steadyDrawCalls(page);
+  }
+  report("brain and cord, draw calls (low, every layer On, cut=t:0.5):", results);
+  expect(errors).toEqual([]);
+});
+
 test("worst case: the brachial plexus, the sciatic nerve and all the anterior roots at tier 2, every layer On with a section: under 20 draw calls", async ({ page }) => {
   test.setTimeout(600_000);
   const errors: string[] = [];
