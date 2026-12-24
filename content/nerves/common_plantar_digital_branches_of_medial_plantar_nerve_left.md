@@ -1,0 +1,15 @@
+---
+id: common_plantar_digital_branches_of_medial_plantar_nerve_left
+kind: nerve
+name: Common plantar digital branches of medial plantar nerve
+latin: "Nervi digitales plantares communes"
+commonName: null
+side: left
+entry: brief
+branchOf: [medial_plantar_nerve_left]
+innervates: []
+fibreTypes: [sensory]
+clinicalNote: null
+reviewed: false
+---
+Branches of the medial plantar nerve that run forwards in the sole towards the toe clefts. Each divides into proper digital nerves for neighbouring toes.

@@ -1,0 +1,19 @@
+---
+# Generated from anterior_division_of_inferior_trunk_of_brachial_plexus_left.md by `npm run content:mirror`. Edit that file, not this one.
+id: anterior_division_of_inferior_trunk_of_brachial_plexus_right
+kind: nerve
+name: Anterior division of inferior trunk of brachial plexus
+latin: null
+commonName: null
+side: right
+entry: brief
+branchOf:
+  - inferior_trunk_of_brachial_plexus_right
+innervates: []
+fibreTypes:
+  - motor
+  - sensory
+clinicalNote: null
+reviewed: false
+---
+The front branch of the lower trunk, carrying fibres from C8 and T1 to the flexor side of the limb. It continues as the medial cord.

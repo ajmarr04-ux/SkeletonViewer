@@ -155,6 +155,31 @@
    "id": "pelvic_splanchnic_nerves_right",
    "region": "pelvic_cavity",
    "reason": "The pelvic splanchnic nerves lie in the pelvis, from S2 to S4 to the pelvic plexus; they have no model to place them by."
+  },
+  {
+   "id": "pharyngeal_plexus_left",
+   "region": "face",
+   "reason": "The pharyngeal plexus lies on the middle constrictor of the pharynx and has no model: it takes that muscle's regions."
+  },
+  {
+   "id": "pharyngeal_plexus_left",
+   "region": "oral_cavity",
+   "reason": "The pharyngeal plexus lies on the middle constrictor of the pharynx and has no model: it takes that muscle's regions."
+  },
+  {
+   "id": "pharyngeal_plexus_right",
+   "region": "face",
+   "reason": "The pharyngeal plexus lies on the middle constrictor of the pharynx and has no model: it takes that muscle's regions."
+  },
+  {
+   "id": "pharyngeal_plexus_right",
+   "region": "oral_cavity",
+   "reason": "The pharyngeal plexus lies on the middle constrictor of the pharynx and has no model: it takes that muscle's regions."
+  },
+  {
+   "id": "pharyngeal_plexus_right",
+   "region": "anterior_neck",
+   "reason": "The pharyngeal plexus lies on the middle constrictor of the pharynx and has no model: it takes that muscle's regions."
   }
  ],
  "remove": [
@@ -697,6 +722,86 @@
    "id": "pelvic_splanchnic_nerves_left",
    "region": "vertebral_canal",
    "reason": "The pelvic splanchnic nerves lie in the pelvis, from S2 to S4 to the pelvic plexus; with no model they inherit this region from the spinal roots of every level."
+  },
+  {
+   "id": "pelvic_splanchnic_nerves_right",
+   "region": "anterior_neck",
+   "reason": "The pelvic splanchnic nerves lie in the pelvis, from S2 to S4 to the pelvic plexus; with no model they inherit this region from the spinal roots of every level."
+  },
+  {
+   "id": "pelvic_splanchnic_nerves_right",
+   "region": "posterior_neck",
+   "reason": "The pelvic splanchnic nerves lie in the pelvis, from S2 to S4 to the pelvic plexus; with no model they inherit this region from the spinal roots of every level."
+  },
+  {
+   "id": "pelvic_splanchnic_nerves_right",
+   "region": "vertebral_canal",
+   "reason": "The pelvic splanchnic nerves lie in the pelvis, from S2 to S4 to the pelvic plexus; with no model they inherit this region from the spinal roots of every level."
+  },
+  {
+   "id": "lacrimal_nerve_left",
+   "region": "cranial_cavity",
+   "reason": "The lacrimal nerve lies in the orbit; with no model it inherits this region from its parent nerve."
+  },
+  {
+   "id": "nasociliary_nerve_left",
+   "region": "cranial_cavity",
+   "reason": "The nasociliary nerve lies in the orbit and the nose; with no model it inherits this region from its parent nerve."
+  },
+  {
+   "id": "supraorbital_nerve_left",
+   "region": "cranial_cavity",
+   "reason": "The supraorbital nerve runs from the orbit to the forehead; with no model it inherits this region from its parent nerve."
+  },
+  {
+   "id": "infraorbital_nerve_left",
+   "region": "cranium",
+   "reason": "The infraorbital nerve runs in the floor of the orbit to the face; with no model it inherits this region from its parent nerve."
+  },
+  {
+   "id": "infraorbital_nerve_left",
+   "region": "oral_cavity",
+   "reason": "The infraorbital nerve runs in the floor of the orbit to the face; with no model it inherits this region from its parent nerve."
+  },
+  {
+   "id": "pharyngeal_plexus_left",
+   "region": "cranial_cavity",
+   "reason": "The pharyngeal plexus lies on the side of the pharynx; with no model it inherits this region from its parent nerves."
+  },
+  {
+   "id": "pharyngeal_plexus_left",
+   "region": "posterior_neck",
+   "reason": "The pharyngeal plexus lies on the side of the pharynx; with no model it inherits this region from its parent nerves."
+  },
+  {
+   "id": "lacrimal_nerve_right",
+   "region": "cranial_cavity",
+   "reason": "The lacrimal nerve lies in the orbit; with no model it inherits this region from its parent nerve."
+  },
+  {
+   "id": "nasociliary_nerve_right",
+   "region": "cranial_cavity",
+   "reason": "The nasociliary nerve lies in the orbit and the nose; with no model it inherits this region from its parent nerve."
+  },
+  {
+   "id": "supraorbital_nerve_right",
+   "region": "cranial_cavity",
+   "reason": "The supraorbital nerve runs from the orbit to the forehead; with no model it inherits this region from its parent nerve."
+  },
+  {
+   "id": "infraorbital_nerve_right",
+   "region": "cranium",
+   "reason": "The infraorbital nerve runs in the floor of the orbit to the face; with no model it inherits this region from its parent nerve."
+  },
+  {
+   "id": "infraorbital_nerve_right",
+   "region": "oral_cavity",
+   "reason": "The infraorbital nerve runs in the floor of the orbit to the face; with no model it inherits this region from its parent nerve."
+  },
+  {
+   "id": "pharyngeal_plexus_right",
+   "region": "posterior_neck",
+   "reason": "The pharyngeal plexus lies on the side of the pharynx; with no model it inherits this region from its parent nerves."
   }
  ]
 }
