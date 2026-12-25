@@ -1,6 +1,6 @@
 # M26 FI: what the goldens change
 
-Compared in full, the app now against `tests/golden/*.json`. **Waiting for the user.** Nothing is written.
+Compared in full, the app now against `tests/golden/*.json`. **Approved by the user and written on 2026-12-25.**
 
 | Golden | What changes |
 | --- | --- |
