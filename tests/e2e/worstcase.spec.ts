@@ -9,15 +9,18 @@ import { LAYER_IDS, LAZY_LAYERS, layerDescriptor } from "../../src/systems/regis
 // view stays under 20 draw calls, and the aorta's tier 2 is drawn inside it.
 
 const EVERY_ON = `layers=${LAYER_IDS.map((id) => `${layerDescriptor(id).code}:on`).join(",")}`;
-const NODES = Object.fromEntries(
+const OBJECTS = Object.fromEntries(
   LAZY_LAYERS.map((l) => {
     const m = JSON.parse(readFileSync(new URL(`../../assets/build/manifest-${l}.json`, import.meta.url), "utf8")) as { objects: object };
-    return [l, Object.keys(m.objects).length];
+    return [l, m.objects];
   }),
 );
+const NODES = Object.fromEntries(LAZY_LAYERS.map((l) => [l, Object.keys(OBJECTS[l]!).length]));
+/** The lazy layer whose model holds a structure. */
+const layerOf = (id: string) => LAZY_LAYERS.find((l) => id in OBJECTS[l]!);
 
-async function view(page: Page, query: string) {
-  await page.goto(`./?lod=low&debug&${EVERY_ON}&cut=t:0.5${query}`);
+async function view(page: Page, query: string, layers = EVERY_ON) {
+  await page.goto(`./?lod=low&debug&${layers}&cut=t:0.5${query}`);
   const debug = page.getByTestId("debug");
   await expect(debug).toHaveAttribute("data-complete", "true", { timeout: 60_000 });
   await page.waitForFunction(() => window.__viewer !== undefined);
@@ -121,5 +124,31 @@ test("worst case: the brachial plexus, the sciatic nerve and all the anterior ro
     results[`${id} tier ${tier}`] = await steadyDrawCalls(page);
   }
   report("nerve territories, draw calls (low, every layer On, cut=t:0.5):", results);
+  expect(errors).toEqual([]);
+});
+
+// M26 FJ (SPEC-nervous.md §10): the spec's full case, the brain's layer ghosted
+// under a muscle at tier 2 with its antagonists and under a nerve at tier 2;
+// and the brain ghosted with nothing selected.
+test("worst case: the brain ghosted, a muscle at tier 2 with antagonists and a nerve at tier 2, every other layer On with a section: under 20 draw calls", async ({ page }) => {
+  test.setTimeout(600_000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  const results: Record<string, number> = {};
+  const ghosted = `layers=${LAYER_IDS.map((id) => `${layerDescriptor(id).code}:${id === layerOf("pons") ? "ghost" : "on"}`).join(",")}`;
+  for (const [name, query, focus] of [
+    ["the brain ghosted", "", ""],
+    ["+ muscle tier 2, antagonists", "&sel=flexor_carpi_radialis_left&tier=2&ant=1", "flexor_carpi_radialis_left"],
+    ["+ nerve tier 2 (sciatic)", "&sel=sciatic_nerve_left&tier=2", "sciatic_nerve_left"],
+    ["+ nerve tier 2 (facial, from the pons)", "&sel=facial_nerve_left&tier=2", "facial_nerve_left"],
+  ] as const) {
+    const debug = await view(page, query, ghosted);
+    if (focus) {
+      await expect(debug).toHaveAttribute("data-focus", focus);
+      await expect.poll(() => page.evaluate(() => window.__viewer!.state().tier)).toBe(2);
+    }
+    results[name] = await steadyDrawCalls(page);
+  }
+  report("the brain ghosted, draw calls (low, every other layer On, cut=t:0.5):", results);
   expect(errors).toEqual([]);
 });

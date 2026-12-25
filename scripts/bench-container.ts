@@ -34,6 +34,15 @@
 // only), and every layer on the whole body; the overlay gives each layer's "low
 // shown … after turned on". `DEVICE_BASE=<url>` prints them on that base.
 //
+// DEVICE=m26 runs instead the M26 bench gate's links (SPEC-nervous §10, M26 FJ,
+// D7): on the PC, every registered layer solid at high under the candidate
+// 3.5 M budget (so the governor caps nothing), and the same with a transverse
+// section; on the phone at low, the brain cut down the middle in the head with
+// the eager layer ghosted ("Brain in section", whose preset is M27's), the head
+// with every layer, and the preset that shows vessels and nerves in the left
+// upper limb. Then two `?debug` load links: the brain's layer in the head, and
+// every layer on the whole body. `DEVICE_BASE=<url>` prints them on that base.
+//
 // EVERY=1 adds a link with every registered layer On (M16 CT: the organs
 // too), its `layers=` written from the registry.
 //
@@ -55,6 +64,7 @@ const LABELMAX = process.env.LABELMAX;
 const DEVICE = process.env.DEVICE === "1";
 const M19 = process.env.DEVICE === "m19";
 const M21 = process.env.DEVICE === "m21";
+const M26 = process.env.DEVICE === "m26";
 const EVERY = process.env.EVERY === "1" ? `layers=${LAYER_IDS.map((id) => `${layerDescriptor(id).code}:on`).join(",")}` : null;
 const ALL = "layers=b:on,c:on,l:on,m:on";
 const SECTION = process.env.SECTION === "1";
@@ -94,7 +104,27 @@ export const M21_LOAD = [
   { name: "Load 1: the region-chunked vessels in the left upper limb", query: `?debug&${VESSELS_ONLY}&reg=upper_limb_left` },
   { name: "Load 2: every layer, whole body", query: `?debug&budget=3000000&${EVERY_ON}` },
 ];
-const LINKS = (M21 ? M21_BENCH.map((l) => ({ ...l, query: l.query.replace("?bench", "?debug&bench") })) : M19 ? M19_LINKS.map((l) => ({ ...l, query: l.query.replace("?bench", "?debug&bench") })) : DEVICE ? DEVICE_LINKS.map((l) => ({ ...l, query: l.query.replace("?bench", "?debug&bench") })) : [
+// M26 FJ: the brain's layer found from a structure, the preset from what it shows (no layer or preset named).
+const BRAIN_LAYER = meshLayers().get("pons")!;
+const BRAIN = codes((id) => (id === BRAIN_LAYER ? "on" : id === EAGER_LAYER ? "ghost" : "off"));
+const LIMB = "upper_limb_left";
+const NERVE_LAYER = meshLayers().get("ulnar_nerve_left")!;
+const NEUROVASCULAR = PRESETS.find((p) => {
+  const modes = presetModes(p.id);
+  return p.region === LIMB && [NERVE_LAYER, ...LAYER_IDS.filter((l) => VESSEL_LAYERS.has(l) && layerDescriptor(l).models.chunking === "region")].every((l) => modes[l] === "on");
+})!;
+export const M26_BENCH = [
+  { name: "PC 1: every layer solid at high, budget 3.5 M (uncapped)", query: `?bench&budget=3500000&${EVERY_ON}` },
+  { name: "PC 2: the same, transverse section", query: `?bench&budget=3500000&${EVERY_ON}&cut=t:0.5` },
+  { name: "Phone 3: the brain in section in the head, bones ghosted, low", query: `?bench&${BRAIN}&reg=head&lod=low&cut=s:0.5` },
+  { name: "Phone 4: the head with every layer, low", query: `?bench&${EVERY_ON}&reg=head&lod=low` },
+  { name: `Phone 5: "${NEUROVASCULAR.label}", low`, query: `?bench&${codes((id) => presetModes(NEUROVASCULAR.id)[id])}&reg=${LIMB}&lod=low` },
+];
+export const M26_LOAD = [
+  { name: "Load 1: the brain, spinal cord, eye and ear in the head", query: `?debug&${codes((id) => (id === EAGER_LAYER || id === BRAIN_LAYER ? "on" : "off"))}&reg=head` },
+  { name: "Load 2: every layer, whole body", query: `?debug&budget=3500000&${EVERY_ON}` },
+];
+const LINKS = (M26 ? M26_BENCH.map((l) => ({ ...l, query: l.query.replace("?bench", "?debug&bench") })) : M21 ? M21_BENCH.map((l) => ({ ...l, query: l.query.replace("?bench", "?debug&bench") })) : M19 ? M19_LINKS.map((l) => ({ ...l, query: l.query.replace("?bench", "?debug&bench") })) : DEVICE ? DEVICE_LINKS.map((l) => ({ ...l, query: l.query.replace("?bench", "?debug&bench") })) : [
   { name: "bones only", query: "?debug&bench" },
   { name: "all four layers on", query: "?debug&bench&layers=b:on,c:on,l:on,m:on" },
   ...(EVERY ? [{ name: "every layer on", query: `?debug&bench&${EVERY}` }] : []),
@@ -129,6 +159,10 @@ function serve(): Promise<{ url: string; close: () => void }> {
 const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]!;
 
 async function main() {
+  if (M26 && process.env.DEVICE_BASE) {
+    for (const l of [...M26_BENCH, ...M26_LOAD]) console.log(`${l.name}\n  ${process.env.DEVICE_BASE}${l.query}`);
+    return;
+  }
   if (M21 && process.env.DEVICE_BASE) {
     for (const l of [...M21_BENCH, ...M21_LOAD]) console.log(`${l.name}\n  ${process.env.DEVICE_BASE}${l.query}`);
     return;

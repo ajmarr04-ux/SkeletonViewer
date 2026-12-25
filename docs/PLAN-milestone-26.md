@@ -59,8 +59,8 @@ The spec's recommendations are the defaults until the user answers. The stops in
 | FF | design | The depth peel for any layer: stops, file, store, URL, Layers panel, announcements; tested on the fixture | none | §7.1, the muscles' depth | no golden change; two layers with their own depth in the fixture build | **Done** (2026-12-24) |
 | FG | routine | Register the `neuraxis` layer (kinds `contentPending`, provisional colours), build it chunked, place it in the regions, check the AO, the head's phone budget and the draw calls | none | FD, FE, §6.2, `admits` | `check-models` passes; head at low ≤ 140 k for this layer; draw calls < 20; new IDs' goldens shown to the user | **Done** (2026-12-24; `docs/batches/FG/report.md`); goldens approved (2026-12-25) |
 | FH | design | The depth file, "Peel to see", the sweep over every buried part, the natural colours, and the checkpoint's pictures | none | FE–FG, §6.3, §7.2, D2, D4 | the sweep passes; **gate: the user approves the visibility rule and the colours** | **Built** (2026-12-25; `docs/batches/FH/report.md`); **gate approved by the user** (visibility, colours, the mirrored right retina) |
-| FI | design | `part_of_division`, the measured neighbours with their report, and the 27 nerves' waiting origins as real links | none | FG, §5.1, §7.3 | `awaiting.json` empty; pair count reported; **golden list approved** | **Built** (2026-12-25; `docs/batches/FI/report.md`); **the golden list waits for the user** |
-| FJ | routine | The bench links and the worst-case measurements | none | everything above, §10 | **gate: the user's PC and phone figures; D7 decided** | Not started |
+| FI | design | `part_of_division`, the measured neighbours with their report, and the 27 nerves' waiting origins as real links | none | FG, §5.1, §7.3 | `awaiting.json` empty; pair count reported; **golden list approved** | **Done** (2026-12-25; `docs/batches/FI/report.md`); golden list approved and written |
+| FJ | routine | The bench links and the worst-case measurements | none | everything above, §10 | **gate: the user's PC and phone figures; D7 decided** | **Prepared** (2026-12-25; `docs/batches/FJ/bench-gate.md`): links and container figures ready, draw calls 17 at most; **the gate waits for the user's figures** |
 | FK | routine | Wrap-up: e2e for the layer, main chunk, `STATUS.md`, fresh-clone check, full Playwright, `/m26/` | none | everything above | exit criteria ticked | Not started |
 
 
@@ -72,7 +72,7 @@ The spec's recommendations are the defaults until the user answers. The stops in
 - [x] Generic multi-layer depth peel; the "Peel to see" button; the buried-part e2e sweep. (FF, FH)
 - [x] **Visibility checkpoint** (§6.3) and **colour checkpoint** (D2). (approved 2026-12-25)
 - [x] Neuraxis adjacency, and its report; the waiting `emerges_from` entries validated.
-- [ ] **Bench gate** (§10) and the D7 decision; the worst-case draw calls under 20.
+- [ ] **Bench gate** (§10) and the D7 decision. (The worst-case draw calls are done: 17 at most, FJ.)
 - [ ] No regression with the layer Off; registry isolation allowlist empty; main chunk ≤ 533 kB.
 - [ ] `npm run check` passes in a fresh clone; the full Playwright run passes.
 - [ ] **Hosted copy is live and linked below**: `/m26/`: https://ajmarr04-ux.github.io/SkeletonViewer/m26/
@@ -87,6 +87,14 @@ The spec's recommendations are the defaults until the user answers. The stops in
 ## Session notes
 
 (Each session adds its notes here, newest first.)
+
+### FJ (2026-12-25), the gate open
+- The 27 nerves' goldens of FI were approved and written: only their panels and tiers changed.
+- The links, the instructions and the container's figures: `docs/batches/FJ/bench-gate.md`. `DEVICE=m26 npm run bench-container` runs the five; with `DEVICE_BASE=<url>` it prints them and the two load links.
+- **"Brain in section" has no preset yet** (M27), so link 3 spells the view out: the brain On, the bones ghosted, the head, a sagittal cut at 0.5.
+- **Draw calls:** the brain ghosted under a muscle or a nerve at tier 2 is new in `tests/e2e/worstcase.spec.ts`; the highest of all views is 17.
+- **Difference 11 can't hold as written:** the hosted copy is built from `main`, so the user's devices can't open the links before a merge. Until D7 is decided `main` would draw the muscles at low with everything On, and nothing else differs. The user decides.
+- **When the figures are in:** `DESKTOP_BUDGET` in `src/scene/budget.ts`, the 3.0 M tests in `tests/budget.test.ts`, `data-budget` in `tests/e2e/budget.spec.ts`, STATUS §7, §11 and §12.
 
 ### FI (2026-12-25)
 - Report `docs/batches/FI/report.md`, golden list `goldens.md` beside it (27 nerves, one link each).
