@@ -1,7 +1,6 @@
-# Handoff: written 2026-12-25 after M26 session FJ (its gate open)
+# Handoff: written 2026-12-25 after M26 session FJ
 
 ## Waiting on the user
-- **The bench gate, D7** (`docs/batches/FJ/bench-gate.md`): five bench links and two load links, on the PC and the iPhone. They open only after this branch is merged into `main` (the hosted copy is built from there), so the merge comes first, or the user says otherwise.
 - QUESTIONS 233 (textbook neighbours not measured), 234 (one colour pair allowed) and 235 (the pituitary and pineal glands) have defaults.
 - QUESTIONS 227 (region places fixed by hand) and 228 (floating specks) have defaults. QUESTIONS 224 (geometry inside the dura and cord taken away), 225 and 226 have defaults; report `docs/batches/FE/report.md`.
 - QUESTIONS 223: whether the best known structures the source lacks get no-mesh IDs in M27.
@@ -12,12 +11,12 @@
 **No standing golden approval.** Every golden change is shown to the user first. FI's was approved and written.
 
 ## Next session
-**FJ, second half:** when the user's figures are in, decide D7 by the rule in `docs/batches/FJ/bench-gate.md` and change the budget and its tests (the list is in the plan's FJ notes). Then **FK**, the wrap-up. FK's e2e and document work doesn't depend on the figures, so it can go first if they are late.
+**FK**, the M26 wrap-up: e2e for the layer, main chunk, `STATUS.md`, fresh-clone check, the full Playwright run (last passed in FI), and the milestone's last merge. The budget change of FJ (3.5 M) is on the branch and reaches the live site with that merge; `/m26/` already opens (#51).
 
 ## State
 - `m25` is frozen at `0fb0223`, `"current": 26`. The nervous system has two layers: `neuraxis` (code `e`: geometry and placeholder panels, M26) and `nerves` (code `n`): geometry, content (all `reviewed: false`), relationships, tier rules, panels, search, tree and presets.
 - 311 IDs; edit the left and midline files, then `npm run content:mirror`; the vagus and recurrent laryngeal nerves are written by hand on both sides.
-- Everything at high is 3,323,380 triangles, over the 3.0 M desktop budget (the governor draws the muscles at low there until D7, FJ); the head at low is 422 k of the phone's 450 k. Main chunk 524.3 kB of 533.
+- Everything at high is 3,323,380 triangles, under the 3.5 M desktop budget (D7, FJ: the user's PC holds its display's rate); the head at low is 422 k of the phone's 450 k. Main chunk 524.3 kB of 533.
 - QUESTIONS: 1–235, the next is 236.
 
 ## Things the next session must know

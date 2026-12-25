@@ -1,9 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
+import { LAYER_IDS, layerDescriptor } from "../../src/systems/registry";
 
 // M13 BP: the budget governor (plan decision 10, SPEC-platform.md §6.5) on
 // the real layers, with `?debug&budget=` lowering the device budget.
 
 const ALL_ON = "layers=b:on,c:on,l:on,m:on";
+const EVERY_ON = `layers=${LAYER_IDS.map((id) => `${layerDescriptor(id).code}:on`).join(",")}`;
 
 /** Headless Chromium draws with SwiftShader, which `chooseLod` plans low; report a capable GPU so Auto plans high. */
 async function capableGpu(page: Page): Promise<void> {
@@ -29,8 +31,20 @@ test("parity: all four layers on, at the real budget, cap nothing and prompt not
   await capableGpu(page);
   await page.goto(`./?debug&${ALL_ON}`);
   await expect(page.getByTestId("debug")).toHaveAttribute("data-plan", "low,high");
-  await expect(budget(page)).toHaveAttribute("data-budget", "3000000");
+  await expect(budget(page)).toHaveAttribute("data-budget", "3500000");
   await expect(budget(page)).toHaveAttribute("data-drawn", "1499634");
+  await expect(budget(page)).toHaveAttribute("data-caps", "");
+  await expect(budget(page)).toHaveAttribute("data-over", "false");
+  await expect(page.getByTestId("budget-prompt")).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test("M26 FJ: every registered layer On, at the real desktop budget, caps nothing and prompts nothing", async ({ page }) => {
+  const errors = errorsOf(page);
+  await capableGpu(page);
+  await page.goto(`./?debug&${EVERY_ON}`);
+  await expect(page.getByTestId("debug")).toHaveAttribute("data-plan", "low,high");
+  await expect(budget(page)).toHaveAttribute("data-drawn", "3323380");
   await expect(budget(page)).toHaveAttribute("data-caps", "");
   await expect(budget(page)).toHaveAttribute("data-over", "false");
   await expect(page.getByTestId("budget-prompt")).toHaveCount(0);

@@ -68,7 +68,7 @@ A checklist. `docs/ADDING-A-SYSTEM.md` gives the same steps in order, each with 
 - [ ] Synonyms (`content/synonyms.json`, with `groups` for named sets if the tree has `sets`) and a depth file (`depthFile`, if the layer has a `depth` control).
 
 **Geometry**
-- Everything at high is 6 k triangles under the 3.0 M desktop budget: the next layer needs the budget decision (D7, M26).
+- Everything at high is 177 k triangles under the 3.5 M desktop budget (M26 FJ): a larger layer needs a new device bench.
 - The 21 drawn nerves' courses are approximate and unreviewed (QUESTIONS 204).
 - [ ] `build.json` beside `layer.ts` (§4): source, files with LOD targets and size caps, decimation weights, cleanup (`holeMaxEdges` low enough to keep open ends that the anatomy needs: the organs and lymph nodes 16, the vessels 48, the heart 0), AO, compression, and `curves` if the mapping holds curve objects, per LOD and with `centrelineStep` for tubes (`npm run test:blender` tests the stage). The drawn total should stay under the budgets (3.0 M triangles desktop, 450 k phone; the governor caps or prompts above that, §11); everything at high is already 2.72 M, so a new layer's budget is a decision for the spec.
 - [ ] `npm run build-models -- --layer <id>` (into `.cache/` by default), `npm run check-models`, then `--write-manifests` and commit the `.glb` files and manifests.
@@ -287,7 +287,7 @@ Notes:
 | muscles | 477 | 799,750 | 229,800 | 4.62 MB | 1.61 MB | 0.285 mm (low) |
 | ligaments | 300 | 119,938 | 39,934 | 0.85 MB | 0.44 MB | 0.019 mm |
 | cartilage | 61 | 79,965 | 29,976 | 0.44 MB | 0.20 MB | 0.004 mm |
-| **four musculoskeletal layers** | 1,072 | **1,499,634** (desktop budget 3.0 M) | **449,623** (budget 450 k) | 8.50 MB | 3.16 MB | |
+| **four musculoskeletal layers** | 1,072 | **1,499,634** (desktop budget 3.5 M) | **449,623** (budget 450 k) | 8.50 MB | 3.16 MB | |
 | organs | 98 | 249,974 | 75,230 | 1.28 MB | 0.46 MB | 0.009 mm |
 | membranes | 5 | 60,000 | 17,996 | 0.28 MB | 0.09 MB | 0.009 mm |
 | lymph (the lymph nodes) | 163 | 69,902 | 24,920 | 0.45 MB | 0.25 MB | 0.009 mm |
@@ -296,7 +296,7 @@ Notes:
 | veins (9 region chunks per LOD) | 215 | 270,000 | 89,998 | 1.55 MB | 0.66 MB | 0.025 mm |
 | nerves (10 region chunks per LOD; M24 ET) | 297 | 273,992 | 108,994 | 1.66 MB | 0.84 MB | 0.024 mm |
 | neuraxis (the brain, spinal cord, eye and ear; 3 region chunks per LOD; M26 FG) | 319 | 329,802 | 149,909 | 1.95 MB | 1.04 MB | 0.016 mm |
-| **every layer** | 2,579 | **3,323,380** (over the 3.0 M desktop budget: the governor draws the muscles at low until M26's D7) | **1,117,635** (over 450 k: a phone holds layers until a region is chosen) | 19.1 MB | 7.9 MB | |
+| **every layer** | 2,579 | **3,323,380** (desktop budget 3.5 M) | **1,117,635** (over 450 k: a phone holds layers until a region is chosen) | 19.1 MB | 7.9 MB | |
 | attachments (patches) | 697 | 149,676 | 49,772 | 1.29 MB | 0.79 MB | 0.010 mm |
 
 Each node is named by its ID, with one unnamed child holding the quantised mesh. `npm run check-models` checks every file (real and fixture): names exactly the `meshAvailable` IDs (and the patch keys), size and triangle budgets from `build.json` (±15 %), and every node's world bounds against its manifest within 1 mm. Patches load only while a muscle is at tier 1 or 2.
@@ -475,7 +475,7 @@ Each cue has one job: **hue** says which layer (on a per-structure layer, which 
 | Focus: `reg=`; everything outside is hidden on every layer; isolations are cut to the region; a section locked to it cuts across the region's box | `src/state/isolation.ts`, `memberSet` in `src/scene/isolation.ts`, `regionBounds` |
 | The picker: toolbar "Body region" → a modal with "Whole body", an ARIA tree with counts, front and back maps; with a region the eager system isn't admitted to, a Surface / Inside switch: the cavities on their own front and back views over a dashed outline of their walls (M16 CR) | `src/ui/RegionPicker.tsx` (lazy; imports only React and its map data), `RegionPickerHost.tsx`, `src/regions/bodyMap.ts` (`notAdmitting`) |
 | Chunking: a layer may ship one file per coarse region per LOD, merged at run time into the layer's one batch (picking, outlines, sections and the governor work across chunks, M21 DZ); the scripts read it as the union of its chunks (`scripts/lib/layer-models.ts`); the arteries and veins since M21 EA (and the fixture's widgets): the left upper limb with both layers fetches only its own chunks | `scripts/models/split-regions.ts`, `scripts/models/chunk-homes.ts` (a new layer's first build), `src/regions/chunks.ts`, `tests/e2e/vessels.spec.ts` |
-| Budget governor: drawn triangles (the index's totals for the view) against 3.0 M desktop (1.5 M until M19 DJ, 2.0 M until M21 EC) / 450 k phone; caps the heaviest layers to low on Auto, then offers the picker; a phone opening over budget holds layers until the picker closes. **With every layer On it triggers on a phone only** (every layer at high, 2.72 M since M21, fits the desktop budget); the Thorax with every layer at low is 172,167 (M19 DI), the left upper limb 72,047 and the Thorax with the heart and great vessels 91,580 (M21 EC). `?debug&budget=<n>` and `?bench&budget=<n>` override the budget. The desktop budget rose to 2.0 M in M19 DJ and to 3.0 M in M21 EC, each from the device bench (§12) | `src/scene/budget.ts`, `src/state/budget.ts`, `src/ui/BudgetPrompt.tsx` |
+| Budget governor: drawn triangles (the index's totals for the view) against 3.5 M desktop (1.5 M until M19 DJ, 2.0 M until M21 EC, 3.0 M until M26 FJ) / 450 k phone; caps the heaviest layers to low on Auto, then offers the picker; a phone opening over budget holds layers until the picker closes. **With every layer On it triggers on a phone only** (every layer at high, 3.32 M since M26, fits the desktop budget); the Thorax with every layer at low is 172,167 (M19 DI), the left upper limb 72,047 and the Thorax with the heart and great vessels 91,580 (M21 EC). `?debug&budget=<n>` and `?bench&budget=<n>` override the budget. The desktop budget rose to 2.0 M in M19 DJ, 3.0 M in M21 EC and 3.5 M in M26 FJ, each from the device bench (§12) | `src/scene/budget.ts`, `src/state/budget.ts`, `src/ui/BudgetPrompt.tsx` |
 
 ---
 
@@ -500,8 +500,13 @@ Each cue has one job: **hue** says which layer (on a per-structure layer, which 
 | M21, every layer solid, high, uncapped (with and without a section) | PC | 75.2 | 74.1 | 10 | 2,719,542 triangles (2,719,586 since M23 EO closed four vessels' ends); frame time median 13.3 ms, p95 13.5 (`docs/PLAN-milestone-21.md`, EC notes); the desktop budget rose to 3.0 M |
 | M21, the left upper limb with every layer, low | iPhone | 58.8 | 58.8 | 7 | 72,047 triangles |
 | M21, the Thorax with the heart and great vessels, low | iPhone | 58.8 | 58.8 | 4 | 91,580 triangles |
+| M26, every layer solid, high, uncapped | PC | 75.2 | 74.1 | 12 | 3,323,380 triangles; p95 13.5 ms; the desktop budget rose to 3.5 M |
+| M26, the same with a transverse section | PC | 75.2 | 73.5 | 12 | 3,323,380 triangles; p95 13.6 ms |
+| M26, the brain in section in the head, bones ghosted, low | iPhone | 58.8 | 58.8 | 2 | 191,822 triangles |
+| M26, the head with every layer, low | iPhone | 58.8 | 58.8 | 10 | 421,717 triangles |
+| M26, vessels and nerves in the left upper limb, low | iPhone | 58.8 | 58.8 | 4 | 62,163 triangles |
 
-**Lazy layer load** (`?debug`, the user's devices, M21 EC): the arteries and veins in the left upper limb (their limb chunks), low shown 0.41 s and high 0.56 s after the page opens on the PC, low 1.31 s on the iPhone; every layer on the whole body, low 0.44 s and high 0.54 s on the PC, low 1.28 s on the iPhone (budgets 3 s and 5 s).
+**Lazy layer load** (`?debug`, the user's devices, M21 EC): the arteries and veins in the left upper limb (their limb chunks), low shown 0.41 s and high 0.56 s after the page opens on the PC, low 1.31 s on the iPhone; every layer on the whole body, low 0.44 s and high 0.54 s on the PC, low 1.28 s on the iPhone (budgets 3 s and 5 s). M26 FJ: the brain layer in the head, low 0.40 s and high 0.53 s on the PC, 0.72 s on the iPhone; every layer, low 0.34 s and high 0.48 s on the PC, 0.69 s on the iPhone.
 
 **Click → highlight** (bones, M3): PC 10 ms, iPhone 55 ms (budgets 50 / 100 ms). Soft structures: *unmeasured*.
 
@@ -528,7 +533,7 @@ The musculoskeletal programme added +19.1 kB over M5, against the spec's +150 kB
 - M22 (EL, `tests/e2e/worstcase.spec.ts`): every layer On at low with `cut=t:0.5`: 10 draw calls; a muscle at tier 2 with antagonists 15; the thoracic aorta at tier 2 17; the heart selected 12 (27 before the multi-outline). M23 EP: 10, 15, 15 and 12. M24 EV, with the nerves On too: 11, 16, 16 and 13; a nerve selected 12.
 - M25 (FC, the same test and view): every layer On 11 draw calls, a muscle at tier 2 with antagonists 16, the thoracic aorta at tier 2 16 to 18, the heart 13; the roots of the brachial plexus at tier 2 14, the sciatic nerve at tier 2 14 (12 selected alone), all the anterior roots of the spinal nerves at tier 2 (the widest territory) 16. The aorta's view is the nearest to the limit of 20.
 - M26 (FG, the same test and view, the brain and cord On too): every layer On 12, a muscle at tier 2 with antagonists 17, the thoracic aorta at tier 2 17, the heart 14, the cord's dura selected 14, all the anterior roots at tier 2 17. FJ, with the brain ghosted: 12, a muscle at tier 2 with antagonists 17, the facial nerve at tier 2 17, the sciatic 15.
-- M26 (FJ, `DEVICE=m26`, the gate's links, one run each): PC, every layer solid at high under the 3.5 M candidate budget (uncapped, 3,323,380 triangles) 1.4 FPS, with a section 0.6 (12 draw calls); phone at low, the brain in section in the head (191,822) 3.4, the head with every layer (421,717) 4.6, the vessels and nerves of the left upper limb (62,163) 11.5. The device figures and D7 are open (`docs/batches/FJ/bench-gate.md`).
+- M26 (FJ, `DEVICE=m26`, the gate's links, one run each): PC, every layer solid at high under the 3.5 M candidate budget (uncapped, 3,323,380 triangles) 1.4 FPS, with a section 0.6 (12 draw calls); phone at low, the brain in section in the head (191,822) 3.4, the head with every layer (421,717) 4.6, the vessels and nerves of the left upper limb (62,163) 11.5. The device figures are in the table above.
 - M24 against M23 (EV, `perf-load`, same session, the nerves Off): desktop skeleton 2.19 / 2.22 s, full detail 5.68 / 5.39 s, muscles on 3.78 / 3.90 s; phone 2.13 / 2.15, 5.26 / 5.38, 3.95 / 4.34 s. Within run-to-run spread. The muscles' 3 s desktop budget is missed by both builds here, under the software renderer.
 - M25 against M24 (FC, `perf-load`, the same session, the nerves Off): desktop skeleton 2.14 / 2.04 s, full detail 5.25 / 5.08 s, muscles on 3.87 / 3.83 s; phone 2.19 / 2.16, 5.63 / 5.24, 4.42 / 4.17 s; a second pair in reverse order: desktop 2.11 / 2.09, 5.18 / 5.20, 3.82 / 3.78 s; phone 2.17 / 2.17, 5.38 / 5.26, 4.05 / 4.09 s. Within run-to-run spread. The muscles' 3 s desktop budget is missed by both builds here, under the software renderer.
 
