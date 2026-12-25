@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import located from "../../assets/build/located-in.json" with { type: "json" };
 import peel from "../../assets/build/neuraxis-peel.json" with { type: "json" };
 import colours from "../../content/neuraxis/colours.json" with { type: "json" };
+import depthTable from "../../content/neuraxis/depth.json" with { type: "json" };
 import neuraxisIds from "../../content/neuraxis-ids.json" with { type: "json" };
 import { cutPoints } from "./sectionCheck";
 
@@ -133,6 +134,58 @@ test("Peel to see: from a nucleus in search to its depth stop, in the URL, annou
   await page.goto("./?lod=low&debug&layers=b:off,e:on&sel=calcarine_sulcus_left");
   await expect(page.getByTestId("info-panel")).toHaveAttribute("data-id", "calcarine_sulcus_left");
   await expect(note).toHaveCount(0);
+});
+
+// M26 session FK (SPEC-nervous §7.1): the layer's own depth control draws exactly what the depth file says at each stop.
+test("the depth control: each stop draws exactly the depth file's structures, solid and ghosted, beside the muscles' own, and a shared link keeps it", async ({ page }) => {
+  test.setTimeout(240_000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  const table = depthTable as Record<string, number>;
+  const key = (id: string) => id.replace(/_(left|right)$/, "");
+  const parentOf = new Map((neuraxisIds as { id: string; parent?: string | null }[]).map((e) => [e.id, e.parent]));
+  const depth = (id: string) => table[key(id)] ?? table[key(parentOf.get(id) ?? "")] ?? NaN;
+  const left = (stop: number) => IDS.filter((id) => depth(id) > stop).sort();
+  expect(IDS.filter((id) => Number.isNaN(depth(id)))).toEqual([]);
+  const solid = () => page.evaluate((all) => all.filter((id) => window.__viewer!.solidNow(id)).sort(), IDS);
+  const ready = () => expect(page.getByTestId("layers-report").locator("[data-layer=neuraxis]")).toHaveAttribute("data-bounds-ok", "true", { timeout: 120_000 });
+
+  await page.goto("./?lod=low&debug&layers=b:off,m:on:1,e:on");
+  await ready();
+  await expect(page.getByTestId("layers-report").locator("[data-layer=muscles]")).toHaveAttribute("data-bounds-ok", "true", { timeout: 120_000 });
+  await page.getByRole("button", { name: "Layers", exact: true }).click();
+  const control = page.getByTestId("depth-neuraxis");
+  await expect(control.getByRole("radio")).toHaveCount(4);
+  await expect.poll(solid).toEqual(left(0));
+  for (const [stop, said] of [
+    [1, "Meninges hidden"],
+    [2, "Meninges and outer surfaces hidden"],
+    [3, "Meninges, outer surfaces and white matter hidden"],
+  ] as const) {
+    await page.getByTestId(`depth-neuraxis-${stop}`).check();
+    await expect.poll(solid).toEqual(left(stop));
+    expect(left(stop).length).toBeLessThan(left(stop - 1).length);
+    await expect(page.getByTestId("announcer")).toContainText(said);
+    await expect(page).toHaveURL(new RegExp(`m:on:1.*e:on:${stop}`)); // the muscles keep their own stop
+  }
+  await expect(page.getByTestId("depth-muscles-1")).toBeChecked();
+  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"]).analyze();
+  expect(violations).toEqual([]);
+
+  // Ghosted, the stop holds; the link opens the same view, and All brings everything back.
+  await page.getByTestId("layer-neuraxis-ghost").check();
+  await expect.poll(solid).toEqual([]);
+  await expect(page).toHaveURL(/e:ghost:3/);
+  await page.getByTestId("layer-neuraxis-on").check();
+  await expect(page).toHaveURL(/e:on:3/);
+  await page.goto(page.url());
+  await ready();
+  await expect.poll(solid).toEqual(left(3));
+  await page.getByRole("button", { name: "Layers", exact: true }).click();
+  await expect(page.getByTestId("depth-neuraxis-3")).toBeChecked();
+  await page.getByTestId("depth-neuraxis-0").check();
+  await expect.poll(solid).toEqual(left(0));
+  expect(errors).toEqual([]);
 });
 
 test("natural colours: grey and white matter in their own colours, one colour with Uniform, per the table", async ({ page }) => {
