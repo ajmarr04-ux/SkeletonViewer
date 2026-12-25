@@ -10,6 +10,9 @@ export const neuraxisContent = defineLayerContent({
   build: "src/systems/nervous/neuraxis/build.json",
   searchChunk: "virtual:skeleton-search-neuraxis",
   idsFile: "content/neuraxis-ids.json",
+  depthFile: "content/neuraxis/depth.json",
+  colours: "content/neuraxis/colours.json",
+  peel: "assets/build/neuraxis-peel.json",
   contentPending: "M27",
   kinds: {
     brain_division: kind("brain_division"),

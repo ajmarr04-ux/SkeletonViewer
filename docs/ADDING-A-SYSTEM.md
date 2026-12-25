@@ -60,6 +60,7 @@ What to write for a new body system (vessels, nerves, lymphoid…), in order. Ea
 
 10. **Synonyms** in `content/synonyms.json` (with `groups` for named sets, if the tree has `sets`), and a depth file if the layer has a depth control: `depth` (`stops`, `hides`) in `layer.ts`, `depthFile` in `content.ts`, every structure 1 to the number of stops (a part inherits its parent's).
     - Fixture: no synonyms; `tests/fixtures/systems/demo/widgets/depth.json` (four stops).
+    - Buried parts (M26 FH): `peel` in `content.ts` names a measured file (`src/systems/nervous/mapping/neuraxis/peel.ts` makes the brain's) for the panel's "Peel to see"; `siblings: "ghost"` in `layer.ts` if the parts of a whole lie inside each other. Fixture: `tests/fixtures/systems/demo/widgets/peel.json`.
     - Copy: `content/muscle-depth.json`.
 
 ## Geometry

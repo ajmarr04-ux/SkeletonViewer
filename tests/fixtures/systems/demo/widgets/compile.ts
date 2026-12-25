@@ -7,6 +7,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { buildSearchData, type SearchData } from "../../../../../src/content/search";
+import { peelHints, type PeelFile } from "../../../../../src/content/peel";
 import type { SearchRow } from "../../../../../src/content/searchDocuments";
 import { compileSoftLayer, type SoftLayerContent } from "../../../../../src/content/softCompile";
 import { colourHexes, resolveColours, type ColourRow, type ColourTable } from "../../../../../src/content/structureColours";
@@ -57,7 +58,8 @@ export function compileWidgets(files: Map<string, string> = readWidgetFiles()): 
   const shipped = shipEdges(g.edges, { eager: EAGER_LAYER, lazy: [W], layerOf: (id) => (kinds.has(id) ? W : undefined), isSymmetric: (t) => DEMO_GRAPH_REGISTRY.types.some((x) => x.id === t && x.symmetric) });
   // Its per-structure colours (M20 DN), resolved by the app's generic rule over its ID table.
   const table = JSON.parse(readFileSync(join(root, widgetsContent.colours!), "utf8")) as ColourTable;
-  return { ...content, edges: encodeEdges(shipped[W] ?? []), colours: colourHexes(resolveColours(table, rows as unknown as ColourRow[])) };
+  const peel = peelHints(JSON.parse(readFileSync(join(root, widgetsContent.peel!), "utf8")) as PeelFile);
+  return { ...content, peel, edges: encodeEdges(shipped[W] ?? []), colours: colourHexes(resolveColours(table, rows as unknown as ColourRow[])) };
 }
 
 /** The layer's sidebar root, from its `byKind` spec. */

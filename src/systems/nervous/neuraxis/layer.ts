@@ -19,8 +19,8 @@ export const neuraxis = defineLayer({
   code: "e",
   label: LABEL,
   ghostOrder: 11,
-  // Provisional: one colour that passes every rule, until each structure gets its natural colour in FH (D2).
-  colour: { material: "#cca890", debug: "#cca890", ghostMax: 0.25 },
+  // Natural colours (M26 FH, D2): per structure, from content/neuraxis/colours.json; Uniform is this tan, which passes every rule.
+  colour: { material: "#cca890", debug: "#cca890", ghostMax: 0.25, mode: "per-structure", settingLabel: "Brain and sense organ colours" },
   models: {
     file: "neuraxis",
     eager: false,
@@ -29,6 +29,13 @@ export const neuraxis = defineLayer({
   },
   contentChunk: "virtual:skeleton-soft-content-neuraxis",
   defaultSetting: "off",
+  // The parts lie inside each other: a selected one is seen through its ghosted siblings (D4).
+  siblings: "ghost",
+  // SPEC-nervous §7.1, as M26 FH proposes it to the user (D4): content/neuraxis/depth.json holds each structure's depth, 1 to 4.
+  depth: {
+    stops: ["All", "Hide meninges", "Hide meninges + outer surfaces", "Hide meninges, surfaces + white matter"],
+    hides: ["Meninges hidden", "Meninges and outer surfaces hidden", "Meninges, outer surfaces and white matter hidden"],
+  },
   // The ID table's `group`; every row has one, so there's no `other` node. A division's parts sit under it.
   tree: {
     builder: "byField",

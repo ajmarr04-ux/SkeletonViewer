@@ -3,10 +3,13 @@ import { NO_PANEL } from "../camera/math";
 import { groupCounts, groupOf, type Group } from "../content/groups";
 import { displayName } from "../content/names";
 import { kindOfId } from "../content/index";
-import { hasTier, tierWording } from "../systems/registry";
-import { NOT_WRITTEN, type ActionRow, type PanelLink, type PanelModel, type SectionModel } from "../panel/model";
+import { peelHintAt } from "../content/peel";
+import { useSoftContent } from "../content/softContentLoader";
+import { softLayerOf } from "../content/softRegistry";
+import { depthSpec, hasTier, tierWording } from "../systems/registry";
+import { NOT_WRITTEN, structureLabel, type ActionRow, type PanelLink, type PanelModel, type SectionModel } from "../panel/model";
 import type { AttachmentList } from "../systems/musculoskeletal/muscles/panel";
-import { expandRegion, goBack, hasMesh, hideSelected, isolateAttached, selectLink, setAntagonists, showRelated, switchSide, tierBlockedReason } from "../state/selection";
+import { expandRegion, goBack, hasMesh, hideSelected, isolateAttached, selectLink, setAntagonists, setLayerDepth, showRelated, switchSide, tierBlockedReason } from "../state/selection";
 import { useGraphVersion } from "../content/appGraph";
 import { useViewer, type JointHighlight } from "../state/store";
 import { focusCanvas } from "./canvasFocus";
@@ -425,6 +428,7 @@ function Body({ model }: { model: PanelModel }) {
           {model.note}
         </p>
       )}
+      <PeelNote model={model} />
       <Sections model={model} />
       <div className="panel-actions">
         <TierButtons id={model.id} />
@@ -453,6 +457,42 @@ function Body({ model }: { model: PanelModel }) {
         </p>
       )}
     </>
+  );
+}
+
+/**
+ * "Inside: Pons. Peel to see" (M26 FH, SPEC-nervous §7.2): for a structure buried in its layer while the depth control
+ * leaves what covers it, a button that sets the stop that uncovers it.
+ */
+function PeelNote({ model }: { model: PanelModel }) {
+  const layer = softLayerOf(model.id);
+  const content = useSoftContent(layer);
+  const stop = useViewer((s) => (layer === null ? 0 : (s.depths[layer] ?? 0)));
+  const hint = peelHintAt(content?.peel?.[model.id], stop);
+  if (layer === null || hint === null) return null;
+  const peel = () => {
+    setLayerDepth(layer, hint.stop);
+    // The button goes with the note: focus stays in the panel.
+    requestAnimationFrame(() => document.getElementById("panel-title")?.focus());
+  };
+  return (
+    <div className="peel-note" data-testid="peel-note">
+      <p>
+        {hint.inside === undefined ? (
+          "Covered by other structures."
+        ) : (
+          <>
+            Inside:{" "}
+            <button type="button" className="link-inline" onClick={() => selectFromPanel(hint.inside!)}>
+              {structureLabel(hint.inside, model.side)}
+            </button>
+          </>
+        )}
+      </p>
+      <button type="button" className="button" data-testid="peel-to-see" title={`Sets the layer's depth to "${depthSpec(layer)!.stops[hint.stop]}"`} onClick={peel}>
+        Peel to see
+      </button>
+    </div>
   );
 }
 

@@ -53,12 +53,12 @@ describe("registry", () => {
     for (const l of REGISTRY) for (const k of l.kinds) expect(layerOfKind(k.id)).toBe(l.id);
   });
 
-  it("exactly one eager layer, drawn first among the ghosts; the muscles the one depth layer", () => {
+  it("exactly one eager layer, drawn first among the ghosts; the muscles and the brain the depth layers", () => {
     expect(REGISTRY.filter((l) => l.models.eager).map((l) => l.id)).toEqual([EAGER_LAYER]);
     expect(Math.min(...REGISTRY.map((l) => l.ghostOrder))).toBe(REGISTRY.find((l) => l.id === EAGER_LAYER)!.ghostOrder);
     expect(LAZY_LAYERS).toEqual(LAYER_IDS.filter((l) => l !== EAGER_LAYER));
     expect(REGISTRY.filter((l) => "depth" in l).map((l) => l.id)).toEqual([...DEPTH_LAYERS]);
-    expect(DEPTH_LAYERS).toEqual(["muscles"]);
+    expect(DEPTH_LAYERS).toEqual(["muscles", "neuraxis"]);
     // A preset's depth stops name layers that have them.
     for (const p of PRESETS) for (const [l, stop] of Object.entries(p.depths ?? {})) expect(REGISTRY.some((x) => x.id === l && "depth" in x && stop < x.depth.stops.length), p.id).toBe(true);
   });

@@ -25,3 +25,30 @@ export function decideHole(id: string, h: Pick<Hole, "close">): Hole["decision"]
   if (h.close === "seam") return "seam";
   return isRealOpening(id) ? "open" : "close";
 }
+
+/** A structure at least this hidden from outside counts as buried (M26 FH: "Peel to see", the sweep). */
+export const BURIED = 0.98;
+/** A stop uncovers a structure when at least this share of its lines of sight get out. */
+export const SEEN = 0.1;
+
+export type NestingPair = { a: string; in: string; inside: number; depth: number; relation: string };
+
+/**
+ * What a buried structure lies in, for "Inside: Pons": of the structures it is wholly buried in, the innermost (the one its
+ * vertices are shallowest in), one that is peeled before it if there is one. Undefined where it lies in nothing.
+ */
+export function containerOf(id: string, pairs: readonly NestingPair[], depth: ReadonlyMap<string, number>): string | undefined {
+  const all = pairs.filter((p) => p.a === id && p.relation === "buried").sort((x, y) => x.depth - y.depth);
+  return (all.find((p) => depth.get(p.in)! < depth.get(id)!) ?? all[0])?.in;
+}
+
+/**
+ * The stop "Peel to see" sets: the lowest one below the structure's own depth at which it is seen from outside and what it
+ * lies in is gone (`container`, that one's depth); else the
+ * last one that leaves it, which takes off all that can go. 0 for an outer surface (depth 1 or 2) no stop uncovers: a
+ * sulcus is hidden by its neighbours, not under anything.
+ */
+export function revealStop(hidden: readonly number[], depth: number, container = 1): number {
+  for (let s = Math.max(1, container); s < depth; s++) if (1 - hidden[s]! >= SEEN - 1e-9) return s;
+  return depth > 2 ? depth - 1 : 0;
+}

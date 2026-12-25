@@ -12,7 +12,7 @@ import type { TintRole } from "./tints";
 import type { ColourMode } from "./regionColours";
 import type { Tier } from "../state/isolation";
 import { type GhostMode, type Layer, type LayerDepths, type LayerModes, NO_DEPTHS } from "../state/url";
-import { DEFAULT_MODES, EAGER_LAYER, LAYER_IDS, pausesRegionColours } from "../systems/registry";
+import { DEFAULT_MODES, EAGER_LAYER, LAYER_IDS, layerDescriptor, pausesRegionColours } from "../systems/registry";
 import { peeledAt, softEntry, softLayerOf } from "../content/softRegistry";
 import { memberSet } from "../regions/index";
 import { drawnModes } from "./budget";
@@ -53,7 +53,11 @@ export const FULL_VIEW: IsolationView = { isolated: false, focus: null, focusIds
 /** A structure's parts (a muscle with parts), else none. */
 export type PartsOf = (id: string) => readonly string[];
 const softParts: PartsOf = (id) => softEntry(id)?.parts ?? [];
-const softParent = (id: string): string | null => softEntry(id)?.parent ?? null;
+/** The whole whose other parts stay solid beside a selected part; none in a layer that ghosts them (`siblings`, M26 FH). */
+const softParent = (id: string): string | null => {
+  const e = softEntry(id);
+  return e && layerDescriptor(e.layer).siblings !== "ghost" ? (e.parent ?? null) : null;
+};
 
 const BONES = new Set((idsJson as { id: string }[]).map((e) => e.id));
 /** The layer a structure is drawn in: the eager layer for bones (and teeth), its soft-tissue layer, else null. */

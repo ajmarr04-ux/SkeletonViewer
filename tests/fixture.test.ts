@@ -8,6 +8,7 @@
 // 14) the layer also has its system's edge types, front matter, tier rules, a
 // three-section panel and a `byKind` tree: the graph compiler, the tier engine,
 // the panel model and the tree builder run on it unchanged.
+import { peelHintAt } from "../src/content/peel";
 import { readFileSync } from "node:fs";
 import { NodeIO, getBounds } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
@@ -498,7 +499,7 @@ describe("two layers with their own depth (M26 FF): the control is generic", () 
   afterAll(() => setIndex(readIndexData()));
 
   it("each layer has its own stops, and its own depth file passes the rules", () => {
-    expect(DEPTH_LAYERS).toEqual([M, W]);
+    expect(DEPTH_LAYERS).toEqual([M, "neuraxis", W]);
     expect(depthSpec(M)!.stops).toHaveLength(3);
     expect(depthSpec(W)!.stops).toHaveLength(4);
     const read = (rel: string): unknown => JSON.parse(readFileSync(rel, "utf8"));
@@ -544,6 +545,15 @@ describe("two layers with their own depth (M26 FF): the control is generic", () 
     expect(say({ ...on, depths: { [M]: 1 } }, { ...on, depths: { [M]: 1, [W]: 3 } })).toBe("Gears, springs and two levers hidden: 4 gears, 4 springs and 2 levers.");
     expect(say({ ...on, depths: { [M]: 1, [W]: 3 } }, { ...on, depths: { [M]: 1 } })).toBe("All widgets shown.");
     expect(say(on, { ...on, depths: { [M]: 1 } })).toMatch(/^Superficial muscles hidden: \d+ muscles\.$/);
+  });
+});
+
+describe("Peel to see on the fixture layer (M26 FH): the option is generic", () => {
+  it("the chunk ships the structures a stop uncovers, and the hint goes once the stop is reached", () => {
+    const { peel } = compileWidgets();
+    expect(peel).toEqual({ widget_lever_3: { stop: 2, inside: "widget_spring_1" }, widget_lever_4: { stop: 3 } });
+    expect([0, 1, 2, 3].map((s) => peelHintAt(peel!.widget_lever_3, s) !== null)).toEqual([true, true, false, false]);
+    expect(peelHintAt(undefined, 0)).toBeNull();
   });
 });
 

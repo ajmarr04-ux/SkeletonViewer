@@ -480,6 +480,11 @@ export type LayerDescriptor = {
   contentChunk?: string;
   defaultSetting: LayerMode;
   depth?: DepthSpec;
+  /**
+   * How the other parts of a selected part's whole are drawn (M26 FH). Absent: solid, as a muscle's other heads (spec §5.1
+   * rule 2). "ghost": like everything else, for a layer whose parts lie inside each other (the sclera would hide the lens).
+   */
+  siblings?: "ghost";
   overlays?: readonly OverlaySpec[];
   tree?: TreeSpec;
   /**

@@ -58,7 +58,7 @@ The spec's recommendations are the defaults until the user answers. The stops in
 | FE | design | Measure the geometry: what lies inside what, which holes are real openings, the section pictures of the cord and cerebellum | none | FD | nesting data committed; a hole list with a decision per hole | **Done** (2026-12-24; `docs/batches/FE/report.md`) |
 | FF | design | The depth peel for any layer: stops, file, store, URL, Layers panel, announcements; tested on the fixture | none | §7.1, the muscles' depth | no golden change; two layers with their own depth in the fixture build | **Done** (2026-12-24) |
 | FG | routine | Register the `neuraxis` layer (kinds `contentPending`, provisional colours), build it chunked, place it in the regions, check the AO, the head's phone budget and the draw calls | none | FD, FE, §6.2, `admits` | `check-models` passes; head at low ≤ 140 k for this layer; draw calls < 20; new IDs' goldens shown to the user | **Done** (2026-12-24; `docs/batches/FG/report.md`); goldens approved (2026-12-25) |
-| FH | design | The depth file, "Peel to see", the sweep over every buried part, the natural colours, and the checkpoint's pictures | none | FE–FG, §6.3, §7.2, D2, D4 | the sweep passes; **gate: the user approves the visibility rule and the colours** | Not started |
+| FH | design | The depth file, "Peel to see", the sweep over every buried part, the natural colours, and the checkpoint's pictures | none | FE–FG, §6.3, §7.2, D2, D4 | the sweep passes; **gate: the user approves the visibility rule and the colours** | **Built** (2026-12-25; `docs/batches/FH/report.md`); **the gate waits for the user** |
 | FI | design | `part_of_division`, the measured neighbours with their report, and the 27 nerves' waiting origins as real links | none | FG, §5.1, §7.3 | `awaiting.json` empty; pair count reported; **golden list approved** | Not started |
 | FJ | routine | The bench links and the worst-case measurements | none | everything above, §10 | **gate: the user's PC and phone figures; D7 decided** | Not started |
 | FK | routine | Wrap-up: e2e for the layer, main chunk, `STATUS.md`, fresh-clone check, full Playwright, `/m26/` | none | everything above | exit criteria ticked | Not started |
@@ -87,6 +87,14 @@ The spec's recommendations are the defaults until the user answers. The stops in
 ## Session notes
 
 (Each session adds its notes here, newest first.)
+
+### FH (2026-12-25)
+- Checkpoint report with pictures: `docs/batches/FH/report.md` (pictures from the app: `src/systems/nervous/mapping/neuraxis/checkpoint.ts`).
+- `content/neuraxis/depth.json` (1 to 4) with the layer's `depth`; `npm run neuraxis-peel` measures how hidden each structure is at each stop on the shipped models (8 s, `--check` in `npm run check`) into `assets/build/neuraxis-peel.json`, shipped in the layer's content chunk (`LayerContent.peel`, `src/content/peel.ts`, `PeelNote` in `InfoPanel.tsx`). Generic; the fixture's widgets have one.
+- `siblings: "ghost"` on a layer: a selected part's siblings are ghosted instead of solid.
+- Colours: `content/neuraxis/colours.json`, `mode: "per-structure"`. Fitted by a search against the touching pairs, the marks and the cap rule. Changing one means checking all three (`tests/neuraxis-visibility.test.ts`, `colourVision`, `sectionClip`).
+- No golden changed.
+- **For FI:** once `neuraxis_adjacent_to` has its file, `colours:report` and `tests/colourVision.test.ts` hold the touching pairs from it, and the live measurement in `tests/neuraxis-visibility.test.ts` can go. The white matter of a hemisphere has 78 neighbours, the pons 75, the medulla 60 at 4 mm and 5 %, so §7.3's stricter share is needed.
 
 ### FG (2026-12-24)
 - Report `docs/batches/FG/report.md`, golden list `goldens.md` beside it. The layer is `neuraxis`, code `e` (`x` is an "unknown code" in a golden address, so it stays unknown).

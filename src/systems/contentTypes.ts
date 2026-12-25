@@ -141,6 +141,11 @@ export type LayerContent = {
    * chunk as `colours`.
    */
   colours?: string;
+  /**
+   * What covers each buried structure of a layer with a depth control (M26 FH; repository path, a `PeelFile`,
+   * `src/content/peel.ts`), shipped in its content chunk as `peel`: the panel's "Inside: Pons. Peel to see".
+   */
+  peel?: string;
 };
 
 /** A system's authoring half: edges from files that aren't one structure's front matter, the non-structure nodes, rules across its layers. */

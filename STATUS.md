@@ -374,7 +374,8 @@ Other authoring files in `content/`:
 | `regions.json` | bone ID → tier-2 additions (the bones' "region", not the body regions) | `region_neighbour` |
 | `movements.json` | 24 movements, 10 antagonist pairs | the synergist/antagonist rule |
 | `hierarchy.json`, `muscle-hierarchy.json` | `{ key, label, children }` trees | the bones' and muscles' sidebar trees |
-| `muscle-depth.json` | side-free key → 1/2/3 (parts inherit) | the depth peel |
+| `muscle-depth.json`, `neuraxis/depth.json` | side-free key → 1 to the number of stops (parts inherit) | the depth peel |
+| `neuraxis/colours.json` | swatches by tissue, by ID (M26 FH) | the natural colours |
 | `synonyms.json` | ID → extra search terms; `groups` of named search sets | search documents, `<layer>.sets.*` groups (any layer whose tree spec says `sets`; the muscles and, since M17 DA, the organs) |
 | `attachment-migration.json` | the frozen record of M8's attachment migration | `content:migrate-attachments -- --check` |
 | `regions/` | the body regions' list, fits and overrides (§11) | volumes, `located_in` |
@@ -683,6 +684,7 @@ The musculoskeletal programme added +19.1 kB over M5, against the spec's +150 kB
 - Tests that load the muscles need generous timeouts in the container; kill stale `vite preview` servers before Playwright.
 
 **Accepted shortcuts**
+- **Peel to see** (M26 FH): a buried structure's panel names what it lies in and sets the depth stop that uncovers it (`LayerContent.peel`, `src/content/peel.ts`; measured by `npm run neuraxis-peel`). A layer with `siblings: "ghost"` ghosts a selected part's siblings; elsewhere they stay solid.
 - Ghosts can't be picked; depth peel, Hide and regions hide rather than ghost.
 - Explode moves bones only, along box centres.
 - Search covers names, Latin, common names, synonyms and FDI numbers, not the summaries; bone words also match muscles ("femur" finds the femoris muscles).
