@@ -25,7 +25,7 @@
 - The depth peel is per layer since FF: `depth` in `layer.ts` plus `depthFile` in `content.ts`; store `depths`, setter `setLayerDepth`.
 - A layer's ghosts may stop below the slider (`colour.ghostMax`; the nerves at 0.25). A new light layer needs the same check: `ghostSweep` in `tests/colourVision.test.ts` fails with the range.
 - The drawn nerves were fitted to the committed models. After a change to those, run `npm run draw-nerves`, then `npm run nerve-ids`.
-- The full Playwright run takes 18.7 min with `--workers 3 --fully-parallel`. Measure `perf-load` with nothing else running. To check a fresh clone faster, run Vitest beside the other steps of `npm run check`.
+- The full Playwright run takes about 16 min with `--workers 3`; `--fully-parallel` was no faster (18.7 min in FK). Measure `perf-load` with nothing else running. To check a fresh clone faster, run Vitest beside the other steps of `npm run check`.
 - **A panel change needs the e2e run, not only the goldens.** EM's new sections broke two section lists in `tests/e2e/attached.spec.ts`, and only EQ's full run found it. Search `tests/e2e/` for the headings when a panel changes.
 - Cavity precedence needs `yieldsToCavity` on the region that gives way: `cranium` has it since ES, and the perineum lost it.
 - A heart part selected alone still draws its sibling parts (the whole's view); a test that needs one part alone hides the others (`hid=`).
