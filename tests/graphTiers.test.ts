@@ -32,7 +32,7 @@ const at = (id: string, tier: "t1" | "t2", modes: LayerModes) =>
 describe("tier engine against tiers.json", () => {
   it("covers every ID the golden holds", () => {
     expect(compiled.errors).toEqual([]);
-    expect(Object.keys(golden)).toHaveLength(2356); // M21 EA: + the 396 artery and 215 vein IDs (DY: the heart and its 20 parts); M22 EI: 395 arteries (QUESTIONS 190: the midline ID remapped to its right twin); M24 ET: + the 311 nerves and ganglia
+    expect(Object.keys(golden)).toHaveLength(2701); // M21 EA: + the 396 artery and 215 vein IDs (DY: the heart and its 20 parts); M22 EI: 395 arteries (QUESTIONS 190: the midline ID remapped to its right twin); M24 ET: + the 311 nerves and ganglia; M26 FG: + the 345 of the brain, cord, eye and ear
     expect(Object.keys(golden).sort()).toEqual(entries.map((e) => e.id).sort());
   });
 

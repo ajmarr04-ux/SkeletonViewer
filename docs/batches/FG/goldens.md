@@ -1,6 +1,6 @@
 # M26 FG: what the goldens gain and change
 
-Compared in full (every key), the app now against `tests/golden/*.json`. **Not written yet: waiting for the user's approval.**
+Compared in full (every key), the app now against `tests/golden/*.json`. **Approved by the user and written (2026-12-25).**
 
 | Golden | New entries | Existing entries that change |
 | --- | --- | --- |
