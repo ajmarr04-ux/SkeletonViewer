@@ -133,7 +133,7 @@ describe("tree (plan step 2)", () => {
     expect(treeKey(rows, open, "axial", "ArrowLeft")).toEqual({ kind: "close", key: "axial" });
     expect(treeKey(rows, open, "axial.skull", "ArrowLeft")).toEqual({ kind: "focus", key: "axial", at: rows.findIndex((r) => r.key === "axial") });
     expect(treeKey(rows, open, "axial.skull", "Home")).toEqual({ kind: "focus", key: "axial", at: rows.findIndex((r) => r.key === "axial") });
-    expect(treeKey(rows, open, "axial", "End")).toEqual({ kind: "focus", key: "nerves", at: rows.findIndex((r) => r.key === "nerves") });
+    expect(treeKey(rows, open, "axial", "End")).toEqual({ kind: "focus", key: "neuraxis", at: rows.findIndex((r) => r.key === "neuraxis") });
     expect(treeKey(rows, open, "axial.skull", "*")).toEqual({ kind: "openSiblings", keys: ["axial.skull", "axial.vertebral_column", "axial.thorax"] });
   });
   it("type-ahead finds the next row by its label", () => {

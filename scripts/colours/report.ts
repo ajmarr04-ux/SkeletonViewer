@@ -10,7 +10,7 @@ import { LAYER_IDS, layerColour, partTypeShade, layerDescriptor, layerLabel, sys
 import { SYSTEM_CONTENT, layerContent } from "../../src/systems/registry.content";
 import type { ColourTable } from "../../src/content/structureColours";
 import { crossPairs, measure, TOUCH_DE, TOUCH_DL, touchingPairs, type Coloured, type PairRow } from "../lib/colour-pairs";
-import { readIds, readJson, readLayerColours, root } from "../lib/content-files";
+import { readAllowedTouches, readIds, readJson, readLayerColours, root } from "../lib/content-files";
 import { readLayerIds } from "../lib/index-plugin";
 
 const OUT = "assets/build/REPORT-colours.md";
@@ -46,7 +46,7 @@ for (const sys of SYSTEM_CONTENT) {
   const perStructure = [...within].filter((l) => layerDescriptor(l as LayerId).colour.mode === "per-structure");
   if (perStructure.length === 0) continue;
   const pairs = (readJson(sys.adjacency.out) as { pairs: { a: string; b: string }[] }).pairs;
-  const touch = touchingPairs(pairs, colours, within);
+  const touch = touchingPairs(pairs, colours, within, readAllowedTouches());
   const held = touch.filter((p) => !p.exempt).sort((x, y) => x.de - y.de || x.dl - y.dl);
   const exempt = touch.filter((p) => p.exempt);
   failures.push(...held.filter((p) => !p.pass));
@@ -81,7 +81,7 @@ for (const sys of SYSTEM_CONTENT) {
     "",
     ...(cvdLow.length ? [HEAD, ...cvdLow.map(fmt)] : ["None."]),
     "",
-    `### One tissue, drawn as one colour (${exempt.length} pairs: the seam is the boundary)`,
+    `### Not held to it (${exempt.length} pairs): one tissue drawn as one colour, or allowed by the colour table`,
     "",
     ...[...new Map(exempt.map((p) => [p.exempt!, 0])).keys()].map((why) => `- ${why}: ${exempt.filter((p) => p.exempt === why).length} pairs`),
     "",

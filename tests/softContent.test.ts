@@ -133,8 +133,9 @@ function input(over: Partial<SoftContentInput> = {}, files: Partial<Record<SoftL
     arteries: {},
     veins: {},
     nerves: {},
+    neuraxis: {},
   };
-  const merged = { muscles: { ...base.muscles, ...files.muscles }, ligaments: { ...base.ligaments, ...files.ligaments }, cartilage: { ...base.cartilage, ...files.cartilage }, organs: {}, membranes: {}, lymph_nodes: {}, heart: {}, arteries: {}, veins: {}, nerves: {} };
+  const merged = { muscles: { ...base.muscles, ...files.muscles }, ligaments: { ...base.ligaments, ...files.ligaments }, cartilage: { ...base.cartilage, ...files.cartilage }, organs: {}, membranes: {}, lymph_nodes: {}, heart: {}, arteries: {}, veins: {}, nerves: {}, neuraxis: {} };
   return {
     softIds: SOFT,
     boneIds: BONES,
@@ -153,6 +154,7 @@ function input(over: Partial<SoftContentInput> = {}, files: Partial<Record<SoftL
       arteries: new Map(),
       veins: new Map(),
       nerves: new Map(),
+      neuraxis: new Map(),
     },
     meshes: {},
     articulations: [{ joint: "hinge_left" }, { joint: "hinge_right" }, { joint: "pair2_left" }, { joint: "pair2_right" }],
@@ -282,6 +284,9 @@ const FIXTURE_JSON: Record<string, unknown> = {
   // The organs system's measured neighbours (M17 CW) and ID table (CX, its parts): none in the fixture.
   "assets/build/adjacency-organs.json": { pairs: [] },
   "content/organ-ids.json": [],
+  // The brain's parts and measured neighbours (M26 FI): none in the fixture.
+  "assets/build/adjacency-nervous.json": { pairs: [] },
+  "content/neuraxis-ids.json": [],
   "content/articulations.json": [
     { a: "bone_a_left", b: "bone_b_left", joint: "hinge_left", name: "Hinge" },
     { a: "bone_a_left", b: "bone_c_left", joint: "pair2_left", name: "Pair 2" },

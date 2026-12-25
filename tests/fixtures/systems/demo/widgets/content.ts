@@ -49,7 +49,11 @@ export const widgetsContent = defineLayerContent({
   build: "tests/fixtures/systems/demo/widgets/build.json",
   searchChunk: "virtual:skeleton-search-widgets",
   idsFile: "tests/fixtures/systems/demo/widgets/ids.json",
+  // The second layer with a depth control (M26 FF).
+  depthFile: "tests/fixtures/systems/demo/widgets/depth.json",
   // Per-structure colours (M20 DN): the generic option on a second system.
+  // "Peel to see" (M26 FH): made-up measurements.
+  peel: "tests/fixtures/systems/demo/widgets/peel.json",
   colours: "tests/fixtures/systems/demo/widgets/colours.json",
   kinds: { gear: kind("gear"), spring: kind("spring"), lever: { ...kind("lever"), bodyWords: LEVER_WORDS } },
 });

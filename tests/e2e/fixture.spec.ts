@@ -81,6 +81,48 @@ test("layers= with the demo code round-trips through a reload", async ({ page })
   await expect(page).toHaveURL(/layers=b:on,c:on,l:off,m:off,w:ghost(&|$)/);
 });
 
+// M26 session FF (SPEC-nervous §7.1): the muscles and the widgets each have their own depth control, with their own stops.
+test("two layers with their own depth: each peels itself only, in the URL, announced, kept by a reload", async ({ page }) => {
+  test.setTimeout(180_000);
+  const solid = async (layer: string) => Number(new RegExp(`${layer}:(\\d+)/`).exec((await page.getByTestId("debug").getAttribute("data-layer-counts")) ?? "")?.[1] ?? -1);
+  await page.goto("./?lod=low&debug&layers=b:on,m:on,w:off");
+  await bonesShown(page);
+  await openPanel(page);
+  await expect(page.getByTestId("depth-muscles").getByRole("radio")).toHaveCount(3);
+  await expect(page.getByTestId("depth-widgets").getByRole("radio")).toHaveCount(4);
+  await expect(page.getByTestId("depth-organs")).toHaveCount(0);
+  await expect(page.getByTestId("depth-widgets")).toContainText("Turn the widgets on to peel them by depth.");
+  await expect(page.getByTestId("depth-widgets-1")).toBeDisabled();
+  await page.getByTestId("layer-widgets-on").check();
+  await expect.poll(() => solid("widgets"), { timeout: 60_000 }).toBe(12);
+  await expect.poll(() => solid("muscles"), { timeout: 60_000 }).toBeGreaterThan(100);
+  const muscles = await solid("muscles");
+
+  await page.getByTestId("depth-widgets-3").check();
+  await expect(page.getByTestId("announcer")).toHaveText("Gears, springs and two levers hidden: 4 gears, 4 springs and 2 levers.");
+  await expect(page).toHaveURL(/layers=b:on,c:off,l:off,m:on,w:on:3(&|$)/);
+  await expect.poll(() => solid("widgets")).toBe(2);
+  expect(await solid("muscles")).toBe(muscles);
+
+  await page.getByTestId("depth-muscles-1").check();
+  await expect(page.getByTestId("announcer")).toHaveText(/^Superficial muscles hidden: \d+ muscles\.$/);
+  await expect(page).toHaveURL(/layers=b:on,c:off,l:off,m:on:1,w:on:3(&|$)/);
+  await expect.poll(() => solid("muscles")).toBeLessThan(muscles);
+  await expect.poll(() => solid("widgets")).toBe(2);
+  const { violations } = await new AxeBuilder({ page }).include("[data-testid=layers-panel]").analyze();
+  expect(violations).toEqual([]);
+
+  await page.reload();
+  await bonesShown(page);
+  await openPanel(page);
+  await expect(page.getByTestId("depth-muscles-1")).toBeChecked();
+  await expect(page.getByTestId("depth-widgets-3")).toBeChecked();
+  await expect.poll(() => solid("widgets"), { timeout: 60_000 }).toBe(2);
+  await page.getByTestId("depth-widgets-0").check();
+  await expect(page.getByTestId("announcer")).toHaveText("All widgets shown.");
+  await expect(page).toHaveURL(/layers=b:on,c:off,l:off,m:on:1,w:on(&|$)/);
+});
+
 // M12 session BI (plan decision 14): the demo system's edge types, the widgets'
 // front matter, tier rules, panel and tree, all from the test registry. The
 // widgets' content chunk and tree root are compiled by the app's generic code.

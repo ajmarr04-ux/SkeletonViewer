@@ -1,7 +1,8 @@
 // `?bench` mode (spec §8, plan step 10): orbit 360° over a fixed time and
 // summarise the frame times. Pure, so Vitest covers it.
 
-import { DEPTH_LAYER, LAYER_IDS, LAZY_LAYERS, type LayerId, type LazyLayerId } from "../systems/registry";
+import { LAYER_IDS, LAZY_LAYERS, type LayerId, type LazyLayerId } from "../systems/registry";
+import type { LayerDepths } from "../state/url";
 
 /** One full turn takes this long. */
 export const BENCH_DURATION_MS = 10_000;
@@ -105,7 +106,7 @@ export function benchLayersState(
 }
 
 /** The layer setting the bench ran with, for the panel: "bones on · muscles ghost (depth 1)". */
-export function benchLayersLabel(layers: Readonly<Record<LayerId, "on" | "ghost" | "off">>, depth: number): string {
-  const parts = LAYER_IDS.filter((l) => layers[l] !== "off").map((l) => `${l} ${layers[l]}${l === DEPTH_LAYER && depth > 0 ? ` (depth ${depth})` : ""}`);
+export function benchLayersLabel(layers: Readonly<Record<LayerId, "on" | "ghost" | "off">>, depths: LayerDepths): string {
+  const parts = LAYER_IDS.filter((l) => layers[l] !== "off").map((l) => `${l} ${layers[l]}${depths[l] ? ` (depth ${depths[l]})` : ""}`);
   return parts.length === 0 ? "none" : parts.join(" · ");
 }

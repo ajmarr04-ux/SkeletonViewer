@@ -30,7 +30,8 @@ const write = (rel: string, v: unknown) => writeFileSync(join(root, rel), typeof
 const base = (id: string) => id.replace(/_(left|right)$/, "");
 
 const rows = readJson<Row[]>("content/nerve-ids.json");
-const ids = new Set(rows.map((r) => r.id));
+/** Every nerve, and every part of the brain, spinal cord and eye one may emerge from. */
+const ids = new Set([...rows, ...readJson<Row[]>("content/neuraxis-ids.json")].map((r) => r.id));
 const nerves = rows.filter((r) => r.kind === "nerve");
 const written = rows.filter((r) => r.side !== "right");
 /** A side-free key as an ID on this side (or midline). */
@@ -44,8 +45,8 @@ type Origin = { branchOf?: string[]; emergesFrom?: string[]; continuesAs?: strin
 const ROOTS = ["anterior_roots_of_spinal_nerves", "posterior_roots_of_spinal_nerves"];
 const spinal = (segments: string): Origin => ({ emergesFrom: ROOTS, why: `${segments}; the plexus or rami between have no ID, so it emerges from the spinal roots` });
 const ORIGIN: Record<string, Origin> = {
-  // Cranial nerves: the brainstem and eye wait for M26 (awaiting.json).
-  olfactory_nerve: { why: "from the olfactory mucosa of the nose to the olfactory bulb: neither has an ID or a waiting key, so no origin" },
+  // Cranial nerves
+  olfactory_nerve: { why: "from the olfactory mucosa of the nose to the olfactory bulb: neither has an ID, so no origin" },
   optic_nerve: { emergesFrom: ["retina"], why: "from the retina" },
   oculomotor_nerve: { emergesFrom: ["midbrain"], why: "from the front of the midbrain" },
   trochlear_nerve: { emergesFrom: ["midbrain"], why: "from the back of the midbrain" },
@@ -136,10 +137,9 @@ const ORIGIN: Record<string, Origin> = {
   spinal_ganglia: { ganglionOf: ["posterior_roots_of_spinal_nerves"], why: "one on each posterior root" },
   ganglia_of_sympathetic_trunk: { ganglionOf: ["sympathetic_trunk"], why: "along the trunk" },
 };
-const awaiting = new Set(readJson<{ targets: { key: string }[] }>("content/nerves/awaiting.json").targets.map((t) => t.key));
 for (const [k, o] of Object.entries(ORIGIN))
   for (const t of [k, ...(o.branchOf ?? []), ...(o.emergesFrom ?? []), ...(o.ganglionOf ?? []), ...(o.continuesAs ? [o.continuesAs] : [])])
-    if (!awaiting.has(t) && !ids.has(at(t, "left"))) throw new Error(`ORIGIN names ${t}, which is not an ID`);
+    if (!ids.has(at(t, "left"))) throw new Error(`ORIGIN names ${t}, which is not an ID`);
 
 // --- what the muscles' texts say ---
 const muscleDir = join(root, "content/muscles");
@@ -217,7 +217,7 @@ for (const r of written) {
   const src = parents[r.id]?.parent ?? null;
   const ts = (touches.get(r.id) ?? []).filter((t) => !t.id.endsWith("_right"));
   const o = ORIGIN[base(r.id)];
-  const on = (xs: string[]) => xs.map((x) => (awaiting.has(x) ? x : at(x, r.side)));
+  const on = (xs: string[]) => xs.map((x) => at(x, r.side));
   const common = {
     kind: r.kind,
     side: r.side,

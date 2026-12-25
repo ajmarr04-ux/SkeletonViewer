@@ -125,6 +125,14 @@ describe("parseBuildConfig rejects", () => {
     expect(() => parseBuildConfig(edit((c) => (c.curves = { ...perLod, low: { sides: 6 } })), "x")).toThrow(/maxAngle/);
     expect(() => parseBuildConfig(edit((c) => (c.curves = { ...perLod, low: { ...perLod.low, boundsTol: 0.001 } })), "x")).not.toThrow();
   });
+  it("a repairs block (M26 FG): side-free IDs, every key, and not with curves per LOD", () => {
+    const repairs = { joinCut: 0.0002, innerSheets: 0.0003, specks: 1e-7, trimSleeves: [], recess: { a_b: 0.001 }, keepOpen: ["c"] };
+    expect(() => parseBuildConfig(edit((c) => (c.repairs = repairs)), "x")).not.toThrow();
+    expect(() => parseBuildConfig(edit((c) => (c.repairs = { ...repairs, keepOpen: ["c_left"] })), "x")).toThrow(/without its side/);
+    expect(() => parseBuildConfig(edit((c) => (c.repairs = { ...repairs, joinCut: undefined })), "x")).toThrow(/joinCut/);
+    const curves = { cap: 10000, fillCaps: true, boundsTol: 0.0005, high: { sides: 8, maxAngle: 10 }, low: { sides: 6, maxAngle: 20 } };
+    expect(() => parseBuildConfig(edit((c) => Object.assign(c, { repairs, curves })), "x")).toThrow(/repairs can't be combined/);
+  });
   it("names the centreline file after the manifest", () => {
     expect(centrelineFile("widgets" as LayerId)).toBe("centrelines-widgets.json");
   });

@@ -4,6 +4,7 @@ import organIds from "../../content/organ-ids.json" with { type: "json" };
 import lymphIds from "../../content/lymph-ids.json" with { type: "json" };
 import vesselIds from "../../content/vessel-ids.json" with { type: "json" };
 import nerveIds from "../../content/nerve-ids.json" with { type: "json" };
+import neuraxisIds from "../../content/neuraxis-ids.json" with { type: "json" };
 import softMap from "../../assets/mapping/soft-to-id.json" with { type: "json" };
 import { lodBudget } from "../../scripts/lib/build-config";
 import { LAYER_FILES, type LayerFile } from "../../scripts/lib/model-checks";
@@ -21,9 +22,10 @@ const EXPECTED_NODES: Record<LayerFile, number> = {
   arteries: 0,
   veins: 0,
   nerves: 0,
+  neuraxis: 0,
   attachments: Object.keys((softMap as { attachments: Record<string, unknown> }).attachments).length,
 };
-for (const e of [...softIds, ...organIds, ...lymphIds, ...vesselIds, ...nerveIds] as { layer: LayerFile; meshAvailable: boolean }[]) {
+for (const e of [...softIds, ...organIds, ...lymphIds, ...vesselIds, ...nerveIds, ...neuraxisIds] as { layer: LayerFile; meshAvailable: boolean }[]) {
   // M21 DY: the arteries and veins rows wait for their layers (EA).
   if (e.meshAvailable && e.layer in EXPECTED_NODES) EXPECTED_NODES[e.layer]++;
 }

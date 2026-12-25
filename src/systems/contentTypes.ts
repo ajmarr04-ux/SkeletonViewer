@@ -115,7 +115,7 @@ export type LayerContent = {
   contentPending?: string;
   /** A lazy layer's generated ID table (`[{ id, name, kind, layer, side, meshAvailable, … }]`, relative to the repository root); entries of other layers in the same file are left to those layers. */
   idsFile?: string;
-  /** The layer's depth table (`content/…`), for the layer whose descriptor has `depth`. */
+  /** The layer's depth table (`content/…`: side-free ID → depth), for a layer whose descriptor has `depth`. */
   depthFile?: string;
   /** Rules for derived edges, run after every extracted edge (M12 plan decision 4). */
   rules?: readonly GraphRule[];
@@ -141,6 +141,11 @@ export type LayerContent = {
    * chunk as `colours`.
    */
   colours?: string;
+  /**
+   * What covers each buried structure of a layer with a depth control (M26 FH; repository path, a `PeelFile`,
+   * `src/content/peel.ts`), shipped in its content chunk as `peel`: the panel's "Inside: Pons. Peel to see".
+   */
+  peel?: string;
 };
 
 /** A system's authoring half: edges from files that aren't one structure's front matter, the non-structure nodes, rules across its layers. */
@@ -161,6 +166,7 @@ export type SystemContent = {
  * mesh in every `targets` layer (default every layer), on the committed
  * high-LOD models.
  */
+export type AdjacencyTarget = string | { layer: string; kinds?: readonly string[]; ids?: readonly string[] };
 export type AdjacencySpec = {
   /** The layers whose structures are measured (layer IDs of this system). */
   sources: readonly string[];
@@ -169,9 +175,10 @@ export type AdjacencySpec = {
    * registered layer). M20 DS: the organs name the layers they were measured
    * against in M17, so registering a layer (the lymph nodes) doesn't change
    * their edges; whether they measure against it is decided with that
-   * system's own adjacency (M20 DT).
+   * system's own adjacency (M20 DT). A target may be a layer's structures of
+   * some kinds, or by ID (M26 FI: the nerves' ganglia, the eye's muscles).
    */
-  targets?: readonly string[];
+  targets?: readonly AdjacencyTarget[];
   /** The generated edge file, the report and the hand overrides (repository paths). */
   out: string;
   report: string;

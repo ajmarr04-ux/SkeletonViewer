@@ -43,8 +43,8 @@ export function splitSynonyms(raw: SynonymsFile): { ids: Synonyms; groups: Recor
 }
 
 /**
- * Muscle depth (musculoskeletal spec §6.2; brought into M7, plan decision 9):
- * side-free muscle or part ID → 1 superficial, 2 intermediate, 3 deep.
+ * A layer's depth file (musculoskeletal spec §6.2; any layer since M26 FF):
+ * side-free ID → 1 (peeled first) to `deepest`, the layer's number of stops
+ * (the muscles: 1 superficial, 2 intermediate, 3 deep).
  */
-export const muscleDepthSchema = z.record(snake, z.union([z.literal(1), z.literal(2), z.literal(3)]));
-export type MuscleDepthTable = z.infer<typeof muscleDepthSchema>;
+export const depthTableSchema = (deepest: number) => z.record(snake, z.number().int().min(1).max(deepest));

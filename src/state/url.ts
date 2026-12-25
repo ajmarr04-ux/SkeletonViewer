@@ -70,14 +70,24 @@ export type Layer = LayerId;
 export type LayerMode = RegistryLayerMode;
 export type LayerModes = Record<Layer, LayerMode>;
 /**
- * The depth control (spec §6.2, three stops as the user chose in session V) on
- * the layer whose descriptor has `depth` (the muscles): 0 = all, 1 = hide
- * superficial, 2 = hide superficial + intermediate (deep only).
+ * The depth stop of each layer with a depth control (spec §6.2; any layer whose
+ * descriptor has `depth` since M26 FF). Only the layers peeled are listed: a
+ * layer left out is at 0 = all. The muscles: 1 = hide superficial, 2 = hide
+ * superficial + intermediate (deep only).
  */
-export type MuscleDepth = 0 | 1 | 2;
-export type LayerSetting = { layers: LayerModes; depth: MuscleDepth };
+export type LayerDepths = Readonly<Partial<Record<Layer, number>>>;
+export type LayerSetting = { layers: LayerModes; depths: LayerDepths };
 
-export const DEFAULT_LAYER_SETTING: LayerSetting = { layers: DEFAULT_MODES, depth: 0 };
+export const NO_DEPTHS: LayerDepths = {};
+export const DEFAULT_LAYER_SETTING: LayerSetting = { layers: DEFAULT_MODES, depths: NO_DEPTHS };
+
+/** `depths` with one layer's stop set (0 takes the layer out). */
+export function withDepth(depths: LayerDepths, layer: Layer, stop: number): LayerDepths {
+  const { [layer]: _, ...rest } = depths;
+  return (stop === 0 ? rest : { ...rest, [layer]: stop }) as LayerDepths;
+}
+
+export const sameDepths = (a: LayerDepths, b: LayerDepths): boolean => a === b || LAYER_IDS.every((l) => (a[l] ?? 0) === (b[l] ?? 0));
 
 const MODES: readonly string[] = ["on", "ghost", "off"];
 
@@ -91,14 +101,14 @@ export function isUserLayersValue(value: string | null | undefined): boolean {
 
 /**
  * Parse the user format. Missing layers keep their default, unknown codes and
- * modes are ignored, and the entry of the layer with a depth control may
- * carry the depth (`m:on:2`).
+ * modes are ignored, and the entry of a layer with a depth control may
+ * carry its depth (`m:on:2`).
  * Null when the value isn't the user format or has no valid entry.
  */
 export function parseLayers(value: string | null | undefined): LayerSetting | null {
   if (!isUserLayersValue(value)) return null;
   const layers: LayerModes = { ...DEFAULT_MODES };
-  let depth: MuscleDepth = 0;
+  let depths = NO_DEPTHS;
   let any = false;
   for (const piece of value!.split(",")) {
     const [code = "", mode = "", extra] = piece.trim().toLowerCase().split(":");
@@ -110,27 +120,27 @@ export function parseLayers(value: string | null | undefined): LayerSetting | nu
     if (spec && extra !== undefined) {
       const d = Number(extra);
       const stop = Number.isInteger(d) && d > 0 && d < spec.stops.length ? d : spec.legacy?.[d];
-      if (stop !== undefined) depth = stop as MuscleDepth;
+      if (stop !== undefined) depths = withDepth(depths, layer, stop);
     }
   }
-  return any ? { layers, depth } : null;
+  return any ? { layers, depths } : null;
 }
 
 export function isDefaultLayers(s: LayerSetting): boolean {
-  return s.depth === 0 && LAYER_IDS.every((l) => s.layers[l] === DEFAULT_MODES[l]);
+  return sameDepths(s.depths, NO_DEPTHS) && LAYER_IDS.every((l) => s.layers[l] === DEFAULT_MODES[l]);
 }
 
 /**
- * Every layer in panel order, the depth on the depth layer's entry when it isn't 0.
+ * Every layer in panel order, each depth on its layer's entry when it isn't 0.
  * A system's layers are written together: always the eager layer's system, any
- * other only when one of its layers differs from its default (M16 CQ), so
+ * other only when one of its layers differs from its default (M16 CQ) or is peeled, so
  * registering a system leaves every URL written before it unchanged.
  */
 export function formatLayers(s: LayerSetting): string {
   const eager = REGISTRY.find((l) => l.models.eager)!.system;
-  const written = new Set(REGISTRY.filter((l) => l.system === eager || s.layers[l.id] !== DEFAULT_MODES[l.id]).map((l) => l.system));
+  const written = new Set(REGISTRY.filter((l) => l.system === eager || s.layers[l.id] !== DEFAULT_MODES[l.id] || (s.depths[l.id] ?? 0) !== 0).map((l) => l.system));
   return REGISTRY.filter((l) => written.has(l.system))
-    .map((l) => `${l.code}:${s.layers[l.id]}${"depth" in l && s.depth !== 0 ? `:${s.depth}` : ""}`)
+    .map((l) => `${l.code}:${s.layers[l.id]}${s.depths[l.id] ? `:${s.depths[l.id]}` : ""}`)
     .join(",");
 }
 

@@ -2,7 +2,7 @@
 // Pure: no three.js or React, so Vitest covers it directly.
 
 import { partTypeShade, type LazyLayerId, type PartType, type SoftKind } from "../systems/registry";
-import { depthOf, type Depth } from "../content/muscleDepth";
+import { depthOf, type Depth, type DepthTables } from "../content/layerDepth";
 
 export type { PartType, SoftKind };
 
@@ -35,11 +35,11 @@ export type SoftId = {
   partType?: PartType;
   /** Drawn by this project, not in the source model (M24, QUESTIONS 204). */
   drawn?: true;
-  /** Muscles and parts: their depth from content/muscle-depth.json, resolved (a part inherits its muscle's). */
+  /** In a layer with a depth control: its depth from the layer's depth file, resolved (a part inherits its parent's). */
   depth?: Depth;
 };
 
-export function trimSoftIds(raw: readonly RawSoftId[], depths: Readonly<Record<string, Depth>> = {}): SoftId[] {
+export function trimSoftIds(raw: readonly RawSoftId[], depths: DepthTables = {}): SoftId[] {
   return raw.map((e) => {
     const out: SoftId = { id: e.id, name: e.name, kind: e.kind, layer: e.layer, side: e.side, mesh: e.meshAvailable };
     if (e.parent) out.parent = e.parent;

@@ -37,8 +37,8 @@ while [ $# -gt 0 ]; do
 done
 mkdir -p "$BUILD" "$MANIFESTS" "$OUT"
 # check-models reads every file: start an outside directory from the committed
-# files, so a `--layer` run is checked against the rest as they are
-[ "$(realpath "$MANIFESTS")" = "$(realpath assets/build)" ] || cp assets/build/manifest*.json "$MANIFESTS"/
+# files, so a `--layer` run is checked against the rest as they are (membership reads the centrelines too)
+[ "$(realpath "$MANIFESTS")" = "$(realpath assets/build)" ] || cp assets/build/manifest*.json assets/build/centrelines-*.json "$MANIFESTS"/
 [ "$(realpath "$OUT")" = "$(realpath public/models)" ] || cp public/models/*.glb "$OUT"/
 PLAN="$BUILD/plan.json"
 mapfile -t LINES < <(npx tsx scripts/models/build-plan.ts "${PLAN_ARGS[@]}" --json "$PLAN")

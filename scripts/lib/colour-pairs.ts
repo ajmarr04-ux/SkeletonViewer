@@ -52,16 +52,28 @@ export function measure(a: string, b: string, hexA: string, hexB: string): Omit<
  * Every adjacency pair with at least one end on a per-structure layer and both
  * ends on `within` (the system's own layers), measured. A pair on one swatch is
  * one tissue drawn as one colour on purpose (a liver's segments, one lung's
- * lobes, an airway tree): exempt, its seam is the boundary.
+ * lobes, an airway tree): exempt, its seam is the boundary. `allowed`: a swatch
+ * and another layer's one colour excused from ΔL*, not from ΔE2000 (M26 FI).
  */
-export function touchingPairs(pairs: readonly { a: string; b: string }[], colours: ReadonlyMap<string, Coloured>, within: ReadonlySet<string>): PairRow[] {
+export function touchingPairs(
+  pairs: readonly { a: string; b: string }[],
+  colours: ReadonlyMap<string, Coloured>,
+  within: ReadonlySet<string>,
+  allowed: readonly { swatch: string; layer: string }[] = [],
+): PairRow[] {
+  const isAllowed = (x: Coloured, y: Coloured) => y.swatch === undefined && allowed.some((r) => r.swatch === x.swatch && r.layer === y.layer);
   const out: PairRow[] = [];
   for (const { a, b } of pairs) {
     const [ca, cb] = [colours.get(a), colours.get(b)];
     if (!ca || !cb || !within.has(ca.layer) || !within.has(cb.layer)) continue;
     if (ca.swatch === undefined && cb.swatch === undefined) continue;
     const m = measure(a, b, ca.hex, cb.hex);
-    const exempt = ca.swatch !== undefined && ca.swatch === cb.swatch ? `one tissue (swatch ${ca.swatch})` : undefined;
+    const exempt =
+      ca.swatch !== undefined && ca.swatch === cb.swatch
+        ? `one tissue (swatch ${ca.swatch})`
+        : m.dl < TOUCH_DL && m.de >= TOUCH_DE && (isAllowed(ca, cb) || isAllowed(cb, ca))
+          ? `allowed by the colour table (${ca.swatch ?? ca.layer} and ${cb.swatch ?? cb.layer})`
+          : undefined;
     out.push({ ...m, ...(exempt ? { exempt } : {}), pass: exempt !== undefined || (m.de >= TOUCH_DE && m.dl >= TOUCH_DL) });
   }
   return out;

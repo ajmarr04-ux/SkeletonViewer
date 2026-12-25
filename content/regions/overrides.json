@@ -1,5 +1,5 @@
 {
- "$comment": "Hand overrides of body-region membership (M13 plan decision 4; SPEC-platform \u00a76.2). Each entry: {id, region, reason}; the reason is one line. `npm run regions` applies them; validate-content checks that each names a real structure and fine region and changes something. BL's policy: bones, where a region's box reaches a bone that anatomy places elsewhere, and since M20 DS (QUESTIONS 161, the user's choice) lymph structures, the same way, and since M25 EY a nerve with no model whose neighbours place it wrongly (QUESTIONS 209), and since M25 FA a nerve, and since FB an armpit or thigh vessel, that a cavity's box takes from the limb it runs in (QUESTIONS 214); other soft tissue keeps what its vertices say.",
+ "$comment": "Hand overrides of body-region membership (M13 plan decision 4; SPEC-platform §6.2). Each entry: {id, region, reason}; the reason is one line. `npm run regions` applies them; validate-content checks that each names a real structure and fine region and changes something. BL's policy: bones, where a region's box reaches a bone that anatomy places elsewhere, and since M20 DS (QUESTIONS 161, the user's choice) lymph structures, the same way, and since M25 EY a nerve with no model whose neighbours place it wrongly (QUESTIONS 209), and since M25 FA a nerve, and since FB an armpit or thigh vessel, that a cavity's box takes from the limb it runs in (QUESTIONS 214), and since M26 FG a part of the brain, cord, eye or ear that a neighbour's box reaches (QUESTIONS 227); other soft tissue keeps what its vertices say.",
  "add": [
   {
    "id": "brachiocephalic_nodes",
@@ -690,6 +690,36 @@
    "id": "femoral_vein_right",
    "region": "thigh_right",
    "reason": "runs up the front of the thigh to the inguinal ligament, beside the femoral artery and outside the pelvis: the pelvic cavity's box had made cavity precedence drop the limb (QUESTIONS 214)."
+  },
+  {
+   "id": "anterior_semicircular_canal_left",
+   "region": "ear",
+   "reason": "a semicircular canal, in the temporal bone; it has no model and no written neighbours yet to place it (QUESTIONS 227)."
+  },
+  {
+   "id": "anterior_semicircular_canal_right",
+   "region": "ear",
+   "reason": "a semicircular canal, in the temporal bone; it has no model and no written neighbours yet to place it (QUESTIONS 227)."
+  },
+  {
+   "id": "lateral_semicircular_canal_left",
+   "region": "ear",
+   "reason": "a semicircular canal, in the temporal bone; it has no model and no written neighbours yet to place it (QUESTIONS 227)."
+  },
+  {
+   "id": "lateral_semicircular_canal_right",
+   "region": "ear",
+   "reason": "a semicircular canal, in the temporal bone; it has no model and no written neighbours yet to place it (QUESTIONS 227)."
+  },
+  {
+   "id": "posterior_semicircular_canal_left",
+   "region": "ear",
+   "reason": "a semicircular canal, in the temporal bone; it has no model and no written neighbours yet to place it (QUESTIONS 227)."
+  },
+  {
+   "id": "posterior_semicircular_canal_right",
+   "region": "ear",
+   "reason": "a semicircular canal, in the temporal bone; it has no model and no written neighbours yet to place it (QUESTIONS 227)."
   }
  ],
  "remove": [
@@ -1697,6 +1727,791 @@
    "id": "femoral_vein_right",
    "region": "pelvic_cavity",
    "reason": "runs up the front of the thigh to the inguinal ligament, beside the femoral artery and outside the pelvis: the pelvic cavity's box had made cavity precedence drop the limb (QUESTIONS 214)."
+  },
+  {
+   "id": "collateral_sulcus_left",
+   "region": "ear",
+   "reason": "part of the brain, inside the skull: the ear's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "collateral_sulcus_right",
+   "region": "ear",
+   "reason": "part of the brain, inside the skull: the ear's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "hippocampus_left",
+   "region": "face",
+   "reason": "part of the brain, inside the skull: the face's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "hippocampus_left",
+   "region": "ear",
+   "reason": "part of the brain, inside the skull: the ear's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "hippocampus_right",
+   "region": "face",
+   "reason": "part of the brain, inside the skull: the face's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "hippocampus_right",
+   "region": "ear",
+   "reason": "part of the brain, inside the skull: the ear's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "inferior_temporal_gyrus_left",
+   "region": "face",
+   "reason": "part of the brain, inside the skull: the face's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "inferior_temporal_gyrus_left",
+   "region": "ear",
+   "reason": "part of the brain, inside the skull: the ear's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "inferior_temporal_gyrus_right",
+   "region": "face",
+   "reason": "part of the brain, inside the skull: the face's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "inferior_temporal_gyrus_right",
+   "region": "ear",
+   "reason": "part of the brain, inside the skull: the ear's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "inferior_temporal_sulcus_left",
+   "region": "face",
+   "reason": "part of the brain, inside the skull: the face's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "inferior_temporal_sulcus_left",
+   "region": "ear",
+   "reason": "part of the brain, inside the skull: the ear's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "inferior_temporal_sulcus_right",
+   "region": "face",
+   "reason": "part of the brain, inside the skull: the face's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "inferior_temporal_sulcus_right",
+   "region": "ear",
+   "reason": "part of the brain, inside the skull: the ear's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "lateral_occipitotemporal_gyrus_left",
+   "region": "ear",
+   "reason": "part of the brain, inside the skull: the ear's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "lateral_occipitotemporal_gyrus_right",
+   "region": "ear",
+   "reason": "part of the brain, inside the skull: the ear's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "middle_temporal_gyrus_left",
+   "region": "face",
+   "reason": "part of the brain, inside the skull: the face's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "middle_temporal_gyrus_left",
+   "region": "ear",
+   "reason": "part of the brain, inside the skull: the ear's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "middle_temporal_gyrus_right",
+   "region": "face",
+   "reason": "part of the brain, inside the skull: the face's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "middle_temporal_gyrus_right",
+   "region": "ear",
+   "reason": "part of the brain, inside the skull: the ear's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "occipitotemporal_sulcus_left",
+   "region": "ear",
+   "reason": "part of the brain, inside the skull: the ear's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "occipitotemporal_sulcus_right",
+   "region": "ear",
+   "reason": "part of the brain, inside the skull: the ear's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "parahippocampal_gyrus_left",
+   "region": "face",
+   "reason": "part of the brain, inside the skull: the face's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "parahippocampal_gyrus_left",
+   "region": "ear",
+   "reason": "part of the brain, inside the skull: the ear's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "parahippocampal_gyrus_right",
+   "region": "face",
+   "reason": "part of the brain, inside the skull: the face's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "parahippocampal_gyrus_right",
+   "region": "ear",
+   "reason": "part of the brain, inside the skull: the ear's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "temporal_pole_left",
+   "region": "face",
+   "reason": "part of the brain, inside the skull: the face's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "temporal_pole_left",
+   "region": "ear",
+   "reason": "part of the brain, inside the skull: the ear's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "temporal_pole_right",
+   "region": "face",
+   "reason": "part of the brain, inside the skull: the face's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "temporal_pole_right",
+   "region": "ear",
+   "reason": "part of the brain, inside the skull: the ear's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "amygdaloid_body_left",
+   "region": "face",
+   "reason": "part of the brain, inside the skull: the face's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "amygdaloid_body_right",
+   "region": "face",
+   "reason": "part of the brain, inside the skull: the face's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "fourth_ventricle",
+   "region": "posterior_neck",
+   "reason": "part of the brain, inside the skull: the posterior neck's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "biventral_lobule_left",
+   "region": "ear",
+   "reason": "part of the brain, inside the skull: the ear's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "biventral_lobule_left",
+   "region": "posterior_neck",
+   "reason": "part of the brain, inside the skull: the posterior neck's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "biventral_lobule_right",
+   "region": "ear",
+   "reason": "part of the brain, inside the skull: the ear's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "biventral_lobule_right",
+   "region": "posterior_neck",
+   "reason": "part of the brain, inside the skull: the posterior neck's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "flocculus_left",
+   "region": "ear",
+   "reason": "part of the brain, inside the skull: the ear's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "flocculus_left",
+   "region": "posterior_neck",
+   "reason": "part of the brain, inside the skull: the posterior neck's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "flocculus_right",
+   "region": "ear",
+   "reason": "part of the brain, inside the skull: the ear's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "flocculus_right",
+   "region": "posterior_neck",
+   "reason": "part of the brain, inside the skull: the posterior neck's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "gracile_lobule_left",
+   "region": "ear",
+   "reason": "part of the brain, inside the skull: the ear's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "gracile_lobule_left",
+   "region": "posterior_neck",
+   "reason": "part of the brain, inside the skull: the posterior neck's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "gracile_lobule_right",
+   "region": "ear",
+   "reason": "part of the brain, inside the skull: the ear's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "gracile_lobule_right",
+   "region": "posterior_neck",
+   "reason": "part of the brain, inside the skull: the posterior neck's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "inferior_semilunar_lobule_left",
+   "region": "posterior_neck",
+   "reason": "part of the brain, inside the skull: the posterior neck's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "inferior_semilunar_lobule_right",
+   "region": "posterior_neck",
+   "reason": "part of the brain, inside the skull: the posterior neck's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "nodule_of_vermis",
+   "region": "posterior_neck",
+   "reason": "part of the brain, inside the skull: the posterior neck's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "peduncle_of_flocculus_left",
+   "region": "ear",
+   "reason": "part of the brain, inside the skull: the ear's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "peduncle_of_flocculus_left",
+   "region": "posterior_neck",
+   "reason": "part of the brain, inside the skull: the posterior neck's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "peduncle_of_flocculus_right",
+   "region": "ear",
+   "reason": "part of the brain, inside the skull: the ear's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "peduncle_of_flocculus_right",
+   "region": "posterior_neck",
+   "reason": "part of the brain, inside the skull: the posterior neck's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "posterior_quadrangular_lobule_left",
+   "region": "ear",
+   "reason": "part of the brain, inside the skull: the ear's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "posterior_quadrangular_lobule_right",
+   "region": "ear",
+   "reason": "part of the brain, inside the skull: the ear's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "pyramid_of_vermis",
+   "region": "posterior_neck",
+   "reason": "part of the brain, inside the skull: the posterior neck's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "superior_semilunar_lobule_left",
+   "region": "posterior_neck",
+   "reason": "part of the brain, inside the skull: the posterior neck's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "superior_semilunar_lobule_right",
+   "region": "posterior_neck",
+   "reason": "part of the brain, inside the skull: the posterior neck's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "tonsil_of_cerebellum_left",
+   "region": "posterior_neck",
+   "reason": "part of the brain, inside the skull: the posterior neck's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "tonsil_of_cerebellum_right",
+   "region": "posterior_neck",
+   "reason": "part of the brain, inside the skull: the posterior neck's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "tuber_of_vermis",
+   "region": "posterior_neck",
+   "reason": "part of the brain, inside the skull: the posterior neck's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "uvula_of_vermis",
+   "region": "posterior_neck",
+   "reason": "part of the brain, inside the skull: the posterior neck's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "medulla_oblongata",
+   "region": "posterior_neck",
+   "reason": "part of the brain, inside the skull: the posterior neck's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "pons",
+   "region": "face",
+   "reason": "part of the brain, inside the skull: the face's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "pons",
+   "region": "posterior_neck",
+   "reason": "part of the brain, inside the skull: the posterior neck's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "anterior_cochlear_nucleus_left",
+   "region": "posterior_neck",
+   "reason": "part of the brain, inside the skull: the posterior neck's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "anterior_cochlear_nucleus_right",
+   "region": "posterior_neck",
+   "reason": "part of the brain, inside the skull: the posterior neck's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "base_of_cerebral_peduncle_left",
+   "region": "face",
+   "reason": "part of the brain, inside the skull: the face's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "base_of_cerebral_peduncle_right",
+   "region": "face",
+   "reason": "part of the brain, inside the skull: the face's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "inferior_salivatory_nucleus_left",
+   "region": "posterior_neck",
+   "reason": "part of the brain, inside the skull: the posterior neck's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "inferior_salivatory_nucleus_right",
+   "region": "posterior_neck",
+   "reason": "part of the brain, inside the skull: the posterior neck's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "motor_nucleus_of_facial_nerve_left",
+   "region": "posterior_neck",
+   "reason": "part of the brain, inside the skull: the posterior neck's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "motor_nucleus_of_facial_nerve_right",
+   "region": "posterior_neck",
+   "reason": "part of the brain, inside the skull: the posterior neck's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "nucleus_ambiguus_left",
+   "region": "posterior_neck",
+   "reason": "part of the brain, inside the skull: the posterior neck's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "nucleus_ambiguus_right",
+   "region": "posterior_neck",
+   "reason": "part of the brain, inside the skull: the posterior neck's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "nucleus_of_abducens_nerve_left",
+   "region": "posterior_neck",
+   "reason": "part of the brain, inside the skull: the posterior neck's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "nucleus_of_abducens_nerve_right",
+   "region": "posterior_neck",
+   "reason": "part of the brain, inside the skull: the posterior neck's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "nucleus_of_hypoglossal_nerve_left",
+   "region": "posterior_neck",
+   "reason": "part of the brain, inside the skull: the posterior neck's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "nucleus_of_hypoglossal_nerve_right",
+   "region": "posterior_neck",
+   "reason": "part of the brain, inside the skull: the posterior neck's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "nucleus_of_solitary_tract_left",
+   "region": "posterior_neck",
+   "reason": "part of the brain, inside the skull: the posterior neck's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "nucleus_of_solitary_tract_right",
+   "region": "posterior_neck",
+   "reason": "part of the brain, inside the skull: the posterior neck's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "olive_left",
+   "region": "posterior_neck",
+   "reason": "part of the brain, inside the skull: the posterior neck's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "olive_right",
+   "region": "posterior_neck",
+   "reason": "part of the brain, inside the skull: the posterior neck's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "posterior_cochlear_nucleus_left",
+   "region": "posterior_neck",
+   "reason": "part of the brain, inside the skull: the posterior neck's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "posterior_cochlear_nucleus_right",
+   "region": "posterior_neck",
+   "reason": "part of the brain, inside the skull: the posterior neck's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "posterior_nucleus_of_vagus_nerve_left",
+   "region": "posterior_neck",
+   "reason": "part of the brain, inside the skull: the posterior neck's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "posterior_nucleus_of_vagus_nerve_right",
+   "region": "posterior_neck",
+   "reason": "part of the brain, inside the skull: the posterior neck's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "pyramid_of_medulla_oblongata_left",
+   "region": "posterior_neck",
+   "reason": "part of the brain, inside the skull: the posterior neck's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "pyramid_of_medulla_oblongata_right",
+   "region": "posterior_neck",
+   "reason": "part of the brain, inside the skull: the posterior neck's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "superior_salivatory_nucleus_left",
+   "region": "posterior_neck",
+   "reason": "part of the brain, inside the skull: the posterior neck's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "superior_salivatory_nucleus_right",
+   "region": "posterior_neck",
+   "reason": "part of the brain, inside the skull: the posterior neck's box reaches into the cranial cavity (QUESTIONS 227)."
+  },
+  {
+   "id": "anterior_corticospinal_tract",
+   "region": "anterior_neck",
+   "reason": "runs in the vertebral canal: the anterior neck's box reaches back over the canal (QUESTIONS 227)."
+  },
+  {
+   "id": "anterior_fasciculus_proprius",
+   "region": "anterior_neck",
+   "reason": "runs in the vertebral canal: the anterior neck's box reaches back over the canal (QUESTIONS 227)."
+  },
+  {
+   "id": "anterior_horn_of_spinal_cord",
+   "region": "anterior_neck",
+   "reason": "runs in the vertebral canal: the anterior neck's box reaches back over the canal (QUESTIONS 227)."
+  },
+  {
+   "id": "anterior_spinocerebellar_tract",
+   "region": "anterior_neck",
+   "reason": "runs in the vertebral canal: the anterior neck's box reaches back over the canal (QUESTIONS 227)."
+  },
+  {
+   "id": "anterior_spinothalamic_tract",
+   "region": "anterior_neck",
+   "reason": "runs in the vertebral canal: the anterior neck's box reaches back over the canal (QUESTIONS 227)."
+  },
+  {
+   "id": "cuneate_fasciculus",
+   "region": "anterior_neck",
+   "reason": "runs in the vertebral canal: the anterior neck's box reaches back over the canal (QUESTIONS 227)."
+  },
+  {
+   "id": "intermediolateral_nucleus",
+   "region": "anterior_neck",
+   "reason": "runs in the vertebral canal: the anterior neck's box reaches back over the canal (QUESTIONS 227)."
+  },
+  {
+   "id": "intermediomedial_nucleus",
+   "region": "anterior_neck",
+   "reason": "runs in the vertebral canal: the anterior neck's box reaches back over the canal (QUESTIONS 227)."
+  },
+  {
+   "id": "lateral_intermediate_substance_of_spinal_cord",
+   "region": "anterior_neck",
+   "reason": "runs in the vertebral canal: the anterior neck's box reaches back over the canal (QUESTIONS 227)."
+  },
+  {
+   "id": "lateral_reticulospinal_tract",
+   "region": "anterior_neck",
+   "reason": "runs in the vertebral canal: the anterior neck's box reaches back over the canal (QUESTIONS 227)."
+  },
+  {
+   "id": "lateral_spinothalamic_tract",
+   "region": "anterior_neck",
+   "reason": "runs in the vertebral canal: the anterior neck's box reaches back over the canal (QUESTIONS 227)."
+  },
+  {
+   "id": "lateral_vestibulospinal_tract",
+   "region": "anterior_neck",
+   "reason": "runs in the vertebral canal: the anterior neck's box reaches back over the canal (QUESTIONS 227)."
+  },
+  {
+   "id": "medial_reticulospinal_tract",
+   "region": "anterior_neck",
+   "reason": "runs in the vertebral canal: the anterior neck's box reaches back over the canal (QUESTIONS 227)."
+  },
+  {
+   "id": "medial_vestibulospinal_tract",
+   "region": "anterior_neck",
+   "reason": "runs in the vertebral canal: the anterior neck's box reaches back over the canal (QUESTIONS 227)."
+  },
+  {
+   "id": "reticular_formation_of_spinal_cord",
+   "region": "anterior_neck",
+   "reason": "runs in the vertebral canal: the anterior neck's box reaches back over the canal (QUESTIONS 227)."
+  },
+  {
+   "id": "rubrospinal_tract",
+   "region": "anterior_neck",
+   "reason": "runs in the vertebral canal: the anterior neck's box reaches back over the canal (QUESTIONS 227)."
+  },
+  {
+   "id": "spinotectal_tract",
+   "region": "anterior_neck",
+   "reason": "runs in the vertebral canal: the anterior neck's box reaches back over the canal (QUESTIONS 227)."
+  },
+  {
+   "id": "tectospinal_tract",
+   "region": "anterior_neck",
+   "reason": "runs in the vertebral canal: the anterior neck's box reaches back over the canal (QUESTIONS 227)."
+  },
+  {
+   "id": "spinal_dura_mater",
+   "region": "anterior_neck",
+   "reason": "runs in the vertebral canal: the anterior neck's box reaches back over the canal (QUESTIONS 227)."
+  },
+  {
+   "id": "anterior_chamber_of_eyeball_left",
+   "region": "cranium",
+   "reason": "part of the eye or its tear passages, in the orbit: the cranium's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "anterior_chamber_of_eyeball_right",
+   "region": "cranium",
+   "reason": "part of the eye or its tear passages, in the orbit: the cranium's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "choroid_left",
+   "region": "cranium",
+   "reason": "part of the eye or its tear passages, in the orbit: the cranium's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "choroid_right",
+   "region": "cranium",
+   "reason": "part of the eye or its tear passages, in the orbit: the cranium's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "ciliary_body_left",
+   "region": "cranium",
+   "reason": "part of the eye or its tear passages, in the orbit: the cranium's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "ciliary_body_right",
+   "region": "cranium",
+   "reason": "part of the eye or its tear passages, in the orbit: the cranium's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "cornea_left",
+   "region": "cranium",
+   "reason": "part of the eye or its tear passages, in the orbit: the cranium's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "cornea_right",
+   "region": "cranium",
+   "reason": "part of the eye or its tear passages, in the orbit: the cranium's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "iris_left",
+   "region": "cranium",
+   "reason": "part of the eye or its tear passages, in the orbit: the cranium's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "iris_right",
+   "region": "cranium",
+   "reason": "part of the eye or its tear passages, in the orbit: the cranium's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "lacrimal_canaliculus_left",
+   "region": "cranium",
+   "reason": "part of the eye or its tear passages, in the orbit: the cranium's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "lacrimal_canaliculus_right",
+   "region": "cranium",
+   "reason": "part of the eye or its tear passages, in the orbit: the cranium's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "lacrimal_gland_left",
+   "region": "cranium",
+   "reason": "part of the eye or its tear passages, in the orbit: the cranium's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "lacrimal_gland_right",
+   "region": "cranium",
+   "reason": "part of the eye or its tear passages, in the orbit: the cranium's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "lacrimal_sac_left",
+   "region": "cranium",
+   "reason": "part of the eye or its tear passages, in the orbit: the cranium's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "lacrimal_sac_right",
+   "region": "cranium",
+   "reason": "part of the eye or its tear passages, in the orbit: the cranium's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "lens_left",
+   "region": "cranium",
+   "reason": "part of the eye or its tear passages, in the orbit: the cranium's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "lens_right",
+   "region": "cranium",
+   "reason": "part of the eye or its tear passages, in the orbit: the cranium's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "nasolacrimal_duct_left",
+   "region": "oral_cavity",
+   "reason": "part of the eye or its tear passages, in the orbit: the oral cavity's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "nasolacrimal_duct_right",
+   "region": "oral_cavity",
+   "reason": "part of the eye or its tear passages, in the orbit: the oral cavity's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "retina_left",
+   "region": "cranium",
+   "reason": "part of the eye or its tear passages, in the orbit: the cranium's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "retina_right",
+   "region": "cranium",
+   "reason": "part of the eye or its tear passages, in the orbit: the cranium's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "sclera_left",
+   "region": "cranium",
+   "reason": "part of the eye or its tear passages, in the orbit: the cranium's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "sclera_right",
+   "region": "cranium",
+   "reason": "part of the eye or its tear passages, in the orbit: the cranium's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "suspensory_ligament_of_eyeball_left",
+   "region": "cranium",
+   "reason": "part of the eye or its tear passages, in the orbit: the cranium's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "suspensory_ligament_of_eyeball_right",
+   "region": "cranium",
+   "reason": "part of the eye or its tear passages, in the orbit: the cranium's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "vitreous_body_left",
+   "region": "cranium",
+   "reason": "part of the eye or its tear passages, in the orbit: the cranium's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "vitreous_body_right",
+   "region": "cranium",
+   "reason": "part of the eye or its tear passages, in the orbit: the cranium's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "zonular_fibres_left",
+   "region": "cranium",
+   "reason": "part of the eye or its tear passages, in the orbit: the cranium's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "zonular_fibres_right",
+   "region": "cranium",
+   "reason": "part of the eye or its tear passages, in the orbit: the cranium's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "auditory_tube_left",
+   "region": "cranial_cavity",
+   "reason": "part of the ear, inside the temporal bone: the cranial cavity's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "auditory_tube_left",
+   "region": "posterior_neck",
+   "reason": "part of the ear, inside the temporal bone: the posterior neck's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "auditory_tube_right",
+   "region": "cranial_cavity",
+   "reason": "part of the ear, inside the temporal bone: the cranial cavity's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "auditory_tube_right",
+   "region": "posterior_neck",
+   "reason": "part of the ear, inside the temporal bone: the posterior neck's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "cochlea_left",
+   "region": "face",
+   "reason": "part of the ear, inside the temporal bone: the face's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "cochlea_left",
+   "region": "cranial_cavity",
+   "reason": "part of the ear, inside the temporal bone: the cranial cavity's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "cochlea_left",
+   "region": "posterior_neck",
+   "reason": "part of the ear, inside the temporal bone: the posterior neck's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "cochlea_right",
+   "region": "face",
+   "reason": "part of the ear, inside the temporal bone: the face's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "cochlea_right",
+   "region": "cranial_cavity",
+   "reason": "part of the ear, inside the temporal bone: the cranial cavity's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "cochlea_right",
+   "region": "posterior_neck",
+   "reason": "part of the ear, inside the temporal bone: the posterior neck's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "tympanic_membrane_left",
+   "region": "cranial_cavity",
+   "reason": "part of the ear, inside the temporal bone: the cranial cavity's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "tympanic_membrane_left",
+   "region": "posterior_neck",
+   "reason": "part of the ear, inside the temporal bone: the posterior neck's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "tympanic_membrane_right",
+   "region": "cranial_cavity",
+   "reason": "part of the ear, inside the temporal bone: the cranial cavity's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "tympanic_membrane_right",
+   "region": "posterior_neck",
+   "reason": "part of the ear, inside the temporal bone: the posterior neck's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "vestibule_and_semicircular_canals_left",
+   "region": "cranial_cavity",
+   "reason": "part of the ear, inside the temporal bone: the cranial cavity's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "vestibule_and_semicircular_canals_left",
+   "region": "posterior_neck",
+   "reason": "part of the ear, inside the temporal bone: the posterior neck's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "vestibule_and_semicircular_canals_right",
+   "region": "cranial_cavity",
+   "reason": "part of the ear, inside the temporal bone: the cranial cavity's box reaches over it (QUESTIONS 227)."
+  },
+  {
+   "id": "vestibule_and_semicircular_canals_right",
+   "region": "posterior_neck",
+   "reason": "part of the ear, inside the temporal bone: the posterior neck's box reaches over it (QUESTIONS 227)."
   }
  ]
 }

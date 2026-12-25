@@ -38,6 +38,10 @@ For each file (a layer's own, then its overlays), in a fresh empty Blender file:
     `source.filter` against the ids file): the viewport-evaluated mesh of each
     source object, in world space, winding flipped where the world matrix
     mirrors, parts joined. The source is read only and never saved.
+ 1b. With a `repairs` block (M26 FG, repair_lib.py): halves joined at the
+    midline, inner sheets, floating specks and sleeves cut back, every gap closed but the real
+    openings `keepOpen` names, and the winding judged on the closed surface.
+    A mapping entry `mirror:<object>` is that object's mirror image.
  2. Clean up (`cleanup.mergeDist`, `holeMaxEdges`): merge by distance, loose
     geometry, duplicate faces, small holes, outward normals by volume.
  3. Origin to the bounds centre (origin only), then the bounds check against
@@ -61,13 +65,16 @@ import sys
 import time
 
 import bpy  # must be imported before bmesh/mathutils
+import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pipeline_lib import (  # noqa: E402
     bake_ao_cycles, bake_ao_raycast, build_objects, centreline, check_ao, check_bounds, curve_setting,
     add_drawn_curves, curves_per_lod, describe, export_glb, extract_open, fix_orientation_by_ao, lod_budget, log, make_lod,
-    raw_bounds, rebuild_curves, set_origin_to, set_origin_to_bounds_centre, transfer_ao, world_coords,
+    mirrored_rows, raw_bounds, rebuild_curves, set_origin_to, set_origin_to_bounds_centre,
+    source_name, transfer_ao, world_coords,
 )
+from repair_lib import repair, used_names  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 ORIENTS = ("volume", "volume+ao")
@@ -171,7 +178,8 @@ def build_file(src, out_dir, manifest_dir, layer_id, cfg_path, cfg, f, plan_file
 
     t0 = time.time()
     bpy.ops.wm.open_mainfile(filepath=src)
-    names = [n for parts in idmap.values() for n in parts]
+    by_name.update(mirrored_rows([n for parts in idmap.values() for n in parts], by_name))
+    names = [source_name(n) for parts in idmap.values() for n in parts]
     if source.get("drawn"):  # our own curves (M24): their audit row is their bounds as made
         by_name.update(add_drawn_curves(read_json(source["drawn"])["curves"], set(names)))
     memo = {}
@@ -187,6 +195,18 @@ def build_file(src, out_dir, manifest_dir, layer_id, cfg_path, cfg, f, plan_file
     if per_lod and curve_ids:  # the low LOD's curves: rebuilt from the source at their own setting
         low_rows = rebuild_curves(names, curve_setting(curves_cfg, "low"), memo)
         geo_low = extract_open({sid: idmap[sid] for sid in curve_ids})
+    repairs, joins, parts_of = cfg.get("repairs"), {}, {}
+    if repairs is not None:  # optional block: absent = no repair stage
+        for key in ("joinCut", "innerSheets", "specks", "trimSleeves", "recess", "keepOpen"):
+            req(repairs, key, f"{where} repairs")
+        if per_lod:
+            raise SystemExit(f"{where}: repairs can't be combined with curves set per LOD")
+        joins = {sid: how for sid, how in mapping["joins"].items() if sid in idmap}
+        used_names(repairs, idmap, joins)
+        for sid, how in joins.items():
+            if how == "midline":
+                each = extract_open({str(i): [n] for i, n in enumerate(idmap[sid])})
+                parts_of[sid] = [each[str(i)] for i in range(len(each))]
     log(f"[{name}] extracted {len(geo)} IDs in {time.time() - t0:.1f}s"
         + (f" (and {len(geo_low)} curve-built IDs at the low setting)" if geo_low else ""))
 
@@ -200,15 +220,24 @@ def build_file(src, out_dir, manifest_dir, layer_id, cfg_path, cfg, f, plan_file
 
     t0 = time.time()
     raw = {sid: raw_bounds(co, faces) for sid, (co, faces) in geo.items()}
+    repaired = {}
+    if repairs is not None:
+        for sid in geo:
+            geo[sid], repaired[sid] = repair(sid, parts_of.get(sid, [geo[sid]]), repairs, joins.get(sid), req(cleanup, "mergeDist", where))
+        for sid, r in repaired.items():
+            if "boundsWithoutSheets" in r:
+                raw[sid]["faces"] = tuple(np.array(b) for b in r["boundsWithoutSheets"])
+        log(f"[{name}] repaired {sum(map(bool, repaired.values()))} of {len(repaired)} in {time.time() - t0:.1f}s")
     objs, clog = build_objects(geo, base_coll, req(cleanup, "mergeDist", where),
-                               req(cleanup, "holeMaxEdges", where))
+                               req(cleanup, "holeMaxEdges", where), repaired)
     del geo
     log(f"[{name}] built and cleaned {len(objs)} objects in {time.time() - t0:.1f}s")
 
     for o in objs.values():
         set_origin_to_bounds_centre(o)
     extra_tol = {sid: curve_setting(curves_cfg, "high")["boundsTol"] for sid in curve_ids}
-    shrunk = check_bounds(objs, raw, idmap, by_name, tol, what=f"{name} structure", extra_tol=extra_tol)
+    shrunk = check_bounds(objs, raw, idmap, by_name, tol, what=f"{name} structure", extra_tol=extra_tol,
+                          final_tol={sid: repairs["joinCut"] for sid in parts_of})
     low_objs, low_clog = {}, {}
     if geo_low:  # cleaned and checked like the high ones; origin where the high LOD's is
         low_coll = bpy.data.collections.new("low-curves")

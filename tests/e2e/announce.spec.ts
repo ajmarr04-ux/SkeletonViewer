@@ -161,9 +161,9 @@ test("layers from the panel and presets; depth; a ligament's tiers; a bone's tie
   await layerReady(page, "muscles");
   await layerReady(page, "cartilage");
   await expect.poll(async () => (await since()).filter((t) => / loaded\.$/.test(t)).sort()).toEqual(["Cartilage loaded.", "Muscles loaded."]);
-  await page.getByTestId("muscle-depth-1").check();
+  await page.getByTestId("depth-muscles-1").check();
   await expect(announcer(page)).toHaveText(/^Superficial muscles hidden: \d+ muscles\.$/);
-  await page.getByTestId("muscle-depth-0").check();
+  await page.getByTestId("depth-muscles-0").check();
   await expect(announcer(page)).toHaveText("All muscles shown.");
   await page.keyboard.press("Escape");
 

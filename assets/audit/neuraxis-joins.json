@@ -1,0 +1,46 @@
+{
+ "cutMm": 0.2,
+ "facing": 0.5,
+ "joins": {
+  "Midbrain": {
+   "cutMm": 0.2,
+   "wallAreaCm2": 5.6867,
+   "halvesVolumeCm3": 7.6095,
+   "openEdges": 4,
+   "edgesWithMoreThanTwoFaces": 2,
+   "inconsistentEdges": 0,
+   "volumeCm3": 7.6384,
+   "wallLeftCm2": 0.0
+  },
+  "Pons": {
+   "cutMm": 0.2,
+   "wallAreaCm2": 8.8272,
+   "halvesVolumeCm3": 20.1218,
+   "openEdges": 6,
+   "edgesWithMoreThanTwoFaces": 12,
+   "inconsistentEdges": 0,
+   "volumeCm3": 20.1625,
+   "wallLeftCm2": 0.0
+  },
+  "Medulla oblongata": {
+   "cutMm": 0.2,
+   "wallAreaCm2": 9.7437,
+   "halvesVolumeCm3": 9.6371,
+   "openEdges": 16,
+   "edgesWithMoreThanTwoFaces": 0,
+   "inconsistentEdges": 0,
+   "volumeCm3": 9.6903,
+   "wallLeftCm2": 0.0
+  },
+  "Optic chiasm": {
+   "cutMm": 0.2,
+   "wallAreaCm2": 0.7021,
+   "halvesVolumeCm3": 0.5469,
+   "openEdges": 0,
+   "edgesWithMoreThanTwoFaces": 0,
+   "inconsistentEdges": 0,
+   "volumeCm3": 0.5513,
+   "wallLeftCm2": 0.0
+  }
+ }
+}

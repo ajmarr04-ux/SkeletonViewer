@@ -5,7 +5,7 @@ import type { Lod, LodSetting } from "../scene/lod";
 import { NO_PANEL, type Box, type PanelInset, type Preset } from "../camera/math";
 import type { Tier } from "./isolation";
 import { sameSection, type Section } from "./section";
-import { DEFAULT_LAYER_SETTING, type CameraState, type GhostMode, type Layer, type LayerMode, type LayerModes, type MuscleDepth } from "./url";
+import { DEFAULT_LAYER_SETTING, NO_DEPTHS, sameDepths, type CameraState, type GhostMode, type Layer, type LayerMode, type LayerDepths, type LayerModes } from "./url";
 import { LAZY_LAYERS, type LayerId, type LazyLayerId, type SystemId } from "../systems/registry";
 import type { LodSource } from "../scene/budget";
 import type { ColourMode } from "../scene/regionColours";
@@ -218,8 +218,8 @@ export type ViewerState = {
   setReducedMotion: (reduced: boolean) => void;
   /** On / Ghost / Off per layer (musculoskeletal spec §6.1). */
   layers: LayerModes;
-  /** Muscle depth control (spec §6.2), 0 = all. */
-  muscleDepth: MuscleDepth;
+  /** Each layer's depth stop (spec §6.2; M26 FF); a layer left out shows all. */
+  depths: LayerDepths;
   /** `performance.now()` when each soft-tissue layer was first turned on (or the start, for a link). */
   layerOnAt: Partial<Record<LazyLayerId, number>>;
   /**
@@ -227,7 +227,7 @@ export type ViewerState = {
    * decision 5), so it is announced as one group change; null for any other change.
    */
   layersVia: SystemId | null;
-  setLayerSetting: (layers: LayerModes, depth: MuscleDepth, via?: SystemId | null) => void;
+  setLayerSetting: (layers: LayerModes, depths: LayerDepths, via?: SystemId | null) => void;
   /**
    * True when the URL asks for M6's debug layer view (`?debug&layers=all`):
    * the real layers then stay at their default and the Layers panel is disabled (plan decision 2).
@@ -396,18 +396,18 @@ export const useViewer = create<ViewerState>()((set, get) => ({
   setLodActive: (lodActive) => set({ lodActive }),
   setReducedMotion: (reducedMotion) => set({ reducedMotion }),
   layers: DEFAULT_LAYER_SETTING.layers,
-  muscleDepth: 0,
+  depths: NO_DEPTHS,
   layerOnAt: {},
   layersVia: null,
-  setLayerSetting: (layers, muscleDepth, via = null) =>
+  setLayerSetting: (layers, depths, via = null) =>
     set((s) => {
-      if (sameLayers(s.layers, layers) && s.muscleDepth === muscleDepth) return s;
+      if (sameLayers(s.layers, layers) && sameDepths(s.depths, depths)) return s;
       // The first time each lazy layer is turned on, for the `?debug` load time (M7 step 9).
       let layerOnAt = s.layerOnAt;
       for (const l of LAZY_LAYERS) {
         if (layers[l] !== "off" && layerOnAt[l] === undefined) layerOnAt = { ...layerOnAt, [l]: performance.now() };
       }
-      return { layers: { ...layers }, muscleDepth, layerOnAt, layersVia: via };
+      return { layers: { ...layers }, depths: sameDepths(s.depths, depths) ? s.depths : depths, layerOnAt, layersVia: via };
     }),
   debugLayersView: false,
   setDebugLayersView: (debugLayersView) => set({ debugLayersView }),

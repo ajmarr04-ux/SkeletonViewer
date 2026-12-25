@@ -18,6 +18,8 @@ export type Swatch = {
 export type ColourTable = {
   $comment?: string;
   swatches: Readonly<Record<string, Swatch>>;
+  /** Swatches allowed to touch another layer's one colour at a similar lightness (M26 FI), each with why; ΔE must still hold. */
+  allowed?: readonly { swatch: string; layer: string; why: string }[];
   /** Swatch by structure ID: wins over everything else. */
   ids?: Readonly<Record<string, string>>;
   /** Swatch by part type (an `organ_part`'s `partType`), before the parent's. */

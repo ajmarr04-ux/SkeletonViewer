@@ -41,9 +41,9 @@ let cache: { key: unknown[]; out: string } | null = null;
  * is stable). Only a muscle or part at tier 1 or 2 has any; the view is
  * computed only then, and once per change of what it depends on.
  */
-export function tintsInUse(s: Pick<ViewerState, "sel" | "tier" | "antagonists" | "layers" | "hidden" | "ghostMode" | "grp" | "joint" | "muscleDepth">, version: number, failed: boolean): string {
+export function tintsInUse(s: Pick<ViewerState, "sel" | "tier" | "antagonists" | "layers" | "hidden" | "ghostMode" | "grp" | "joint" | "depths">, version: number, failed: boolean): string {
   if (s.sel === null || s.tier === 0 || !isMuscleKind(s.sel)) return "";
-  const key = [s.sel, s.tier, s.antagonists, s.layers, s.hidden, s.ghostMode, s.muscleDepth, version, failed];
+  const key = [s.sel, s.tier, s.antagonists, s.layers, s.hidden, s.ghostMode, s.depths, version, failed];
   if (cache && cache.key.length === key.length && cache.key.every((k, i) => k === key[i])) return cache.out;
   const v = viewOf(s, hasMesh);
   const used = new Set<TintRole>([...v.tints.values(), ...v.patches.values()]);

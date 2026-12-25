@@ -11,8 +11,8 @@ import type { TintEnd as Role } from "../systems/types";
 import type { TintRole } from "./tints";
 import type { ColourMode } from "./regionColours";
 import type { Tier } from "../state/isolation";
-import { type GhostMode, type Layer, type LayerModes, type MuscleDepth } from "../state/url";
-import { DEFAULT_MODES, EAGER_LAYER, LAYER_IDS, pausesRegionColours } from "../systems/registry";
+import { type GhostMode, type Layer, type LayerDepths, type LayerModes, NO_DEPTHS } from "../state/url";
+import { DEFAULT_MODES, EAGER_LAYER, LAYER_IDS, layerDescriptor, pausesRegionColours } from "../systems/registry";
 import { peeledAt, softEntry, softLayerOf } from "../content/softRegistry";
 import { memberSet } from "../regions/index";
 import { drawnModes } from "./budget";
@@ -53,7 +53,11 @@ export const FULL_VIEW: IsolationView = { isolated: false, focus: null, focusIds
 /** A structure's parts (a muscle with parts), else none. */
 export type PartsOf = (id: string) => readonly string[];
 const softParts: PartsOf = (id) => softEntry(id)?.parts ?? [];
-const softParent = (id: string): string | null => softEntry(id)?.parent ?? null;
+/** The whole whose other parts stay solid beside a selected part; none in a layer that ghosts them (`siblings`, M26 FH). */
+const softParent = (id: string): string | null => {
+  const e = softEntry(id);
+  return e && layerDescriptor(e.layer).siblings !== "ghost" ? (e.parent ?? null) : null;
+};
 
 const BONES = new Set((idsJson as { id: string }[]).map((e) => e.id));
 /** The layer a structure is drawn in: the eager layer for bones (and teeth), its soft-tissue layer, else null. */
@@ -340,21 +344,22 @@ export function viewOf(
     joint: { a: string; b: string } | null;
     layers: LayerModes;
     hidden: ReadonlySet<string>;
-    muscleDepth?: MuscleDepth;
+    /** Each layer's depth stop; absent = all shown. */
+    depths?: LayerDepths;
     /** Layers held back by the budget's phone start (M13 decision 10): drawn as Off. */
     budgetHeld?: readonly string[];
     /** The colour mode chosen (M14 BY: no context dimming while colour-by-region is drawn). */
     colourMode?: ColourMode;
   },
   hasMesh: (id: string) => boolean,
-  peel: (stop: MuscleDepth) => ReadonlySet<string> = peeledAt,
+  peel: (depths: LayerDepths) => ReadonlySet<string> = peeledAt,
 ): SceneView {
   if (st.budgetHeld && st.budgetHeld.length > 0) st = { ...st, layers: drawnModes(st.layers, st.budgetHeld), budgetHeld: [] };
   const region = memberSet(st.reg ?? null);
   const base = isolationView(st.sel, st.tier, st.ghostMode, hasMesh, st.grp, softParts, softParent, st.layers, region);
   const tinted = withTints(base, st.sel, st.tier, st.antagonists ?? false, hasMesh, st.layers, rolesOf, usePatchBatch.getState().failed);
   const iso = withJoint(tinted, st.joint, hasMesh);
-  const view = sceneView(iso, st.layers, withPeeled(st.hidden, peel(st.muscleDepth ?? 0)), region);
+  const view = sceneView(iso, st.layers, withPeeled(st.hidden, peel(st.depths ?? NO_DEPTHS)), region);
   // Context dimming (M14 plan decision 9): the focus layer is the selection's; off at tier 0 and with colour-by-region drawn.
   const on = st.tier !== 0 && drawnColourMode(st.colourMode ?? "bone", view, st.layers) !== "region";
   view.dimmed = dimmedIn(iso, st.sel === null ? null : layerOfAny(st.sel), layerOfAny, on);
@@ -375,7 +380,7 @@ export function drawnColourMode(mode: ColourMode, view: Pick<SceneView, "tints" 
   return mode === "region" && (view.tints.size > 0 || view.patches.size > 0 || (layers !== undefined && pausesRegionColours(layers))) ? "bone" : mode;
 }
 
-/** Hidden structures plus the muscles peeled by the depth control (cached for the same two sets). */
+/** Hidden structures plus those peeled by the depth controls (cached for the same two sets). */
 let lastUnion: { a: ReadonlySet<string>; b: ReadonlySet<string>; out: ReadonlySet<string> } | null = null;
 function withPeeled(hidden: ReadonlySet<string>, peeledSet: ReadonlySet<string>): ReadonlySet<string> {
   if (peeledSet.size === 0) return hidden;

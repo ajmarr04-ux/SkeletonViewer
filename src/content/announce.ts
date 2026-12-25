@@ -9,12 +9,12 @@ import { BUDGET_PROMPT } from "../scene/budget";
 import ids from "../../content/ids.json";
 import { EAGER_ONLY, isolationView, relatedAt, withTints } from "../scene/isolation";
 import type { Tier } from "../state/isolation";
-import { type Layer, type LayerMode, type LayerModes, type MuscleDepth } from "../state/url";
-import { COUNT_ORDER, countKind, DEPTH_LAYER, depthKind, isLazyLayer, kindNoun, LAYER_IDS, LAZY_LAYERS, layerLabel, presetDescriptor, presetOf, systemDescriptor, systemMode, tierCountKind, tierWording, type KindId, type LazyLayerId, type PresetId, type SystemId } from "../systems/registry";
+import { type Layer, type LayerMode, type LayerDepths, type LayerModes } from "../state/url";
+import { COUNT_ORDER, countKind, DEPTH_LAYERS, depthSpec, isLazyLayer, kindNoun, LAYER_IDS, LAZY_LAYERS, layerLabel, presetDescriptor, presetOf, systemDescriptor, systemMode, tierCountKind, tierWording, wholeKind, type KindId, type LazyLayerId, type PresetId, type SystemId } from "../systems/registry";
 import { groupAnnouncement, groupOf } from "./groups";
 import { displayName } from "./names";
 import { announcement as boneAnnouncement } from "./placeholder";
-import { softEntry } from "./softRegistry";
+import { peeledIn, softEntry } from "./softRegistry";
 import { layerOfId } from "./index";
 import { memberSet, membersOf, regionInfo } from "../regions/index";
 import { sectionAnnouncement, type Section } from "../state/section";
@@ -140,16 +140,23 @@ function regionOrSectionPreset(before: AnnounceState, now: AnnounceState, sectio
 }
 
 /**
- * A depth stop (spec §6.2; M7 plan step 7): "Superficial muscles hidden: 41
- * muscles." Without the count (the table not loaded yet) the first sentence only.
+ * A layer's depth stop (spec §6.2; M7 plan step 7; the wording is the layer's
+ * `depth.hides` since M26 FF): "Superficial muscles hidden: 41 muscles."
+ * Without the counts, or with nothing peeled, the first sentence only.
  */
-export function depthAnnouncement(stop: MuscleDepth, count: number | null): string {
-  const kind = depthKind();
-  const many = kindNoun(kind, 2);
-  if (stop === 0) return `All ${lower(DEPTH_LAYER)} shown.`;
-  const what = stop === 1 ? `Superficial ${many} hidden` : `Superficial and intermediate ${many} hidden, deep ${many} only`;
-  return count === null ? `${what}.` : `${what}: ${counted(count, kind)}.`;
+export function depthAnnouncement(layer: Layer, stop: number, counts: KindCounts | null): string {
+  if (stop === 0) return `All ${lower(layer)} shown.`;
+  const what = depthSpec(layer)!.hides[stop - 1]!;
+  const list = counts === null ? "" : countsPhrase(counts);
+  return list ? `${what}: ${list}.` : `${what}.`;
 }
+
+/** What a layer's stop peels, by kind: a whole's parts count once, as the whole, and so does a part standing alone. */
+export const peeledCounts = (layer: Layer, stop: number): KindCounts =>
+  countByKind(peeledIn(layer, stop), null, (id) => {
+    const kind = softEntry(id)?.kind;
+    return kind === undefined ? null : wholeKind(kind);
+  });
 
 /** A layer's files: "Muscles loaded." once the low LOD shows; "Muscles failed to load. Retry available."; "Muscles loading again." on Retry. */
 export function layerLoadAnnouncement(layer: LazyLayerId, what: "loaded" | "failed" | "retry"): string {
@@ -357,7 +364,8 @@ export type AnnounceState = Isolated & {
   layers: LayerModes;
   /** The system whose group control made the layer change, if any (store `layersVia`). */
   layersVia?: SystemId | null;
-  depth: MuscleDepth;
+  /** Each layer's depth stop (store `depths`). */
+  depths: LayerDepths;
   /** Per tissue layer: is a LOD on screen yet, and is its load failing. */
   load: Partial<Record<LazyLayerId, { shown: boolean; status: "loading" | "ready" | "error"; attempt: number }>>;
   /** The budget prompt's view key while it is shown (M13 decision 10; store `budgetPrompt`). */
@@ -372,8 +380,8 @@ export type AnnounceDeps = {
   isolation: (now: Isolated, prev: Isolated) => string;
   /** Muscles the antagonist toggle adds at `now`. */
   antagonists: (now: AnnounceState) => number;
-  /** Muscles a depth stop peels, or null before the soft table has loaded. */
-  peeled: (stop: MuscleDepth) => number | null;
+  /** What a layer's depth stop peels, or null when it isn't known. */
+  peeled: (layer: Layer, stop: number) => KindCounts | null;
 };
 
 const isolationChanged = (a: Isolated, b: Isolated): boolean => a.sel !== b.sel || a.tier !== b.tier || a.grp !== b.grp || (a.reg ?? null) !== (b.reg ?? null);
@@ -422,8 +430,11 @@ export function composeAnnouncement(
     if (now.layers[t] === "off") awaiting.delete(t);
   }
   // A preset that sets the depth says the preset only.
-  const presetDepth = layers !== null && preset !== null && presetDescriptor(preset).depth === now.depth;
-  if (now.depth !== before.depth && !presetDepth) out.push(depthAnnouncement(now.depth, now.depth === 0 ? 0 : deps.peeled(now.depth)));
+  const presetDepths = layers !== null && preset !== null ? presetDescriptor(preset).depths : undefined;
+  for (const l of DEPTH_LAYERS) {
+    const stop = now.depths[l] ?? 0;
+    if (stop !== (before.depths[l] ?? 0) && presetDepths?.[l] !== stop) out.push(depthAnnouncement(l, stop, stop === 0 ? null : deps.peeled(l, stop)));
+  }
   if (sectionMsg !== null && (viewPreset === null || presetDescriptor(viewPreset).section === undefined)) out.push(sectionMsg);
   for (const t of LAZY_LAYERS) {
     const a = before.load[t];

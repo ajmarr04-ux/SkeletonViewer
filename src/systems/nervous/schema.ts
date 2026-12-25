@@ -10,21 +10,18 @@
 // - `branchOf`: the nerve, trunk, division or cord it leaves; a list, because
 //   some nerves are formed from two (the median, the sural). The main one first.
 // - `emergesFrom`: where the line starts: a plexus, the spinal roots, a
-//   ganglion, or a part of the brain, cord or eye. The last aren't mapped until
-//   M26: a file names one by its key in content/nerves/awaiting.json, which
-//   makes no edge and is counted as a warning.
+//   ganglion, or a part of the brain, cord or eye (linked since M26 FI).
 import { z } from "zod";
-import awaitingFile from "../../../content/nerves/awaiting.json" with { type: "json" };
 import { loopErrors } from "../../content/loops";
 import { entryField } from "../../content/schema";
 import { side, snake, text } from "../../content/softFields";
 import type { Edge } from "../../graph/types";
-import type { EntryCheck, LayerCheck } from "../contentTypes";
+import type { EntryCheck } from "../contentTypes";
 
-/** Keys of brain, cord and eye parts that M26 will map. */
-export const AWAITING: ReadonlySet<string> = new Set(awaitingFile.targets.map((t) => t.key));
 /** The `nerve` IDs (side-free) that others emerge from rather than branch from: the plexuses and the spinal roots. */
 const ORIGINS: ReadonlySet<string> = new Set(["cervical_plexus", "pharyngeal_plexus", "anterior_roots_of_spinal_nerves", "posterior_roots_of_spinal_nerves", "cauda_equina"]);
+/** The kinds of the brain, spinal cord and eye a nerve may emerge from (M26 FI). */
+const CENTRAL: ReadonlySet<string> = new Set(["brain_division", "brain_part", "spinal_cord_part", "eye_part"]);
 /**
  * What a nerve may innervate, by kind: the spec's muscles, organs, glands and heart, and also teeth, ducts, membranes
  * (the phrenic nerve and the pleura) and lymphoid organs. Not bones, ligaments, vessels, lymph nodes or nerves.
@@ -66,6 +63,11 @@ export const ganglionSchema = z.strictObject({
   functions: functions.optional(),
 });
 
+/** Until M27 writes the brain, spinal cord, eye and ear: enough for the validator and the compiler to read a file. */
+export const placeholderSchema = (kinds: readonly [string, ...string[]]) =>
+  z.strictObject({ id: snake, kind: z.enum(kinds), name: text, latin: text.nullable(), commonName: text.nullable().optional(), side, reviewed: z.boolean() });
+export const PLACEHOLDER_WORDS = { min: 40, max: 80 } as const;
+
 export type NerveFm = z.infer<typeof nerveSchema>;
 export type GanglionFm = z.infer<typeof ganglionSchema>;
 
@@ -80,7 +82,7 @@ const each = (from: string, type: string, to: readonly string[] | undefined): Ed
 export const nerveEdges = (fm: NerveFm): Edge[] => [
   ...each(fm.id, "nerve_branch_of", fm.branchOf),
   ...each(fm.id, "nerve_continues_as", fm.continuesAs === undefined ? [] : [fm.continuesAs]),
-  ...each(fm.id, "emerges_from", fm.emergesFrom?.filter((t) => !AWAITING.has(t))),
+  ...each(fm.id, "emerges_from", fm.emergesFrom),
   ...each(fm.id, "innervates", fm.innervates),
 ];
 export const ganglionEdges = (fm: GanglionFm): Edge[] => each(fm.id, "ganglion_of", fm.ganglionOf);
@@ -123,10 +125,9 @@ function innervated(ctx: EntryCheck, side: string, id: string): string[] {
 }
 
 function emergence(ctx: EntryCheck, id: string): string[] {
-  if (AWAITING.has(id)) return ctx.known(id) ? [`${ctx.where}: emergesFrom ${id} exists now: remove it from content/nerves/awaiting.json`] : [];
   return structure(ctx, "emergesFrom", id, (k) => {
-    if (k === "ganglion" || (k === "nerve" && ORIGINS.has(sideFree(id)))) return null;
-    return k === "nerve" ? "is a nerve that others branch from: use branchOf" : `is ${article(k ?? "structure")}, not a plexus, the spinal roots or a ganglion`;
+    if (k === "ganglion" || (k !== undefined && CENTRAL.has(k)) || (k === "nerve" && ORIGINS.has(sideFree(id)))) return null;
+    return k === "nerve" ? "is a nerve that others branch from: use branchOf" : `is ${article(k ?? "structure")}, not a plexus, the spinal roots, a ganglion or a part of the brain, spinal cord or eye`;
   });
 }
 
@@ -155,9 +156,3 @@ export const checkGanglion = (d: GanglionFm, ctx: EntryCheck): string[] => [
 
 /** Layer check: branching, continuation and emergence never loop. */
 export const nerveLoops = loopErrors("nerve", ["branchOf", "continuesAs", "emergesFrom"]);
-
-/** Layer warning: how many entries name a brain, cord or eye part that M26 will map. */
-export function awaitingNote(ctx: LayerCheck): string[] {
-  const waiting = [...ctx.parsed.values()].filter((fm) => (fm as Partial<NerveFm>).kind === "nerve" && ((fm as NerveFm).emergesFrom ?? []).some((t) => AWAITING.has(t)));
-  return waiting.length === 0 ? [] : [`${waiting.length} nerves emerge from a part of the brain, spinal cord or eye that isn't mapped yet (linked in M26, content/nerves/awaiting.json)`];
-}

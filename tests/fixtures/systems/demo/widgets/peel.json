@@ -1,0 +1,8 @@
+{
+  "structures": [
+    { "id": "widget_lever_3", "hidden": [1, 1, 0.4, 0.2], "stop": 2, "inside": "widget_spring_1" },
+    { "id": "widget_lever_4", "hidden": [1, 1, 1, 0.5], "stop": 3 },
+    { "id": "widget_gear_1", "hidden": [0.99, 1, 1, 1], "stop": 0 },
+    { "id": "widget_gear_2", "hidden": [0.2, 1, 1, 1] }
+  ]
+}

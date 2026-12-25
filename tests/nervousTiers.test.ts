@@ -8,7 +8,7 @@ import { edgeTypeIndex } from "../src/graph/edgeTypes";
 import { createGraph } from "../src/graph/graph";
 import { tierEngine, type LayerModes } from "../src/graph/query";
 import type { EntryCheck, IdRow, LayerCheck } from "../src/systems/contentTypes";
-import { AWAITING, awaitingNote, checkGanglion, checkNerve, ganglionSchema, nerveLoops, nerveSchema, type GanglionFm, type NerveFm } from "../src/systems/nervous/schema";
+import { checkGanglion, checkNerve, ganglionSchema, nerveLoops, nerveSchema, type GanglionFm, type NerveFm } from "../src/systems/nervous/schema";
 import { EDGE_TYPES, edgeTypeShipLayers, indexRank, LAYER_IDS, tierContext, tierWording, treeWalkSteps } from "../src/systems/registry";
 import { compileContentGraph } from "../src/systems/registry.content";
 
@@ -45,21 +45,21 @@ const t = (id: string, tier: "t1" | "t2") => engine.evaluate(id, tier) ?? [];
 const ALL_ON = Object.fromEntries(LAYER_IDS.map((l) => [l, "on"])) as LayerModes;
 
 describe("nervous edge types (spec §5.1)", () => {
-  it("five types, shipped with the nervous system only (innervates also with the lazy layers whose panels read it, M25 FB), no name shared with another system", () => {
+  it("seven types, shipped with the nervous system only (innervates also with the lazy layers whose panels read it, M25 FB), no name shared with another system", () => {
     const index = edgeTypeIndex(EDGE_TYPES); // throws on a repeated name
-    for (const id of ["nerve_branch_of", "nerve_continues_as", "emerges_from", "innervates", "ganglion_of"]) {
+    for (const id of ["nerve_branch_of", "nerve_continues_as", "emerges_from", "innervates", "ganglion_of", "part_of_division", "neuraxis_adjacent_to"]) {
       expect(index.edgeType(id)?.shipsWithOwnSystem, id).toBe(true);
-      expect([...edgeTypeShipLayers(id)!], id).toEqual(id === "innervates" ? ["nerves", "muscles", "organs"] : ["nerves"]);
+      expect([...edgeTypeShipLayers(id)!], id).toEqual(id === "innervates" ? ["nerves", "neuraxis", "muscles", "organs"] : ["nerves", "neuraxis"]);
     }
     expect(index.edgeType("innervates")?.toRegion).toBe(true);
   });
 
-  it("compiles the written links; an origin that waits for M26 makes no edge", () => {
+  it("compiles the written links, an origin in the brain or cord among them (M26 FI)", () => {
     expect(compiled.errors).toEqual([]);
     const of = (type: string) => compiled.edges.filter((e) => e.type === type);
     expect(of("nerve_branch_of").filter((e) => e.from === "median_nerve_left")).toHaveLength(2);
     expect(of("innervates")).toContainEqual({ from: "lateral_antebrachial_cutaneous_nerve_left", type: "innervates", to: "forearm_left" });
-    expect(of("emerges_from").map((e) => e.from).sort()).toEqual(["mandibular_nerve_left", "phrenic_nerve_left", "roots_of_brachial_plexus_left"]);
+    expect(of("emerges_from").map((e) => e.from).sort()).toEqual(["anterior_roots_of_spinal_nerves_left", "mandibular_nerve_left", "phrenic_nerve_left", "roots_of_brachial_plexus_left", "trigeminal_nerve_left"]);
   });
 });
 
@@ -155,17 +155,13 @@ describe("nervous front matter (spec §5.4)", () => {
     expect(check("median_nerve_left", { emergesFrom: ["medial_cord_of_brachial_plexus_left"] })).toEqual([
       "emergesFrom medial_cord_of_brachial_plexus_left is a nerve that others branch from: use branchOf",
     ]);
-    expect(check("trochlear_nerve_left", { emergesFrom: ["cerebellum"] })).toEqual(["emergesFrom cerebellum doesn't exist"]);
+    expect(check("trochlear_nerve_left", { emergesFrom: ["hindbrain"] })).toEqual(["emergesFrom hindbrain doesn't exist"]);
   });
 
-  it("the origins that wait for M26: none is an ID yet, and the entries that name one are counted", () => {
-    for (const k of AWAITING) for (const id of [k, `${k}_left`]) expect(kinds.has(id), id).toBe(false);
-    const layer = (fm: Record<string, unknown>): LayerCheck => ({ rows: [], parsed: new Map(Object.entries(fm)), allowMissing: true, opposite: () => null, input: {} });
-    expect(awaitingNote(layer(FM))).toEqual([expect.stringMatching(/^2 nerves emerge from/)]);
-    expect(awaitingNote(layer({}))).toEqual([]);
-    // Once M26 gives the key an ID, the check asks for the change.
-    const c = ctx("trigeminal_nerve_left");
-    expect(checkNerve(FM.trigeminal_nerve_left as NerveFm, { ...c, known: (x) => x === "pons" || c.known(x) })[0]).toMatch(/exists now/);
+  it("checks: a nerve emerges from a part of the brain, spinal cord or eye, on its own side (M26 FI)", () => {
+    for (const [id, from] of [["trigeminal_nerve_left", "pons"], ["accessory_nerve_left", "spinal_cord"], ["optic_nerve_left", "retina_left"]] as const) expect(check(id, { entry: "full", emergesFrom: [from] }), id).toEqual([]);
+    expect(check("optic_nerve_left", { emergesFrom: ["retina_right"] })).toEqual(["emergesFrom retina_right is on the other side"]);
+    expect(check("optic_nerve_left", { emergesFrom: ["cochlea_left"] })).toEqual([expect.stringMatching(/^emergesFrom cochlea_left is an ear part, not a plexus/)]);
   });
 
   it("the layer check: the links never loop, a list included", () => {

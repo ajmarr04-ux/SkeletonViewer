@@ -7,7 +7,7 @@ import type { Graph } from "../graph/graph";
 import type { TierContext } from "../graph/query";
 import { edgeTypeIndex } from "../graph/edgeTypes";
 import type { EdgeTypeDescriptor, TierWording } from "../graph/types";
-import type { ColourSpec, HierarchyTreeSpec, KindDescriptor, LayerDescriptor, LayerMode, OverlaySpec, PresetDescriptor, PresetView, RolesSpec, SystemDescriptor, TreeSpec } from "./types";
+import type { ColourSpec, DepthSpec, HierarchyTreeSpec, KindDescriptor, LayerDescriptor, LayerMode, OverlaySpec, PresetDescriptor, PresetView, RolesSpec, SystemDescriptor, TreeSpec } from "./types";
 
 export { REGIONS, REGISTRY, SYSTEMS };
 
@@ -17,8 +17,6 @@ export type LayerId = Registered["id"];
 export type LazyLayerId = Extract<Registered, { models: { eager: false } }>["id"];
 /** The layer loaded with the main chunk (the bones). */
 export type EagerLayerId = Extract<Registered, { models: { eager: true } }>["id"];
-/** The layer with a depth control (the muscles). */
-export type DepthLayerId = Extract<Registered, { depth: object }>["id"];
 export type SystemId = (typeof SYSTEMS)[number]["id"];
 /** Extra geometry files drawn for a layer's structures (the attachment patches). */
 export type OverlayId = Extract<Registered, { overlays: readonly unknown[] }>["overlays"][number]["id"];
@@ -52,9 +50,10 @@ export const EAGER_LAYER: EagerLayerId = REGISTRY.find((l) => l.models.eager)!.i
 /** The eager layer's system (its tree sits under that system's sidebar row). */
 export const EAGER_SYSTEM: SystemId = REGISTRY.find((l) => l.models.eager)!.system as SystemId;
 
-/** The layer with a depth control. */
-export const DEPTH_LAYER: DepthLayerId = REGISTRY.find((l) => "depth" in l)!.id as DepthLayerId;
-export const depthStops = (): readonly string[] => layerDescriptor(DEPTH_LAYER).depth!.stops;
+/** The layers with a depth control of their own, in order (M26 FF; the muscles). */
+export const DEPTH_LAYERS: readonly LayerId[] = LAYER_IDS.filter((l) => layerDescriptor(l).depth !== undefined);
+/** A layer's depth control, or undefined for a layer without one. */
+export const depthSpec = (layer: LayerId): DepthSpec | undefined => layerDescriptor(layer).depth;
 
 /** Each layer's default mode (the Skeleton preset). */
 export const DEFAULT_MODES: Readonly<Record<LayerId, LayerMode>> = Object.fromEntries(REGISTRY.map((l) => [l.id, l.defaultSetting])) as Record<LayerId, LayerMode>;
@@ -221,8 +220,9 @@ export function tierCountKind(tier: string): KindId | undefined {
   const k = [...KIND.values()].filter((x) => x.tiers?.[tier] !== undefined && !CHILD_KINDS.has(x.id)).sort(byPriority)[0];
   return k ? countKind(k.id as KindId) : undefined;
 }
-/** What the depth stops peel, counted: the depth layer's first kind by `labelPriority` ("41 muscles"). */
-export const depthKind = (): KindId => countKind(([...layerDescriptor(DEPTH_LAYER).kinds] as KindDescriptor[]).sort(byPriority)[0]!.id as KindId);
+const WHOLE_OF = new Map([...KIND.values()].flatMap((k) => (k.parentOf ? [[k.parentOf.childKind as string, k.id as KindId] as const] : [])));
+/** The kind a depth stop counts a structure as: a part standing alone counts as its whole ("41 muscles", the linea alba among them). */
+export const wholeKind = (kind: KindId): KindId => countKind(WHOLE_OF.get(kind) ?? kind);
 
 /** Layers in label order: the topmost first (the labels' focus layer when nothing is selected). */
 const layerRank = (l: LayerDescriptor) => Math.min(...l.kinds.map((k) => k.labelPriority));

@@ -33,7 +33,8 @@ muscles, ligaments and cartilage, per [`SPEC-musculoskeletal.md`](SPEC-musculosk
 | 22: Cardiovascular relationships, content and interaction (branching and supply, vessel and heart content, thin-structure picking and labels), plus Quick hide | https://ajmarr04-ux.github.io/SkeletonViewer/m22/ | Live (frozen at `61468b1`, the #47 merge; [plan](docs/PLAN-milestone-22.md)) |
 | 23: Supply on existing panels, and polish (Blood supply and Venous drainage sections, accessibility and keyboard pass, sections through the heart, the phase's docs and handover) | https://ajmarr04-ux.github.io/SkeletonViewer/m23/ | Live (frozen at `bc06f3e`, the #48 merge; [plan](docs/PLAN-milestone-23.md)) |
 | 24: Nerves (the cranial, spinal and plexus nerves mapped, built and coloured; regions for the inside of the skull and the spinal canal) | https://ajmarr04-ux.github.io/SkeletonViewer/m24/ | Live (frozen at `52211f6`, the #49 merge; [plan](docs/PLAN-milestone-24.md)) |
-| 25: Nerves: relationships, content and nerve supply (what each nerve branches from and supplies, written entries, panels, presets, the nerve supply on the muscles' panels) | https://ajmarr04-ux.github.io/SkeletonViewer/m25/ | In progress, follows `main` until frozen ([plan](docs/PLAN-milestone-25.md)) |
+| 25: Nerves: relationships, content and nerve supply (what each nerve branches from and supplies, written entries, panels, presets, the nerve supply on the muscles' panels) | https://ajmarr04-ux.github.io/SkeletonViewer/m25/ | Live (frozen at `0fb0223`, the #50 merge; [plan](docs/PLAN-milestone-25.md)) |
+| 26: Brain, spinal cord, eye and ear (mapped, built and coloured; a depth control for more than one layer) | https://ajmarr04-ux.github.io/SkeletonViewer/m26/ | In progress, follows `main` until frozen ([plan](docs/PLAN-milestone-26.md)) |
 
 Known issues and requested changes for later milestones: [`docs/BACKLOG.md`](docs/BACKLOG.md).
 

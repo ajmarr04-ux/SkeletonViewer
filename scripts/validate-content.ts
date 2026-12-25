@@ -7,15 +7,15 @@
 import { join } from "node:path";
 import { oppositeOf } from "../src/content/placeholder";
 import { validateContent } from "../src/systems/musculoskeletal/bones/validate";
-import type { DepthEntry } from "../src/content/muscleDepth";
-import { validateMuscleDepth } from "../src/content/muscleDepthRules";
+import { validateDepthFiles } from "../src/content/layerDepthRules";
 import { checkNoJointLists, validateSoftContent } from "../src/content/softValidate";
 import { compileGraph, edgeCounts } from "../src/graph/compile";
 import { admitsSystem, checkMembership, type LocatedInFile, type MemberRegion, type Overrides } from "../src/regions/membership";
 import { checkRegionsFile, type RegionsFile } from "../src/regions/volume";
 import { meshLayers, regionRows, structureSystems, takenKeys } from "./lib/region-files";
-import { EDGE_TYPES, LAZY_LAYERS, REGIONS, SYSTEM_IDS, layerDescriptor } from "../src/systems/registry";
-import { DEPTH_FILE, regionKeysOf } from "../src/systems/registry.content";
+import { EDGE_TYPES, LAZY_LAYERS, REGIONS, REGISTRY, SYSTEM_IDS, layerDescriptor } from "../src/systems/registry";
+import type { LayerContent } from "../src/systems/contentTypes";
+import { CONTENT_REGISTRY, regionKeysOf } from "../src/systems/registry.content";
 import {
   compileGraphFromDisk,
   glbNodeNames,
@@ -62,8 +62,8 @@ const report = validateContent(
   { allowMissingContent },
 );
 
-// Muscle depth (spec §6.2 and §10; M7 plan decision 9).
-report.errors.push(...validateMuscleDepth(readJson(DEPTH_FILE), readJson("content/soft-ids.json") as DepthEntry[]));
+// The layers' depth files (the muscles': spec §6.2 and §10, M7 plan decision 9; any layer's since M26 FF).
+report.errors.push(...validateDepthFiles(REGISTRY, CONTENT_REGISTRY as Record<string, LayerContent>, readJson));
 
 // Soft-tissue content (musculoskeletal spec §10; M8 plan).
 const softIds = readSoftIds();

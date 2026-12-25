@@ -214,6 +214,8 @@ dialog.manual-share form { margin-top: 12px; text-align: right; }
 .badge { padding: 2px 10px; border-radius: 999px; background: #33373d; font-size: 13px; }
 .badge.draft { background: #4a3b12; color: #fde293; }
 .no-model { margin: 0 0 12px; padding: 8px 10px; border-radius: 8px; background: #33373d; }
+.peel-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; margin: 0 0 12px; padding: 8px 10px; border-radius: 8px; background: #33373d; }
+.peel-note p { margin: 0; }
 .panel-section h3 { margin: 14px 0 2px; font-size: 15px; }
 .panel-section p { margin: 0; }
 .panel-section h4 { margin: 10px 0 2px; font-size: 14px; color: #bdc1c6; }

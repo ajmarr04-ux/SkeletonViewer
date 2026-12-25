@@ -27,7 +27,7 @@ import { LAYERS_KEY, storedFlag, useViewer, type CameraCommand } from "./store";
 import type { Box } from "../camera/math";
 import { cycleSection, flipSection, sectionBoundsKey, sectionPlane, stepSection, withMode, type Plane, type Section, type SectionMode, type Vec3 } from "./section";
 import { regionBounds } from "../regions/index";
-import { DEFAULT_LAYER_SETTING, formatLayers, isDefaultLayers, isUserLayersValue, HIDDEN_URL_CAP, parseHidden, parseLayers, parseUrlState, serialiseUrlState, type GhostMode, type Layer, type LayerMode, type LayerSetting, type MuscleDepth, type UrlState } from "./url";
+import { DEFAULT_LAYER_SETTING, formatLayers, isDefaultLayers, isUserLayersValue, HIDDEN_URL_CAP, parseHidden, parseLayers, parseUrlState, serialiseUrlState, withDepth, type GhostMode, type Layer, type LayerMode, type LayerSetting, type UrlState } from "./url";
 import { EAGER_LAYER, isLazyLayer, LAZY_LAYERS, layersOfSystem, looksLikeTreeGroup, NESTED_LAYER, presetDescriptor, presetModes, type LazyLayerId, type PresetId, type SystemId } from "../systems/registry";
 
 export { hasMesh, isKnownId, layerOfId };
@@ -488,7 +488,7 @@ export const setSectionLock = (lock: boolean): void => setSection(useViewer.getS
 /** The layer setting in the store. */
 function currentLayers(): LayerSetting {
   const st = useViewer.getState();
-  return { layers: st.layers, depth: st.muscleDepth };
+  return { layers: st.layers, depths: st.depths };
 }
 
 function storeLayers(setting: LayerSetting): void {
@@ -521,7 +521,7 @@ export function setLayerSetting(next: LayerSetting, via: SystemId | null = null)
   storeLayers(next);
   const prev = currentLayers();
   if (formatLayers(prev) === formatLayers(next)) return;
-  st.setLayerSetting(next.layers, next.depth, via);
+  st.setLayerSetting(next.layers, next.depths, via);
   // Explode is bones only and off while a soft-tissue layer shows (plan decision 14).
   if (LAZY_LAYERS.some((l) => next.layers[l] !== "off")) st.setExplode(0);
   window.history.replaceState(window.history.state, "", urlWith({ layers: next }));
@@ -532,13 +532,15 @@ export function setLayerMode(layer: Layer, mode: LayerMode): void {
   setLayerSetting({ ...cur, layers: { ...cur.layers, [layer]: mode } });
 }
 
-export function setMuscleDepth(depth: MuscleDepth): void {
-  setLayerSetting({ ...currentLayers(), depth });
+/** A layer's own depth control (M26 FF): its stop, the other layers' kept. */
+export function setLayerDepth(layer: Layer, stop: number): void {
+  const cur = currentLayers();
+  setLayerSetting({ ...cur, depths: withDepth(cur.depths, layer, stop) });
 }
 
 /**
  * A system's group control (M11 plan decision 5): every layer of the system
- * in one mode, as one change (one URL update, one announcement). The depth is kept.
+ * in one mode, as one change (one URL update, one announcement). The depths are kept.
  */
 export function setSystemMode(system: SystemId, mode: LayerMode): void {
   const cur = currentLayers();
@@ -549,7 +551,7 @@ export function setSystemMode(system: SystemId, mode: LayerMode): void {
 
 /**
  * A Layers panel preset (spec §6.1; from the registry since M11): its modes
- * (and depth); then, with a `region` (M18 DG), that region focused and
+ * (and depths); then, with a `region` (M18 DG), that region focused and
  * framed; then, for a preset with a `group` (M17 CU), that group isolated
  * (inside the region, if any; framed once its layer shows when there is no
  * region); then its `section`, locked to the region. Everything
@@ -564,7 +566,8 @@ export async function applyLayerPreset(preset: PresetId): Promise<void> {
   const key = p.group;
   if (key !== undefined && !isGroupKey(key) && looksLikeTreeGroup(key)) await loadTreeOf(key);
   const cur = currentLayers();
-  setLayerSetting({ layers: presetModes(preset), depth: p.depth === undefined ? cur.depth : (p.depth as MuscleDepth) });
+  const depths = Object.entries(p.depths ?? {}).reduce((d, [l, stop]) => withDepth(d, l as Layer, stop), cur.depths);
+  setLayerSetting({ layers: presetModes(preset), depths });
   // The region before the group: focusing a region clears an isolation, while a group isolated inside a region keeps it
   // (M22 EJ: the limb arteries presets have both; Back then leaves the group, then the region).
   const now = useViewer.getState();
@@ -607,7 +610,7 @@ export function initSelectionFromUrl(): UrlState {
   const debugView = rawLayers !== null && !isUserLayersValue(rawLayers) && new URLSearchParams(window.location.search).has("debug");
   st.setDebugLayersView(debugView);
   const layers = debugView ? DEFAULT_LAYER_SETTING : (url.layers ?? storedLayers() ?? DEFAULT_LAYER_SETTING);
-  st.setLayerSetting(layers.layers, layers.depth);
+  st.setLayerSetting(layers.layers, layers.depths);
   if (!debugView && url.layers === null && !isDefaultLayers(layers)) {
     window.history.replaceState(window.history.state, "", urlWith({ layers }));
   }

@@ -6,7 +6,7 @@ latin: "Nervus opticus"
 commonName: null
 side: left
 entry: full
-emergesFrom: [retina]
+emergesFrom: [retina_left]
 innervates: []
 fibreTypes: [sensory]
 functions:

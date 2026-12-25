@@ -327,7 +327,7 @@ export function Isolation({ scene, onStats }: { scene: SkeletonScene | null; onS
         s.layers !== prev.layers ||
         s.hidden !== prev.hidden ||
         s.budgetHeld !== prev.budgetHeld ||
-        s.muscleDepth !== prev.muscleDepth
+        s.depths !== prev.depths
       ) {
         apply();
       }

@@ -284,7 +284,7 @@ test.describe("axe: M10 session AN (plan decision 5)", () => {
     await expect(page.getByTestId("layer-muscles-progress")).toBeVisible({ timeout: 30_000 });
     await axe(page, "Layers panel, muscles loading");
     await expect(page.locator(".layer-row[data-layer=muscles]")).toHaveAttribute("data-status", "ready", { timeout: 120_000 });
-    await page.getByTestId("muscle-depth-1").check();
+    await page.getByTestId("depth-muscles-1").check();
     await axe(page, "Layers panel, depth control in use");
     // M11 (plan decision 5): the system group, mixed (expanded, above) and collapsed.
     await expect(page.locator(".layer-system[data-system=musculoskeletal]")).toHaveAttribute("data-mode", "mixed");

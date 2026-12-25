@@ -2,13 +2,14 @@
 // consistent, and the URL codes match what M10 wrote (golden/urls.json).
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { formatLayers, parseLayers, type LayerModes } from "../src/state/url";
+import { formatLayers, parseLayers, withDepth, type LayerModes } from "../src/state/url";
 import { wordRanges } from "../src/content/entryLength";
-import { CONTENT_REGISTRY, DEPTH_FILE, bodyWordsOf, schemaForKind } from "../src/systems/registry.content";
+import { CONTENT_REGISTRY, bodyWordsOf, schemaForKind } from "../src/systems/registry.content";
 import {
   DEBUG_CODES,
   DEFAULT_MODES,
-  DEPTH_LAYER,
+  DEPTH_LAYERS,
+  PRESETS,
   EAGER_LAYER,
   LAYER_IDS,
   LAZY_LAYERS,
@@ -24,7 +25,7 @@ import {
   SYSTEMS,
 } from "../src/systems/registry";
 
-type Golden = Record<string, { state: { layers: LayerModes; muscleDepth: 0 | 1 | 2 }; serialised: string }>;
+type Golden = Record<string, { state: { layers: LayerModes; muscleDepth: number }; serialised: string }>;
 const golden = JSON.parse(readFileSync("tests/golden/urls.json", "utf8")) as Golden;
 
 describe("registry", () => {
@@ -52,18 +53,21 @@ describe("registry", () => {
     for (const l of REGISTRY) for (const k of l.kinds) expect(layerOfKind(k.id)).toBe(l.id);
   });
 
-  it("exactly one eager layer, drawn first among the ghosts; exactly one depth layer", () => {
+  it("exactly one eager layer, drawn first among the ghosts; the muscles and the brain the depth layers", () => {
     expect(REGISTRY.filter((l) => l.models.eager).map((l) => l.id)).toEqual([EAGER_LAYER]);
     expect(Math.min(...REGISTRY.map((l) => l.ghostOrder))).toBe(REGISTRY.find((l) => l.id === EAGER_LAYER)!.ghostOrder);
     expect(LAZY_LAYERS).toEqual(LAYER_IDS.filter((l) => l !== EAGER_LAYER));
-    expect(REGISTRY.filter((l) => "depth" in l).map((l) => l.id)).toEqual([DEPTH_LAYER]);
+    expect(REGISTRY.filter((l) => "depth" in l).map((l) => l.id)).toEqual([...DEPTH_LAYERS]);
+    expect(DEPTH_LAYERS).toEqual(["muscles", "neuraxis"]);
+    // A preset's depth stops name layers that have them.
+    for (const p of PRESETS) for (const [l, stop] of Object.entries(p.depths ?? {})) expect(REGISTRY.some((x) => x.id === l && "depth" in x && stop < x.depth.stops.length), p.id).toBe(true);
   });
 
   // Session AU: the kind tables moved onto the kind descriptors. These pin M10's orders.
   it("kinds: counted in M10's order (teeth as bones); labels' focus order; the layers with parts", () => {
-    expect(COUNT_ORDER).toEqual(["bone", "muscle", "muscle_part", "ligament", "cartilage", "disc", "meniscus", "membrane", "organ", "organ_part", "gland", "duct", "lymphoid_organ", "lymph_node", "heart", "heart_part", "artery", "vein", "nerve", "ganglion"]);
+    expect(COUNT_ORDER).toEqual(["bone", "muscle", "muscle_part", "ligament", "cartilage", "disc", "meniscus", "membrane", "organ", "organ_part", "gland", "duct", "lymphoid_organ", "lymph_node", "heart", "heart_part", "artery", "vein", "nerve", "ganglion", "brain_division", "brain_part", "spinal_cord_part", "meninx", "eye_part", "ear_part"]);
     expect(countKind("tooth")).toBe("bone");
-    expect(LABEL_ORDER).toEqual(["muscles", "ligaments", "cartilage", "bones", "membranes", "organs", "lymph_nodes", "heart", "arteries", "veins", "nerves"]);
+    expect(LABEL_ORDER).toEqual(["muscles", "ligaments", "cartilage", "bones", "membranes", "organs", "lymph_nodes", "heart", "arteries", "veins", "nerves", "neuraxis"]);
     // The organs' parts since M17 CX (a lung's lobes), the thymus's lobes since M20 DT, the heart's since M22 ED; the muscles stay the layer of
     // attachments and antagonists.
     expect(REGISTRY.filter((l) => hasNestedParts(l.id)).map((l) => l.id)).toEqual(["muscles", "organs", "lymph_nodes", "heart"]);
@@ -87,8 +91,8 @@ describe("registry", () => {
       const value = decodeURIComponent(m[1]!);
       // Layers registered after the snapshot (M16 CQ) are at their defaults in it.
       const layers = { ...DEFAULT_MODES, ...g.state.layers };
-      expect(formatLayers({ layers, depth: g.state.muscleDepth }), url).toBe(value);
-      expect(parseLayers(value), url).toEqual({ layers, depth: g.state.muscleDepth });
+      expect(formatLayers({ layers, depths: withDepth({}, "muscles", g.state.muscleDepth) }), url).toBe(value);
+      expect(parseLayers(value), url).toEqual({ layers, depths: withDepth({}, "muscles", g.state.muscleDepth) });
       checked++;
     }
     expect(checked).toBeGreaterThan(5);
@@ -105,11 +109,10 @@ describe("registry", () => {
         // One range, or a range per entry length (M20 DQ); each a real range.
         for (const w of Object.values(wordRanges(bodyWordsOf(k.id)!))) expect(w.min, k.id).toBeLessThan(w.max);
       }
-      // Only the depth layer has a depth table.
-      expect("depthFile" in c, l.id).toBe(l.id === DEPTH_LAYER);
+      // A layer has a depth table exactly when it has a depth control.
+      expect("depthFile" in c, l.id).toBe(DEPTH_LAYERS.includes(l.id));
     }
     expect(new Set(Object.values(CONTENT_REGISTRY).map((c) => c.folder)).size).toBe(LAYER_IDS.length);
-    expect(DEPTH_FILE).toMatch(/^content\/.+\.json$/);
     expect(schemaForKind("nothing")).toBeNull();
   });
 });

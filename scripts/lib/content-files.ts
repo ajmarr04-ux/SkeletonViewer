@@ -1,6 +1,7 @@
 // File access for the content scripts: the ID list, content/bones/*.md and the
 // model node names; the soft-tissue folders (M8). The rules themselves are in
 // src/content/validate.ts and softValidate.ts.
+import { peelHints, type PeelFile, type PeelHint } from "../../src/content/peel";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -118,7 +119,7 @@ export function makeOpposite(soft: SoftIdEntry[] = readSoftIds()): (id: string) 
 }
 
 /** Every structure's ID and kind (ids.json, soft-ids.json). */
-const readStructures = () => [...readIds(), ...readSoftIds()].map((e) => ({ id: e.id, kind: e.kind }));
+export const readStructures = () => [...readIds(), ...readSoftIds()].map((e) => ({ id: e.id, kind: e.kind }));
 
 function softDeps(): SoftCompileDeps {
   const kinds = new Map(readSoftIds().map((e) => [e.id, e.kind]));
@@ -170,9 +171,23 @@ export function readLayerColours(): Partial<Record<LazyLayerId, Record<string, R
   return out;
 }
 
+/** The touching swatch and layer pairs the colour tables allow at a similar lightness (M26 FI). */
+export const readAllowedTouches = (): readonly { swatch: string; layer: string; why: string }[] =>
+  LAZY_LAYERS.flatMap((l) => {
+    const file = (layerContent(l) as LayerContent | undefined)?.colours;
+    return file ? ((readJson(file) as ColourTable).allowed ?? []) : [];
+  });
+
 /** What each per-structure layer's chunk ships: ID → hex. */
 export const readLayerColourHexes = (): Partial<Record<LazyLayerId, Record<string, string>>> =>
   Object.fromEntries(Object.entries(readLayerColours()).map(([l, r]) => [l, colourHexes(r!)]));
+
+/** What each layer whose content half names a peel file ships for "Peel to see" (M26 FH). */
+export const readLayerPeel = (): Partial<Record<LazyLayerId, Record<string, PeelHint>>> =>
+  Object.fromEntries(LAZY_LAYERS.flatMap((l) => {
+    const file = (layerContent(l) as LayerContent | undefined)?.peel;
+    return file ? [[l, peelHints(readJson(file) as PeelFile)]] : [];
+  }));
 
 /** Every layer's attachment patches, together (patch IDs are unique across layers). */
 export const readPatches = (): Record<string, Patch> => Object.assign({}, ...Object.values(readLayerPatches())) as Record<string, Patch>;
@@ -190,7 +205,7 @@ export function compileAllSoftFromDisk(files = readSoftFiles()): Record<LazyLaye
   const layers = Object.fromEntries(LAZY_LAYERS.map((l) => [l, compileSoftLayer(l, files[l], deps)])) as Record<LazyLayerId, SoftLayerContent>;
   const shipped = shippedEdges(compileGraphFromDisk(layers).edges);
   const edges = Object.fromEntries(LAZY_LAYERS.map((l) => [l, encodeEdges(shipped[l] ?? [])])) as Record<LazyLayerId, EdgeWire>;
-  return withShipped(layers, { edges, patches: readLayerPatches(), jointNames: readJointNames(), colours: readLayerColourHexes() });
+  return withShipped(layers, { edges, patches: readLayerPatches(), jointNames: readJointNames(), colours: readLayerColourHexes(), peel: readLayerPeel() });
 }
 
 /** The edges the main chunk ships (the eager layer's, and those between non-structure nodes), encoded. */

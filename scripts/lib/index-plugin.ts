@@ -17,6 +17,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Plugin } from "vite";
+import type { DepthTable } from "../../src/content/layerDepth";
 import { trimSoftIds, type RawSoftId } from "../../src/layers/softIds";
 import type { LayerContent } from "../../src/systems/contentTypes";
 import { EAGER_SYSTEM, REGIONS, REGISTRY } from "../../src/systems/registry";
@@ -25,7 +26,7 @@ import { layerChunks, type ChunkTable } from "../../src/regions/chunks";
 import { mergeMembership, type LocatedInFile } from "../../src/regions/membership";
 import { buildBodyMap, notAdmitting } from "../../src/regions/bodyMap";
 import { shapeBounds, type RegionVolumes, type Shape, type Vec3 } from "../../src/regions/volume";
-import { CONTENT_REGISTRY, DEPTH_FILE, SYSTEM_CONTENT } from "../../src/systems/registry.content";
+import { CONTENT_REGISTRY, SYSTEM_CONTENT } from "../../src/systems/registry.content";
 import type { LayerDescriptor } from "../../src/systems/types";
 import type { IndexData } from "../../src/content/index";
 import { encodeIndex } from "../../src/content/indexCodec";
@@ -71,7 +72,8 @@ export function readLayerIds(reg: RegistryOption = REAL, read: (rel: string) => 
 
 /** The index's data: the eager layer's ID, the lazy layers' trimmed entries (file order) and the systems' joint nodes. */
 export function readIndexData(reg: RegistryOption = REAL, read: (rel: string) => unknown = readJsonFile): IndexData {
-  const depths = read(DEPTH_FILE) as Record<string, 1 | 2 | 3>;
+  // Each layer's own depth file (M26 FF).
+  const depths = Object.fromEntries(reg.layers.flatMap((l) => (reg.content[l.id]?.depthFile ? [[l.id, read(reg.content[l.id]!.depthFile!) as DepthTable]] : [])));
   const entries = trimSoftIds(readLayerIds(reg, read), depths);
   const ctx = { readJson: read, kindOf: () => undefined, fm: {}, nodes: entries.map((e) => e.id) };
   const nodes = SYSTEM_CONTENT.flatMap((s) => s.nodes?.(ctx) ?? []);

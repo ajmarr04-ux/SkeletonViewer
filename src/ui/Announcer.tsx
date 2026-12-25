@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
-import { antagonistCount, composeAnnouncement, isolationAnnouncement, type AnnounceDeps, type AnnounceState } from "../content/announce";
+import { antagonistCount, composeAnnouncement, isolationAnnouncement, peeledCounts, type AnnounceDeps, type AnnounceState } from "../content/announce";
 import { jointAnnouncement } from "../content/placeholder";
-import { peeledMuscleCount } from "../content/softRegistry";
 import { hasMesh } from "../state/selection";
 import { useViewer, type ViewerState } from "../state/store";
 import { LAZY_LAYERS, type LazyLayerId } from "../systems/registry";
@@ -13,13 +12,13 @@ function snapshot(s: ViewerState): AnnounceState {
     const x = s.layerLoad[l];
     if (x) load[l] = { shown: x.lod !== null, status: x.status, attempt: x.attempt };
   }
-  return { sel: s.sel, tier: s.tier, grp: s.grp, reg: s.reg, antagonists: s.antagonists, layers: s.layers, layersVia: s.layersVia, depth: s.muscleDepth, load, prompt: s.budgetPrompt, section: s.section, sectionLock: s.sectionLock };
+  return { sel: s.sel, tier: s.tier, grp: s.grp, reg: s.reg, antagonists: s.antagonists, layers: s.layers, layersVia: s.layersVia, depths: s.depths, load, prompt: s.budgetPrompt, section: s.section, sectionLock: s.sectionLock };
 }
 
 const DEPS: AnnounceDeps = {
   isolation: (now, prev) => isolationAnnouncement(now, prev, useViewer.getState().layers, hasMesh),
   antagonists: (now) => antagonistCount(now.sel, now.tier, now.layers, hasMesh),
-  peeled: (stop) => peeledMuscleCount(stop),
+  peeled: peeledCounts,
 };
 
 /**

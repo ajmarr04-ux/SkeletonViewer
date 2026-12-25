@@ -6,6 +6,7 @@
 // Vite plugin (scripts/lib/content-plugin.ts) serves each layer as its own lazy
 // chunk.
 
+import type { PeelHint } from "./peel";
 import { marked } from "marked";
 import type { z } from "zod";
 import { splitFrontMatter } from "./frontmatter";
@@ -43,6 +44,8 @@ export type SoftLayerContent = {
   joints?: Record<string, string>;
   /** A per-structure layer's colours, ID → sRGB hex (M20 DN, `LayerContent.colours`); added by `withShipped`. */
   colours?: Record<string, string>;
+  /** What covers each buried structure and the depth stop that uncovers it (M26 FH, `LayerContent.peel`); added by `withShipped`. */
+  peel?: Record<string, PeelHint>;
 };
 
 export type SoftCompileDeps = {
@@ -98,6 +101,7 @@ export function withShipped(
     patches: Partial<Record<LazyLayerId, Record<string, Patch>>>;
     jointNames: Record<string, string>;
     colours?: Partial<Record<LazyLayerId, Record<string, string>>>;
+    peel?: Partial<Record<LazyLayerId, Record<string, PeelHint>>>;
   },
 ): Record<LazyLayerId, SoftLayerContent> {
   const names = deps.jointNames;
@@ -114,7 +118,8 @@ export function withShipped(
   for (const [layer, c] of Object.entries(layers) as [LazyLayerId, SoftLayerContent][]) {
     const patches = deps.patches[layer];
     const colours = deps.colours?.[layer];
-    out[layer] = { ...c, edges: deps.edges[layer], ...(patches ? { patches } : {}), joints: joints(c), ...(colours ? { colours } : {}) };
+    const peel = deps.peel?.[layer];
+    out[layer] = { ...c, edges: deps.edges[layer], ...(patches ? { patches } : {}), joints: joints(c), ...(colours ? { colours } : {}), ...(peel ? { peel } : {}) };
   }
   return out;
 }

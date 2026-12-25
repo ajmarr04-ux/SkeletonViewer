@@ -1,0 +1,24 @@
+{
+ "$comment": "Hand overrides of the brain, cord, eye and ear's measured neighbours (SPEC-nervous §7.3). Each entry: {a, b, reason}; at least one of a and b is a structure of the layer. `npm run adjacency` applies them and fails on one that names an unknown ID or changes nothing. A missing expected neighbour goes to content/QUESTIONS.md, never here from memory.",
+ "add": [],
+ "remove": [
+  {"a": "choroid_left", "b": "inferior_oblique_left", "reason": "The sclera lies between them: the muscle ends on it, and the model's sclera is thinner than the distance measured."},
+  {"a": "choroid_left", "b": "inferior_rectus_left", "reason": "The sclera lies between them: the muscle ends on it, and the model's sclera is thinner than the distance measured."},
+  {"a": "choroid_left", "b": "lateral_rectus_left", "reason": "The sclera lies between them: the muscle ends on it, and the model's sclera is thinner than the distance measured."},
+  {"a": "choroid_left", "b": "medial_rectus_left", "reason": "The sclera lies between them: the muscle ends on it, and the model's sclera is thinner than the distance measured."},
+  {"a": "choroid_left", "b": "superior_oblique_left", "reason": "The sclera lies between them: the muscle ends on it, and the model's sclera is thinner than the distance measured."},
+  {"a": "choroid_left", "b": "superior_rectus_belly_left", "reason": "The sclera lies between them: the muscle ends on it, and the model's sclera is thinner than the distance measured."},
+  {"a": "choroid_right", "b": "inferior_oblique_right", "reason": "The sclera lies between them: the muscle ends on it, and the model's sclera is thinner than the distance measured."},
+  {"a": "choroid_right", "b": "inferior_rectus_right", "reason": "The sclera lies between them: the muscle ends on it, and the model's sclera is thinner than the distance measured."},
+  {"a": "choroid_right", "b": "lateral_rectus_right", "reason": "The sclera lies between them: the muscle ends on it, and the model's sclera is thinner than the distance measured."},
+  {"a": "choroid_right", "b": "medial_rectus_right", "reason": "The sclera lies between them: the muscle ends on it, and the model's sclera is thinner than the distance measured."},
+  {"a": "choroid_right", "b": "superior_oblique_right", "reason": "The sclera lies between them: the muscle ends on it, and the model's sclera is thinner than the distance measured."},
+  {"a": "choroid_right", "b": "superior_rectus_belly_right", "reason": "The sclera lies between them: the muscle ends on it, and the model's sclera is thinner than the distance measured."},
+  {"a": "ciliary_body_left", "b": "lateral_rectus_left", "reason": "The sclera lies between them: the muscle ends on it, and the model's sclera is thinner than the distance measured."},
+  {"a": "ciliary_body_left", "b": "medial_rectus_left", "reason": "The sclera lies between them: the muscle ends on it, and the model's sclera is thinner than the distance measured."},
+  {"a": "ciliary_body_left", "b": "superior_rectus_belly_left", "reason": "The sclera lies between them: the muscle ends on it, and the model's sclera is thinner than the distance measured."},
+  {"a": "ciliary_body_right", "b": "lateral_rectus_right", "reason": "The sclera lies between them: the muscle ends on it, and the model's sclera is thinner than the distance measured."},
+  {"a": "ciliary_body_right", "b": "medial_rectus_right", "reason": "The sclera lies between them: the muscle ends on it, and the model's sclera is thinner than the distance measured."},
+  {"a": "ciliary_body_right", "b": "superior_rectus_belly_right", "reason": "The sclera lies between them: the muscle ends on it, and the model's sclera is thinner than the distance measured."}
+ ]
+}

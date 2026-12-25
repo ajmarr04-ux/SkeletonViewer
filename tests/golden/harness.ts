@@ -50,7 +50,7 @@ export async function buildTiers(): Promise<Golden> {
   const { relatedAt } = await import("../../src/scene/isolation");
   const { rolesOf: softRoles } = await import("../../src/content/appGraph");
   const { DEFAULT_MODES: DEFAULT_LAYERS } = await import("../../src/systems/registry");
-  const allOn = { bones: "on", cartilage: "on", ligaments: "on", muscles: "on", organs: "on", membranes: "on", lymph_nodes: "on", heart: "on", arteries: "on", veins: "on", nerves: "on" } as const;
+  const allOn = { bones: "on", cartilage: "on", ligaments: "on", muscles: "on", organs: "on", membranes: "on", lymph_nodes: "on", heart: "on", arteries: "on", veins: "on", nerves: "on", neuraxis: "on" } as const;
   const { bones, soft } = await allIds();
   const out: Golden = {};
   for (const id of bones)
@@ -361,7 +361,7 @@ async function openUrl(search: string): Promise<Golden> {
     const st = useViewer.getState();
     const { serialiseUrlState } = await import("../../src/state/url");
     const serialised = serialiseUrlState(
-      { sel: st.sel, tier: st.tier, grp: st.grp, ant: st.antagonists, ghost: st.ghostMode, color: st.colourMode === "region" ? "region" : null, layers: { layers: st.layers, depth: st.muscleDepth }, hid: [...st.hidden], cam: url.cam },
+      { sel: st.sel, tier: st.tier, grp: st.grp, ant: st.antagonists, ghost: st.ghostMode, color: st.colourMode === "region" ? "region" : null, layers: { layers: st.layers, depths: st.depths }, hid: [...st.hidden], cam: url.cam },
       "",
     );
     return {
@@ -373,7 +373,7 @@ async function openUrl(search: string): Promise<Golden> {
         ghostMode: st.ghostMode,
         colourMode: st.colourMode,
         layers: st.layers,
-        muscleDepth: st.muscleDepth,
+        muscleDepth: st.depths.muscles ?? 0,
         debugLayersView: st.debugLayersView,
         hidden: [...st.hidden],
         cam: url.cam,
