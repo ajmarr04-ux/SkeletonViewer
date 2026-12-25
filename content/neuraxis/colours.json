@@ -1,5 +1,12 @@
 {
   "$comment": "Natural colours of the brain, spinal cord, eye and ear (M26 FH, SPEC-nervous D2): swatches (hex drawn, why) by ID; a part without its own takes its parent's (src/content/structureColours.ts). Fitted so touching structures of different tissue differ by ΔE 8 and ΔL* 6, and every swatch by ΔE 8 from the selection and role colours under each kind of colour vision.",
+  "allowed": [
+    {
+      "swatch": "brainstem",
+      "layer": "nerves",
+      "why": "The trigeminal ganglion, in the nerves' yellow, lies on the pons at nearly the same lightness (ΔL* 2.8, ΔE 15). No brainstem colour differs enough in lightness from both the ganglion and the cortex beside it, so hue alone tells them apart, also in red-green colour blindness (QUESTIONS 234)."
+    }
+  ],
   "swatches": {
     "cerebral_white_matter": {
       "hex": "#faf3e2",

@@ -11,7 +11,7 @@ Reads the collection-7 audit (assets/audit/nervous.json, `place: neuraxis`; no B
 Fails (non-zero exit) if an object is unaccounted for, has no name or no place, an ID repeats or collides, a named side
 disagrees with the geometry, a sided ID has no matching twin, or a table names an object the audit doesn't have.
 
-A mapped source is an object's name, or `mirror:<object>` (the left zonular fibres, QUESTIONS 220). An ID with two
+A mapped source is an object's name, or `mirror:<object>` (the left zonular fibres, QUESTIONS 220; the right retina, 229). An ID with two
 sources is a join; `joins` says how (`midline`: the inner walls come off, neuraxis/trial_join.py; `plain`: as the sternum).
 """
 from __future__ import annotations
@@ -42,7 +42,7 @@ JOIN_PLAIN = ["Tentorium cerebelli"]
 # Two pieces of one structure: piece -> the object it joins.
 PIECE_OF = {"Central canal'": "Central canal"}
 # The left object is a single fibre at a point (its array has lost its curve); the right one is the full ring.
-MIRROR = {"Zonular fibres.l": "Zonular fibres.r"}
+MIRROR = {"Zonular fibres.l": "Zonular fibres.r", "Retina.r": "Retina.l"}
 
 # --- the lobe table (spec §6.1). Patch -> lobe, by the source's own groups but for the rows with a reason (QUESTIONS 222).
 LOBES = ["frontal", "parietal", "temporal", "occipital", "insular", "limbic"]
@@ -119,6 +119,7 @@ NOTES = {
     "brain_division": "The one kind of a whole with parts, the eye, ear and spinal cord included (spec §3; its label on screen follows the structure).",
     "midline": "The hypothalamus, the ventricles, the commissures and the cord's tracts are one mesh for both sides in the source, and stay so. A cord tract's ID stands for the pair.",
     "nucleus_of_accessory_nerve": "Part of the cord's upper neck segments; the source draws it a little high, at the medulla's lower end.",
+    "retina": "mirror: the right retina as the left one's mirror image (QUESTIONS 229): the source's is about 1 mm larger and coincides with the choroid.",
     "zonular": "mirror: the left ring as the right one's mirror image (QUESTIONS 220), as the two sides of the brainstem are in the source.",
 }
 

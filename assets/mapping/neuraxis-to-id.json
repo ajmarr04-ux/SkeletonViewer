@@ -915,7 +915,7 @@
    "Retina.l"
   ],
   "retina_right": [
-   "Retina.r"
+   "mirror:Retina.l"
   ],
   "sclera_left": [
    "Sclera.l"
@@ -1318,6 +1318,7 @@
   "brain_division": "The one kind of a whole with parts, the eye, ear and spinal cord included (spec §3; its label on screen follows the structure).",
   "midline": "The hypothalamus, the ventricles, the commissures and the cord's tracts are one mesh for both sides in the source, and stay so. A cord tract's ID stands for the pair.",
   "nucleus_of_accessory_nerve": "Part of the cord's upper neck segments; the source draws it a little high, at the medulla's lower end.",
+  "retina": "mirror: the right retina as the left one's mirror image (QUESTIONS 229): the source's is about 1 mm larger and coincides with the choroid.",
   "zonular": "mirror: the left ring as the right one's mirror image (QUESTIONS 220), as the two sides of the brainstem are in the source."
  }
 }

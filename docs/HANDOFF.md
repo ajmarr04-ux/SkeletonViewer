@@ -1,23 +1,24 @@
-# Handoff: written 2026-12-25 after M26 session FH
+# Handoff: written 2026-12-25 after M26 session FI
 
 ## Waiting on the user
-- **The checkpoint of FH** (`docs/batches/FH/report.md`): the visibility rule (D4, QUESTIONS 231), the natural colours (D2, 232), and the right retina as the left's mirror image (229). No brain content before the answer. A yes to 229 means `mirror:` in the mapping, a rebuild of the layer (`npm run build-models -- --layer neuraxis`), then `npm run neuraxis-peel`.
+- **The goldens of FI** (`docs/batches/FI/goldens.md`): 27 nerves gain "Emerges from", one link each. After a yes: `npm run golden -- --write --force`, then the golden and graph tests.
+- QUESTIONS 233 (textbook neighbours not measured), 234 (one colour pair allowed) and 235 (the pituitary and pineal glands) have defaults.
 - QUESTIONS 227 (region places fixed by hand) and 228 (floating specks) have defaults. QUESTIONS 224 (geometry inside the dura and cord taken away), 225 and 226 have defaults; report `docs/batches/FE/report.md`.
 - QUESTIONS 223: whether the best known structures the source lacks get no-mesh IDs in M27.
 - QUESTIONS 214: other vessels partly in a limb's box (gluteal, suprascapular and others) are left as they were.
 - A reviewer who knows the anatomy should check the 21 drawn nerves (QUESTIONS 204) and the five renamed meshes (216–219).
 - With defaults, QUESTIONS 213, 212, 211, 210, 209, 208, 207, 203, 200, 199, 198, 197, 194, 193, 192, 191, 189, 187, 186.
 
-**No standing golden approval.** Every golden change is shown to the user first. None is waiting.
+**No standing golden approval.** Every golden change is shown to the user first. FI's is waiting.
 
 ## Next session
-**FI** (design, no subagents): `part_of_division`, the measured neighbours with their report, and the 27 nerves' waiting origins as real links. Read the FG and FH notes in the plan first: the neighbour counts are high (78 for a hemisphere's white matter), so propose a stricter share. Ends with a golden list for the user.
+**FJ** (the bench gate, D7): the triangle budget with everything On at high (3,323,380 against 3.0 M), after a test on the user's PC, and the worst-case draw calls. See the plan's row and difference 11.
 
 ## State
 - `m25` is frozen at `0fb0223`, `"current": 26`. The nervous system has two layers: `neuraxis` (code `e`: geometry and placeholder panels, M26) and `nerves` (code `n`): geometry, content (all `reviewed: false`), relationships, tier rules, panels, search, tree and presets.
 - 311 IDs; edit the left and midline files, then `npm run content:mirror`; the vagus and recurrent laryngeal nerves are written by hand on both sides.
 - Everything at high is 3,323,380 triangles, over the 3.0 M desktop budget (the governor draws the muscles at low there until D7, FJ); the head at low is 422 k of the phone's 450 k. Main chunk 524.3 kB of 533.
-- QUESTIONS: 1–232, the next is 233.
+- QUESTIONS: 1–235, the next is 236.
 
 ## Things the next session must know
 - The depth peel is per layer since FF: `depth` in `layer.ts` plus `depthFile` in `content.ts`; store `depths`, setter `setLayerDepth`.

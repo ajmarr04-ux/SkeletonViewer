@@ -9,7 +9,7 @@ import { colourTable, drawnColourMode, ghostSweep, hex, lightnessPairs, lowPairs
 import { ghostOpacityFor, LAZY_LAYERS, systemOfLayer, type LazyLayerId } from "../src/systems/registry";
 import { layerContent, SYSTEM_CONTENT } from "../src/systems/registry.content";
 import type { ColourTable } from "../src/content/structureColours";
-import { readJson, readLayerColours } from "../scripts/lib/content-files";
+import { readAllowedTouches, readJson, readLayerColours } from "../scripts/lib/content-files";
 import { TOUCH_DE, TOUCH_DL, touchingPairs, type Coloured } from "../scripts/lib/colour-pairs";
 import { GHOST_OPACITY } from "../src/state/store";
 import { LEGEND_SURFACE, needsRing, SWATCH_RING } from "../src/ui/swatchRing";
@@ -147,7 +147,7 @@ describe("colour vision: every colour that can be on screen at once (M10 decisio
       // A system whose layers aren't registered (the fixture registry has no organs) has nothing to check.
       if (![...within].some((l) => layerDescriptor(l as never).colour.mode === "per-structure")) continue;
       measured++;
-      const rows = touchingPairs((readJson(sys.adjacency.out) as { pairs: { a: string; b: string }[] }).pairs, colours, within);
+      const rows = touchingPairs((readJson(sys.adjacency.out) as { pairs: { a: string; b: string }[] }).pairs, colours, within, readAllowedTouches());
       held += rows.filter((r) => !r.exempt).length;
       expect(rows.filter((r) => !r.pass).map((r) => `${r.a}/${r.b}: ΔE ${r.de}, ΔL* ${r.dl}`)).toEqual([]);
     }

@@ -43,6 +43,9 @@ const SHOTS: Shot[] = [
   { name: "colours-uniform", frame: { ids: HEMI, from: "left" }, uniform: true },
   { name: "colours-medial", hid: (id) => /_left$/.test(id), depth: 1, frame: { ids: HEMI, from: "left" } },
 ];
+/** M26 FI: both eyes with the sclera, choroid and what hides them peeled (docs/batches/FI). */
+SHOTS.push({ name: "eyes", depth: 3, grp: "neuraxis.eye", hid: (id) => lacrimal(id) || /nasolacrimal/.test(id), frame: { ids: ["choroid_left", "choroid_right"], from: "posterior" } });
+SHOTS.push({ name: "eyes-choroid", depth: 2, grp: "neuraxis.eye", hid: (id) => lacrimal(id), frame: { ids: ["choroid_left", "choroid_right"], from: "posterior" } });
 const IDS = (JSON.parse(readFileSync("content/neuraxis-ids.json", "utf8")) as { id: string; group: string[] }[]);
 const OUT = "docs/batches/FH";
 mkdirSync(OUT, { recursive: true });

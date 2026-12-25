@@ -8,7 +8,7 @@ commonName: null
 side: right
 entry: full
 emergesFrom:
-  - retina
+  - retina_right
 innervates: []
 fibreTypes:
   - sensory

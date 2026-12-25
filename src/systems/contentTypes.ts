@@ -166,6 +166,7 @@ export type SystemContent = {
  * mesh in every `targets` layer (default every layer), on the committed
  * high-LOD models.
  */
+export type AdjacencyTarget = string | { layer: string; kinds?: readonly string[]; ids?: readonly string[] };
 export type AdjacencySpec = {
   /** The layers whose structures are measured (layer IDs of this system). */
   sources: readonly string[];
@@ -174,9 +175,10 @@ export type AdjacencySpec = {
    * registered layer). M20 DS: the organs name the layers they were measured
    * against in M17, so registering a layer (the lymph nodes) doesn't change
    * their edges; whether they measure against it is decided with that
-   * system's own adjacency (M20 DT).
+   * system's own adjacency (M20 DT). A target may be a layer's structures of
+   * some kinds, or by ID (M26 FI: the nerves' ganglia, the eye's muscles).
    */
-  targets?: readonly string[];
+  targets?: readonly AdjacencyTarget[];
   /** The generated edge file, the report and the hand overrides (repository paths). */
   out: string;
   report: string;

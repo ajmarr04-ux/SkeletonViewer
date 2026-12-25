@@ -111,6 +111,9 @@ const JSON_FILES: Record<string, unknown> = {
   // The organs system's measured neighbours (M17 CW) and ID table (CX, its parts): none in the fixture.
   "assets/build/adjacency-organs.json": { pairs: [] },
   "content/organ-ids.json": [],
+  // The brain's parts and measured neighbours (M26 FI): none in the fixture.
+  "assets/build/adjacency-nervous.json": { pairs: [] },
+  "content/neuraxis-ids.json": [],
   "content/articulations.json": [
     { a: "bone_a", b: "bone_b", joint: "hinge", name: "Hinge" },
     { a: "bone_a", b: "bone_c", joint: "pair2", name: "Pair 2" },

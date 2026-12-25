@@ -81,6 +81,7 @@ What to write for a new body system (vessels, nerves, lymphoid…), in order. Ea
 
 14. **Neighbours from geometry** (only if the system's tiers use them). Set `adjacency` in the system's content half (source layers, output, report and overrides paths, optional thresholds and the report's sanity pairs), run `npm run adjacency`, and commit the edge file, the report and an overrides file (it may be empty: additions and removals, each with a reason). A sanity pair that isn't measured goes to `content/QUESTIONS.md`, never to an override from memory. `npm run adjacency -- --check` is in `npm run check`.
     - Fixture: none in the registry (`tests/adjacency.test.ts` measures the fixture's boxes directly).
+    - Small structures packed close (the brain, the cord) need a shorter `distance`, not a stricter `share` (M26 FI: 1 mm). Count how many structures pass 20 neighbours before choosing. `targets` may name a layer's kinds or IDs.
     - Tubes that run past everything (vessels, nerves) are better served by written links (what they supply, drain or branch from) than by measured neighbours: the arteries and veins have no `adjacency`, by the user's decision.
     - Copy: the `adjacency` block in `src/systems/organs/content.ts`, `content/organs/adjacency-overrides.json`.
 

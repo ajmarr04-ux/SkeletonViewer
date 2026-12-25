@@ -8,7 +8,6 @@ import softIds from "../content/soft-ids.json";
 import boneIds from "../content/ids.json";
 import mapping from "../assets/mapping/neuraxis-to-id.json";
 import namesFile from "../content/neuraxis/names.json";
-import awaiting from "../content/nerves/awaiting.json";
 import joinsReport from "../assets/audit/neuraxis-joins.json";
 import audit from "../assets/audit/nervous.json";
 
@@ -70,19 +69,13 @@ describe("the neuraxis ID list (M26 FD)", () => {
     expect(byId.get("pons")!.meshAvailable).toBe(true);
     expect(byId.get("cerebellum")!.parts).toHaveLength(31);
   });
-
-  it("has a structure for every origin the nerves are waiting for", () => {
-    const waiting = awaiting.targets.map((t) => t.key);
-    expect(waiting).toHaveLength(5);
-    for (const k of waiting) expect(byId.has(k) || byId.has(`${k}_left`), k).toBe(true);
-  });
 });
 
 describe("the neuraxis mapping (M26 FD)", () => {
   it("maps or excludes every one of the 329 source objects", () => {
     expect(objects).toHaveLength(329);
-    // The left zonular fibres are the right ones' mirror image, so their own broken object isn't used.
-    const used = Object.values(map).flat().map((s) => (s === "mirror:Zonular fibres.r" ? "Zonular fibres.l" : s));
+    // Two are the other side's mirror image, so their own object isn't used: the left zonular fibres (broken) and the right retina (too large).
+    const used = Object.values(map).flat().map((s) => ({ "mirror:Zonular fibres.r": "Zonular fibres.l", "mirror:Retina.l": "Retina.r" })[s] ?? s);
     expect([...used, ...Object.keys(mapping.excluded)].sort()).toEqual(objects.map((o) => o.name).sort());
     expect(Object.keys(mapping.excluded)).toHaveLength(4);
     expect(Object.keys(map).sort()).toEqual(rows.filter((r) => r.meshAvailable).map((r) => r.id).sort());

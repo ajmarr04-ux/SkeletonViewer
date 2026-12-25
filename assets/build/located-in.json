@@ -2681,7 +2681,7 @@
   "nasolacrimal_duct_left": {"regions":["face","orbit"],"shares":{"face":1,"orbit":0.195,"oral_cavity":0.537},"home":"head","computed":["face","orbit","oral_cavity"]},
   "nasolacrimal_duct_right": {"regions":["face","orbit"],"shares":{"face":1,"orbit":0.195,"oral_cavity":0.537},"home":"head","computed":["face","orbit","oral_cavity"]},
   "retina_left": {"regions":["face","orbit"],"shares":{"cranium":0.547,"face":1,"orbit":1},"home":"head","computed":["cranium","face","orbit"]},
-  "retina_right": {"regions":["face","orbit"],"shares":{"cranium":0.526,"face":1,"orbit":1},"home":"head","computed":["cranium","face","orbit"]},
+  "retina_right": {"regions":["face","orbit"],"shares":{"cranium":0.545,"face":1,"orbit":1},"home":"head","computed":["cranium","face","orbit"]},
   "sclera_left": {"regions":["face","orbit"],"shares":{"cranium":0.542,"face":1,"orbit":1},"home":"head","computed":["cranium","face","orbit"]},
   "sclera_right": {"regions":["face","orbit"],"shares":{"cranium":0.531,"face":1,"orbit":1},"home":"head","computed":["cranium","face","orbit"]},
   "suspensory_ligament_of_eyeball_left": {"regions":["face","orbit"],"shares":{"cranium":0.803,"face":1,"orbit":1},"home":"head","computed":["cranium","face","orbit"]},

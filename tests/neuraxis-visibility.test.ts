@@ -79,7 +79,8 @@ describe("the natural colours", () => {
     expect(colours.third_ventricle!.swatch).toBe("ventricle");
   });
   it(`touching structures of different tissue differ by ΔE2000 ≥ ${TOUCH_DE} and ΔL* ≥ ${TOUCH_DL}`, async () => {
-    // Measured here until the layer has its own adjacency file (M26 FI).
+    // Wider than the layer's own neighbours (1 mm, 10 %; M26 FI), which tests/colourVision.test.ts holds to the rule: at 4 mm also
+    // what is seen side by side with a thin gap between.
     const meshes = await layerNodeMeshes(L as Parameters<typeof layerNodeMeshes>[0]);
     const pairs = measureAdjacency(meshes, [...meshes.keys()], { distance: 0.004, share: 0.05, samples: 1000 }, () => false);
     const all = new Map<string, Coloured>(Object.entries(colours).map(([id, r]) => [id, { hex: r.hex, layer: L, swatch: r.swatch }]));

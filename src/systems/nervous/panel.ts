@@ -10,9 +10,7 @@
 //   regions, Clinical note.
 //
 // A link the structure's own file writes says "Not written yet" until it is,
-// then is left out while empty; the reverse links are left out while empty. A
-// nerve that emerges from a part of the brain, cord or eye that M26 maps
-// (content/nerves/awaiting.json) has no link yet: its summary says where.
+// then is left out while empty; the reverse links are left out while empty.
 //
 // The two model notes: a nerve the source lacks says so, and so does one drawn
 // by this project (QUESTIONS 201, 204).

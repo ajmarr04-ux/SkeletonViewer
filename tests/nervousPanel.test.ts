@@ -58,8 +58,10 @@ describe("nerve panels (spec §5.5)", () => {
     expect(ids("trigeminal_ganglion_left", "gives-rise-to")).toEqual(expect.arrayContaining(["ophthalmic_nerve_left", "maxillary_nerve_left", "mandibular_nerve_left"]));
   });
 
-  it("a nerve that emerges from a part M26 maps has no Emerges from yet", () => {
-    expect(section("facial_nerve_left", "emerges-from")).toBeUndefined();
+  it("a nerve that emerges from the brain, the cord or the eye links to it (M26 FI)", () => {
+    expect(ids("facial_nerve_left", "emerges-from")).toEqual(["pons"]);
+    expect(ids("accessory_nerve_right", "emerges-from")).toEqual(["spinal_cord"]);
+    expect(ids("optic_nerve_right", "emerges-from")).toEqual(["retina_right"]);
   });
 
   it("fibre types in words; the regions it runs through; the model notes as before", () => {

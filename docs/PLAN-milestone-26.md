@@ -58,8 +58,8 @@ The spec's recommendations are the defaults until the user answers. The stops in
 | FE | design | Measure the geometry: what lies inside what, which holes are real openings, the section pictures of the cord and cerebellum | none | FD | nesting data committed; a hole list with a decision per hole | **Done** (2026-12-24; `docs/batches/FE/report.md`) |
 | FF | design | The depth peel for any layer: stops, file, store, URL, Layers panel, announcements; tested on the fixture | none | §7.1, the muscles' depth | no golden change; two layers with their own depth in the fixture build | **Done** (2026-12-24) |
 | FG | routine | Register the `neuraxis` layer (kinds `contentPending`, provisional colours), build it chunked, place it in the regions, check the AO, the head's phone budget and the draw calls | none | FD, FE, §6.2, `admits` | `check-models` passes; head at low ≤ 140 k for this layer; draw calls < 20; new IDs' goldens shown to the user | **Done** (2026-12-24; `docs/batches/FG/report.md`); goldens approved (2026-12-25) |
-| FH | design | The depth file, "Peel to see", the sweep over every buried part, the natural colours, and the checkpoint's pictures | none | FE–FG, §6.3, §7.2, D2, D4 | the sweep passes; **gate: the user approves the visibility rule and the colours** | **Built** (2026-12-25; `docs/batches/FH/report.md`); **the gate waits for the user** |
-| FI | design | `part_of_division`, the measured neighbours with their report, and the 27 nerves' waiting origins as real links | none | FG, §5.1, §7.3 | `awaiting.json` empty; pair count reported; **golden list approved** | Not started |
+| FH | design | The depth file, "Peel to see", the sweep over every buried part, the natural colours, and the checkpoint's pictures | none | FE–FG, §6.3, §7.2, D2, D4 | the sweep passes; **gate: the user approves the visibility rule and the colours** | **Built** (2026-12-25; `docs/batches/FH/report.md`); **gate approved by the user** (visibility, colours, the mirrored right retina) |
+| FI | design | `part_of_division`, the measured neighbours with their report, and the 27 nerves' waiting origins as real links | none | FG, §5.1, §7.3 | `awaiting.json` empty; pair count reported; **golden list approved** | **Built** (2026-12-25; `docs/batches/FI/report.md`); **the golden list waits for the user** |
 | FJ | routine | The bench links and the worst-case measurements | none | everything above, §10 | **gate: the user's PC and phone figures; D7 decided** | Not started |
 | FK | routine | Wrap-up: e2e for the layer, main chunk, `STATUS.md`, fresh-clone check, full Playwright, `/m26/` | none | everything above | exit criteria ticked | Not started |
 
@@ -69,9 +69,9 @@ The spec's recommendations are the defaults until the user answers. The stops in
 - [x] The handover (`m25` frozen at `0fb0223`); the list of differences between the spec and the build.
 - [x] Mapping, the names table, the lobe table, the brainstem joins. **Report back** (approved).
 - [x] Nesting measured; holes closed where they aren't openings; build; the AO check.
-- [ ] Generic multi-layer depth peel; the "Peel to see" button; the buried-part e2e sweep. (the depth peel done in FF)
-- [ ] **Visibility checkpoint** (§6.3) and **colour checkpoint** (D2).
-- [ ] Neuraxis adjacency, and its report; the waiting `emerges_from` entries validated.
+- [x] Generic multi-layer depth peel; the "Peel to see" button; the buried-part e2e sweep. (FF, FH)
+- [x] **Visibility checkpoint** (§6.3) and **colour checkpoint** (D2). (approved 2026-12-25)
+- [x] Neuraxis adjacency, and its report; the waiting `emerges_from` entries validated.
 - [ ] **Bench gate** (§10) and the D7 decision; the worst-case draw calls under 20.
 - [ ] No regression with the layer Off; registry isolation allowlist empty; main chunk ≤ 533 kB.
 - [ ] `npm run check` passes in a fresh clone; the full Playwright run passes.
@@ -87,6 +87,16 @@ The spec's recommendations are the defaults until the user answers. The stops in
 ## Session notes
 
 (Each session adds its notes here, newest first.)
+
+### FI (2026-12-25)
+- Report `docs/batches/FI/report.md`, golden list `goldens.md` beside it (27 nerves, one link each).
+- **Neighbours at 1 mm and 10 %**, not 4 mm and 5 %: the distance is the lever, a stricter share isn't. 893 pairs, five structures above 20. `AdjacencySpec.targets` takes a layer's kinds or IDs (the ganglia, the eye muscles; difference 13).
+- `part_of_division` (280, from the ID table); 27 `emerges_from` links; `awaiting.json`, `AWAITING` and its warning are gone. `LayerContent.warn` stays, unused.
+- "Spinal cord" as an origin is the whole (no mesh), drawn as its parts. No no-model nerve changed region.
+- The right retina is `mirror:Retina.l`; only the head chunks changed. A mapping change to one structure is a rebuild of the layer (about 3 min), then `neuraxis-peel`, `regions`, `adjacency`, `docs:tables`, `colours:report`.
+- A colour table may allow a swatch beside another layer's one colour (`allowed`; QUESTIONS 234).
+- Checks: the full Playwright run (297); every step of `npm run check` but the goldens and the graph tests that read them, which wait for the user.
+- **For M27:** the tier rules and panels follow the two new types; QUESTIONS 235 (the pituitary and pineal glands).
 
 ### FH (2026-12-25)
 - Checkpoint report with pictures: `docs/batches/FH/report.md` (pictures from the app: `src/systems/nervous/mapping/neuraxis/checkpoint.ts`).

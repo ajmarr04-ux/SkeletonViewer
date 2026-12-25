@@ -119,7 +119,7 @@ export function makeOpposite(soft: SoftIdEntry[] = readSoftIds()): (id: string) 
 }
 
 /** Every structure's ID and kind (ids.json, soft-ids.json). */
-const readStructures = () => [...readIds(), ...readSoftIds()].map((e) => ({ id: e.id, kind: e.kind }));
+export const readStructures = () => [...readIds(), ...readSoftIds()].map((e) => ({ id: e.id, kind: e.kind }));
 
 function softDeps(): SoftCompileDeps {
   const kinds = new Map(readSoftIds().map((e) => [e.id, e.kind]));
@@ -170,6 +170,13 @@ export function readLayerColours(): Partial<Record<LazyLayerId, Record<string, R
   }
   return out;
 }
+
+/** The touching swatch and layer pairs the colour tables allow at a similar lightness (M26 FI). */
+export const readAllowedTouches = (): readonly { swatch: string; layer: string; why: string }[] =>
+  LAZY_LAYERS.flatMap((l) => {
+    const file = (layerContent(l) as LayerContent | undefined)?.colours;
+    return file ? ((readJson(file) as ColourTable).allowed ?? []) : [];
+  });
 
 /** What each per-structure layer's chunk ships: ID → hex. */
 export const readLayerColourHexes = (): Partial<Record<LazyLayerId, Record<string, string>>> =>
