@@ -93,7 +93,7 @@ The spec's recommendations are the defaults until the user answers. The stops in
 - `content/neuraxis/depth.json` (1 to 4) with the layer's `depth`; `npm run neuraxis-peel` measures how hidden each structure is at each stop on the shipped models (8 s, `--check` in `npm run check`) into `assets/build/neuraxis-peel.json`, shipped in the layer's content chunk (`LayerContent.peel`, `src/content/peel.ts`, `PeelNote` in `InfoPanel.tsx`). Generic; the fixture's widgets have one.
 - `siblings: "ghost"` on a layer: a selected part's siblings are ghosted instead of solid.
 - Colours: `content/neuraxis/colours.json`, `mode: "per-structure"`. Fitted by a search against the touching pairs, the marks and the cap rule. Changing one means checking all three (`tests/neuraxis-visibility.test.ts`, `colourVision`, `sectionClip`).
-- No golden changed.
+- No golden changed. Checks: every step of `npm run check`; the full Playwright run (297). Main chunk 524.6 kB.
 - **For FI:** once `neuraxis_adjacent_to` has its file, `colours:report` and `tests/colourVision.test.ts` hold the touching pairs from it, and the live measurement in `tests/neuraxis-visibility.test.ts` can go. The white matter of a hemisphere has 78 neighbours, the pons 75, the medulla 60 at 4 mm and 5 %, so §7.3's stricter share is needed.
 
 ### FG (2026-12-24)
