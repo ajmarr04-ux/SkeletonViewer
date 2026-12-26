@@ -1,6 +1,21 @@
 # M26 FJ: the bench gate (D7)
 
-**Open: waits for the user's figures.** The links open once this branch is merged into `main`, because the hosted copy is built from there.
+**Closed 2026-12-25: every link runs at its display's rate, so the desktop budget is 3.5 M (D7).** The low detail stays as built.
+
+| Link | Device | Median / 5th pct fps | Draw calls | Triangles |
+| --- | --- | ---: | ---: | ---: |
+| 1. Every layer, high | PC (75 Hz) | 75.2 / 74.1 | 12 | 3,323,380 |
+| 2. The same, section | PC | 75.2 / 73.5 | 12 | 3,323,380 |
+| 3. Brain in section | iPhone (60 Hz) | 58.8 / 58.8 | 2 | 191,822 |
+| 4. Head, every layer | iPhone | 58.8 / 58.8 | 10 | 421,717 |
+| 5. Vessels and nerves, left upper limb | iPhone | 58.8 / 58.8 | 4 | 62,163 |
+
+| Load | PC, low / high shown | iPhone |
+| --- | ---: | ---: |
+| L1. The brain layer in the head | 397 / 526 ms | 722 ms |
+| L2. Every layer, whole body | 343 / 481 ms | 693 ms |
+
+The figures are the user's, from the live `/m26/` after #51 was merged (`35136de`).
 
 ## What to do
 
